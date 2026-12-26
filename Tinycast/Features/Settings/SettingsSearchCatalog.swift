@@ -58,15 +58,19 @@ enum SettingsSearchCatalog {
         var isEmpty: Bool { terms.isEmpty }
     }
 
-    static func results(for raw: String, limit: Int = 50) -> [SettingsSearchEntry] {
+    static func results(
+        for raw: String, limit: Int = 50,
+        english: @autoclosure () -> EnglishInterfaceText = .current
+    ) -> [SettingsSearchEntry] {
         let query = Query(raw)
         guard !query.isEmpty else { return [] }
+        let english = english()
         // Catalog order is the tie-break, so results don't reshuffle between equal-scoring rows.
         return
             entries
             .enumerated()
             .compactMap { item -> (entry: SettingsSearchEntry, score: Int, rank: Int)? in
-                guard let score = score(query, item.element) else { return nil }
+                guard let score = score(query, item.element, english) else { return nil }
                 return (item.element, score, item.offset)
             }
             .sorted { $0.score != $1.score ? $0.score > $1.score : $0.rank < $1.rank }
@@ -75,18 +79,24 @@ enum SettingsSearchCatalog {
     }
 
     /// Every term must land somewhere; a term matched in the title outranks one found off it.
-    private static func score(_ query: Query, _ entry: SettingsSearchEntry) -> Int? {
+    private static func score(
+        _ query: Query, _ entry: SettingsSearchEntry, _ english: EnglishInterfaceText
+    ) -> Int? {
+        let titles = [entry.title] + english.titles(for: entry.title)
         var titleScore = 0
         var titleMatches = 0
         for term in query.terms {
-            if let match = FuzzyMatch.match(term, candidate: entry.title) {
+            if let score = titles.compactMap({ FuzzyMatch.score(term, candidate: $0) }).max() {
                 titleMatches += 1
-                titleScore += match.score
+                titleScore += score
                 continue
             }
             guard
                 entry.keywords.contains(where: { FuzzyMatch.match(term, candidate: $0) != nil })
                     || FuzzyMatch.match(term, candidate: entry.breadcrumb) != nil
+                    || [entry.tab.title, entry.anchor?.title].compactMap(\.self)
+                        .flatMap(english.titles)
+                        .contains(where: { FuzzyMatch.match(term, candidate: $0) != nil })
             else { return nil }
         }
 
@@ -284,7 +294,8 @@ enum SettingsSearchCatalog {
             keywords: [
                 "weather", "clocks", "agenda", "memory", "network", "cpu", "now playing",
                 "flight number", LauncherWidget.flightTracker.title, "flight tracker",
-                String(localized: "Show Widgets in Compact Mode"), "compact mode"
+                String(localized: "Show Widgets in Compact Mode"), "Show Widgets in Compact Mode",
+                "compact mode"
             ])
     ]
 
