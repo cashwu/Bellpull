@@ -25,7 +25,7 @@ nonisolated enum ClipboardTextExtractor {
             return ""
         }
         guard values.isRegularFile == true, let size = values.fileSize,
-            size <= maximumFileBytes
+            size > 0, size <= maximumFileBytes
         else { return "" }
         if isPDF { return try await extractPDF(url) }
         guard let image = autoreleasepool(invoking: { image(at: url) }) else { throw Failure.unreadable }
