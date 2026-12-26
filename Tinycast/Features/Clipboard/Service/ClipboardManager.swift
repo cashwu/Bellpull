@@ -119,7 +119,12 @@ final class ClipboardManager: PasteboardCaptureControlling {
         roots: [String] = volatileRoots
     ) -> [String] {
         guard let bundleID, pasteboard.availableType(from: [.png, .tiff]) != nil else { return roots }
-        return roots + [containers + bundleID + "/"]
+        let container = containers + bundleID + "/"
+        // Reading the image can make the app render it, so only a file the container would drop asks.
+        let files = PasteboardFiles.urls(on: pasteboard, limit: maxCapturedFiles) { _ in true }
+        let dropsAFile = files.contains { isDurable($0, roots: []) && !isDurable($0, roots: [container]) }
+        if dropsAFile, imageData(on: pasteboard) == nil { return roots }
+        return roots + [container]
     }
 
     /// Both parameters are injected environment facts, so a suite can drive its own scratch.
@@ -157,6 +162,12 @@ final class ClipboardManager: PasteboardCaptureControlling {
         let sourceBundleID = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
         if let sourceBundleID, settings.clipboardDisabledApps.contains(sourceBundleID) { return }
 
+        record(pb, copiedFrom: sourceBundleID)
+    }
+
+    /// Takes the board as a parameter, so a suite can record from a private one.
+    /// Checks nothing itself: `poll()` has already turned away secrets, our own writes and disabled apps.
+    func record(_ pb: NSPasteboard, copiedFrom sourceBundleID: String?) {
         // Ahead of the text branch: Finder puts the file's *name* on `.string` beside its URL.
         let roots = Self.volatileRoots(on: pb, copiedFrom: sourceBundleID)
         if let paths = Self.fileURLs(on: pb, volatileRoots: roots) {
@@ -172,7 +183,7 @@ final class ClipboardManager: PasteboardCaptureControlling {
             return
         }
 
-        if let type = pb.availableType(from: [.png, .tiff]), let data = pb.data(forType: type) {
+        if let (type, data) = Self.imageData(on: pb) {
             let isPNG = type == .png
             let store = store
             let capture = store.captureGeneration
@@ -193,6 +204,16 @@ final class ClipboardManager: PasteboardCaptureControlling {
             text.count <= ClipboardStore.maxTextLength
         else { return }
         store.addText(text, sourceBundleID: sourceBundleID)
+    }
+
+    /// A board can offer an image and hand over no bytes for it; that counts as not offering it.
+    nonisolated private static func imageData(
+        on pasteboard: NSPasteboard
+    ) -> (NSPasteboard.PasteboardType, Data)? {
+        for type in [NSPasteboard.PasteboardType.png, .tiff] {
+            if let data = pasteboard.data(forType: type), !data.isEmpty { return (type, data) }
+        }
+        return nil
     }
 
     private static let maxImportedHTMLBytes = 256 * 1024
