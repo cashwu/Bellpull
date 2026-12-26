@@ -40,6 +40,97 @@ app 的介面只支援英文（`en`）與繁體中文（`zh-Hant`）。繁中譯
 - **備份檔**：其中的語言已移除時略過這一項，保留目前的語言，其他設定照常還原。
 - **表情符號搜尋**：繁中關鍵字由 `Scripts/gen-emoji.js` 從 CLDR 的 `zh-Hant` 資料產生，不手改。
 
+## 用英文搜尋介面文字
+
+狀態：尚未實作。介面是繁中時，搜尋介面文字同時比對畫面顯示的文字與它的英文原文。task 見 [2026-12-26-english-search.md](../plans/2026-12-26-english-search.md)。
+
+問題：使用者的介面是繁中，但輸入英文比較快。在動作選單輸入 `edi` 找不到「編輯快速連結」，顯示「無結果」。成功條件：在下表「要改」的搜尋中，輸入英文或繁中都找得到同一個項目，「已知限制」列出的除外。
+
+### 現況
+
+| 搜尋 | 現況 | 這次 |
+|---|---|---|
+| 啟動器主搜尋：內建指令、系統動作、視窗指令、分類名稱 | 已經同時比對英文（`englishName`、`englishCategoryNames`） | 不改 |
+| 表情符號 | 已經同時比對英文（E7） | 不改 |
+| 動作選單、左下角的 app 選單，以及面板上有搜尋欄的篩選與選項選單 | 只比對顯示的文字。全部經過 `ActionMenuSearchQuery.score` | 要改 |
+| 設定搜尋的設定列 | 英文是關鍵字，找得到，但排序低於名稱符合的結果 | 要改 |
+| 設定搜尋的設定頁 | 顯示的 25 頁中有 22 頁用英文名稱找不到那一頁，例如 `notes` 找不到「筆記」頁 | 要改 |
+
+### 不做
+
+- 使用者自己的內容（快速連結名稱、筆記、剪貼簿、行程）的搜尋：內容不是介面文字。沒有標題的筆記顯示為「未命名」，用 `untitled` 仍找不到。
+- 其他 app、extension 提供的文字（視窗標題、選單搜尋、extension 的清單與動作）：文字由對方提供，不在 Tinycast 的字串目錄中。
+- 關閉這個行為的設定：多比對英文不會讓原本找得到的項目消失，不需要選擇。
+- 介面是英文時比對繁中：使用者沒有這個需求。
+- 拼音或注音搜尋選單：和這次的問題無關。
+- Raycast 延伸功能日期欄位的建議：`today`、`tomorrow`、`yesterday` 本來就能解析；「沒有日期」與星期的名稱仍只比對顯示的文字。
+- 在結果旁顯示英文原文：顯示方式不變。
+
+### 規則
+
+- 畫面仍只顯示繁中。
+- 每個項目取「顯示的文字」與所有「英文原文」中最高的分數，沿用原本的計分方式。預先選取的仍是分數最高的項目。
+- 英文原文由 app 內的繁中翻譯表反查，不在各選單另外標註。
+- 同一個譯文對應多個英文（例如「關閉」是 Close、Off、Turn Off、Dismiss），每一個都能找到它。
+- 先找完全相同的譯文，找到就不再比對帶參數的翻譯。
+- 帶參數的翻譯只反查「只有一個參數，而且是 `%@`，固定的部分至少有兩個文字（字母或漢字）」的，現有選單帶參數的翻譯都符合。原因：其他翻譯（例如「%@／%@」「%@後」）太容易對應到不相關的標題。
+- 參數本身是完全相同的譯文時也換成英文，否則原樣代入：「釘選 表情符號」是 `Pin Emoji`，「貼到 Finder」是 `Paste to Finder`。
+- 設定搜尋的設定頁、設定列名稱與路徑（頁 › 區段）都同時比對英文，名稱符合英文和符合繁中的排序相同。路徑的頁與區段分開反查。
+- 設定搜尋輸入多個字詞時，每個字詞各自取顯示文字與英文原文中較好的一個，所以可以中英混用。
+- 介面是英文時，行為和現在完全相同。
+
+### 已知限制
+
+- 小工具的「拷貝時間 · 城市」由程式把翻譯和城市接起來，反查不到，用 `copy` 找不到。
+- 行程編輯器的開始時間與長度選單，除了「現在」以外都是系統產生的時間文字，不在翻譯表中，用 `min`、`hour` 找不到。
+- 使用者或 extension 提供的標題剛好和某個譯文相同，或符合某個帶參數的翻譯時（例如「編輯 工作」符合「編輯 %@」），也能用那個英文找到。只會多出結果，不會讓項目消失。
+
+### 介面
+
+新增 `EnglishInterfaceText`（`Tinycast/Platform/Localization/`），藏住翻譯表的讀取、反查與參數代入：
+
+```swift
+struct EnglishInterfaceText: Sendable {
+    /// Built once from the interface language's own table; empty when that is English.
+    static let current: EnglishInterfaceText
+    /// `localized` and `english` are the compiled tables, key to text.
+    init(localized: [String: String], english: [String: String])
+    /// Every English original other than the text itself; empty when there is none.
+    func titles(for shown: String) -> [String]
+}
+```
+
+呼叫端：
+
+```swift
+ActionMenuSearchQuery("edi").score("編輯快速連結")  // app 內，使用 .current
+ActionMenuSearchQuery("edi", english: table).score("編輯快速連結")  // 測試注入
+SettingsSearchCatalog.results(for: "notes", english: table)
+```
+
+- `ActionMenuSearchQuery.init` 與 `SettingsSearchCatalog.results` 各加一個 `english: @autoclosure () -> EnglishInterfaceText = .current` 參數，查詢不是空的時候才取值；`score` 的簽章不變，既有呼叫端不用改。
+- 落選方案：在 `PopoverMenuItem` 加英文標題，由每個選單自己填。要改約 30 個上游檔案，每次合併都會衝突，上游新增的動作也會漏掉。
+- 設定列已把英文 key 當成關鍵字，但頁與區段的標題只有翻譯後的字串，所以名稱與路徑一律用反查，不分兩種做法。
+- 取捨：接受「使用者內容碰巧相同時多出結果」，換取只改兩個上游檔案，且上游新增的選單只要標題是單一的翻譯字串就自動支援。
+- `current` 是不可變的翻譯資料，不是功能狀態，沒有違反「狀態有唯一的擁有者」。語言在重新啟動後才生效，不需要更新。
+
+受影響的消費者：
+
+- `RootPaletteView` 的 5 個 `ActionMenuSearchQuery` 呼叫點、`PopoverMenuContent.matching`、`RaycastExtensionCommandScreen` 的動作與篩選選單：經由 `score` 自動套用，程式碼不改。
+- `SettingsSidebarView`：設定搜尋唯一的產品呼叫端，不改。設定視窗是另一個程序，會各自建立一份 `current`。
+- 持久化資料、設定、備份、資料夾同步：不受影響，沒有新增設定或寫入資料。
+- 字串目錄：沒有新增介面文字。
+
+### 探針結果
+
+2026-12-26，以 Debug 建置的 `Tinycast Dev.app` 內的翻譯表執行，沒有啟動 app：
+
+- 掃描含有 `PopoverMenuItem` 或 `menuTitle` 的檔案：272 處非空的固定字串都在編譯後的繁中表中。定義在其他檔案的篩選與動作名稱沒有掃描，由 T1 的測試檢查。沒有缺少英文值的符號式 key（例如 `ai-web-search-off`）。
+- 「貼到 Finder」「釘選 表情符號」都只反查到正確的英文；`maps`、「下班後」沒有結果。
+- 沒有限制參數數量時，`maps` 會誤中 9 個翻譯，所以訂出上面的參數規則。
+- 建立反查表約 20 ms（`swiftc -O`），每個程序只在第一次輸入搜尋文字時做一次，接受它在 main actor 執行：只有一次，約一到兩個畫面更新的時間。
+- 查 300 個查不到的標題（150 個 SF Symbol 名稱、150 個中文名稱）：逐一比對 305 個帶參數的翻譯要約 61 ms，依固定部分的第一個或最後一個字分組後約 0.08 ms，結果相同。每次按鍵會比對兩次以上，所以不能逐一比對。
+
 ## 移除語系後的建置
 
 Xcode 與 SwiftPM 的增量建置不會刪除舊的 `.lproj` 與表情符號關鍵字，產物會殘留已移除的語系，E8 的測試也會因此失敗。移除語系後（包含合併上游之後），先對測試用的建置目錄執行一次 clean，再測試：
@@ -108,6 +199,20 @@ xcodebuild clean -project Tinycast.xcodeproj -scheme Tinycast -destination "plat
 | E6 | `settings.json` 的 `general.language` 是 `"de"` 或 `"zh-Hans"` | 值被拒絕，保留目前的語言 |
 | E7 | 系統語言是繁中，在表情符號搜尋輸入「貓」或 `cat` | 都找得到 🐱 |
 | E8 | 檢查建置出的 app 與計算機的 bundle | 只有英文與繁中的資源 |
+| E9 | 介面是繁中（E10–E18、E20–E22 相同），在啟動器選取快速連結 maps，打開動作選單，輸入 `edi` | 出現「編輯快速連結」，並預先選取它 |
+| E10 | 同一選單輸入「編輯」 | 出現「編輯快速連結」，和修改前相同 |
+| E11 | 同一選單輸入 `copy` | 出現「拷貝連結」「拷貝深層連結」，沒有「編輯快速連結」 |
+| E12 | 剪貼簿的動作選單有「貼到 Finder」，輸入 `paste` 或 `finder` | 都找得到 |
+| E13 | 選單有「關閉」，輸入 `off` 或 `close` | 都找得到 |
+| E14 | 選單有使用者命名的 `maps` 與「我的工作」，輸入 `edit` | 兩者都不出現 |
+| E15 | 選單輸入 `zzz` | 顯示「無結果」 |
+| E16 | 設定搜尋輸入 `notes` | 第一個結果是「筆記」頁 |
+| E17 | 設定搜尋輸入 `general language` | 找得到「語言」 |
+| E18 | 設定搜尋輸入 `notes` | 「啟用筆記」排在只有關鍵字符合的「精簡模式快捷項目」之前 |
+| E19 | 介面是英文，選單與設定搜尋輸入任何文字 | 結果與排序和修改前相同 |
+| E20 | 表情符號的動作選單有「釘選 表情符號」，輸入 `pin emoji` | 找得到 |
+| E21 | 設定搜尋輸入 `登入 launch` | 找得到「登入時打開」 |
+| E22 | 設定搜尋輸入 `zzzz` | 沒有結果 |
 
 ## 實機驗證結果
 
