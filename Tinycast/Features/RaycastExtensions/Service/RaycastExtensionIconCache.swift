@@ -5,15 +5,19 @@ enum RaycastExtensionIconCache {
     /// Below `IconCache.appIconExtent`; change it only against a rendered strip of icons.
     static let extent: CGFloat = 0.76
 
-    /// `NSCache` is thread-safe but not `Sendable`, so assert the guarantee once here.
-    private final class Cache: NSCache<NSString, NSImage>, @unchecked Sendable {}
+    /// `NSCache` is thread-safe but not `Sendable`, so assert the guarantee once here. Boxed, not
+    /// subclassed: a subclass inherits the SDK's unavailable conformance, which Release rejects.
+    private struct Storage: @unchecked Sendable {
+        let images = NSCache<NSString, NSImage>()
 
-    /// Its own budget: Detail markdown caches images far larger than a row icon.
-    private static let cache: Cache = {
-        let cache = Cache()
-        cache.totalCostLimit = 16 * 1024 * 1024
-        return cache
-    }()
+        init() {
+            // Its own budget: Detail markdown caches images far larger than a row icon.
+            images.totalCostLimit = 16 * 1024 * 1024
+        }
+    }
+
+    private static let storage = Storage()
+    private static var cache: NSCache<NSString, NSImage> { storage.images }
 
     /// A freshly-decoded, thereafter-immutable `NSImage` is safe to move across the actor boundary.
     private struct Decoded: @unchecked Sendable {
