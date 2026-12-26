@@ -118,6 +118,10 @@ enum AppSettingsKey: String, CaseIterable {
     #if DEBUG
         case extensionDeveloperMode = "extensionDeveloperMode"
     #endif
+    case raycastExtensionsEnabled = "raycastExtensionsEnabled"
+    case raycastExtensionsShowInLauncher = "raycastExtensionsShowInLauncher"
+    case raycastExtensionPackageManager = "raycastExtensionPackageManager"
+    case raycastExtensionSearchPaths = "raycastExtensionSearchPaths"
     case dictationEnabled = "dictationEnabled"
     case dictationMode = "dictationMode"
     case dictationModel = "dictationModel"

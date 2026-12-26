@@ -666,6 +666,36 @@ final class AppSettings {
         didSet { defaults.set(extensionsEnabled, forKey: Key.extensionsEnabled.rawValue) }
     }
 
+    /// Consent to run third-party JavaScript: it confirms, defaults off, rides no backup.
+    var raycastExtensionsEnabled: Bool {
+        didSet {
+            defaults.set(raycastExtensionsEnabled, forKey: Key.raycastExtensionsEnabled.rawValue)
+        }
+    }
+
+    var raycastExtensionsShowInLauncher: Bool {
+        didSet {
+            defaults.set(
+                raycastExtensionsShowInLauncher, forKey: Key.raycastExtensionsShowInLauncher.rawValue)
+        }
+    }
+
+    /// Only an install from GitHub needs one; the store serves extensions already built.
+    var raycastExtensionPackageManager: RaycastExtensionPackageManager {
+        didSet {
+            defaults.set(
+                raycastExtensionPackageManager.rawValue,
+                forKey: Key.raycastExtensionPackageManager.rawValue)
+        }
+    }
+
+    /// For a toolchain Tinycast doesn't know; mise or Nix shims are the common case.
+    var raycastExtensionSearchPaths: [String] {
+        didSet {
+            defaults.set(raycastExtensionSearchPaths, forKey: Key.raycastExtensionSearchPaths.rawValue)
+        }
+    }
+
     /// Ask for a new window rather than a tab; off is the macOS default.
     var quicklinkOpensNewWindow: Bool {
         didSet {
@@ -819,6 +849,10 @@ final class AppSettings {
         #if DEBUG
             case .extensionDeveloperMode: adopt(\.extensionDeveloperMode, from: stored)
         #endif
+        case .raycastExtensionsEnabled: adopt(\.raycastExtensionsEnabled, from: stored)
+        case .raycastExtensionsShowInLauncher: adopt(\.raycastExtensionsShowInLauncher, from: stored)
+        case .raycastExtensionPackageManager: adopt(\.raycastExtensionPackageManager, from: stored)
+        case .raycastExtensionSearchPaths: adopt(\.raycastExtensionSearchPaths, from: stored)
         case .calendarEnabled: adopt(\.calendarEnabled, from: stored)
         case .calendarShowInLauncher: adopt(\.calendarShowInLauncher, from: stored)
         case .calendarLauncherLimit: adopt(\.calendarLauncherLimit, from: stored)
@@ -1124,6 +1158,16 @@ final class AppSettings {
         #if DEBUG
             extensionDeveloperMode = defaults.bool(forKey: Key.extensionDeveloperMode.rawValue)
         #endif
+        // Opt-in: until it is asked for, nothing about Raycast extensions is loaded.
+        raycastExtensionsEnabled = defaults.bool(forKey: Key.raycastExtensionsEnabled.rawValue)
+        raycastExtensionsShowInLauncher =
+            defaults.object(forKey: Key.raycastExtensionsShowInLauncher.rawValue) == nil
+            || defaults.bool(forKey: Key.raycastExtensionsShowInLauncher.rawValue)
+        raycastExtensionPackageManager =
+            defaults.string(forKey: Key.raycastExtensionPackageManager.rawValue)
+            .flatMap(RaycastExtensionPackageManager.init(rawValue:)) ?? .automatic
+        raycastExtensionSearchPaths =
+            defaults.stringArray(forKey: Key.raycastExtensionSearchPaths.rawValue) ?? []
         quicklinkOpensNewWindow = defaults.bool(forKey: Key.quicklinkOpensNewWindow.rawValue)
         quicklinkPassesSelectedText = defaults.bool(
             forKey: Key.quicklinkPassesSelectedText.rawValue)

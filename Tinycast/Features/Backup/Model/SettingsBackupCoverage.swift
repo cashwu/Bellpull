@@ -95,6 +95,14 @@ enum SettingsBackupCoverage {
 
     private static let shippedExclusions: [String: String] = [
         AppSettingsKey.extensionsEnabled.rawValue: "Running extensions requires local consent.",
+        AppSettingsKey.raycastExtensionsEnabled.rawValue:
+            "Consent to run third-party JavaScript; an import must not grant it.",
+        AppSettingsKey.raycastExtensionsShowInLauncher.rawValue:
+            "Describes the Raycast extensions installed on this Mac, which no backup carries.",
+        AppSettingsKey.raycastExtensionPackageManager.rawValue:
+            "Names a build tool installed on this Mac.",
+        AppSettingsKey.raycastExtensionSearchPaths.rawValue:
+            "Folders of build tools installed on this Mac.",
         AppSettingsKey.dictationEnabled.rawValue:
             "Microphone capture is an opt-in capability on this Mac; a backup must not enable it.",
         AppSettingsKey.dictationMode.rawValue: "Dictation preferences stay local until backup supports them.",
