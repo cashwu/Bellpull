@@ -23,6 +23,7 @@ enum SetupFeature: Hashable, Codable, Sendable {
         case .appleShortcut: return .pane(.appleShortcuts)
         case .snippet: return .pane(.snippets)
         case .extensionCommand: return .pane(.extensions)
+        case .raycastCommand: return .pane(.raycastExtensions)
         case .dictation: return .pane(.dictation)
         case .togglePalette: return nil
         }
@@ -46,6 +47,7 @@ enum SetupFeature: Hashable, Codable, Sendable {
         case .pane(.clipboard): !settings.clipboardEnabled
         case .pane(.emoji): !settings.emojiEnabled
         case .pane(.extensions): !settings.extensionsEnabled
+        case .pane(.raycastExtensions): !settings.raycastExtensionsEnabled
         case .pane(.navigation): !settings.navigationEnabled
         case .pane(.calendar): !settings.calendarEnabled
         case .pane(.ai): !settings.aiEnabled

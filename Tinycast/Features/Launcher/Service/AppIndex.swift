@@ -15,6 +15,7 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         case quicklink
         case appleShortcut
         case extensionCommand
+        case raycastCommand
         case meeting
 
         var descriptor: KindDescriptor {
@@ -85,6 +86,12 @@ struct AppEntry: Identifiable, Hashable, Sendable {
                     label: "Extension Command", sectionTitle: "Extensions",
                     openVerb: "Run Command", canHideFromSearch: true,
                     canRevealInFinder: false, canDragOut: false, isSymbolIcon: true, rankPriority: 3)
+            case .raycastCommand:
+                // The label is per entry, the owning extension's title; this is the fallback.
+                return KindDescriptor(
+                    label: "Raycast Command", sectionTitle: "Raycast Extensions",
+                    openVerb: "Run Command", canHideFromSearch: true,
+                    canRevealInFinder: false, canDragOut: false, isSymbolIcon: true, rankPriority: 3)
             case .meeting:
                 return KindDescriptor(
                     label: "Meeting", sectionTitle: "Meetings",
@@ -129,6 +136,10 @@ struct AppEntry: Identifiable, Hashable, Sendable {
     var iconStamp: Int = 0
     /// Set by the feature that produced the entry when its glyph isn't derivable from `kind`.
     var iconOverride: EntryIcon?
+    /// Background-refresh dot for a scheduled Raycast command; nil everywhere else.
+    var backgroundRefresh: RaycastExtensionRefreshState?
+    /// The Raycast extension a command belongs to: its label, and a way to find it.
+    var ownerName: String?
     /// When it landed on disk, so a fresh install can be suggested before its first open.
     var installedAt: Date?
     var search = SearchProfile.unnamed
@@ -141,8 +152,9 @@ struct AppEntry: Identifiable, Hashable, Sendable {
     var naming: EntryNaming.Sources {
         var sources = EntryNaming.Sources(name: name)
         sources.alternateTitles = alternateTitles
-        sources.subtitle = subtitle
-        sources.keywords = keywords
+        // The subtitle a row prints wins; the owner it replaced still finds the entry.
+        sources.subtitle = subtitle ?? ownerName
+        sources.keywords = keywords + (subtitle == nil ? [] : [ownerName].compactMap { $0 })
         return sources
     }
 
@@ -159,7 +171,7 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         alternateTitles.append(candidate)
     }
 
-    var kindLabel: String { kind.descriptor.label.resolved() }
+    var kindLabel: String { ownerName ?? kind.descriptor.label.resolved() }
 
     var hotKeyAction: HotKeyAction? {
         switch kind {
@@ -168,7 +180,7 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         case .systemSettings:
             return bundleID.map { .settingsPane(bundleID: $0) }
         case .command, .quickAction, .customCommand, .systemAction, .windowCommand, .windowLayout,
-            .windowRoom, .quicklink, .appleShortcut, .extensionCommand, .snippet:
+            .windowRoom, .quicklink, .appleShortcut, .extensionCommand, .raycastCommand, .snippet:
             return HotKeyAction(entryID: id)
         case .meeting:
             return nil
@@ -218,6 +230,7 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         case .meeting: return .tile(symbol: symbolName ?? "video.fill", tint: SettingsTab.calendar.tint)
         case .extensionCommand:
             return .tile(symbol: "puzzlepiece.extension.fill", tint: SettingsTab.extensions.tint)
+        case .raycastCommand: return .symbol("puzzlepiece.extension")
         case .application, .systemSettings, .appleShortcut:
             return .symbol(symbolName ?? "questionmark")
         }
@@ -393,6 +406,7 @@ final class AppIndex {
     private var quicklinkEntries: [AppEntry] = []
     private var appleShortcutEntries: [AppEntry] = []
     private var extensionCommandEntries: [AppEntry] = []
+    private var raycastCommandEntries: [AppEntry] = []
     private var customQuickActionEntries: [AppEntry] = []
     private var meetingEntries: [AppEntry] = []
     /// The catalog's commands a disabled feature hides; the Commands slice is recomputed from it.
@@ -503,6 +517,13 @@ final class AppIndex {
     func setExtensionCommands(_ entries: [AppEntry]) {
         guard entries != extensionCommandEntries else { return }
         extensionCommandEntries = entries
+        publishEntries()
+    }
+
+    /// Installed Raycast extensions' commands, already built and sorted.
+    func setRaycastCommands(_ entries: [AppEntry]) {
+        guard entries != raycastCommandEntries else { return }
+        raycastCommandEntries = entries
         publishEntries()
     }
 
@@ -699,7 +720,8 @@ final class AppIndex {
         let updated =
             Self.named(meetingEntries) + discoveredEntries
             + Self.named(
-                extensionCommandEntries + quicklinkEntries + appleShortcutEntries + snippetEntries
+                extensionCommandEntries + raycastCommandEntries + quicklinkEntries
+                    + appleShortcutEntries + snippetEntries
                     + Self.systemActionEntries + windowLayoutEntries + windowRoomEntries
                     + windowCommandEntries
                     + customWindowSizeEntries + customCommandEntries + quickActionEntries

@@ -303,10 +303,11 @@ extension FolderSyncSuite {
         @Test("E37: rows only this Mac has stay here, after the ones that sync")
         func rowsOnlyThisMacHasStayHere() async throws {
             let greet = ExtensionCommandID(extensionID: "hello", command: "greet").entryID
+            let raycast = RaycastExtensionCommandRef(extensionName: "hello", commandName: "greet").entryID
             let shortcut = AppleShortcut.entryID(for: UUID())
             let snippet = StoredSnippet.entryIDPrefix + "/Snippets/hello.md"
             let macs = try await ThreeMacs.joined { macs in
-                macs.a.favorites.replace(keys: ["com.example.app", shortcut, greet, snippet])
+                macs.a.favorites.replace(keys: ["com.example.app", shortcut, greet, raycast, snippet])
                 macs.b.favorites.replace(keys: ["com.example.app", greet])
             }
             #expect(macs.c.favorites.keys == ["com.example.app"])
@@ -318,7 +319,7 @@ extension FolderSyncSuite {
             let jira = FolderSyncMac.entryID(try macs.b.addLink("Jira"))
             macs.b.favorites.replace(keys: ["com.example.app", jira])
             try await macs.settle()
-            #expect(macs.a.favorites.keys == ["com.example.app", jira, shortcut, greet, snippet])
+            #expect(macs.a.favorites.keys == ["com.example.app", jira, shortcut, greet, raycast, snippet])
             #expect(macs.b.favorites.keys == ["com.example.app", jira])
         }
 

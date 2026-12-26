@@ -86,10 +86,19 @@ final class AppCore {
     /// Settings' own process only: its line to the main app, which panes read and ask through.
     @ObservationIgnored private(set) var mainApp: MainAppLink?
 
+    /// Main app only: Settings asks for what it shows, and never builds the JavaScript runtime.
+    @ObservationIgnored private(set) lazy var raycastExtensions = RaycastExtensionManager(
+        clipboardStore: clipboardStore)
+    @ObservationIgnored private(set) lazy var raycastExtensionCoordinator = RaycastExtensionCoordinator(
+        extensions: raycastExtensions, palette: palette, paletteCoordinator: paletteCoordinator,
+        settingsCoordinator: settingsCoordinator, settings: settings, core: self)
+
     /// Set when a layout editor should open with Settings; the pane consumes it.
     var pendingWindowLayoutEdit: WindowLayoutEditRequest?
     /// The extension whose page should open with Settings; the pane consumes it.
     var pendingExtensionEdit: String?
+    /// The Raycast Store listing a link asked for; the pane consumes it.
+    var pendingRaycastStoreInstall: RaycastExtensionDeepLink.StoreInstall?
 
     @ObservationIgnored private(set) lazy var snippetCoordinator = SnippetCoordinator(
         store: snippetsStore, listener: snippetListener, injector: textInjector,
@@ -494,6 +503,11 @@ final class AppCore {
             calendarCoordinator.applyEnabled()
             if settings.extensionsEnabled { extensionCoordinator.applySettings() }
             extensionClipboard.startCleanup()
+            raycastExtensions.start(appIndex: appIndex, coordinator: raycastExtensionCoordinator)
+            raycastExtensions.onDidUninstall = { [weak self] entryIDs in
+                self?.raycastExtensionCoordinator.removeExtensionReferences(entryIDs: entryIDs)
+            }
+            raycastExtensionCoordinator.applyEnabled()
             emojiCoordinator.applyEnabled()
             updateChecker.onUpdateAvailable = { [weak self] in self?.updateCoordinator.offer($0) }
             updateCoordinator.applyAutomaticChecking()
@@ -535,6 +549,9 @@ final class AppCore {
                 self?.appleShortcutCoordinator.run(id: id)
             }
             hotKeys.onRunExtensionCommand = { [weak self] id in self?.extensionCoordinator.run(id) }
+            hotKeys.onRunRaycastCommand = { [weak self] entryID in
+                self?.raycastExtensionCoordinator.runExtensionCommand(entryID: entryID)
+            }
             hotKeys.onExpandSnippet = { [weak self] id in
                 self?.snippetCoordinator.expandSnippetFromHotKey(id: id)
             }
@@ -686,7 +703,7 @@ final class AppCore {
             pendingURLs?.append(url)
             return
         }
-        guard deepLinkCoordinator.handles(url) else { return }
+        guard deepLinkCoordinator.handles(url) || RaycastExtensionDeepLink.claims(url) else { return }
         deepLinkCoordinator.open(url)
     }
 
@@ -708,6 +725,7 @@ final class AppCore {
             return settings.quicklinksEnabled && quicklinks.quicklink(id: id)?.isEnabled == true
         case .appleShortcut: return settings.appleShortcutsEnabled
         case .extensionCommand: return settings.extensionsEnabled
+        case .raycastCommand: return settings.raycastExtensionsEnabled
         case .togglePalette, .app, .settingsPane, .systemAction: return true
         }
     }
@@ -736,6 +754,9 @@ final class AppCore {
             return appleShortcutCoordinator.name(of: id)
         case .extensionCommand(let id):
             return extensionCoordinator.name(of: id)
+        case .raycastCommand(let entryID):
+            return appIndex.apps.first { $0.kind == .raycastCommand && $0.id == entryID }?.name
+                ?? mainApp?.raycastExtensions.commandTitle(forEntryID: entryID)
         case .snippet(let id):
             return snippetsStore.record(id: id)?.snippet.name
         case .togglePalette, .dictation, .command, .systemAction, .windowCommand:
@@ -806,6 +827,7 @@ final class AppCore {
         // Caps Lock first: its remap is the one teardown that outlives the process.
         hyperKey.prepareForTermination()
         extensionPower.stop()
+        raycastExtensions.prepareForTermination()
         windowLayoutCoordinator.prepareForTermination()
         roomCoordinator.prepareForTermination()
         inputSourceSwitcher.endSession()
@@ -1040,6 +1062,12 @@ final class AppCore {
         track(
             extensionCoordinator, { _ = $0.bundles },
             reproject: { $0.extensionCoordinator.applyBackground() })
+        track(
+            { _ = $0.raycastExtensionsEnabled },
+            reproject: { $0.raycastExtensionCoordinator.applyEnabled() })
+        track(
+            { _ = $0.raycastExtensionsShowInLauncher },
+            reproject: { $0.raycastExtensionCoordinator.applyLauncherPresence() })
         trackChatRoute()
     }
 

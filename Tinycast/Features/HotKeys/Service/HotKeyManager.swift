@@ -34,6 +34,7 @@ final class HotKeyManager {
     var onRunQuickAction: ((UUID) -> Void)?
     var onRunAppleShortcut: ((UUID) -> Void)?
     var onRunExtensionCommand: ((ExtensionCommandID) -> Void)?
+    var onRunRaycastCommand: ((String) -> Void)?
     var onExpandSnippet: ((StoredSnippet.ID) -> Void)?
     /// Names what only the stores know; the fixed catalogs resolve here. Set in `AppCore.start()`.
     var displayName: ((HotKeyAction) -> String?)?
@@ -108,6 +109,7 @@ final class HotKeyManager {
     private let boundCustomWindowSizeKey = "boundCustomWindowSizeIDs"
     private let boundAppleShortcutKey = "boundAppleShortcutIDs"
     private let boundExtensionCommandKey = "boundExtensionCommandIDs"
+    private let boundRaycastCommandKey = "boundRaycastCommandEntryIDs"
     private let boundSnippetKey = "boundSnippetIDs"
 
     init(
@@ -183,6 +185,11 @@ final class HotKeyManager {
     var boundExtensionCommandIDs: [ExtensionCommandID] {
         (defaults.stringArray(forKey: boundExtensionCommandKey) ?? [])
             .compactMap(ExtensionCommandID.init(entryID:))
+    }
+
+    /// Never pruned at launch, as for extension commands; an uninstall clears its own.
+    var boundRaycastCommandEntryIDs: [String] {
+        defaults.stringArray(forKey: boundRaycastCommandKey) ?? []
     }
 
     /// Swept by `removeSnippetBindings` on each load, never at launch: the store may be off.
@@ -295,6 +302,8 @@ final class HotKeyManager {
             index(id, bound: binding != nil, key: boundAppleShortcutKey)
         case .extensionCommand(let id):
             index(id.entryID, bound: binding != nil, key: boundExtensionCommandKey)
+        case .raycastCommand(let entryID):
+            index(entryID, bound: binding != nil, key: boundRaycastCommandKey)
         case .snippet(let id):
             index(id, bound: binding != nil, key: boundSnippetKey)
         case .togglePalette, .dictation, .command, .systemAction, .windowCommand:
@@ -456,6 +465,7 @@ final class HotKeyManager {
         actions += boundCustomWindowSizeIDs.map { .customWindowSize(id: $0) }
         actions += boundAppleShortcutIDs.map { .appleShortcut(id: $0) }
         actions += boundExtensionCommandIDs.map { .extensionCommand($0) }
+        actions += boundRaycastCommandEntryIDs.map { .raycastCommand(entryID: $0) }
         actions += boundSnippetIDs.map { .snippet(id: $0) }
         actions += SystemAction.ID.allCases.map { .systemAction(id: $0) }
         actions += WindowCommand.ID.allCases.map { .windowCommand(id: $0) }
@@ -493,6 +503,8 @@ final class HotKeyManager {
             return displayName?(action) ?? String(localized: "Apple Shortcut")
         case .extensionCommand:
             return displayName?(action) ?? String(localized: "Extension Command")
+        case .raycastCommand:
+            return displayName?(action) ?? String(localized: "Raycast Command")
         case .snippet:
             return displayName?(action) ?? String(localized: "Snippet")
         }
@@ -552,6 +564,7 @@ final class HotKeyManager {
         case .quickAction(let id): onRunQuickAction?(id)
         case .appleShortcut(let id): onRunAppleShortcut?(id)
         case .extensionCommand(let id): onRunExtensionCommand?(id)
+        case .raycastCommand(let entryID): onRunRaycastCommand?(entryID)
         case .snippet(let id): onExpandSnippet?(id)
         }
     }

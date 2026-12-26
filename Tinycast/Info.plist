@@ -30,6 +30,8 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>$(TINYCAST_URL_SCHEME)</string>
+				<string>raycast</string>
+				<string>com.raycast</string>
 			</array>
 		</dict>
 	</array>

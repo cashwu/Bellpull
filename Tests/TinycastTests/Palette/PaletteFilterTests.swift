@@ -37,7 +37,7 @@ extension PaletteSuite {
         /// Every other mode was untouched by ⌘P before and has to stay that way.
         @Test(arguments: [
             PaletteMode.launcher, .aiHistory, .calculatorHistory, .quicklinks, .snippets, .schedule,
-            .uninstall, .extensionCommand
+            .uninstall, .extensionCommand, .raycastCommand
         ])
         func aScreenWithoutAHeaderFilterLeavesCommandPWithTheField(_ mode: PaletteMode) {
             #expect(PaletteFilterAction.resolve(collapsed: false, mode: mode) == .ignored)

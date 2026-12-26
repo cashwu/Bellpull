@@ -389,6 +389,7 @@ extension View {
             .environment(navigation)
             .environment(core)
             .environment(core.mainApp)
+            .environment(core.mainApp?.raycastExtensions)
             .environment(core.settings)
             .environment(core.dictationCoordinator)
             .environment(core.appIndex)

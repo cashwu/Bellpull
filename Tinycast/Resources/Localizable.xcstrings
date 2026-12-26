@@ -137,6 +137,40 @@
         }
       }
     },
+    "%@ and %lld more" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ and %lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ and %lld more"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ 和另外 %lld 個"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%@ and %lld more will use the %@ keys instead of the ones you set." : {
       "localizations" : {
         "en" : {
@@ -267,12 +301,42 @@
         }
       }
     },
+    "%@ doesn't contain a Raycast extension (no package.json with commands)." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不包含 Raycast 延伸功能（沒有列出指令的 package.json）。"
+          }
+        }
+      }
+    },
+    "%@ doesn't contain a Raycast extension manifest." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不包含 Raycast 延伸功能的 manifest。"
+          }
+        }
+      }
+    },
     "%@ doesn't share its text with Tinycast." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 不會與 Tinycast 共用其文字。"
+          }
+        }
+      }
+    },
+    "%@ doesn't support macOS." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不支援 macOS。"
           }
         }
       }
@@ -293,6 +357,26 @@
         }
       }
     },
+    "%@ has no built bundle — reinstall the extension." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 沒有建置好的檔案，請重新安裝這個延伸功能。"
+          }
+        }
+      }
+    },
+    "%@ has no built command bundles. Tinycast installs prebuilt extensions — run `ray build` in the extension folder first, or import one from an installed Raycast." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 沒有建置好的指令檔。Tinycast 只安裝已建置的延伸功能，請先在延伸功能的資料夾執行 `ray build`，或從已安裝的 Raycast 匯入。"
+          }
+        }
+      }
+    },
     "%@ has no menu bar to search" : {
       "localizations" : {
         "zh-Hant" : {
@@ -309,6 +393,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 尚未下載。"
+          }
+        }
+      }
+    },
+    "%@ installs" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 次安裝"
           }
         }
       }
@@ -343,6 +437,16 @@
         }
       }
     },
+    "%@ is too large to download." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 太大，無法下載。"
+          }
+        }
+      }
+    },
     "%@ is up to date" : {
       "localizations" : {
         "zh-Hant" : {
@@ -365,6 +469,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ 已被 %2$@ 使用"
+          }
+        }
+      }
+    },
+    "%@ isn't installed on this Mac." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這台 Mac 沒有安裝 %@。"
+          }
+        }
+      }
+    },
+    "%@ isn't supported yet" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚不支援 %@"
           }
         }
       }
@@ -484,6 +608,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "磁碟上 %@"
+          }
+        }
+      }
+    },
+    "%@ on its default branch" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（預設分支）"
           }
         }
       }
@@ -824,12 +958,44 @@
         }
       }
     },
+    "%@, searching %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, searching %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，正在搜尋 %2$@"
+          }
+        }
+      }
+    },
     "%@, slow" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@（較慢）"
+          }
+        }
+      }
+    },
+    "%@/%@ has no %@ folder at %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@ has no %3$@ folder at %4$@."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@ 在 %4$@ 沒有 %3$@ 資料夾。"
           }
         }
       }
@@ -1401,6 +1567,74 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld 欄"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld commands" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld command"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld commands"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 個指令"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld commands · installed — tick to update" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld command · installed — tick to update"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld commands · installed — tick to update"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 個指令 · 已安裝，勾選即可更新"
                 }
               }
             }
@@ -2123,6 +2357,40 @@
         }
       }
     },
+    "%lld not here yet — %@." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld not here yet — %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld not here yet — %@."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "還有 %lld 個尚未匯入：%@。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld notes" : {
       "localizations" : {
         "en" : {
@@ -2169,6 +2437,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld／%2$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld commands." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$#@n@."
+          },
+          "substitutions" : {
+            "n" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld command"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld commands"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$#@n@中的 %1$lld 個。"
+          },
+          "substitutions" : {
+            "n" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld 個指令"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -2725,6 +3047,74 @@
         }
       }
     },
+    "%lld symbols in %@" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld symbol in %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld symbols in %@"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@有 %1$lld 個符號"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld symbols matching" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld symbol matching"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld symbols matching"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 個符合的符號"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld tools" : {
       "localizations" : {
         "en" : {
@@ -3256,6 +3646,16 @@
         }
       }
     },
+    "A folder with package.json and built commands." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "含有 package.json 與已建置指令的資料夾。"
+          }
+        }
+      }
+    },
     "A key is already stored in Keychain" : {
       "localizations" : {
         "zh-Hant" : {
@@ -3272,6 +3672,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "值越低，比對越寬鬆。"
+          }
+        }
+      }
+    },
+    "A menu bar command must render MenuBarExtra or null." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選單列指令必須顯示 MenuBarExtra 或 null。"
           }
         }
       }
@@ -3382,6 +3792,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "若某台 Mac 上還沒有對應的 App 或項目，快速鍵會等到其出現；若與該 Mac 上的設定衝突，則保留該 Mac 的選擇。"
+          }
+        }
+      }
+    },
+    "A view command cannot run in the background." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有畫面的指令無法在背景執行。"
           }
         }
       }
@@ -3663,6 +4083,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "對所選文字執行動作。在你按下快速鍵前不會讀取任何內容。"
+          }
+        }
+      }
+    },
+    "Action" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動作"
           }
         }
       }
@@ -4047,6 +4477,16 @@
         }
       }
     },
+    "Add from folder" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從資料夾加入"
+          }
+        }
+      }
+    },
     "Add to Favorites" : {
       "localizations" : {
         "zh-Hant" : {
@@ -4277,6 +4717,16 @@
         }
       }
     },
+    "All Symbols" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有符號"
+          }
+        }
+      }
+    },
     "All Types" : {
       "localizations" : {
         "zh-Hant" : {
@@ -4487,6 +4937,26 @@
         }
       }
     },
+    "Already installed. Reinstalling replaces it with the store's copy." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安裝。重新安裝會以商店的版本取代。"
+          }
+        }
+      }
+    },
+    "Already refreshing." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在更新。"
+          }
+        }
+      }
+    },
     "Always Allow" : {
       "comment" : "MCP trust level",
       "localizations" : {
@@ -4574,6 +5044,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "另一個 App 正在 %@ 上重新對應大寫鎖定鍵。"
+          }
+        }
+      }
+    },
+    "Another extension command is running. Try again when it finishes." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一個延伸功能指令正在執行，請等它完成後再試一次。"
           }
         }
       }
@@ -4919,6 +5399,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "確定要執行此指令嗎？\n\n%@"
+          }
+        }
+      }
+    },
+    "Are you sure?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確定嗎？"
           }
         }
       }
@@ -5350,6 +5840,16 @@
         }
       }
     },
+    "Automotive" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "汽車"
+          }
+        }
+      }
+    },
     "Available models" : {
       "localizations" : {
         "zh-Hant" : {
@@ -5366,6 +5866,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "返回"
+          }
+        }
+      }
+    },
+    "Background refresh" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景更新"
+          }
+        }
+      }
+    },
+    "Background refresh failed." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景更新失敗。"
+          }
+        }
+      }
+    },
+    "Background refresh is off — enable it from Actions" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景更新已關閉，可從「動作」啟用"
           }
         }
       }
@@ -5642,6 +6172,46 @@
         }
       }
     },
+    "Building…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在建置…"
+          }
+        }
+      }
+    },
+    "Builds %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建置 %@。"
+          }
+        }
+      }
+    },
+    "Builds an extension from source on this Mac. Only the build is kept — the source and its dependencies are deleted once it installs." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這台 Mac 從原始碼建置延伸功能。只保留建置結果，安裝完成後會刪除原始碼與它的依賴套件。"
+          }
+        }
+      }
+    },
+    "Builds from source with your package manager." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用你的套件管理工具從原始碼建置。"
+          }
+        }
+      }
+    },
     "Built once, then kept current as files change. Indexing uses extra memory only while it runs." : {
       "localizations" : {
         "zh-Hant" : {
@@ -5658,6 +6228,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "項目符號清單"
+          }
+        }
+      }
+    },
+    "By name, or by what it does — “colour”, “github”, “window”." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依名稱或用途搜尋，例如「colour」、「github」、「window」。"
           }
         }
       }
@@ -5942,6 +6522,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在呼叫 %@"
+          }
+        }
+      }
+    },
+    "Camera & Photos" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機與照片"
           }
         }
       }
@@ -6375,6 +6965,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要使用僅含變更鍵的快速鍵，請檢查「%@」。"
+          }
+        }
+      }
+    },
+    "Checkbox" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "勾選框"
           }
         }
       }
@@ -6836,6 +7436,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude 的 MCP 設定由你的組織管理。"
+          }
+        }
+      }
+    },
+    "Clean Up" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清理"
+          }
+        }
+      }
+    },
+    "Clean Up…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清理…"
+          }
+        }
+      }
+    },
+    "Clean up %@?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要清理 %@ 嗎？"
           }
         }
       }
@@ -7322,6 +7952,16 @@
         }
       }
     },
+    "Colon-separated, like PATH — checked before Homebrew and the rest. For mise: ~/.local/share/mise/shims. For Nix (Home Manager): /etc/profiles/per-user/<you>/home-path/bin." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以冒號分隔，格式和 PATH 相同，會比 Homebrew 等位置先檢查。mise 使用 ~/.local/share/mise/shims；Nix（Home Manager）使用 /etc/profiles/per-user/<you>/home-path/bin。"
+          }
+        }
+      }
+    },
     "Color" : {
       "comment" : "Section header above a color result card in the launcher",
       "localizations" : {
@@ -7476,6 +8116,26 @@
         }
       }
     },
+    "Commerce" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "商務"
+          }
+        }
+      }
+    },
+    "Communication" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通訊"
+          }
+        }
+      }
+    },
     "Compact" : {
       "comment" : "Launcher window mode option",
       "localizations" : {
@@ -7517,6 +8177,26 @@
         }
       }
     },
+    "Compatibility" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相容性"
+          }
+        }
+      }
+    },
+    "Configure %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 %@"
+          }
+        }
+      }
+    },
     "Configure AI" : {
       "localizations" : {
         "zh-Hant" : {
@@ -7533,6 +8213,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定 AI…"
+          }
+        }
+      }
+    },
+    "Configure Extension" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定延伸功能"
           }
         }
       }
@@ -7554,6 +8244,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定…"
+          }
+        }
+      }
+    },
+    "Confirm" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認"
           }
         }
       }
@@ -7650,6 +8350,26 @@
       }
     },
     "Connection" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連線"
+          }
+        }
+      }
+    },
+    "Connection failed" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連線失敗"
+          }
+        }
+      }
+    },
+    "Connectivity" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
@@ -7911,6 +8631,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不會記錄來自這些 App 的拷貝內容。"
+          }
+        }
+      }
+    },
+    "Copies what Raycast has already built." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝 Raycast 已建置的內容。"
           }
         }
       }
@@ -8204,6 +8934,16 @@
         }
       }
     },
+    "Could not refresh" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法更新"
+          }
+        }
+      }
+    },
     "Couldn't Activate Menu Item" : {
       "localizations" : {
         "zh-Hant" : {
@@ -8334,6 +9074,16 @@
         }
       }
     },
+    "Couldn't import %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法匯入 %@。"
+          }
+        }
+      }
+    },
     "Couldn't import Clipboard History." : {
       "localizations" : {
         "zh-Hant" : {
@@ -8350,6 +9100,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法匯入文字片段：%@"
+          }
+        }
+      }
+    },
+    "Couldn't install the extension: %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法安裝延伸功能：%@"
           }
         }
       }
@@ -8390,6 +9150,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法將部分聽寫內容貼上到此 App"
+          }
+        }
+      }
+    },
+    "Couldn't read %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取 %@。"
           }
         }
       }
@@ -8470,6 +9240,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法拍攝照片"
+          }
+        }
+      }
+    },
+    "Couldn't update %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法更新 %@。"
           }
         }
       }
@@ -8964,6 +9744,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自訂尺寸"
+          }
+        }
+      }
+    },
+    "Custom icon." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂圖示。"
+          }
+        }
+      }
+    },
+    "Custom search paths" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂搜尋路徑"
           }
         }
       }
@@ -9464,6 +10264,16 @@
         }
       }
     },
+    "Devices" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "裝置"
+          }
+        }
+      }
+    },
     "Diagnostics…" : {
       "localizations" : {
         "zh-Hant" : {
@@ -9541,6 +10351,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "尺寸"
+          }
+        }
+      }
+    },
+    "Disable Background Refresh" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停用背景更新"
           }
         }
       }
@@ -9725,6 +10545,16 @@
         }
       }
     },
+    "Download failed: %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載失敗：%@"
+          }
+        }
+      }
+    },
     "Download the dictation model in Settings first" : {
       "localizations" : {
         "zh-Hant" : {
@@ -9771,6 +10601,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拖移以移動啟動器"
+          }
+        }
+      }
+    },
+    "Dropdown" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下拉式選單"
           }
         }
       }
@@ -9956,6 +10796,16 @@
         }
       }
     },
+    "Editing" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯"
+          }
+        }
+      }
+    },
     "Edit…" : {
       "localizations" : {
         "zh-Hant" : {
@@ -10077,6 +10927,16 @@
         }
       }
     },
+    "Enable" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用"
+          }
+        }
+      }
+    },
     "Enable %@" : {
       "comment" : "Switch title; %@ is a settings section name like “Applications”",
       "localizations" : {
@@ -10114,6 +10974,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "啟用 App"
+          }
+        }
+      }
+    },
+    "Enable Background Refresh" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用背景更新"
           }
         }
       }
@@ -10224,6 +11094,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要啟用快速動作嗎？"
+          }
+        }
+      }
+    },
+    "Enable Raycast Extensions" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用 Raycast 延伸功能"
+          }
+        }
+      }
+    },
+    "Enable Raycast extensions?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要啟用 Raycast 延伸功能嗎？"
           }
         }
       }
@@ -10691,6 +11581,16 @@
         }
       }
     },
+    "Every %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 %@。"
+          }
+        }
+      }
+    },
     "Every past calculation goes. This can't be undone." : {
       "localizations" : {
         "zh-Hant" : {
@@ -10727,6 +11627,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此資料夾中的所有腳本都已匯入。"
+          }
+        }
+      }
+    },
+    "Everything Raycast has built is already here. Import one again to update it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast 建置過的延伸功能都已在這裡。再次匯入可以更新。"
           }
         }
       }
@@ -10948,12 +11858,32 @@
         }
       }
     },
+    "Extension menu" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "延伸功能選單"
+          }
+        }
+      }
+    },
     "Extensions" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "延伸功能"
+          }
+        }
+      }
+    },
+    "Extensions are third-party JavaScript. They run on this Mac with the access you gave Tinycast, such as your files, without asking for each use. Install only extensions you trust." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "延伸功能是第三方的 JavaScript，會以你授予 Tinycast 的權限（例如檔案）在這台 Mac 執行，不會每次詢問。請只安裝你信任的延伸功能。"
           }
         }
       }
@@ -11171,6 +12101,16 @@
         }
       }
     },
+    "Filter" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "篩選"
+          }
+        }
+      }
+    },
     "Filter by category  ⌘P" : {
       "localizations" : {
         "zh-Hant" : {
@@ -11192,6 +12132,16 @@
         }
       }
     },
+    "Filter extensions…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "篩選延伸功能…"
+          }
+        }
+      }
+    },
     "Filter files and folders by name…" : {
       "localizations" : {
         "zh-Hant" : {
@@ -11208,6 +12158,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "篩選模型"
+          }
+        }
+      }
+    },
+    "Filter…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "篩選…"
           }
         }
       }
@@ -11328,6 +12288,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "讓視窗符合筆記"
+          }
+        }
+      }
+    },
+    "Fitness" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "健身"
           }
         }
       }
@@ -11575,6 +12545,32 @@
         }
       }
     },
+    "Found %@ at %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found %1$@ at %2$@."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %2$@ 找到 %1$@。"
+          }
+        }
+      }
+    },
+    "Found at %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %@ 找到。"
+          }
+        }
+      }
+    },
     "Fourths" : {
       "localizations" : {
         "zh-Hant" : {
@@ -11641,6 +12637,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全螢幕"
+          }
+        }
+      }
+    },
+    "Gaming" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "遊戲"
           }
         }
       }
@@ -11742,6 +12748,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全域快速鍵"
+          }
+        }
+      }
+    },
+    "Go back to the icon the extension ships." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改回延伸功能自帶的圖示。"
           }
         }
       }
@@ -11859,6 +12875,16 @@
         }
       }
     },
+    "Hasn't refreshed yet." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未更新。"
+          }
+        }
+      }
+    },
     "Header" : {
       "comment" : "HTTP header authentication mode, and the header-name field label",
       "localizations" : {
@@ -11917,6 +12943,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "標題 3"
+          }
+        }
+      }
+    },
+    "Health" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "健康"
           }
         }
       }
@@ -12002,6 +13038,16 @@
         }
       }
     },
+    "Hidden. Shortcuts still work." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已隱藏。快速鍵仍然有效。"
+          }
+        }
+      }
+    },
     "Hide" : {
       "localizations" : {
         "zh-Hant" : {
@@ -12018,6 +13064,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隱藏 %@"
+          }
+        }
+      }
+    },
+    "Hide %@ settings" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏 %@ 的設定"
           }
         }
       }
@@ -12229,6 +13285,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「按住說話」需要使用組合鍵或單一變更鍵"
+          }
+        }
+      }
+    },
+    "Home" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "居家"
           }
         }
       }
@@ -12469,6 +13535,26 @@
         }
       }
     },
+    "Import (%lld)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯入（%lld）"
+          }
+        }
+      }
+    },
+    "Import All" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部匯入"
+          }
+        }
+      }
+    },
     "Import Backup" : {
       "localizations" : {
         "zh-Hant" : {
@@ -12667,6 +13753,40 @@
         }
       }
     },
+    "Imported %lld extensions." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Imported %lld extension."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Imported %lld extensions."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已匯入 %lld 個延伸功能。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Imported %lld quicklinks." : {
       "localizations" : {
         "en" : {
@@ -12789,12 +13909,44 @@
         }
       }
     },
+    "Imported %lld; %lld failed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imported %1$lld; %2$lld failed."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已匯入 %1$lld 個，%2$lld 個失敗。"
+          }
+        }
+      }
+    },
     "Imported commands run these files with your user account. Only import scripts you trust." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "匯入的指令會以你的使用者帳號執行這些檔案。請只匯入你信任的腳本。"
+          }
+        }
+      }
+    },
+    "Importing %lld of %lld…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importing %1$lld of %2$lld…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在匯入 %1$lld／%2$lld…"
           }
         }
       }
@@ -12950,6 +14102,16 @@
         }
       }
     },
+    "Indices" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "索引"
+          }
+        }
+      }
+    },
     "Information" : {
       "localizations" : {
         "zh-Hant" : {
@@ -13020,6 +14182,16 @@
         }
       }
     },
+    "Install" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安裝"
+          }
+        }
+      }
+    },
     "Install %@ before using this model." : {
       "localizations" : {
         "zh-Hant" : {
@@ -13040,6 +14212,36 @@
         }
       }
     },
+    "Install Extension" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安裝延伸功能"
+          }
+        }
+      }
+    },
+    "Install extensions made for Raycast and run them in Tinycast." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安裝為 Raycast 製作的延伸功能，並在 Tinycast 中執行。"
+          }
+        }
+      }
+    },
+    "Install from GitHub" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從 GitHub 安裝"
+          }
+        }
+      }
+    },
     "Install the Codex CLI to use your Codex account." : {
       "localizations" : {
         "zh-Hant" : {
@@ -13056,6 +14258,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已安裝"
+          }
+        }
+      }
+    },
+    "Installed %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安裝 %@。"
+          }
+        }
+      }
+    },
+    "Installed (%lld)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安裝（%lld）"
+          }
+        }
+      }
+    },
+    "Installed Raycast extensions" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安裝的 Raycast 延伸功能"
           }
         }
       }
@@ -13086,6 +14318,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已安裝的工具、API 連線，以及各自提供的模型。"
+          }
+        }
+      }
+    },
+    "Installing dependencies with %@…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在使用 %@ 安裝依賴套件…"
+          }
+        }
+      }
+    },
+    "Installing runs your package manager and the extension's own build script. Install only from someone you trust." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安裝時會執行你的套件管理工具與延伸功能自己的建置腳本。請只安裝你信任的來源。"
+          }
+        }
+      }
+    },
+    "Installing…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在安裝…"
           }
         }
       }
@@ -13206,6 +14468,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App 的選單在執行前已變更。請重新搜尋並再試一次。"
+          }
+        }
+      }
+    },
+    "Its name is too close to %@, which is already installed." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名稱和已安裝的 %@ 太接近，會共用同一份資料。"
           }
         }
       }
@@ -13658,6 +14930,26 @@
         }
       }
     },
+    "Last error: %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次錯誤：%@。"
+          }
+        }
+      }
+    },
+    "Last refresh %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次更新：%@。"
+          }
+        }
+      }
+    },
     "Last reply" : {
       "localizations" : {
         "zh-Hant" : {
@@ -13705,6 +14997,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "啟動器學習"
+          }
+        }
+      }
+    },
+    "Launcher icon" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟動器圖示"
           }
         }
       }
@@ -13850,6 +15152,16 @@
         }
       }
     },
+    "Leftover files" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "殘留檔案"
+          }
+        }
+      }
+    },
     "Let %@ run its tools?" : {
       "localizations" : {
         "zh-Hant" : {
@@ -13958,6 +15270,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "將此快速連結與 App 和指令一併列出。"
+          }
+        }
+      }
+    },
+    "List, detail, form, grid, no-view and menu-bar commands, preferences, storage and OAuth." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清單、詳細資訊、表單、格狀、無畫面與選單列指令，以及偏好設定、儲存空間和 OAuth。"
           }
         }
       }
@@ -14078,6 +15400,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "查詢字詞…"
+          }
+        }
+      }
+    },
+    "Looking up extension…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在查詢延伸功能…"
           }
         }
       }
@@ -14233,6 +15565,16 @@
         }
       }
     },
+    "Maps" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地圖"
+          }
+        }
+      }
+    },
     "Match the first letter to the text before the cursor." : {
       "localizations" : {
         "zh-Hant" : {
@@ -14311,6 +15653,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可能"
+          }
+        }
+      }
+    },
+    "Media" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "媒體"
           }
         }
       }
@@ -15111,6 +16463,16 @@
         }
       }
     },
+    "Nature" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自然"
+          }
+        }
+      }
+    },
     "Navigate back or close window" : {
       "localizations" : {
         "zh-Hant" : {
@@ -15453,6 +16815,16 @@
         }
       }
     },
+    "No Date" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有日期"
+          }
+        }
+      }
+    },
     "No Disks to Eject" : {
       "localizations" : {
         "zh-Hant" : {
@@ -15519,6 +16891,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無預設組合"
+          }
+        }
+      }
+    },
+    "No Raycast install found in ~/.config." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 ~/.config 找不到 Raycast。"
           }
         }
       }
@@ -15619,6 +17001,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒有符合此金鑰的可用模型。"
+          }
+        }
+      }
+    },
+    "No built extensions found in ~/.config/raycast/extensions." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 ~/.config/raycast/extensions 找不到已建置的延伸功能。"
           }
         }
       }
@@ -15763,6 +17155,16 @@
         }
       }
     },
+    "No extension matches “%@”." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有符合「%@」的延伸功能。"
+          }
+        }
+      }
+    },
     "No external providers ready" : {
       "localizations" : {
         "zh-Hant" : {
@@ -15829,6 +17231,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "剪貼簿歷史記錄中沒有圖片"
+          }
+        }
+      }
+    },
+    "No installed Raycast extension provides “%@”" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安裝的 Raycast 延伸功能都沒有「%@」指令"
           }
         }
       }
@@ -16053,6 +17465,16 @@
         }
       }
     },
+    "No package manager was found. Install pnpm, npm, Yarn or Bun, or add the folder it lives in to Custom search paths." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到套件管理工具。請安裝 pnpm、npm、Yarn 或 Bun，或把它所在的資料夾加入「自訂搜尋路徑」。"
+          }
+        }
+      }
+    },
     "No plan limits to show" : {
       "localizations" : {
         "zh-Hant" : {
@@ -16113,6 +17535,16 @@
         }
       }
     },
+    "No results" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有結果"
+          }
+        }
+      }
+    },
     "No room to go back to" : {
       "localizations" : {
         "zh-Hant" : {
@@ -16149,6 +17581,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未錄到語音"
+          }
+        }
+      }
+    },
+    "No symbols match “%@”." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有符合「%@」的符號。"
           }
         }
       }
@@ -16243,6 +17685,16 @@
         }
       }
     },
+    "Node wasn't found. Install Node.js, add the folder it lives in to Custom search paths, or install this extension from the Raycast Store instead." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到 Node。請安裝 Node.js、把它所在的資料夾加入「自訂搜尋路徑」，或改從 Raycast Store 安裝這個延伸功能。"
+          }
+        }
+      }
+    },
     "None" : {
       "comment" : "No Hyper key selected; also a window-cycle option and an empty value",
       "localizations" : {
@@ -16250,6 +17702,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無"
+          }
+        }
+      }
+    },
+    "None found on this Mac. Install pnpm, npm, Yarn or Bun to build an extension." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這台 Mac 上沒有找到。請安裝 pnpm、npm、Yarn 或 Bun，才能建置延伸功能。"
           }
         }
       }
@@ -16527,6 +17989,16 @@
         }
       }
     },
+    "Nothing here" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這裡沒有內容"
+          }
+        }
+      }
+    },
     "Nothing here yet" : {
       "localizations" : {
         "zh-Hant" : {
@@ -16543,6 +18015,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這裡還沒有內容。"
+          }
+        }
+      }
+    },
+    "Nothing installed yet." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未安裝任何延伸功能。"
           }
         }
       }
@@ -16573,6 +18055,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒有可移除的項目了"
+          }
+        }
+      }
+    },
+    "Nothing matches “%@”." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有符合「%@」的內容。"
           }
         }
       }
@@ -16657,6 +18149,26 @@
         }
       }
     },
+    "Nothing to clean up" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有需要清理的內容"
+          }
+        }
+      }
+    },
+    "Nothing to clean up." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有需要清理的內容。"
+          }
+        }
+      }
+    },
     "Nothing to import from this file." : {
       "localizations" : {
         "zh-Hant" : {
@@ -16693,6 +18205,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "還沒有可重設的項目"
+          }
+        }
+      }
+    },
+    "Nothing to show" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有可顯示的內容"
           }
         }
       }
@@ -16828,6 +18350,16 @@
         }
       }
     },
+    "Objects & Tools" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "物品與工具"
+          }
+        }
+      }
+    },
     "Off" : {
       "comment" : "Hyper Key status",
       "localizations" : {
@@ -16915,6 +18447,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "較舊的聊天會被刪除，已釘選的聊天除外。"
+          }
+        }
+      }
+    },
+    "On" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟"
           }
         }
       }
@@ -17521,6 +19063,16 @@
         }
       }
     },
+    "Opens a list of dates" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開日期清單"
+          }
+        }
+      }
+    },
     "Opens items in other applications" : {
       "localizations" : {
         "zh-Hant" : {
@@ -17729,6 +19281,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由其他使用者擁有，且位於只允許擁有者移除項目的資料夾中。"
+          }
+        }
+      }
+    },
+    "Package manager" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "套件管理工具"
           }
         }
       }
@@ -17982,6 +19544,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已暫停"
+          }
+        }
+      }
+    },
+    "People" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人物"
           }
         }
       }
@@ -18423,6 +19995,16 @@
         }
       }
     },
+    "Privacy & Security" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私權與安全性"
+          }
+        }
+      }
+    },
     "Probably %@." : {
       "localizations" : {
         "zh-Hant" : {
@@ -18815,6 +20397,16 @@
         }
       }
     },
+    "Raycast Command" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast 指令"
+          }
+        }
+      }
+    },
     "Raycast Export" : {
       "localizations" : {
         "zh-Hant" : {
@@ -18825,12 +20417,62 @@
         }
       }
     },
+    "Raycast Extensions" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast 延伸功能"
+          }
+        }
+      }
+    },
+    "Raycast extensions are off — turn them on in Settings" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast 延伸功能已關閉，可在「設定」中開啟"
+          }
+        }
+      }
+    },
+    "Raycast extensions are turned off." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast 延伸功能已關閉。"
+          }
+        }
+      }
+    },
     "Raycast is running — quit it to avoid hotkey conflicts." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raycast 正在執行，請結束它以避免快速鍵衝突。"
+          }
+        }
+      }
+    },
+    "Raycast's AI, browser and window services." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast 的 AI、瀏覽器與視窗服務。"
+          }
+        }
+      }
+    },
+    "RaycastRuntime.generated.js is missing from the app bundle." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "app 中缺少 RaycastRuntime.generated.js。"
           }
         }
       }
@@ -18977,6 +20619,16 @@
         }
       }
     },
+    "Ready-built from the Raycast Store." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從 Raycast Store 安裝已建置的版本。"
+          }
+        }
+      }
+    },
     "Reasonable Size" : {
       "localizations" : {
         "zh-Hant" : {
@@ -19059,6 +20711,50 @@
         }
       }
     },
+    "Reclaimed %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已釋放 %@"
+          }
+        }
+      }
+    },
+    "Reclaims %@ from %lld items." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reclaims %@ from %lld item."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reclaims %@ from %lld items."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "可從 %2$lld 個項目釋放 %1$@。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Recognized on this Mac while idle." : {
       "localizations" : {
         "zh-Hant" : {
@@ -19120,6 +20816,16 @@
         }
       }
     },
+    "Refresh Now" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即更新"
+          }
+        }
+      }
+    },
     "Refresh to try again" : {
       "localizations" : {
         "zh-Hant" : {
@@ -19130,12 +20836,32 @@
         }
       }
     },
+    "Refreshes in the background" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "會在背景更新"
+          }
+        }
+      }
+    },
     "Regenerate Response" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新產生回覆"
+          }
+        }
+      }
+    },
+    "Reinstall" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新安裝"
           }
         }
       }
@@ -19430,6 +21156,16 @@
         }
       }
     },
+    "Removes build files left by an interrupted install, and the storage of extensions that are no longer installed. Installed extensions are untouched." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除安裝中斷後留下的建置檔案，以及已不再安裝的延伸功能所儲存的資料。不影響已安裝的延伸功能。"
+          }
+        }
+      }
+    },
     "Removes every entry except pinned ones." : {
       "localizations" : {
         "zh-Hant" : {
@@ -19446,6 +21182,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除 Tinycast 儲存在 iCloud 中的所有內容。每台 Mac 會保留各自的資料。"
+          }
+        }
+      }
+    },
+    "Removes the extension and everything it stored — its preferences, its cache and its own files. Its commands leave the launcher." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除這個延伸功能與它儲存的所有內容，包含偏好設定、快取與它自己的檔案。它的指令也會從啟動器消失。"
           }
         }
       }
@@ -19615,6 +21361,16 @@
         }
       }
     },
+    "Repository" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存庫"
+          }
+        }
+      }
+    },
     "Request Headers" : {
       "localizations" : {
         "zh-Hant" : {
@@ -19651,6 +21407,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "執行前必填"
+          }
+        }
+      }
+    },
+    "Required." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "必填。"
           }
         }
       }
@@ -20454,6 +22220,16 @@
         }
       }
     },
+    "Search Extensions" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋延伸功能"
+          }
+        }
+      }
+    },
     "Search Files" : {
       "localizations" : {
         "zh-Hant" : {
@@ -20664,6 +22440,26 @@
         }
       }
     },
+    "Search extensions" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋延伸功能"
+          }
+        }
+      }
+    },
+    "Search extensions…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋延伸功能…"
+          }
+        }
+      }
+    },
     "Search files and folders…" : {
       "localizations" : {
         "zh-Hant" : {
@@ -20680,6 +22476,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜尋動作…"
+          }
+        }
+      }
+    },
+    "Search for an extension" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋延伸功能"
           }
         }
       }
@@ -20784,6 +22590,16 @@
         }
       }
     },
+    "Search symbols…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋符號…"
+          }
+        }
+      }
+    },
     "Search system actions…" : {
       "localizations" : {
         "zh-Hant" : {
@@ -20860,6 +22676,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在搜尋網頁"
+          }
+        }
+      }
+    },
+    "Searching…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在搜尋…"
           }
         }
       }
@@ -21020,6 +22846,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "所選項目會同步，但功能開關和權限則保留在每台 Mac 上。"
+          }
+        }
+      }
+    },
+    "Select…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇…"
           }
         }
       }
@@ -21312,6 +23148,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "多個同步的快速鍵與其他項目衝突"
+          }
+        }
+      }
+    },
+    "Shapes" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "形狀"
           }
         }
       }
@@ -21763,6 +23609,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在選單列中顯示用量"
+          }
+        }
+      }
+    },
+    "Showing choices" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在顯示選項"
+          }
+        }
+      }
+    },
+    "Showing dates" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在顯示日期"
           }
         }
       }
@@ -22352,6 +24218,16 @@
         }
       }
     },
+    "Start the local service or check its socket path: %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請啟動本機服務，或檢查它的 socket 路徑：%@"
+          }
+        }
+      }
+    },
     "Start this chat from a preset" : {
       "localizations" : {
         "zh-Hant" : {
@@ -22368,6 +24244,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開始撰寫…"
+          }
+        }
+      }
+    },
+    "Starting…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在啟動…"
           }
         }
       }
@@ -22514,6 +24400,16 @@
         }
       }
     },
+    "Storage" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存空間"
+          }
+        }
+      }
+    },
     "Stored in Keychain" : {
       "localizations" : {
         "zh-Hant" : {
@@ -22550,6 +24446,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在提交…"
+          }
+        }
+      }
+    },
+    "Suggested" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建議"
           }
         }
       }
@@ -22957,6 +24863,16 @@
         }
       }
     },
+    "Tags" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標籤"
+          }
+        }
+      }
+    },
     "Take Photo" : {
       "localizations" : {
         "zh-Hant" : {
@@ -23058,12 +24974,32 @@
         }
       }
     },
+    "Text Formatting" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字格式"
+          }
+        }
+      }
+    },
     "Text Only" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "僅文字"
+          }
+        }
+      }
+    },
+    "Text area" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多行文字欄位"
           }
         }
       }
@@ -23094,6 +25030,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法打開該聊天。"
+          }
+        }
+      }
+    },
+    "That doesn't look like a GitHub repository." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這看起來不是 GitHub 儲存庫。"
+          }
+        }
+      }
+    },
+    "That download didn't contain a Raycast extension." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載的內容不包含 Raycast 延伸功能。"
           }
         }
       }
@@ -23148,6 +25104,16 @@
         }
       }
     },
+    "That repository or branch wasn't found. A private repository can't be read." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到這個儲存庫或分支。無法讀取私人儲存庫。"
+          }
+        }
+      }
+    },
     "That selection is too long to work on." : {
       "localizations" : {
         "zh-Hant" : {
@@ -23164,6 +25130,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "該文字檔案太大，無法附加，上限為 %lld KB。"
+          }
+        }
+      }
+    },
+    "The %lld you don't have yet are already ticked. Ticking one you have updates it." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The one you don't have yet is already ticked. Ticking one you have updates it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The %lld you don't have yet are already ticked. Ticking one you have updates it."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "尚未安裝的 %lld 個已預先勾選。勾選已安裝的項目會更新它。"
+                }
+              }
+            }
           }
         }
       }
@@ -23224,6 +25224,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OAuth 請求失敗。請檢查連線後再試一次。"
+          }
+        }
+      }
+    },
+    "The Raycast Store's extensions arrive built, so they install as they are." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast Store 的延伸功能已建置完成，可以直接安裝。"
           }
         }
       }
@@ -23494,6 +25504,26 @@
         }
       }
     },
+    "The extension didn't build: %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "延伸功能建置失敗：%@"
+          }
+        }
+      }
+    },
+    "The extension runtime failed to start: %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "延伸功能的執行環境無法啟動：%@"
+          }
+        }
+      }
+    },
     "The folder can't be found. Syncing resumes once it's back." : {
       "localizations" : {
         "zh-Hant" : {
@@ -23620,6 +25650,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "找不到 macOS 螢幕保護程式。"
+          }
+        }
+      }
+    },
+    "The menu bar command timed out." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選單列指令已逾時。"
           }
         }
       }
@@ -23940,6 +25980,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "伺服器回應了 HTTP %lld。"
+          }
+        }
+      }
+    },
+    "The server answered with something this version doesn't understand." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器的回應這個版本無法辨識。"
           }
         }
       }
@@ -24498,6 +26548,26 @@
         }
       }
     },
+    "This command needs its preferences set first: %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要先填寫這個指令的偏好設定：%@。"
+          }
+        }
+      }
+    },
+    "This command renders %@, which Tinycast doesn't support yet." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個指令使用了 %@，Tinycast 尚不支援。"
+          }
+        }
+      }
+    },
     "This command stopped." : {
       "localizations" : {
         "zh-Hant" : {
@@ -24698,6 +26768,16 @@
         }
       }
     },
+    "This menu item changed. Open the menu and try again." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個選單項目已變更，請打開選單再試一次。"
+          }
+        }
+      }
+    },
     "This model can't read PDFs. Switch model or paste the text." : {
       "localizations" : {
         "zh-Hant" : {
@@ -24826,6 +26906,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "時間"
+          }
+        }
+      }
+    },
+    "Timed out." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已逾時。"
           }
         }
       }
@@ -25368,6 +27458,16 @@
         }
       }
     },
+    "Tomorrow" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天"
+          }
+        }
+      }
+    },
     "Tomorrow, %@" : {
       "comment" : "Day header followed by a short date",
       "localizations" : {
@@ -25582,6 +27682,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在翻譯…"
+          }
+        }
+      }
+    },
+    "Transportation" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "交通"
           }
         }
       }
@@ -26012,6 +28122,16 @@
         }
       }
     },
+    "Uninstall %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解除安裝 %@"
+          }
+        }
+      }
+    },
     "Uninstall %@?" : {
       "localizations" : {
         "zh-Hant" : {
@@ -26028,6 +28148,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解除安裝 App"
+          }
+        }
+      }
+    },
+    "Uninstall Extension" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解除安裝延伸功能"
           }
         }
       }
@@ -26248,6 +28378,16 @@
         }
       }
     },
+    "Update All" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部更新"
+          }
+        }
+      }
+    },
     "Update failed" : {
       "localizations" : {
         "zh-Hant" : {
@@ -26305,6 +28445,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已更新至 Tinycast %@"
+          }
+        }
+      }
+    },
+    "Updates available" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有可用的更新"
           }
         }
       }
@@ -26377,6 +28527,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用資料夾"
+          }
+        }
+      }
+    },
+    "Use Original Icon" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用原本的圖示"
           }
         }
       }
@@ -26812,6 +28972,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打開快速 AI 和 AI 聊天視窗時顯示的內容。"
+          }
+        }
+      }
+    },
+    "What doesn't, yet" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚不支援"
+          }
+        }
+      }
+    },
+    "What works" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已支援"
           }
         }
       }
@@ -27599,6 +29779,22 @@
       "comment" : "Escape keycap legend; keep it short",
       "shouldTranslate" : false
     },
+    "github-source-at-ref" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ at %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（%2$@）"
+          }
+        }
+      }
+    },
     "https://example.com" : {
       "shouldTranslate" : false
     },
@@ -27928,6 +30124,16 @@
         }
       }
     },
+    "owner/repo, or a link to the extension's folder" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "owner/repo，或延伸功能資料夾的連結"
+          }
+        }
+      }
+    },
     "reasoning-effort-high" : {
       "comment" : "Reasoning effort, not search sensitivity.",
       "localizations" : {
@@ -28113,6 +30319,16 @@
         }
       }
     },
+    "timed out after 5 minutes" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 分鐘後逾時"
+          }
+        }
+      }
+    },
     "unknown" : {
       "comment" : "Fallback when a version number is unknown",
       "localizations" : {
@@ -28157,6 +30373,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "© 2026 Abue Ammar · 依 AGPL-3.0 授權發布"
+          }
+        }
+      }
+    },
+    "“%@/%@” is unavailable in the Raycast Store." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@/%2$@” is unavailable in the Raycast Store."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raycast Store 中的「%1$@/%2$@」無法使用。"
           }
         }
       }

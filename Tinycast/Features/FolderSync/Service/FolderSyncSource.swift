@@ -138,7 +138,7 @@ struct FolderSyncOwners {
         case .togglePalette, .dictation, .command, .systemAction, .windowCommand, .windowLayout, .windowRoom,
             .customWindowSize:
             settingsItems == nil ? nil : .builtIn
-        case .customCommand, .appleShortcut, .extensionCommand, .snippet: nil
+        case .customCommand, .appleShortcut, .extensionCommand, .raycastCommand, .snippet: nil
         }
     }
 
@@ -378,7 +378,10 @@ final class ListFolderSyncSource: FolderSyncSource {
     }
 
     private static func isLocalOnly(_ key: String) -> Bool {
-        [ExtensionCommandID.entryIDPrefix, AppleShortcut.entryIDPrefix, StoredSnippet.entryIDPrefix]
-            .contains { key.hasPrefix($0) }
+        [
+            ExtensionCommandID.entryIDPrefix, RaycastExtensionCommandRef.entryIDPrefix,
+            AppleShortcut.entryIDPrefix, StoredSnippet.entryIDPrefix
+        ]
+        .contains { key.hasPrefix($0) }
     }
 }

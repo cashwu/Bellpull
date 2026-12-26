@@ -41,6 +41,7 @@ final class DeepLinkCoordinator {
     }
 
     func open(_ url: URL, source: DeepLinkSource = .outside) {
+        if core.raycastExtensionCoordinator.open(url, source: source) { return }
         guard let link = DeepLink(url: url, scheme: scheme) else { return reportUnknownLink() }
         switch link {
         case .launcher(let text):
@@ -198,6 +199,8 @@ final class DeepLinkCoordinator {
     }
 
     private func accepts(_ input: DeepLinkInput, for action: HotKeyAction) -> Bool {
+        // Its input travels in its own link, `tinycast://extensions/…`.
+        if case .raycastCommand = action { return input.isEmpty }
         guard case .systemAction(.setVolume) = action, let typed = Self.typedVolume(in: input) else {
             return true
         }
@@ -232,7 +235,7 @@ final class DeepLinkCoordinator {
         }
     }
 
-    private func runAfterConsent(
+    func runAfterConsent(
         name: String, input: DeepLinkInput, key: String, asks: Bool, source: DeepLinkSource,
         stillAvailable: (@MainActor () async -> Bool)? = nil,
         _ body: @escaping @MainActor () -> Void

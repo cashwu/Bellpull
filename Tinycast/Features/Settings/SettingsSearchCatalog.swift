@@ -110,7 +110,7 @@ enum SettingsSearchCatalog {
         + appleShortcuts + fallbacks + widgets + clipboard + permissions + snippets + fileSearch
         + windowManagement
         + navigation + notes + calendar + emoji + ai + quickActions + dictation + extensions
-        + backup + about
+        + raycastExtensions + backup + about
 
     private static let general: [SettingsSearchEntry] = [
         .init(pane: .general, keywords: ["preferences", "settings"]),
@@ -357,6 +357,39 @@ enum SettingsSearchCatalog {
         .init(
             group: .extensionsCommands, "Aliases and shortcuts",
             keywords: ["alias", "hotkey", "hide"])
+    ]
+
+    private static let raycastExtensions: [SettingsSearchEntry] = [
+        .init(
+            pane: .raycastExtensions, keywords: ["raycast", "plugins", "store", "javascript"]),
+        .init(
+            .raycastExtensionsSwitch, "Enable Raycast Extensions",
+            keywords: ["raycast", "third party", "javascript"]),
+        .init(
+            .raycastExtensionsInstall, "Search extensions",
+            keywords: ["raycast", "store", "browse", "install"]),
+        .init(
+            .raycastExtensionsInstall, "Install from GitHub",
+            keywords: [
+                "raycast", "source", "build", "repository", "package manager", "pnpm", "npm", "yarn", "bun"
+            ]),
+        .init(
+            .raycastExtensionsInstall, "Import from Raycast", keywords: ["migrate", "existing"]),
+        .init(
+            .raycastExtensionsInstall, "Add from folder",
+            keywords: ["raycast", "local", "develop", "sideload"]),
+        .init(
+            group: .raycastExtensionsInstalled, "Installed Raycast extensions",
+            keywords: [
+                "library", "uninstall", "update", "preferences", "appearance", "alias", "shortcut",
+                "background", "menu bar"
+            ]),
+        .init(
+            group: .raycastExtensionsCompatibility, "Compatibility",
+            keywords: ["supported", "unsupported", "raycast api"]),
+        .init(
+            .raycastExtensionsStorage, "Leftover files",
+            keywords: ["raycast", "clean up", "disk", "reclaim", "cache"])
     ]
 
     private static let quickActions: [SettingsSearchEntry] = [

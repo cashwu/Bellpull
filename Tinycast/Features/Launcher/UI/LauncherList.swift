@@ -143,8 +143,8 @@ struct LauncherList: View {
         }
         // Publication order, so rows match the flat index.
         let kinds: [AppEntry.Kind] = [
-            .meeting, .application, .systemSettings, .extensionCommand, .quicklink, .appleShortcut,
-            .snippet, .systemAction, .windowLayout, .windowRoom, .windowCommand, .customCommand,
+            .meeting, .application, .systemSettings, .extensionCommand, .raycastCommand, .quicklink,
+            .appleShortcut, .snippet, .systemAction, .windowLayout, .windowRoom, .windowCommand, .customCommand,
             .quickAction, .command
         ]
         for kind in kinds {
@@ -373,6 +373,10 @@ private struct AppRow: View {
                         KeyCapChip(text: cap, style: .outline)
                     }
                 }
+            }
+            if let refresh = app.backgroundRefresh {
+                RaycastExtensionRefreshIndicator(state: refresh)
+                    .font(metrics.typography.rowTrailing)
             }
             Spacer()
             SlotChordReveal(slot: slot) {

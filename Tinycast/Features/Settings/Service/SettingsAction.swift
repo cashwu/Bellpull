@@ -38,6 +38,10 @@ enum SettingsAction: Codable, Sendable {
     case installedAILaunchChanged(InstalledAIKind)
     case discardUnsavedMCPServer(UUID)
     case setSettingsFile(SettingsFileChange)
+    case setRaycastExtensionAppearance(String, RaycastExtensionAppearance?)
+    case setRaycastExtensionBackground(RaycastExtensionCommandRef, Bool)
+    case setRaycastExtensionMenuBar(RaycastExtensionCommandRef, Bool)
+    case setRaycastExtensionPreference(String, key: String, RaycastExtensionPreferenceValue?)
     case discardBackup(UUID)
     case checkForUpdates
     case showSupport

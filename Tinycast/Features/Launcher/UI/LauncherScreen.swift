@@ -228,6 +228,12 @@ struct LauncherScreen: PaletteScreen {
                 onOpenOptions: openArgumentOptions,
                 onSubmit: { activate(at: selection) })
         }
+        if entry.kind == .raycastCommand {
+            return RaycastExtensionArgumentsAccessory.make(
+                entry: entry, coordinator: core.raycastExtensionCoordinator, vm: vm,
+                focus: focus, metrics: core.settings.interfaceSize.metrics,
+                onSubmit: { activate(at: selection) })
+        }
         guard entry.kind == .customCommand else { return nil }
         return CustomCommandArgumentsAccessory.make(
             command: core.customCommands.command(entryID: entry.id), vm: vm,

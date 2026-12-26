@@ -5,6 +5,7 @@ import AppKit
 @Observable
 final class MainAppLink {
     private(set) var status = MainAppStatus()
+    @ObservationIgnored private(set) lazy var raycastExtensions = RaycastExtensionLibrary(mainApp: self)
 
     @ObservationIgnored private let link: ProcessLink<SettingsWire.ToMainApp, SettingsWire.ToSettings>
     @ObservationIgnored private let mirror: SharedStateMirror
@@ -16,6 +17,8 @@ final class MainAppLink {
     }
 
     @ObservationIgnored private var calls: [UUID: CheckedContinuation<SettingsWire.Reply, Error>] = [:]
+    /// Progress of a Raycast install or import still running, by call.
+    @ObservationIgnored private var raycastProgress: [UUID: (RaycastExtensionCallEvent) -> Void] = [:]
     @ObservationIgnored private var closeTimeout: Task<Void, Never>?
     @ObservationIgnored private var closeState = CloseState.open
 
@@ -69,6 +72,17 @@ final class MainAppLink {
         }
     }
 
+    func callRaycastExtensions(
+        _ call: RaycastExtensionCall, onEvent: @escaping (RaycastExtensionCallEvent) -> Void = { _ in }
+    ) async throws -> RaycastExtensionCallResult {
+        let id = UUID()
+        raycastProgress[id] = onEvent
+        defer { raycastProgress[id] = nil }
+        guard case .raycastExtensions(let result) = try await request(.raycastExtensions(call), id: id)
+        else { throw CocoaError(.coderReadCorrupt) }
+        return result
+    }
+
     #if DEBUG
         func extensionLog(for extensionID: String) async throws -> ExtensionDeveloperLog? {
             guard case .extensionLog(let log) = try await request(.extensionLog(extensionID)) else {
@@ -92,11 +106,10 @@ final class MainAppLink {
         return message
     }
 
-    private func request(_ call: SettingsWire.Call) async throws -> SettingsWire.Reply {
+    private func request(_ call: SettingsWire.Call, id: UUID = UUID()) async throws -> SettingsWire.Reply {
         try Task.checkCancellation()
         guard acceptsRequests else { throw SettingsWire.Failure.disconnected }
         mirror.flush()
-        let id = UUID()
         let reply = try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 calls[id] = continuation
@@ -170,6 +183,8 @@ final class MainAppLink {
             mirror.apply(change)
         case .reply(let id, let reply):
             calls.removeValue(forKey: id)?.resume(returning: reply)
+        case .raycastExtensionProgress(let id, let event):
+            raycastProgress[id]?(event)
         case .readyToClose:
             finishClosing()
         case .status(let status):

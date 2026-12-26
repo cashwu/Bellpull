@@ -23,6 +23,7 @@ struct RootPaletteView: View {
     @Environment(UninstallSession.self) private var uninstall
     @Environment(QuicklinkStore.self) private var quicklinks
     @Environment(SnippetsStore.self) private var snippets
+    @Environment(RaycastExtensionManager.self) private var raycastExtensions
     @Environment(AppSettings.self) private var settings
     @Environment(\.metrics) private var metrics
     @Environment(\.openURL) private var openURL
@@ -138,6 +139,10 @@ struct RootPaletteView: View {
             return DictionaryScreen(session: dictionary, core: core, vm: vm)
         case .extensionCommand:
             return extensionScreen
+        case .raycastCommand:
+            return RaycastExtensionCommandScreen(
+                screen: raycastScreen, extensions: raycastExtensions, vm: vm, openActions: openActions,
+                scrollToFollow: { scroll = ScrollIntent(kind: .follow) })
         case .calculatorHistory:
             return CalculatorHistoryScreen(
                 history: calcHistory, currencyRates: currencyRates, core: core, vm: vm,
@@ -158,6 +163,19 @@ struct RootPaletteView: View {
             openInputMenu: openInputOptions, openActions: openActions,
             refreshActions: { refreshMenu(.actions) },
             scrollToFollow: followExtensionSelection)
+    }
+
+    private var raycastScreen: RaycastExtensionScreen {
+        guard vm.mode == .raycastCommand, case .rendered(let tree) = raycastExtensions.state else {
+            return .empty
+        }
+        return RaycastExtensionScreen(tree: tree, query: vm.query)
+    }
+
+    /// Mode-gated ahead of the cast, which would otherwise cost every other mode a list build.
+    private var raycastCommandScreen: RaycastExtensionCommandScreen? {
+        guard vm.mode == .raycastCommand else { return nil }
+        return screen as? RaycastExtensionCommandScreen
     }
 
     // MARK: - Popover menu content
@@ -263,6 +281,11 @@ struct RootPaletteView: View {
                     onActivate: activateMenuItem, preferredSelection: filtered.bestMatch)
             }
             let screen = screen
+            if let command = screen as? RaycastExtensionCommandScreen {
+                return command.menuContent(
+                    at: selection(in: command), searchQuery: ActionMenuSearchQuery(vm.menuQuery),
+                    menuSelection: $menuSelection, onActivate: activateMenuItem)
+            }
             guard let content = screen.actions(at: selection(in: screen))?.submenu(at: actionSubmenus) else {
                 return nil
             }
@@ -281,6 +304,10 @@ struct RootPaletteView: View {
         case .extensionFilter:
             guard let content = extensionScreen.filterMenu(metrics: metrics) else { return nil }
             return headerMenu(content, width: metrics.size.menuWidth)
+        case .raycastAccessory:
+            return raycastCommandScreen?.searchAccessoryMenu(
+                searchQuery: ActionMenuSearchQuery(vm.menuQuery),
+                menuSelection: $menuSelection, onActivate: activateMenuItem)
         case .aiModel:
             return headerMenu(
                 AIModelMenu.models(coordinator: core.aiChatCoordinator, chat: quickAI),
@@ -450,6 +477,7 @@ struct RootPaletteView: View {
     @ViewBuilder
     private func stateObservers(_ content: some View) -> some View {
         emojiObservers(content)
+            .modifier(RaycastExtensionPaletteObserver(screen: raycastScreen))
             // Every show bumps focusToken so the search field refocuses.
             .onChange(of: vm.focusToken) {
                 resetCompactSelection()
@@ -557,6 +585,7 @@ struct RootPaletteView: View {
     @ViewBuilder
     private func keyHandlers(_ content: some View) -> some View {
         content
+            .modifier(RaycastControlListKeys())
             // Repeat included: holding the key keeps stepping, as the bare-key form does.
             .onKeyPress(keys: [.downArrow], phases: [.down, .repeat]) { press in
                 if let reorder = movePinnedOrFavorite(1, modifiers: press.modifiers) { return reorder }
@@ -649,6 +678,11 @@ struct RootPaletteView: View {
                     return vm.isComposing ? .ignored : .handled
                 }
                 if vm.showsForm { return .ignored }
+                if let command = raycastCommandScreen, command.isForm {
+                    guard command.submitsForm(on: press) else { return .ignored }
+                    activateSelection()
+                    return .handled
+                }
                 let screen = screen
                 guard command || option else {
                     guard !vm.isComposing else { return .ignored }
@@ -674,7 +708,8 @@ struct RootPaletteView: View {
                 if vm.isComposing, !menuOpen { return .ignored }
                 switch PaletteEscapeAction.resolve(
                     menuOpen: menuOpen, menuQuery: vm.menuQuery,
-                    argumentFocused: argumentFocused != nil, query: vm.query, canGoBack: vm.canGoBack,
+                    argumentFocused: argumentFocused != nil, query: vm.query,
+                    canGoBack: vm.canGoBack || vm.mode == .raycastCommand,
                     behavior: settings.escapeKeyBehavior,
                     compactRootExpanded: settings.compactMode && vm.mode == .launcher && !isCollapsed)
                 {
@@ -704,6 +739,11 @@ struct RootPaletteView: View {
                 advanceTabFocus(backwards: press.modifiers.contains(.shift))
                 return .handled
             }
+            .modifier(
+                RaycastExtensionShortcutKeys(
+                    screen: { menuOpen ? nil : raycastCommandScreen },
+                    selection: { selection(in: $0) })
+            )
             .onKeyPress(phases: .down) { press in
                 guard press.modifiers.contains(.command),
                     ASCIIKeyboardLayout.matches(press.key, character: "k")
@@ -887,6 +927,11 @@ struct RootPaletteView: View {
             if !isCollapsed, vm.mode == .extensionCommand {
                 extensionFilterButton
             }
+            if !isCollapsed, let command = raycastCommandScreen, let accessory = command.searchAccessory {
+                headerGutter(width: metrics.spacing.md)
+                command.searchAccessoryButton(
+                    accessory, isOpen: openMenu == .raycastAccessory, action: toggleRaycastAccessory)
+            }
             if !isCollapsed, vm.mode == .ai {
                 headerGutter(width: metrics.spacing.md)
                 AIModelButton(
@@ -984,6 +1029,7 @@ struct RootPaletteView: View {
         if vm.mode == .extensionCommand, let prompt = core.extensionCoordinator.searchPrompt {
             return prompt
         }
+        if vm.mode == .raycastCommand, let prompt = raycastScreen.searchPlaceholder { return prompt }
         return vm.mode.placeholder
     }
 
@@ -1014,6 +1060,9 @@ struct RootPaletteView: View {
                 appMenuButton
                 UpdatePill()
             }
+            .modifier(
+                RaycastExtensionToastSlot(
+                    extensions: raycastExtensions, showing: vm.mode == .raycastCommand))
             Spacer()
             if pillLabel != nil || showActions {
                 actionGroup(
@@ -1133,7 +1182,22 @@ struct RootPaletteView: View {
         open(.extensionFilter, highlighting: active)
     }
 
+    private func toggleRaycastAccessory() {
+        if openMenu == .raycastAccessory {
+            closeMenus()
+            return
+        }
+        guard let accessory = raycastCommandScreen?.searchAccessory else { return }
+        let value = raycastExtensions.accessorySelection(accessory)
+        open(.raycastAccessory, highlighting: accessory.index(of: value))
+    }
+
     private func performFilterAction() -> Bool {
+        if vm.mode == .raycastCommand {
+            guard raycastCommandScreen?.searchAccessory != nil else { return false }
+            toggleRaycastAccessory()
+            return true
+        }
         switch PaletteFilterAction.resolve(
             collapsed: isCollapsed, mode: vm.mode, hasExtensionFilter: extensionScreen.filter != nil)
         {
@@ -1407,7 +1471,7 @@ struct RootPaletteView: View {
         case .argumentOptions: .belowHeaderTrailing
         case .inputOptions(let corner): corner
         case .clipboardFilter, .fileSearchFilter, .emojiCategory, .dictionaryScope, .extensionFilter,
-            .aiModel,
+            .raycastAccessory, .aiModel,
             .aiReasoning, .aiAttachments:
             .belowHeaderTrailing
         case nil: nil
@@ -1654,7 +1718,7 @@ struct RootPaletteView: View {
             {
                 screen.canGoBack
             } else {
-                vm.canGoBack
+                vm.canGoBack || (vm.mode == .raycastCommand && raycastExtensions.navigationDepth > 1)
             }
         return canGoBack
             ? String(localized: "Esc to go back or ⌘ Esc to go to root search")
@@ -1663,6 +1727,10 @@ struct RootPaletteView: View {
 
     private func goBack() {
         if vm.mode == .extensionCommand, core.extensionCoordinator.backOrCloseScreen() { return }
+        if vm.mode == .raycastCommand {
+            core.raycastExtensionCoordinator.exitExtensionScreen()
+            return
+        }
         if vm.mode == .customCommandEditor {
             core.customCommandCoordinator.cancelCustomCommandEditing()
             return
@@ -1706,6 +1774,7 @@ private enum OpenMenu: Equatable {
     case emojiCategory
     case dictionaryScope
     case extensionFilter
+    case raycastAccessory
     case aiModel
     case aiReasoning
     case aiAttachments

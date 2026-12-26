@@ -26,6 +26,8 @@ extension HotKeyAction {
             self = .appleShortcut(id: id)
         } else if let id = ExtensionCommandID(entryID: entryID) {
             self = .extensionCommand(id)
+        } else if RaycastExtensionCommandRef(entryID: entryID) != nil {
+            self = .raycastCommand(entryID: entryID)
         } else if let id = StoredSnippet.id(fromEntryID: entryID) {
             self = .snippet(id: id)
         } else {
@@ -47,6 +49,7 @@ extension HotKeyAction {
         case .quicklink(let id): Quicklink.entryIDPrefix + id.uuidString.lowercased()
         case .appleShortcut(let id): AppleShortcut.entryID(for: id)
         case .extensionCommand(let id): id.entryID
+        case .raycastCommand(let entryID): entryID
         case .snippet(let id): StoredSnippet.entryIDPrefix + id
         case .togglePalette, .dictation, .app, .settingsPane: nil
         }

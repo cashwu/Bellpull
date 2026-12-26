@@ -94,6 +94,10 @@ final class PaletteState {
     }
     /// True while a form field owns the keyboard, so the palette's own text keys stay out of it.
     private(set) var isEditingField = false
+    /// True while a control inside a Raycast form has a list open, which owns the arrows and ↵ whole.
+    private(set) var isControlListOpen = false
+    /// Bumped when a press lands outside an open control list, which is how the list learns of it.
+    private(set) var controlListDismissToken = UUID()
     /// True only once the pointer has moved of its own accord; untracked, so it never re-renders.
     @ObservationIgnored private(set) var hoverHighlightArmed = false
     /// Bumped when the highlight drops, so a lit row clears even though the pointer never left it.
@@ -212,6 +216,7 @@ final class PaletteState {
         selection = 0
         isComposing = false
         isEditingField = false
+        isControlListOpen = false
         commandArguments = [:]
         extensionArgumentDraft = nil
         pendingArgumentEntryID = nil
@@ -294,6 +299,17 @@ final class PaletteState {
     func noteEditingField(_ editing: Bool) {
         guard editing != isEditingField else { return }
         isEditingField = editing
+    }
+
+    /// Set by a control whose own list is up; the palette leaves every navigation key to it.
+    func noteControlListOpen(_ open: Bool) {
+        guard open != isControlListOpen else { return }
+        isControlListOpen = open
+    }
+
+    func dismissControlList() {
+        guard isControlListOpen else { return }
+        controlListDismissToken = UUID()
     }
 
     func notePointerMoved(to location: CGPoint) {

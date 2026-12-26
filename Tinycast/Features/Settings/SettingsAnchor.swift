@@ -68,6 +68,12 @@ extension SettingsAnchor {
     static let extensionsInstalled = Self(tab: .extensions, title: "Installed")
     static let extensionsCommands = Self(tab: .extensions, title: "Commands")
 
+    static let raycastExtensionsSwitch = Self(tab: .raycastExtensions, title: "Raycast Extensions")
+    static let raycastExtensionsInstall = Self(tab: .raycastExtensions, title: "Install")
+    static let raycastExtensionsInstalled = Self(tab: .raycastExtensions, title: "Installed")
+    static let raycastExtensionsCompatibility = Self(tab: .raycastExtensions, title: "Compatibility")
+    static let raycastExtensionsStorage = Self(tab: .raycastExtensions, title: "Storage")
+
     static let dictationDictation = Self(tab: .dictation, title: "Dictation")
     static let dictationCommands = Self(tab: .dictation, title: "Commands")
     static let dictationModel = Self(tab: .dictation, title: "Model")

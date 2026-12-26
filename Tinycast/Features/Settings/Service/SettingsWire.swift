@@ -7,6 +7,7 @@ enum SettingsWire {
         case changed(SharedChange)
         case status(MainAppStatus)
         case reply(UUID, Reply)
+        case raycastExtensionProgress(UUID, RaycastExtensionCallEvent)
         case readyToClose
     }
 
@@ -28,6 +29,7 @@ enum SettingsWire {
         case mcp(MCPSettingsCall)
         case backup(BackupSettingsCall)
         case extensions(ExtensionCall)
+        case raycastExtensions(RaycastExtensionCall)
         #if DEBUG
             case extensionLog(String)
         #endif
@@ -38,6 +40,7 @@ enum SettingsWire {
         case backupPreview(BackupPreview)
         case backupReport(BackupReport)
         case extensions
+        case raycastExtensions(RaycastExtensionCallResult)
         #if DEBUG
             case extensionLog(ExtensionDeveloperLog?)
         #endif

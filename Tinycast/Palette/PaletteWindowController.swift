@@ -197,6 +197,7 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
     }
 
     private func schedulePopToRoot() {
+        guard !core.raycastExtensions.isSigningIn else { return }
         popToRootTimer?.invalidate()
         let timeout = core.settings.popToRootTimeout
         guard timeout != .immediately else {
@@ -209,6 +210,8 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.popToRootTimer = nil
+                // Never on an immediate reset: a command that closed the window may still be working.
+                self.core.raycastExtensionCoordinator.closeScreen()
                 self.popToRoot()
             }
         }
@@ -229,9 +232,9 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
         popToRoot()
     }
 
-    /// True while a hidden palette keeps its screen: a reset is still pending.
+    /// True while a hidden palette keeps its screen: a reset is pending, or a sign-in holds it.
     func consumePreservedState() -> Bool {
-        guard let timer = popToRootTimer else { return false }
+        guard let timer = popToRootTimer else { return core.raycastExtensions.isSigningIn }
         timer.invalidate()
         popToRootTimer = nil
         queryWasPreserved = true
@@ -425,6 +428,10 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
                 return true
             }
             if core.palette.mode == .extensionCommand, core.extensionCoordinator.shown?.screen.pop() == true {
+                return true
+            }
+            if core.palette.mode == .raycastCommand {
+                core.raycastExtensionCoordinator.exitExtensionScreen()
                 return true
             }
             if core.palette.pop() { return true }

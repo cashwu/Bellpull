@@ -3,7 +3,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         appleShortcuts,
         fallbacks, widgets, clipboard, snippets, fileSearch, windowManagement, navigation, notes, calendar,
         emoji,
-        dictation, ai, quickActions, extensions, permissions, backup, about
+        dictation, ai, quickActions, extensions, raycastExtensions, permissions, backup, about
 
     /// Only the sidebar's panes, so links and lookups skip iCloud Sync, which this fork can't run.
     static let allCases: [SettingsTab] = SettingsSection.allCases.flatMap(\.tabs)
@@ -41,6 +41,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .ai: "ai"
         case .quickActions: "quick-actions"
         case .extensions: "extensions"
+        case .raycastExtensions: "raycast-extensions"
         case .permissions: "permissions"
         case .backup: "backup"
         case .about: "about"
@@ -62,6 +63,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .ai: return String(localized: "AI")
         case .quickActions: return String(localized: "Quick Actions")
         case .extensions: return String(localized: "Extensions")
+        case .raycastExtensions: return String(localized: "Raycast Extensions")
         case .dictation: return String(localized: "Dictation")
         case .fileSearch: return String(localized: "File Search")
         case .notes: return String(localized: "Notes")
@@ -92,6 +94,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .ai: return "sparkles"
         case .quickActions: return "wand.and.sparkles"
         case .extensions: return "puzzlepiece.extension.fill"
+        case .raycastExtensions: return "puzzlepiece.fill"
         case .dictation: return "waveform"
         case .fileSearch: return "doc.text.magnifyingglass"
         case .notes: return "text.page.fill"
@@ -117,7 +120,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .extensions: return .green
         case .notes: return .yellow
         case .systemActions, .emoji: return .orange
-        case .calendar: return .red
+        case .calendar, .raycastExtensions: return .red
         case .appleShortcuts, .dictation: return .pink
         case .ai: return .purple
         case .clipboard, .quickActions, .widgets: return .indigo
@@ -153,7 +156,8 @@ enum SettingsSection: CaseIterable, Identifiable {
             // Everyday tools first; AI is an opt-in extra.
             return [
                 .clipboard, .snippets, .fileSearch, .windowManagement, .navigation, .notes,
-                .calendar, .emoji, .dictation, .ai, .quickActions, .extensions
+                .calendar, .emoji, .dictation, .ai, .quickActions, .extensions,
+                .raycastExtensions
             ]
         case .advanced: return [.backup, .about]
         }

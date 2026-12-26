@@ -155,6 +155,10 @@ final class LauncherCoordinator {
                 id, arguments: draft?.values ?? [:], launchContext: draft?.launchContext)
             return
         }
+        if app.kind == .raycastCommand {
+            core.raycastExtensionCoordinator.runExtensionCommand(app, arguments: arguments)
+            return
+        }
         let previous = windowController.previousTarget
         paletteCoordinator.hidePalette(restoreFocus: false)
         switch app.kind {
@@ -167,7 +171,7 @@ final class LauncherCoordinator {
             guard let snippetID = StoredSnippet.id(fromEntryID: app.id) else { return }
             snippetCoordinator.expandSnippet(id: snippetID, target: previous)
         case .command, .quickAction, .customCommand, .systemAction, .windowCommand, .windowLayout,
-            .windowRoom, .quicklink, .appleShortcut, .extensionCommand, .meeting:
+            .windowRoom, .quicklink, .appleShortcut, .extensionCommand, .raycastCommand, .meeting:
             break  // handled above
         }
     }
@@ -318,6 +322,8 @@ final class LauncherCoordinator {
         case .customCommand:
             guard let command = core.customCommands.command(entryID: entry.id) else { return [:] }
             return CustomCommandArgumentsAccessory.values(for: command, vm: palette)
+        case .raycastCommand:
+            return core.raycastExtensionCoordinator.argumentValues(for: entry)
         default:
             return [:]
         }
@@ -331,11 +337,18 @@ final class LauncherCoordinator {
             return core.deepLinkCoordinator.url(
                 forEntryID: app.id, values: command.linkArguments(in: draft.values))
         }
+        if app.kind == .raycastCommand {
+            return RaycastExtensionCoordinator.deepLink(
+                forEntryID: app.id, arguments: argumentValues(for: app))
+        }
         return core.deepLinkCoordinator.url(forEntryID: app.id, values: argumentValues(for: app))
     }
 
     func deepLink(for action: HotKeyAction) -> URL? {
-        action.entryID.flatMap { core.deepLinkCoordinator.url(forEntryID: $0) }
+        if case .raycastCommand(let entryID) = action {
+            return RaycastExtensionCoordinator.deepLink(forEntryID: entryID, arguments: [:])
+        }
+        return action.entryID.flatMap { core.deepLinkCoordinator.url(forEntryID: $0) }
     }
 
     func copyDeepLink(_ url: URL) {

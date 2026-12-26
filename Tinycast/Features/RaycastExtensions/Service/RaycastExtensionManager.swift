@@ -1,0 +1,1066 @@
+import AppKit
+import Foundation
+
+enum RaycastExtensionSessionState: Equatable {
+    case idle
+    case launching
+    case rendered(RaycastRenderTree)
+    case failed(String)
+    case needsPreferences(String)
+    /// A no-view command that ran to completion.
+    case finished
+}
+
+/// Owns the installed set, the runtime and the running command.
+@MainActor
+@Observable
+final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExtensionHostContext {
+    private(set) var installed: [InstalledRaycastExtension] = []
+    /// The store's newer version of each installed extension that has one, keyed by manifest name.
+    private(set) var updates: [String: RaycastExtensionListing] = [:]
+    private(set) var updating: Set<String> = []
+    private(set) var menuBars: RaycastExtensionMenuBarManager?
+    private(set) var state: RaycastExtensionSessionState = .idle
+    private(set) var running: RaycastExtensionCommandRef?
+    /// The command waits on a browser sign-in; resetting the palette now would end it.
+    var isSigningIn: Bool { bridge.isSigningIn }
+    var isRunningViewCommand: Bool {
+        guard let running, let owner = extensionNamed(running.extensionName) else { return false }
+        return owner.command(named: running.commandName)?.mode == .view
+    }
+    /// Toasts the running command asked for, newest last.
+    private(set) var toasts: [RaycastExtensionToast] = []
+    /// Depth of the extension's own navigation stack; >1 means Escape should pop rather than close.
+    private(set) var navigationDepth = 1
+    /// Each search-bar dropdown's choice, keyed by node so a pushed screen keeps its own.
+    private(set) var accessoryValues: [Int: String] = [:]
+
+    /// Off means nothing scanned, published or held: the feature costs an unused stored property.
+    private(set) var isEnabled = false
+    /// Whether the commands reach the launcher at all; independent of `isEnabled`.
+    private(set) var showsInLauncher = true
+
+    let storage: RaycastExtensionStorage
+    /// Extension-scoped state the launcher and Settings read through here, like `storage`.
+    let appearances: RaycastExtensionAppearanceStore
+    private let locations: RaycastExtensionLocations
+    private let temporaryDirectory: URL
+    private let commandMetadata: RaycastExtensionCommandMetadataStore
+    private let storeVersions: RaycastExtensionVersionStore
+    @ObservationIgnored private let runtime: RaycastExtensionRuntime
+    @ObservationIgnored private let bridge: RaycastExtensionHostBridge
+    @ObservationIgnored private weak var appIndex: AppIndex?
+    @ObservationIgnored private weak var coordinator: RaycastExtensionCoordinator?
+
+    /// The entry ids an uninstall invalidated, so another feature can drop what it keyed to them.
+    @ObservationIgnored var onDidUninstall: (([String]) -> Void)?
+
+    @ObservationIgnored private var sessionID: String?
+    /// Moves with every run and stop, so a run that waited knows whether it is still the latest.
+    @ObservationIgnored private var claim = 0
+    /// The last command still ending. What it writes meanwhile is its own, so the next one waits.
+    @ObservationIgnored private var teardown: Task<Void, Never>?
+    @ObservationIgnored private var backgroundTeardown: Task<Void, Never>?
+    @ObservationIgnored private var backgroundSessionID: String?
+    @ObservationIgnored private var backgroundRef: RaycastExtensionCommandRef?
+    @ObservationIgnored private var backgroundContinuation:
+        (session: String, continuation: CheckedContinuation<Bool, Never>)?
+    /// A run can settle before anything waits for it.
+    @ObservationIgnored private var backgroundOutcome: Bool?
+    @ObservationIgnored private var backgroundFailure: String?
+    @ObservationIgnored private var backgroundTask: Task<Void, Never>?
+    @ObservationIgnored private var nextToastID = 1
+    @ObservationIgnored private var searchState = RaycastExtensionSearchState()
+
+    init(
+        clipboardStore: ClipboardStore, locations: RaycastExtensionLocations = .standard,
+        temporaryDirectory: URL = FileManager.default.temporaryDirectory, defaults: UserDefaults = .standard
+    ) {
+        self.locations = locations
+        self.temporaryDirectory = temporaryDirectory
+        appearances = RaycastExtensionAppearanceStore(defaults: defaults)
+        commandMetadata = RaycastExtensionCommandMetadataStore(fileURL: locations.commandMetadata)
+        storeVersions = RaycastExtensionVersionStore(fileURL: locations.storeVersions)
+        storage = RaycastExtensionStorage(directory: locations.storage)
+        bridge = RaycastExtensionHostBridge(clipboardStore: clipboardStore)
+        runtime = RaycastExtensionRuntime(hostAPI: bridge)
+        bridge.context = self
+    }
+
+    /// Wires collaborators only; the coordinator decides whether anything scans.
+    func start(appIndex: AppIndex, coordinator: RaycastExtensionCoordinator?) {
+        self.appIndex = appIndex
+        self.coordinator = coordinator
+        runtime.setDelegate(self)
+        // Not gated on `isEnabled`: a stranded workspace is ours whether or not the feature is on.
+        let temp = temporaryDirectory
+        Task.detached(priority: .utility) { RaycastExtensionCleanup.sweepWorkspaces(in: temp) }
+    }
+
+    // MARK: - The switches
+
+    /// Idempotent both ways, so launch and the switch are the same call.
+    func setEnabled(_ enabled: Bool) async {
+        guard enabled != isEnabled else { return }
+        isEnabled = enabled
+        guard enabled else {
+            menuBars?.stop()
+            menuBars = nil
+            backgroundTask?.cancel()
+            backgroundTask = nil
+            installed = []
+            appIndex?.setRaycastCommands([])
+            await abortBackgroundRun()
+            await stop()
+            return
+        }
+        if let coordinator {
+            menuBars = RaycastExtensionMenuBarManager(
+                storage: storage,
+                commandMetadata: commandMetadata,
+                supportDirectory: locations.support,
+                makeExecution: { [weak self, weak coordinator] owner, command, type in
+                    guard let self, let coordinator else { return nil }
+                    let host = RaycastExtensionMenuBarHost(
+                        owner: owner, command: command, launchType: type, storage: self.storage,
+                        manager: self, coordinator: coordinator)
+                    let bridge = self.bridge.scoped(to: host)
+                    return .init(
+                        runtime: RaycastExtensionRuntime(
+                            hostAPI: bridge,
+                            priority: type == .background ? .utility : .userInitiated),
+                        stop: {
+                            bridge.context = nil
+                        }, enableInteraction: { host.enableInteraction() })
+                },
+                onError: { [weak coordinator] message, owner, needsPreferences in
+                    coordinator?.showHUD(message)
+                    if needsPreferences { coordinator?.showExtensionSettings(for: owner) }
+                })
+        }
+        await refresh()
+        ensureBackgroundLoop()
+    }
+
+    func setShowsInLauncher(_ shows: Bool) {
+        guard shows != showsInLauncher else { return }
+        showsInLauncher = shows
+        publishLauncherEntries()
+    }
+
+    // MARK: - Installed set
+
+    func refresh() async {
+        guard isEnabled else { return }
+        let directory = locations.extensions
+        let found = await Task.detached(priority: .utility) {
+            RaycastExtensionCatalog.scan(in: directory)
+        }.value
+        guard isEnabled else { return }
+        if found != installed {
+            installed = found
+            publishLauncherEntries()
+            restartBackgroundLoop()
+        }
+        menuBars?.synchronize(found)
+    }
+
+    func extensionNamed(_ name: String) -> InstalledRaycastExtension? {
+        installed.first { $0.manifest.name == name }
+    }
+
+    /// Built from the installed set, not `AppIndex`: a shortcut can fire before a row ever exists.
+    func launcherEntry(forEntryID entryID: String) -> AppEntry? {
+        guard let reference = RaycastExtensionCommandRef(entryID: entryID),
+            let owner = extensionNamed(reference.extensionName),
+            let command = owner.command(named: reference.commandName)
+        else { return nil }
+        return entry(for: command, in: owner)
+    }
+
+    private func publishLauncherEntries() {
+        guard isEnabled, showsInLauncher else {
+            appIndex?.setRaycastCommands([])
+            return
+        }
+        let entries =
+            installed
+            .flatMap { owner in owner.manifest.commands.map { entry(for: $0, in: owner) } }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        appIndex?.setRaycastCommands(entries)
+    }
+
+    /// One command as a row; a chosen appearance replaces the shipped icon for all of them.
+    private func entry(for command: RaycastExtensionCommand, in owner: InstalledRaycastExtension) -> AppEntry {
+        let appearance = appearances.appearance(for: owner.manifest.name)
+        let reference = RaycastExtensionCommandRef(
+            extensionName: owner.manifest.name, commandName: command.name)
+        let metadata = commandMetadata.metadata(
+            extension: owner.manifest.name, command: command.name)
+        // A dropped `interval` retires the dot with it, however stale the stored flag is.
+        let schedulable = RaycastExtensionRefreshPolicy.isSchedulable(
+            mode: command.mode, interval: command.interval)
+        return AppEntry(
+            id: reference.entryID,
+            name: command.title,
+            url: owner.directory,
+            bundleID: nil,
+            kind: .raycastCommand,
+            subtitle: RaycastExtensionRefreshPolicy.displaySubtitle(
+                manifest: command.subtitle, override: metadata.subtitle, ownerTitle: owner.title),
+            keywords: command.keywords,
+            iconOverride: icon(for: command, in: owner, appearance: appearance),
+            backgroundRefresh: RaycastExtensionRefreshPolicy.indicator(
+                schedulable: schedulable, backgroundEnabled: metadata.backgroundEnabled,
+                lastError: metadata.lastError),
+            ownerName: owner.title, installedAt: owner.installedAt)
+    }
+
+    /// Persist and re-publish, so rows change under the user rather than on the next scan.
+    func setAppearance(_ appearance: RaycastExtensionAppearance?, for extensionName: String) {
+        appearances.set(appearance, for: extensionName)
+        publishLauncherEntries()
+    }
+
+    private func icon(
+        for command: RaycastExtensionCommand, in owner: InstalledRaycastExtension,
+        appearance: RaycastExtensionAppearance?
+    ) -> EntryIcon {
+        if let appearance {
+            return .tile(symbol: appearance.symbol, tint: SettingsTab.raycastExtensions.tint)
+        }
+        guard let path = commandIconPath(command, in: owner) ?? owner.iconPath else {
+            return .symbol("puzzlepiece.extension")
+        }
+        // Stamped, so an update that ships new artwork retires the cached bitmap.
+        return .image(path: path, stamp: owner.revision)
+    }
+
+    private func commandIconPath(_ command: RaycastExtensionCommand, in owner: InstalledRaycastExtension) -> String? {
+        guard let icon = command.icon else { return nil }
+        let candidate = owner.directory.appendingPathComponent("assets").appendingPathComponent(icon)
+        return FileManager.default.fileExists(atPath: candidate.path) ? candidate.path : nil
+    }
+
+    // MARK: - Install / uninstall
+
+    func install(from source: URL) async throws {
+        untrack(try RaycastExtensionCatalog.install(from: source, in: locations.extensions).manifest.name)
+        await refresh()
+    }
+
+    func install(
+        _ listing: RaycastExtensionListing,
+        onProgress: @Sendable @escaping (RaycastExtensionInstaller.Progress) -> Void
+    ) async throws {
+        try await installFromStore(listing, onProgress: onProgress)
+        await refresh()
+    }
+
+    /// Progress is reported per step: building from source can take minutes.
+    @discardableResult
+    func install(
+        _ source: RaycastExtensionGitHubSource, packageManager: RaycastExtensionPackageManager,
+        additionalSearchPaths: [String],
+        onProgress: @Sendable @escaping (RaycastExtensionInstaller.Progress) -> Void
+    ) async throws -> InstalledRaycastExtension {
+        let installer = RaycastExtensionInstaller(
+            directory: locations.extensions, packageManager: packageManager, additionalSearchPaths: additionalSearchPaths)
+        let installed = try await installer.install(source, onProgress: onProgress)
+        untrack(installed.manifest.name)
+        await refresh()
+        return installed
+    }
+
+    /// Refreshes once at the end, and returns what failed so the pane can name it.
+    @discardableResult
+    func importAllFromRaycast(
+        _ candidates: [InstalledRaycastExtension], onProgress: (Int) -> Void = { _ in }
+    ) async -> [String] {
+        var failed: [String] = []
+        for (index, candidate) in candidates.enumerated() {
+            do {
+                let name = try RaycastExtensionCatalog.install(
+                    from: candidate.directory, in: locations.extensions
+                ).manifest.name
+                storeVersions.record(nil, for: name)
+                updates[name] = nil
+            } catch {
+                failed.append(candidate.title)
+            }
+            onProgress(index + 1)
+        }
+        await refresh()
+        return failed
+    }
+
+    // MARK: - Updates
+
+    /// Asked when Settings opens; a lookup that fails is skipped rather than reported.
+    func checkForUpdates() async {
+        guard isEnabled else { return }
+        let tracked = storeVersions.tracked
+        let lookups = installed.map(\.manifest).filter { tracked.contains($0.name) }
+        let client = RaycastExtensionStoreClient()
+        let latest = await withTaskGroup(of: RaycastExtensionListing?.self) { group in
+            for manifest in lookups {
+                let (handle, name) = (manifest.storeHandle, manifest.name)
+                group.addTask { try? await client.lookup(handle: handle, name: name) }
+            }
+            var found: [RaycastExtensionListing] = []
+            for await listing in group {
+                if let listing { found.append(listing) }
+            }
+            return found
+        }
+        guard !Task.isCancelled else { return }
+        updates = Dictionary(
+            storeVersions.reconcile(with: latest).map { ($0.name, $0) }, uniquingKeysWith: { $1 })
+    }
+
+    /// One at a time, like an import; returns the titles that failed so the pane can name them.
+    func update(_ names: [String]) async -> [String] {
+        updating.formUnion(names)
+        var failed: [String] = []
+        for name in names {
+            defer { updating.remove(name) }
+            guard let listing = updates[name] else { continue }
+            do {
+                try await installFromStore(listing, onProgress: { _ in })
+            } catch {
+                failed.append(listing.title)
+            }
+        }
+        await refresh()
+        return failed
+    }
+
+    /// Replaces only the extension's directory, so its preferences and storage carry over.
+    private func installFromStore(
+        _ listing: RaycastExtensionListing,
+        onProgress: @Sendable @escaping (RaycastExtensionInstaller.Progress) -> Void
+    ) async throws {
+        let installed = try await RaycastExtensionInstaller(directory: locations.extensions)
+            .install(listing, onProgress: onProgress)
+        storeVersions.record(listing.commitSHA, for: installed.manifest.name)
+        updates[installed.manifest.name] = nil
+    }
+
+    /// A folder or GitHub install is the user's own copy, so the store has nothing to offer it.
+    private func untrack(_ name: String) {
+        storeVersions.forget(name)
+        updates[name] = nil
+    }
+
+    /// Takes everything keyed to it: files, storage, icon, and its shortcuts.
+    func uninstall(_ installedExtension: InstalledRaycastExtension) async {
+        menuBars?.remove(extensionName: installedExtension.manifest.name)
+        if running?.extensionName == installedExtension.manifest.name { await stop() }
+        if backgroundRef?.extensionName == installedExtension.manifest.name {
+            await abortBackgroundRun()
+        }
+        // Gone from the set before its files, so a run still unwinding records nothing for it.
+        installed.removeAll { $0.manifest.name == installedExtension.manifest.name }
+        publishLauncherEntries()
+        try? RaycastExtensionCatalog.uninstall(installedExtension, in: locations)
+        storage.removeAll(extension: installedExtension.manifest.name)
+        commandMetadata.removeAll(extension: installedExtension.manifest.name)
+        untrack(installedExtension.manifest.name)
+        appearances.set(nil, for: installedExtension.manifest.name)
+        onDidUninstall?(installedExtension.commandEntryIDs)
+        await refresh()
+    }
+
+    // MARK: - Running a command
+
+    func resolve(_ entry: AppEntry) -> (InstalledRaycastExtension, RaycastExtensionCommand)? {
+        guard let reference = RaycastExtensionCommandRef(entryID: entry.id),
+            let owner = extensionNamed(reference.extensionName),
+            let command = owner.command(named: reference.commandName)
+        else { return nil }
+        return (owner, command)
+    }
+
+    /// A deep link names owner/extension/command; the owner is a hint, the slug decides.
+    func resolve(_ link: RaycastExtensionDeepLink) -> (InstalledRaycastExtension, RaycastExtensionCommand)? {
+        let candidates = installed.filter { link.matches(manifestName: $0.manifest.name) }
+        guard
+            let owner = link.extensionCandidates.lazy.compactMap({ want in
+                candidates.first { $0.manifest.name.lowercased() == want.lowercased() }
+            }).first ?? candidates.first,
+            let command = owner.manifest.commands.first(where: {
+                $0.name.lowercased() == link.commandName.lowercased()
+            })
+        else { return nil }
+        return (owner, command)
+    }
+
+    func run(
+        _ owner: InstalledRaycastExtension, command: RaycastExtensionCommand, arguments: [String: String] = [:],
+        fallbackText: String? = nil, launchType: RaycastExtensionLaunchType = .userInitiated,
+        launchContext: [String: RaycastRenderValue] = [:]
+    ) async {
+        guard isEnabled else { return }
+        if command.mode == .menuBar || (command.mode == .noView && launchType == .background) {
+            menuBars?.run(
+                owner, command: command, arguments: arguments, type: launchType, context: launchContext)
+            return
+        }
+        claim += 1
+        let claim = claim
+        await tearDown()
+        guard isEnabled, claim == self.claim else { return }
+        let schemas = owner.manifest.preferences + command.preferences
+        let missing = storage.missingRequiredPreferences(
+            extension: owner.manifest.name, schemas: schemas)
+        guard missing.isEmpty else {
+            running = RaycastExtensionCommandRef(
+                extensionName: owner.manifest.name, commandName: command.name)
+            state = .needsPreferences(
+                RaycastExtensionLaunchError.missingPreferences(missing).localizedDescription)
+            return
+        }
+        guard let bundle = owner.bundleURL(for: command) else {
+            running = RaycastExtensionCommandRef(
+                extensionName: owner.manifest.name, commandName: command.name)
+            state = .failed(RaycastExtensionLaunchError.notBuilt(command.title).localizedDescription)
+            return
+        }
+
+        running = RaycastExtensionCommandRef(extensionName: owner.manifest.name, commandName: command.name)
+        navigationDepth = 1
+        state = .launching
+        // Claimed before the next wait, so a stop or a newer run meanwhile ends this one.
+        let session = UUID().uuidString
+        sessionID = session
+
+        // The runtime holds one context: a background tick in flight yields to the manual run.
+        await abortBackgroundRun()
+        guard sessionID == session else { return }
+
+        // Raycast activates the schedule on first manual open; the run itself is the first refresh.
+        if RaycastExtensionRefreshPolicy.isSchedulable(mode: command.mode, interval: command.interval) {
+            commandMetadata.activateBackgroundRefresh(
+                extension: owner.manifest.name, command: command.name, now: Date())
+            restartBackgroundLoop()
+        }
+
+        let supportPath = locations.support(for: owner.manifest.name)
+        try? FileManager.default.createDirectory(at: supportPath, withIntermediateDirectories: true)
+
+        do {
+            // No-op while a context is already up; after `stop()` this builds a fresh one.
+            try await runtime.boot(config: .current(supportDirectory: supportPath))
+        } catch {
+            if sessionID == session { state = .failed(error.localizedDescription) }
+            return
+        }
+
+        // Reading a few hundred KB of bundle is IO; keep it off the main actor.
+        let code = await Task.detached(priority: .userInitiated) {
+            (try? String(contentsOf: bundle, encoding: .utf8)) ?? ""
+        }.value
+        guard sessionID == session else { return }
+        guard !code.isEmpty else {
+            state = .failed(RaycastExtensionLaunchError.notBuilt(command.title).localizedDescription)
+            return
+        }
+
+        let context = makeLaunchContext(
+            owner: owner, command: command, arguments: arguments, supportPath: supportPath,
+            fallbackText: fallbackText,
+            launchType: command.mode == .view ? .userInitiated : launchType,
+            launchContext: launchContext)
+
+        await runtime.start(
+            session: session, code: code, file: bundle, mode: command.mode, context: context)
+    }
+
+    private func makeLaunchContext(
+        owner: InstalledRaycastExtension, command: RaycastExtensionCommand, arguments: [String: String],
+        supportPath: URL, fallbackText: String? = nil, launchType: RaycastExtensionLaunchType,
+        launchContext: [String: RaycastRenderValue] = [:]
+    ) -> RaycastExtensionLaunchContext {
+        let schemas = owner.manifest.preferences + command.preferences
+        return RaycastExtensionLaunchContext(
+            extensionName: owner.manifest.name,
+            extensionTitle: owner.title,
+            commandName: command.name,
+            commandMode: command.mode,
+            assetsPath: owner.assetsPath,
+            supportPath: supportPath.path,
+            preferences: storage.resolvedPreferences(
+                extension: owner.manifest.name, schemas: schemas),
+            caches: storage.caches(extension: owner.manifest.name),
+            formValues: storage.formValues(extension: owner.manifest.name, command: command.name),
+            arguments: command.completeArguments(arguments),
+            fallbackText: fallbackText,
+            launchType: launchType,
+            isDarkAppearance: NSApp.effectiveAppearance.isDark,
+            launchContext: launchContext)
+    }
+
+    func stop() async {
+        claim += 1
+        await tearDown()
+    }
+
+    /// For the command or its screen leaving by itself: one it launched on the way out still runs.
+    func stopCurrent() async {
+        if let teardown { return await teardown.value }
+        await stop()
+    }
+
+    private func tearDown() async {
+        guard let session = sessionID else {
+            if let teardown { await teardown.value } else { resetSessionState() }
+            return
+        }
+        sessionID = nil
+        let ending = Task {
+            await runtime.stop(session: session)
+            // Discard the context outright, so nothing left behind reaches the next run.
+            runtime.shutdown()
+            // A timer can turn between the two, and what it wrote is still this command's.
+            await runtime.drain()
+            storage.flush()
+            resetSessionState()
+            teardown = nil
+        }
+        teardown = ending
+        await ending.value
+    }
+
+    private func resetSessionState() {
+        state = .idle
+        running = nil
+        toasts = []
+        navigationDepth = 1
+        accessoryValues = [:]
+        searchState = RaycastExtensionSearchState()
+    }
+
+    /// Quitting waits for nothing: contexts go, and what commands stored reaches the disk.
+    func prepareForTermination() {
+        backgroundTask?.cancel()
+        menuBars?.stop()
+        if sessionID != nil || backgroundSessionID != nil { runtime.shutdown() }
+        storage.flush()
+        commandMetadata.flush()
+    }
+
+    // MARK: - Background refresh
+
+    func backgroundInfo(extension name: String, command: String) -> RaycastExtensionCommandMetadata {
+        commandMetadata.metadata(extension: name, command: command)
+    }
+
+    func setBackgroundEnabled(_ enabled: Bool, extension name: String, command: String) {
+        commandMetadata.setBackgroundEnabled(enabled, extension: name, command: command)
+        if !enabled { commandMetadata.clearBackgroundError(extension: name, command: command) }
+        publishLauncherEntries()
+        restartBackgroundLoop()
+    }
+
+    /// Switching one on runs it: the item it draws is whatever that run renders.
+    func setMenuBarEnabled(_ enabled: Bool, reference: RaycastExtensionCommandRef) {
+        guard enabled else {
+            menuBars?.disable(reference.entryID)
+            return
+        }
+        guard let owner = extensionNamed(reference.extensionName),
+            let command = owner.command(named: reference.commandName)
+        else { return }
+        menuBars?.run(owner, command: command)
+    }
+
+    func isBackgroundSchedulable(for entry: AppEntry) -> Bool {
+        guard let (_, command) = resolve(entry) else { return false }
+        return RaycastExtensionRefreshPolicy.isSchedulable(mode: command.mode, interval: command.interval)
+    }
+
+    func isBackgroundEnabled(for entry: AppEntry) -> Bool {
+        guard let reference = RaycastExtensionCommandRef(entryID: entry.id) else { return false }
+        return commandMetadata.metadata(
+            extension: reference.extensionName, command: reference.commandName
+        ).backgroundEnabled
+    }
+
+    func toggleBackgroundRefresh(for entry: AppEntry) {
+        guard let reference = RaycastExtensionCommandRef(entryID: entry.id),
+            isBackgroundSchedulable(for: entry)
+        else { return }
+        let enabled = commandMetadata.metadata(
+            extension: reference.extensionName, command: reference.commandName
+        ).backgroundEnabled
+        setBackgroundEnabled(!enabled, extension: reference.extensionName, command: reference.commandName)
+    }
+
+    /// One headless run right now, without touching the enable flag or the palette.
+    func refreshNow(_ entry: AppEntry) {
+        guard let (owner, command) = resolve(entry),
+            RaycastExtensionRefreshPolicy.isSchedulable(mode: command.mode, interval: command.interval)
+        else { return }
+        let reference = RaycastExtensionCommandRef(
+            extensionName: owner.manifest.name, commandName: command.name)
+        if let refusal = RaycastExtensionRefreshPolicy.refreshNowRefusal(
+            foregroundRunning: running != nil,
+            refreshingCommand: backgroundRef?.entryID,
+            command: reference.entryID)
+        {
+            coordinator?.showHUD(refusal)
+            return
+        }
+        Task { [weak self] in
+            await self?.runInBackground(owner, command: command)
+            self?.restartBackgroundLoop()
+        }
+    }
+
+    /// Starts the loop once, and only when a command wants it: with nothing enabled there is
+    /// no task at all, so an unused schedule costs nothing.
+    private func ensureBackgroundLoop() {
+        guard isEnabled, backgroundTask == nil, hasEnabledBackgroundCommands else { return }
+        backgroundTask = Task { [weak self] in await self?.backgroundLoop() }
+    }
+
+    private var hasEnabledBackgroundCommands: Bool {
+        schedulableCommands().contains { owner, command in
+            commandMetadata.metadata(extension: owner.manifest.name, command: command.name)
+                .backgroundEnabled
+        }
+    }
+
+    private func restartBackgroundLoop() {
+        backgroundTask?.cancel()
+        backgroundTask = nil
+        ensureBackgroundLoop()
+    }
+
+    private func backgroundLoop() async {
+        try? await Task.sleep(for: .seconds(5))
+        while !Task.isCancelled {
+            guard isEnabled else { return }
+            await runDueBackgroundCommands()
+            if Task.isCancelled { return }
+            // The last schedule going away stops the loop itself; enabling restarts it.
+            guard hasEnabledBackgroundCommands else {
+                backgroundTask = nil
+                return
+            }
+            try? await Task.sleep(for: .seconds(nextBackgroundDelay()))
+        }
+    }
+
+    private func schedulableCommands() -> [(InstalledRaycastExtension, RaycastExtensionCommand)] {
+        installed.flatMap { owner in
+            owner.manifest.commands.compactMap { command in
+                guard
+                    RaycastExtensionRefreshPolicy.isSchedulable(mode: command.mode, interval: command.interval)
+                else { return nil }
+                return (owner, command)
+            }
+        }
+    }
+
+    /// Due commands within one window fire as a batch, so close ticks share a single wakeup.
+    private func runDueBackgroundCommands() async {
+        guard running == nil, backgroundRef == nil else { return }
+        let now = Date()
+        let due = schedulableCommands().filter { owner, command in
+            let reference = RaycastExtensionCommandRef(
+                extensionName: owner.manifest.name, commandName: command.name)
+            let metadata = commandMetadata.metadata(
+                extension: owner.manifest.name, command: command.name)
+            guard metadata.backgroundEnabled, let interval = command.interval else { return false }
+            return RaycastExtensionRefreshPolicy.nextDue(
+                lastRun: metadata.lastRun, now: now, interval: interval,
+                consecutiveFailures: metadata.consecutiveFailures, entryID: reference.entryID)
+                <= now.addingTimeInterval(RaycastExtensionRefreshPolicy.coalescingWindow)
+        }
+        guard !due.isEmpty else { return }
+        for (owner, command) in due {
+            guard !Task.isCancelled, isEnabled, running == nil else { break }
+            await runInBackground(owner, command: command)
+        }
+    }
+
+    /// Capped, so an install or a toggle surfaces without anyone restarting the loop.
+    private func nextBackgroundDelay() -> TimeInterval {
+        guard running == nil else { return RaycastExtensionRefreshPolicy.coalescingWindow }
+        let now = Date()
+        var delay = RaycastExtensionRefreshPolicy.idleHeartbeat
+        for (owner, command) in schedulableCommands() {
+            let reference = RaycastExtensionCommandRef(
+                extensionName: owner.manifest.name, commandName: command.name)
+            let metadata = commandMetadata.metadata(
+                extension: owner.manifest.name, command: command.name)
+            guard metadata.backgroundEnabled, let interval = command.interval else { continue }
+            let due = RaycastExtensionRefreshPolicy.nextDue(
+                lastRun: metadata.lastRun, now: now, interval: interval,
+                consecutiveFailures: metadata.consecutiveFailures, entryID: reference.entryID)
+            delay = min(delay, max(due.timeIntervalSince(now), 5))
+        }
+        return delay
+    }
+
+    /// A headless `no-view` run: the palette never moves and no feedback fires, only the subtitle can.
+    private func runInBackground(_ owner: InstalledRaycastExtension, command: RaycastExtensionCommand) async {
+        guard backgroundRef == nil, running == nil, let interval = command.interval else {
+            return
+        }
+        guard let bundle = owner.bundleURL(for: command) else { return }
+        let reference = RaycastExtensionCommandRef(
+            extensionName: owner.manifest.name, commandName: command.name)
+        let supportPath = locations.support(for: owner.manifest.name)
+        try? FileManager.default.createDirectory(at: supportPath, withIntermediateDirectories: true)
+
+        let session = UUID().uuidString
+        backgroundSessionID = session
+        backgroundRef = reference
+        backgroundOutcome = nil
+        backgroundFailure = nil
+        var succeeded = false
+        defer {
+            // Gone mid-run means uninstalled: recording would resurrect its storage file.
+            if extensionNamed(reference.extensionName) != nil {
+                commandMetadata.recordBackgroundResult(
+                    extension: reference.extensionName, command: reference.commandName,
+                    success: succeeded,
+                    error: succeeded ? nil : (backgroundFailure ?? String(localized: "Timed out.")),
+                    now: Date())
+            }
+            // An abort clears these itself, and the next run may already hold them.
+            if backgroundSessionID == session {
+                backgroundSessionID = nil
+                backgroundRef = nil
+                backgroundFailure = nil
+            }
+            publishLauncherEntries()
+            storage.flush()
+            commandMetadata.flush()
+        }
+
+        do {
+            try await runtime.boot(config: .current(supportDirectory: supportPath))
+        } catch {
+            guard backgroundSessionID == session else { return succeeded = true }
+            backgroundFailure = error.localizedDescription
+            return
+        }
+        let code = await Task.detached(priority: .utility) {
+            (try? String(contentsOf: bundle, encoding: .utf8)) ?? ""
+        }.value
+        // Preempted while loading: starting now would run in the context the manual run owns.
+        guard backgroundSessionID == session else { return succeeded = true }
+        guard !code.isEmpty else {
+            backgroundFailure = RaycastExtensionLaunchError.notBuilt(command.title).localizedDescription
+            return
+        }
+        let context = makeLaunchContext(
+            owner: owner, command: command, arguments: [:], supportPath: supportPath,
+            launchType: .background)
+        await runtime.start(
+            session: session, code: code, file: bundle, mode: command.mode, context: context)
+        succeeded = await waitForBackgroundResult(
+            session: session, timeout: RaycastExtensionRefreshPolicy.timeout(interval: interval))
+        // An abort already tore the session down; touching the runtime here would take the
+        // manual run's fresh context with it.
+        guard backgroundSessionID == session else { return }
+        await abortBackgroundRun()
+    }
+
+    private func waitForBackgroundResult(session: String, timeout: TimeInterval) async -> Bool {
+        await withTaskGroup(of: Bool.self, returning: Bool.self) { group in
+            group.addTask { [weak self] in await self?.backgroundSettled(session: session) ?? false }
+            group.addTask { [weak self] in
+                do {
+                    try await Task.sleep(for: .seconds(timeout))
+                } catch {
+                    // Cancelling the loop preempts the tick; only a real timeout is a failure.
+                    await self?.resumeBackground(session: session, with: true)
+                    return true
+                }
+                await self?.resumeBackground(session: session, with: false)
+                return false
+            }
+            defer { group.cancelAll() }
+            return await group.next() ?? false
+        }
+    }
+
+    /// Suspends until the run settles, times out, or is preempted; `resumeBackground` is every exit.
+    private func backgroundSettled(session: String) async -> Bool {
+        guard backgroundSessionID == session else { return true }
+        if let backgroundOutcome { return backgroundOutcome }
+        return await withCheckedContinuation { backgroundContinuation = (session, $0) }
+    }
+
+    /// Ends the in-flight background run as a success so its schedule survives the preemption.
+    private func abortBackgroundRun() async {
+        if let session = backgroundSessionID {
+            backgroundSessionID = nil
+            backgroundTeardown = Task {
+                await runtime.stop(session: session)
+                runtime.shutdown()
+                await runtime.drain()
+                backgroundRef = nil
+                backgroundTeardown = nil
+                resumeBackground(session: session, with: true)
+            }
+        }
+        await backgroundTeardown?.value
+    }
+
+    /// Main-actor serial, so no two of those exits can resume the same continuation.
+    private func resumeBackground(session: String, with result: Bool) {
+        guard let waiting = backgroundContinuation else {
+            if session == backgroundSessionID { backgroundOutcome = backgroundOutcome ?? result }
+            return
+        }
+        guard waiting.session == session else { return }
+        backgroundContinuation = nil
+        waiting.continuation.resume(returning: result)
+    }
+
+    // MARK: - Events from the palette
+
+    func dispatch(handler: String, arguments: [Any] = []) {
+        guard let sessionID else { return }
+        let payload = RaycastExtensionRuntime.jsonString(from: arguments)
+        Task { await runtime.dispatch(session: sessionID, handler: handler, payload: payload) }
+    }
+
+    func searchQueryChanged(to query: String) {
+        searchState.queryChanged(to: query)
+    }
+
+    func landingSelection(for query: String, rowCount: Int) -> Int {
+        searchState.landingSelection(for: query, rowCount: rowCount)
+    }
+
+    // MARK: - Search-bar dropdowns
+
+    /// What the dropdown shows: the extension's own `value` when it controls one, else the pick.
+    func accessorySelection(_ accessory: RaycastExtensionSearchAccessory) -> String? {
+        accessory.controlledValue ?? accessoryValues[accessory.nodeID]
+    }
+
+    /// A pick persists where the dropdown asked it to, then tells the extension.
+    func chooseAccessorySelection(_ accessory: RaycastExtensionSearchAccessory, value: String) {
+        accessoryValues[accessory.nodeID] = value
+        if let key = accessory.storageKey, let name = running?.extensionName {
+            storage.setAccessoryValue(extension: name, key: key, value: value)
+        }
+        guard let handler = accessory.onChange else { return }
+        dispatch(handler: handler, arguments: [value])
+    }
+
+    /// Raycast reports a dropdown's opening choice through `onChange`, and an extension that
+    /// filters its rows by that value draws nothing until it arrives. A controlled one needs none.
+    private func seedSearchBarAccessory(in tree: RaycastRenderTree) {
+        guard
+            let accessory = RaycastExtensionSearchAccessory(
+                node: tree.activeRoot?.node("searchBarAccessory")),
+            accessory.controlledValue == nil, accessoryValues[accessory.nodeID] == nil,
+            let value = accessory.initialValue(stored: storedAccessoryValue(accessory))
+        else { return }
+        accessoryValues[accessory.nodeID] = value
+        guard let handler = accessory.onChange else { return }
+        dispatch(handler: handler, arguments: [value])
+    }
+
+    private func storedAccessoryValue(_ accessory: RaycastExtensionSearchAccessory) -> String? {
+        guard let key = accessory.storageKey, let name = running?.extensionName else { return nil }
+        return storage.accessoryValue(extension: name, key: key)
+    }
+
+    /// Pops the extension's stack; false when there is nothing to pop and the palette should close.
+    func popNavigation() async -> Bool {
+        guard let sessionID, navigationDepth > 1 else { return false }
+        return await runtime.popNavigation(session: sessionID)
+    }
+
+    func runToastAction(token: String) {
+        Task { await runtime.runToastAction(token: token) }
+    }
+
+    // MARK: - RaycastExtensionRuntimeDelegate
+
+    func runtime(_ runtime: RaycastExtensionRuntime, session: String, didRender tree: RaycastRenderTree) {
+        guard session == sessionID else { return }
+        if let current = coordinator?.extensionSearch,
+            let search = searchState.navigate(to: tree.depth, current: current)
+        {
+            coordinator?.showExtensionSearch(search, tree: tree)
+        }
+        state = .rendered(tree)
+        navigationDepth = tree.depth
+        seedSearchBarAccessory(in: tree)
+    }
+
+    func runtime(_ runtime: RaycastExtensionRuntime, session: String, didFail message: String) {
+        if session == backgroundSessionID {
+            backgroundFailure = message
+            resumeBackground(session: session, with: false)
+            return
+        }
+        guard session == sessionID else { return }
+        state = .failed(message)
+    }
+
+    func runtime(_ runtime: RaycastExtensionRuntime, session: String, navigationDepth depth: Int) {
+        guard session == sessionID else { return }
+        navigationDepth = depth
+    }
+
+    func runtime(_ runtime: RaycastExtensionRuntime, session: String, didFinish: Void) {
+        if session == backgroundSessionID {
+            resumeBackground(session: session, with: true)
+            return
+        }
+        guard session == sessionID else { return }
+        // A no-view command is done: the palette is already closing, so just release the session.
+        state = .finished
+        Task { if sessionID == session { await stop() } }
+    }
+
+    func runtime(_ runtime: RaycastExtensionRuntime, log level: String, message: String) {
+        #if DEBUG
+            print("[extension \(level)] \(message)")
+        #endif
+    }
+
+    // MARK: - RaycastExtensionHostContext
+
+    var activeExtensionName: String? { backgroundRef?.extensionName ?? running?.extensionName }
+    var activeLaunchType: RaycastExtensionLaunchType {
+        backgroundRef != nil ? .background : .userInitiated
+    }
+    var targetApp: NSRunningApplication? { coordinator?.targetApp }
+    var applicationURLs: [URL] { coordinator?.applicationURLs ?? [] }
+
+    func dismissForPaste() -> InjectionTarget? { coordinator?.dismissForPaste() }
+
+    func closeMainWindow(clearRootSearch: Bool) {
+        coordinator?.closeMainWindow()
+    }
+
+    func reopenPalette() {
+        coordinator?.reopenPalette(hasRunningCommand: isRunningViewCommand)
+    }
+
+    func popToRoot() {
+        coordinator?.popExtensionToRoot()
+    }
+
+    func clearSearchBar() {
+        coordinator?.clearSearchBar()
+    }
+
+    func openPreferences(scope: String) {
+        guard let running, let owner = extensionNamed(running.extensionName) else { return }
+        coordinator?.showExtensionSettings(for: owner)
+    }
+
+    /// The running command's row metadata; a missing key leaves the subtitle alone.
+    func updateCommandMetadata(subtitle: String?) {
+        guard let reference = backgroundRef ?? running else { return }
+        updateCommandMetadata(subtitle: subtitle, for: reference)
+    }
+
+    func updateCommandMetadata(subtitle: String?, for reference: RaycastExtensionCommandRef) {
+        commandMetadata.setSubtitle(
+            subtitle, extension: reference.extensionName, command: reference.commandName)
+        publishLauncherEntries()
+    }
+
+    func present(toast: RaycastExtensionToast) -> Int {
+        var stamped = toast
+        stamped.id = nextToastID
+        nextToastID += 1
+        // A no-view command's toast has no palette to appear in, so show a HUD.
+        guard coordinator?.isPaletteVisible == true else {
+            coordinator?.showHUD(
+                [toast.title, toast.message].compactMap { $0 }.joined(separator: " — "))
+            return stamped.id
+        }
+        toasts = [stamped]
+        // Non-animated toasts self-dismiss; an animated one stays until the command hides it.
+        if stamped.style != .animated { scheduleToastDismissal(id: stamped.id) }
+        return stamped.id
+    }
+
+    func update(toast id: Int, with toast: RaycastExtensionToast) {
+        guard let index = toasts.firstIndex(where: { $0.id == id }) else { return }
+        var stamped = toast
+        stamped.id = id
+        toasts[index] = stamped
+        if stamped.style != .animated { scheduleToastDismissal(id: id) }
+    }
+
+    func hide(toast id: Int) {
+        toasts.removeAll { $0.id == id }
+    }
+
+    private func scheduleToastDismissal(id: Int) {
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            self?.hide(toast: id)
+        }
+    }
+
+    func showHUD(_ text: String) {
+        coordinator?.showHUD(text)
+    }
+
+    func confirmAlert(_ alert: RaycastExtensionAlert) async -> Bool {
+        await coordinator?.confirmExtensionAlert(alert) ?? false
+    }
+
+    func openWithPicker(path: String) async {
+        let target = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
+        let candidates = NSWorkspace.shared.urlsForApplications(toOpen: target)
+        guard candidates.count > 1 else {
+            NSWorkspace.shared.open(target)
+            return
+        }
+        let offered = Array(candidates.prefix(4))
+        let chosen = await coordinator?.chooseApplication(
+            for: target.lastPathComponent,
+            names: offered.map { $0.deletingPathExtension().lastPathComponent })
+        guard let chosen else { return }
+        NSWorkspace.shared.open(
+            [target], withApplicationAt: offered[chosen],
+            configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil)
+    }
+
+    /// `launchCommand` from a running command: same extension unless it names another.
+    func launch(
+        command name: String, extensionName: String?, arguments: [String: String],
+        fallbackText: String?, launchType: RaycastExtensionLaunchType, launchContext: [String: RaycastRenderValue]
+    ) throws {
+        let owningName = extensionName ?? activeExtensionName
+        guard let owningName, let owner = extensionNamed(owningName),
+            let command = owner.command(named: name)
+        else { throw RaycastExtensionLaunchError.unknownCommand(name) }
+        guard isEnabled else { throw RaycastExtensionLaunchError.turnedOff }
+        guard launchType != .background || command.mode != .view else {
+            throw RaycastExtensionLaunchError.unsupported(
+                String(localized: "A view command cannot run in the background."))
+        }
+        coordinator?.runExtensionCommand(
+            entry(for: command, in: owner), arguments: arguments, fallbackText: fallbackText,
+            launchType: launchType, launchContext: launchContext)
+    }
+
+    func launch(_ link: RaycastExtensionDeepLink) throws {
+        guard let (owner, command) = resolve(link) else {
+            throw RaycastExtensionLaunchError.unknownCommand(link.commandName)
+        }
+        coordinator?.runExtensionCommand(
+            entry(for: command, in: owner), arguments: link.arguments,
+            fallbackText: link.fallbackText, launchType: link.launchType,
+            launchContext: link.launchContext)
+    }
+}
