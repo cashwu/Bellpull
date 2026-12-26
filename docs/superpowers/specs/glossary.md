@@ -39,7 +39,7 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 術語 | 程式碼名稱 | 意思 |
 |---|---|---|
 | 介面語言 | `AppLanguage`（上游） | Tinycast 自己的介面使用的語言，只有英文與繁體中文。和系統語言（`SystemLanguages`）、聽寫語言（`DictationLanguage`）是不同的概念 |
-| 英文原文 | `EnglishInterfaceText`（新增） | 介面文字翻譯成繁中之前的英文，由翻譯表反查，只用於搜尋。和啟動器內建項目自帶的 `englishName`（上游）用途相同，來源不同 |
+| 英文原文 | `EnglishInterfaceText` | 介面文字翻譯成繁中之前的英文，由翻譯表反查，只用於搜尋。和啟動器內建項目自帶的 `englishName`（上游）用途相同，來源不同 |
 
 ## Raycast 延伸功能
 
