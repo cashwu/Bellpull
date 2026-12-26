@@ -1,6 +1,6 @@
 # 筆記與文字片段固定放在同步資料夾：設計
 
-狀態：T1、T2 已完成，T3 待實作。task 見 [2026-12-26-content-in-sync-folder.md](../plans/2026-12-26-content-in-sync-folder.md)，術語見 [glossary.md](glossary.md)。
+狀態：已完成（2026-12-26）。task 見 [2026-12-26-content-in-sync-folder.md](../plans/archive/2026-12-26-content-in-sync-folder.md)，術語見 [glossary.md](glossary.md)。
 
 這份設計延伸 [資料夾同步](2026-12-24-folder-sync.md) 與 [偏好設定併入資料夾同步](2026-12-26-folder-sync-settings.md)，規則與範例的編號接續後者。沒有提到的行為都照原設計。
 
