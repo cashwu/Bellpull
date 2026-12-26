@@ -39,3 +39,16 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 術語 | 程式碼名稱 | 意思 |
 |---|---|---|
 | 介面語言 | `AppLanguage`（上游） | Tinycast 自己的介面使用的語言，只有英文與繁體中文。和系統語言（`SystemLanguages`）、聽寫語言（`DictationLanguage`）是不同的概念 |
+
+## Raycast 延伸功能
+
+設計見 [2026-12-26-raycast-extensions.md](2026-12-26-raycast-extensions.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| Raycast 延伸功能 | `RaycastExtension…` | 為 Raycast 撰寫、由 Tinycast 內的 JavaScript runtime 執行的 extension。介面英文為 Raycast Extensions |
+| 原生 extension | `Extension…`（上游） | 上游自己的 extension 格式，由 `Features/Extensions/` 執行。介面為「延伸功能」。和 Raycast 延伸功能互不相通 |
+| JS runtime | `RaycastExtensionRuntime`、`RaycastRuntime.generated.js` | 在 JavaScriptCore 中提供 React、`@raycast/api` 與 Node 相容層的程式；一個指令使用一個 context |
+| Raycast 指令 | `RaycastExtensionCommand`、`AppEntry.Kind.raycastCommand` | extension 提供的一個可執行項目。項目 ID 是 `raycast-extension:<extension>/<command>` |
+| 指令模式 | `RaycastExtensionCommandMode` | `view` 在面板顯示畫面，`no-view` 在背景執行到結束，`menu-bar` 顯示選單列圖示 |
+| 背景更新 | `RaycastExtensionRefreshPolicy` | 宣告 `interval` 的指令定期重新執行。和更新 extension 版本不同 |
