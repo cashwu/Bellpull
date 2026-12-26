@@ -1,6 +1,6 @@
 # 在動作選單編輯別名：設計
 
-狀態：使用者已確認範圍（2026-12-26），已實作（2026-12-27），繁中介面的實機確認待 T2。task 見 [2026-12-26-alias-action.md](../plans/2026-12-26-alias-action.md)，術語見 [glossary.md](glossary.md)。
+狀態：使用者已確認範圍（2026-12-26），已實作（2026-12-27），繁中介面已實機確認，只有以注音組出中文別名未確認。task 見 [2026-12-26-alias-action.md](../plans/archive/2026-12-26-alias-action.md)，術語見 [glossary.md](glossary.md)。
 
 ## 要解決的問題
 
