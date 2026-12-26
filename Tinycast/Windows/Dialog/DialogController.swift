@@ -160,6 +160,22 @@ final class DialogController: NSObject, NSWindowDelegate {
         return state.text
     }
 
+    /// The text as typed, nil when cancelled.
+    func editAlias(name: String, current: String) async -> String? {
+        let state = AliasEditState(name: name, text: current)
+        let request = DialogRequest(
+            title: String(localized: "Alias for \(name)"),
+            message: current.isEmpty ? nil : String(localized: "Clear the field to remove the alias."),
+            symbol: nil,
+            actions: [
+                DialogAction(title: String(localized: "Save")),
+                DialogAction(title: String(localized: "Cancel"), role: .cancel)
+            ],
+            defaultIndex: 0, cancelIndex: 1, accessory: .alias(state))
+        guard await present(request) == 0 else { return nil }
+        return state.text
+    }
+
     private func present(_ request: DialogRequest) async -> Int {
         let id = UUID()
         let cancelIndex = request.cancelIndex
@@ -187,7 +203,7 @@ final class DialogController: NSObject, NSWindowDelegate {
             case nil, .volume: metrics.size.dialogCompactWidth
             case .snippetArguments(let arguments) where arguments.asksOnlyForChoices:
                 metrics.size.dialogCompactWidth
-            case .applications, .snippetArguments, .clipboardText: metrics.size.dialogWidth
+            case .applications, .snippetArguments, .clipboardText, .alias: metrics.size.dialogWidth
             }
         let content = hostingView(
             DialogView(

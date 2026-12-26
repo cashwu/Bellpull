@@ -5,12 +5,16 @@ enum AppActionsMenu {
     static func content(
         app: AppEntry, searchQuery: String, core: AppCore, running: Bool,
         favorites: FavoriteActions, onResetRanking: @escaping () -> Void,
-        onHideFromSearch: @escaping () -> Void
+        onEditAlias: @escaping () -> Void, onHideFromSearch: @escaping () -> Void
     ) -> PopoverMenuContent {
         var items = leadingItems(app: app, searchQuery: searchQuery, core: core)
         // A query-driven row lives only for its query, so no preference could outlive it.
         let isPersistent = !CommandCatalog.isQueryDriven(app)
         if isPersistent { items.append(contentsOf: favorites.items) }
+        if let title = core.aliasCoordinator.actionTitle(for: app) {
+            items.append(
+                PopoverMenuItem(title: title, systemImage: "character.cursor.ibeam", action: onEditAlias))
+        }
         if let deepLink = core.launcherCoordinator.deepLink(for: app) {
             items.append(
                 PopoverMenuItem(

@@ -1,6 +1,6 @@
 # 在動作選單編輯別名：設計
 
-狀態：使用者已確認範圍（2026-12-26），未實作。task 見 [2026-12-26-alias-action.md](../plans/2026-12-26-alias-action.md)，術語見 [glossary.md](glossary.md)。
+狀態：使用者已確認範圍（2026-12-26），已實作（2026-12-27），繁中介面的實機確認待 T2。task 見 [2026-12-26-alias-action.md](../plans/2026-12-26-alias-action.md)，術語見 [glossary.md](glossary.md)。
 
 ## 要解決的問題
 
@@ -83,7 +83,7 @@ onEditAlias: {
 }
 
 // AppCore
-AliasCoordinator(aliases: aliases, appIndex: appIndex, visibility: visibility) { [dialogs] in
+AliasCoordinator(aliases: aliases, appIndex: appIndex, visibility: visibility) { [unowned self] in
     await dialogs.editAlias(name: $0, current: $1)
 }
 ```
@@ -120,7 +120,7 @@ AliasCoordinator(aliases: aliases, appIndex: appIndex, visibility: visibility) {
 | E13 | R5 | 對話框帶入 `zq`，等待期間同步進來 `new`，沒有修改就按儲存 | 別名是 `new` |
 | E14 | R8 | 等待期間上方多出行程卡片；或自訂指令用快速鍵叫出等待參數，單獨列在備援列之上 | 選取都在設定了別名的項目上 |
 
-## 探針結果與待驗證
+## 探針結果
 
 - 2026-12-26，以 SwiftUI 單行 `TextField` 的 field editor 呼叫 `readSelection(from:)`，模擬貼上 `my<換行>alias`：欄位保留換行，所以 R5 要自己處理。
-- 待驗證：對話框在實際 app 中取得焦點，以及關閉後啟動器取回鍵盤。同類的對話框（文字片段參數、編輯剪貼簿項目）已在使用，由 T1 的 end-to-end 測試確認；不成立時回到本文件調整 R4 或 R8。
+- 2026-12-27，由 T1 的 end-to-end 測試確認：對話框在實際 app 中取得焦點，關閉後啟動器取回鍵盤。

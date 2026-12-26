@@ -243,6 +243,11 @@ final class AppCore {
         notesCoordinator: notesCoordinator,
         calendarCoordinator: calendarCoordinator,
         core: self)
+    @ObservationIgnored private(set) lazy var aliasCoordinator = AliasCoordinator(
+        aliases: aliases, appIndex: appIndex, visibility: visibility
+    ) { [unowned self] in
+        await dialogs.editAlias(name: $0, current: $1)
+    }
     @ObservationIgnored private(set) lazy var fallbackCoordinator = FallbackCoordinator(
         store: fallbacks, quicklinks: quicklinks, settings: settings, visibility: visibility,
         core: self)

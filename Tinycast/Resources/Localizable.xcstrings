@@ -4287,6 +4287,16 @@
         }
       }
     },
+    "Add Alias…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增別名…"
+          }
+        }
+      }
+    },
     "Add Application…" : {
       "localizations" : {
         "zh-Hant" : {
@@ -7550,6 +7560,16 @@
         }
       }
     },
+    "Clear the field to remove the alias." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空欄位即可移除別名。"
+          }
+        }
+      }
+    },
     "Clear…" : {
       "localizations" : {
         "zh-Hant" : {
@@ -10722,6 +10742,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "編輯 API 連線"
+          }
+        }
+      }
+    },
+    "Edit Alias…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯別名…"
           }
         }
       }

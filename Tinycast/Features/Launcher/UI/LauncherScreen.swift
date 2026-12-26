@@ -143,6 +143,16 @@ struct LauncherScreen: PaletteScreen {
         return (rows, entryStart)
     }
 
+    /// Where the highlight goes once an edit reordered `rows`; a row that left keeps its place.
+    static func selection(following id: String, from selection: Int, in rows: [Row]) -> Int {
+        rows.firstIndex { $0.id == id } ?? min(selection, max(rows.count - 1, 0))
+    }
+
+    /// Whether the launcher still shows the query a dialog was opened over.
+    static func stillShows(generation: UInt64, in vm: PaletteState) -> Bool {
+        vm.isVisible && vm.mode == .launcher && vm.queryGeneration == generation
+    }
+
     /// The card is a row like any other, so the flat selection indexes `rows` with no offset.
     enum Row: Equatable, Identifiable {
         case widgets
@@ -285,6 +295,14 @@ struct LauncherScreen: PaletteScreen {
                     core.launcherCoordinator.resetRanking(for: app)
                     // Reset can move the item; keep the highlight on the item whose action ran.
                     if let index = rows.firstIndex(of: .entry(app)) { vm.selection = index }
+                },
+                onEditAlias: {
+                    let generation = vm.queryGeneration
+                    Task {
+                        if await core.aliasCoordinator.editAlias(of: app) {
+                            followEdited(app, since: generation)
+                        }
+                    }
                 },
                 onHideFromSearch: { _ = hideFromSearch(at: selection) })
         case .file(let result):
@@ -507,6 +525,19 @@ struct LauncherScreen: PaletteScreen {
     private func follow(_ row: Row) {
         guard let index = reorderedEntryRows().firstIndex(of: row) else { return }
         select(row: index)
+    }
+
+    /// Rebuilt rather than re-read: this value is a snapshot from before the dialog went up.
+    private func followEdited(_ entry: AppEntry, since generation: UInt64) {
+        guard Self.stillShows(generation: generation, in: vm) else { return }
+        let current = LauncherScreen(
+            appIndex: appIndex, favorites: favorites, visibility: visibility,
+            currencyRates: core.currencyRates, core: core, vm: vm, running: running,
+            meeting: core.calendarCoordinator.cardedMeeting, now: core.meetingClock.now,
+            openActions: openActions, openArgumentOptions: openArgumentOptions,
+            scrollToFollow: scrollToFollow)
+        vm.selection = Self.selection(following: entry.id, from: vm.selection, in: current.rows)
+        scrollToFollow()
     }
 
     private func selectFavorite(at index: Int) {

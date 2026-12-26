@@ -41,12 +41,13 @@ enum DialogAccessory {
     case applications(ApplicationChoice)
     case snippetArguments(SnippetArgumentsState)
     case clipboardText(ClipboardEditState)
+    case alias(AliasEditState)
 
     /// Whether ←/→/↑/↓ belong to the control rather than to whatever has focus inside it.
     var claimsArrowKeys: Bool {
         switch self {
         case .volume, .applications: true
-        case .snippetArguments, .clipboardText: false
+        case .snippetArguments, .clipboardText, .alias: false
         }
     }
 
