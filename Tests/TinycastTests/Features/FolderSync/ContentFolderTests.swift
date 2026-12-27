@@ -1,4 +1,6 @@
 import Foundation
+import Observation
+import Synchronization
 import Testing
 
 @testable import Tinycast
@@ -601,7 +603,9 @@ extension FolderSyncSuite {
             #expect(!mac.coordinator.keepsSnippetShortcuts)
         }
 
-        @Test("E106: a snippet being written holds the switch until its folder has it")
+        @Test(
+            "E106: a snippet being written holds the switch until its folder has it",
+            .timeLimit(.minutes(1)))
         func aSnippetBeingWritten() async throws {
             let mac = try ContentFolderMac()
             let old = mac.defaultFolder(.snippets)
@@ -611,10 +615,27 @@ extension FolderSyncSuite {
             var record = try #require(mac.snippets.snippets.first { $0.snippet.name == "mail" })
             record.snippet.text = "newest"
             let edited = record
+            let write = HeldWrite()
+            // The same folder, so this only changes how the store writes.
+            await mac.snippets.relocate(
+                to: SnippetRepository(
+                    snippetsDirectory: mac.snippets.snippetsDirectory,
+                    mutationHooks: .init(beforeRevalidation: { _, _ in write.hold() })))
             async let saved = mac.snippets.save(edited)
-            await Task.yield()
+            await write.waitUntilHeld()
+            // The move ends the write by waiting for it, or by switching without it.
+            let switchedTooSoon = Mutex(false)
+            mac.onRecheck = { write.release() }
+            withObservationTracking {
+                _ = mac.settings.snippetsFolder
+            } onChange: {
+                let wasHeld = write.release()
+                switchedTooSoon.withLock { $0 = wasHeld }
+            }
             await mac.choose(mac.synced)
+            write.release()
             _ = try await saved
+            #expect(!switchedTooSoon.withLock { $0 })
             let created = try await mac.snippets.create(Snippet(name: "fresh", text: "new"))
             #expect(created.fileURL.deletingLastPathComponent().path == mac.syncedFolder(.snippets).path)
             #expect(await mac.snippets.refresh())
@@ -769,6 +790,32 @@ extension FolderSyncSuite {
             await mac.settle()
             #expect(mac.files(in: mac.syncedFolder(.notes)) == ["Todo.md": "draft"])
             #expect(mac.notes.source == "draft")
+        }
+    }
+}
+
+/// Stops a write halfway, on its own thread, until the test releases it.
+private final class HeldWrite: Sendable {
+    private let pipe = Pipe()
+    private let isHeld = Mutex(true)
+    private let holds = AsyncStream<Void>.makeStream()
+
+    func hold() {
+        holds.continuation.finish()
+        _ = try? pipe.fileHandleForReading.read(upToCount: 1)
+    }
+
+    func waitUntilHeld() async { for await _ in holds.stream {} }
+
+    /// Returns whether this is what released it.
+    @discardableResult
+    func release() -> Bool {
+        isHeld.withLock { isHeld in
+            guard isHeld else { return false }
+            isHeld = false
+            // Not by closing it: a process another test starts meanwhile may hold it open too.
+            try? pipe.fileHandleForWriting.write(contentsOf: Data([0]))
+            return true
         }
     }
 }

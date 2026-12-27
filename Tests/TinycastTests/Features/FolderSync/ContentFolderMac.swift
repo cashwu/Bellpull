@@ -21,6 +21,8 @@ final class ContentFolderMac {
     private(set) var messages: [String] = []
     /// The long waits before a retry, which a test ends when it wants to.
     private(set) var retries = ControlledWaits()
+    /// Runs as a move finds the app writing, before it looks again.
+    var onRecheck: () -> Void = {}
     private let bin = Bin()
     var trashFails: Bool {
         get { bin.refuses.withLock { $0 } }
@@ -118,8 +120,9 @@ final class ContentFolderMac {
                 try FileManager.default.moveItem(at: url, to: trash.appending(path: url.lastPathComponent))
             },
             showMessage: { [weak self] in self?.messages.append($0) },
-            wait: { [retries] duration in
+            wait: { [weak self, retries] duration in
                 if duration < .seconds(1) {
+                    self?.onRecheck()
                     try await Task.sleep(for: .milliseconds(5))
                 } else {
                     try await retries.suspend(for: duration)

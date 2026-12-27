@@ -49,12 +49,16 @@ xcodebuild test -project Tinycast.xcodeproj -scheme Tinycast -destination "platf
 
 ## T4 的問題：切換資料夾時正在寫入的文字片段
 
-`ContentFolderTests` 的 `aSnippetBeingWritten`（E106）要驗證：文字片段正在寫入時切換到同步資料夾，要等寫入完成才切換。以下是讀程式碼的推論（2026-12-27），還沒有實際重現，也沒有失敗的紀錄。
+`ContentFolderTests` 的 `aSnippetBeingWritten`（E106）要驗證：文字片段正在寫入時切換到同步資料夾，要等寫入完成才切換。原本的測試以 `async let` 開始儲存後，只 `Task.yield()` 一次就切換資料夾。
 
-- 測試以 `async let` 開始儲存後，只 `Task.yield()` 一次就切換資料夾，沒有確認儲存已經開始。
-- 儲存在切換前就做完時，測試照樣通過，但沒有驗到「正在寫入」的情況。
-- 儲存拖到資料夾換位置之後才開始時，會因舊的檔案位置丟出 `invalidFileLocation` 而失敗。
-- 就算碰到正在寫入，拿掉 `ContentFolderCoordinator.bring` 複製後比對 `idleMark` 的保護，測試也未必會失敗，因為切換後的 `finish` 會再複製一次，補上切換前的變更。
+原本測試的實測結果（2026-12-27，load average 約 43～51）：
+
+- 保留產品的保護：80 次都通過，其中 1 次沒有碰到正在寫入，照樣通過。
+- 拿掉 `ContentFolderCoordinator.bring` 複製後比對 `idleMark` 的保護：80 次都碰到正在寫入，只有 27 次失敗。原因是切換後的 `finish` 會再複製一次，常常補上切換前的變更。這時整組 `ContentFolderTests` 也只有這個測試失敗。
+
+做法：以 `SnippetRepository` 既有的 `mutationHooks` 把寫入停在中途，確認停住後才切換資料夾。流程開始等待寫入，或沒有等待就切換時，才放行寫入；後者讓測試失敗。不需要時間上限來放行，測試另有 1 分鐘的上限，避免寫入沒有開始時一直等待。
+
+這個測試只驗開始切換時已經在寫入的情況。複製期間才開始、而且已經結束的寫入，也由同一段保護比對 `idleMark` 前後是否相同來處理，但目前沒有測試：只拿掉這個比對時，整組 `ContentFolderTests` 仍全部通過。
 
 ## Task
 
@@ -90,12 +94,12 @@ xcodebuild test -project Tinycast.xcodeproj -scheme Tinycast -destination "platf
   - 驗收：能重現的情況下，修正後執行至少 100 次都通過；不以固定的 sleep、重試整個測試或略過斷言達成
   - 驗證層級：單元測試，最後跑完整驗證
 
-- [ ] **T4** 讓寫入中的文字片段測試確實驗到保護
-  - 狀態：未開始；非必要
+- [x] **T4** 讓寫入中的文字片段測試確實驗到保護
+  - 狀態：已完成（2026-12-27）；非必要
   - 範圍：
-    - [ ] 暫時拿掉複製後比對 `idleMark` 的保護，確認測試會不會失敗，做完還原
-    - [ ] 不會失敗時，改成把寫入停在中途再切換資料夾，並確認流程真的等了寫入。可用 `SnippetRepository` 既有的 `mutationHooks`，`ContentFolderMac` 需要加注入點；停住要有上限，避免保護失效時卡住
-    - [ ] 會失敗時，只剩時序的問題，把要不要修改交給使用者決定
+    - [x] 暫時拿掉複製後比對 `idleMark` 的保護，確認測試會不會失敗，做完還原
+    - [x] 不會失敗時，改成把寫入停在中途再切換資料夾，並確認流程真的等了寫入。可用 `SnippetRepository` 既有的 `mutationHooks`；保護失效時也要能放行寫入，避免卡住
+    - [x] 會失敗時，只剩時序的問題，把要不要修改交給使用者決定
   - 不含：產品程式碼的修改。發現產品的行為錯誤時，先回報使用者
   - 介面變更：無
   - 依賴：無
