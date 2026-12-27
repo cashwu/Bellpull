@@ -1,6 +1,6 @@
 # 內建 Raycast 延伸功能：task 文件
 
-設計、規則（`R<n>`）與驗收範例（`E<n>`）見[設計文件](../specs/2026-12-27-bundled-raycast-extensions.md)，術語見 [glossary.md](../specs/glossary.md)。每個 task 完成時要符合[完成條件](../../tdd.md#6-完成條件)。
+設計、規則（`R<n>`）與驗收範例（`E<n>`）見[設計文件](../../specs/2026-12-27-bundled-raycast-extensions.md)，術語見 [glossary.md](../../specs/glossary.md)。每個 task 完成時要符合[完成條件](../../../tdd.md#6-完成條件)。
 
 順序：T1 → T2 → T3 → T4。T3 完成前不安裝日常版本。
 
@@ -67,16 +67,20 @@
     - 實機（使用者操作並回報）：Store 版 Safari 換成內建版後，別名與隱藏狀態都還在（E2）；設定頁標示「內建」、Store 沒有安裝按鈕（E12）、⌘K 沒有移除（E14）；Safari、Speedtest、UUID 的指令與轉成 JPEG 都正常
     - 轉成 WebP：使用者以 HEIC 試用，指令執行到 `cwebp` 後失敗，原因是它不支援 HEIC，Store 版的執行檔相同，結果也一樣，記在設計文件的已知問題。同一張圖的 JPEG 以同一個執行檔直接轉換成功，沒有再從介面操作
     - 上述操作刪除了安裝位置的 x86 執行檔；app 的簽章仍然有效，重新啟動後沒有重新部署
-- [ ] **T4** 新增個人 skill：給 GitHub 網址就加入 extension
-  - 狀態：待實作；必要
+- [x] **T4** 新增個人 skill：給 GitHub 網址就加入 extension
+  - 狀態：完成（2026-12-28）；必要
   - 位置：使用者的個人 skill 目錄，不在這個 repo，另外 commit
   - 範圍：
-    - [ ] 使用者給 GitHub 網址時：確認工作目錄狀態 → 查授權，附帶執行檔時列出並請使用者決定 → `add` → 跑 `RaycastBundledExtensionTests` → 取得同意後在 `Tinycast Dev` 試用 → 附上 commit message 等使用者決定
-    - [ ] 任何一步失敗時，把這次加入的檔案還原，並說明是哪個指令、什麼原因
-    - [ ] 只給 Store 網址或名稱時，找出對應的 GitHub 資料夾並請使用者確認
-    - [ ] 更新與從 repo 拿掉既有的內建 extension
+    - [x] 使用者給 GitHub 網址時：確認工作目錄狀態 → 查授權，附帶執行檔時列出並請使用者決定 → `add` → 跑 `RaycastBundledExtensionTests` → 取得同意後在 `Tinycast Dev` 試用 → 附上 commit message 等使用者決定
+    - [x] 任何一步失敗時，把這次加入的檔案還原，並說明是哪個指令、什麼原因
+    - [x] 只給 Store 網址或名稱時，找出對應的 GitHub 資料夾並請使用者確認
+    - [x] 更新與從 repo 拿掉既有的內建 extension
   - 不含：修改 JS runtime 來支援新的 extension
   - 介面變更：無
   - 依賴：T3
   - 驗收：以一個還沒內建的小型 extension 走完整個流程，到 commit 前停止並還原；再以一個無法載入的 extension 確認會停止並還原。兩次結束後 repo 都沒有變化
   - 驗證層級：本機執行；啟動 `Tinycast Dev` 前先取得使用者同意
+  - 執行結果（2026-12-28，M5、macOS 27.3、Node 24）。在 `/tmp` 的 repo 副本執行，內容和 T3 的 commit 相同，原因是當時 T3 還沒 commit：
+    - 成功案例 `slugify`：加入 7 秒，`RaycastBundledExtensionTests` 7 項通過，沒有被忽略的檔案；使用者在 `Tinycast Dev` 試用兩個指令，都正常。到 commit 前停止並還原，副本和開始前相同
+    - 失敗案例 `cyberpanel`：能建置，但 9 個指令在載入時都因缺少必填設定而出現 `Invalid URL`；測試失敗後還原，副本和開始前相同
+    - 更新、拿掉與兩者的還原：在另一個副本執行指令確認，沒有建置 app，也沒有試用

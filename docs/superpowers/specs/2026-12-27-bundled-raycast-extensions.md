@@ -1,6 +1,6 @@
 # 內建 Raycast 延伸功能：設計
 
-狀態：實作中，T1–T3 完成（2026-12-27）。task 見 [2026-12-27-bundled-raycast-extensions.md](../plans/2026-12-27-bundled-raycast-extensions.md)，術語見 [glossary.md](glossary.md)。安裝與執行 Raycast 延伸功能的既有規則見[原設計](2026-12-26-raycast-extensions.md)，以下寫成「原 R<n>」。
+狀態：完成（2026-12-28）。task 見 [2026-12-27-bundled-raycast-extensions.md](../plans/archive/2026-12-27-bundled-raycast-extensions.md)，術語見 [glossary.md](glossary.md)。安裝與執行 Raycast 延伸功能的既有規則見[原設計](2026-12-26-raycast-extensions.md)，以下寫成「原 R<n>」。
 
 ## 要解決的問題
 
