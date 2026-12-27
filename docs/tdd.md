@@ -65,10 +65,27 @@ git diff --check
 - 兩個 Node 腳本檢查設定搜尋的索引與缺少的翻譯。原因：這兩種遺漏都能通過編譯，執行時才會出現。
 - `git diff --check` 不檢查未追蹤的檔案，有新檔案時先執行 `git add -N <檔案>`。
 - 介面文字有變動時，先執行一次 `./Scripts/sync-strings.sh` 並補齊翻譯，再跑完整驗證。
+- 加入或修改內建 Raycast 延伸功能後，先執行下方「內建 Raycast 延伸功能」的檢查。
 - end-to-end 測試（`TinycastEndToEnd` scheme）會操作桌面並搶走焦點，不屬於平常的完整驗證。改到它涵蓋的流程時才跑，執行前先取得使用者同意，做法見 [End-to-end UI tests](testing.md#end-to-end-ui-tests)。
 - 上游沒有執行測試的 CI，所以同步上游後也要在本機跑完整驗證，並確認 `AppCore` 建立 `UpdateCheckStore` 時仍指定 `.development`。原因：測試在 `Tinycast Dev` 內執行，它本來就不會更新，所以測試抓不到這項設定被合併蓋掉。
 - 同步上游後還要確認 `CloudSyncCoordinator.start()` 仍呼叫 `CloudSyncAvailability.keepsSyncOn`，而且上游新增的設定頁都列在 `SettingsSection.tabs`。原因：啟動時的接線沒有測試；`SettingsTab.allCases` 由 `tabs` 推導，漏列的頁不會讓測試失敗。
 - 完整測試出現失敗時，先在沒有修改的版本重跑同一組，分清是原本就有的失敗還是這次造成的，並在回報中列出。
+
+### 內建 Raycast 延伸功能
+
+規則見[設計](superpowers/specs/2026-12-27-bundled-raycast-extensions.md)。兩個指令都需要 git、npm 與網路，成功才寫入 repo，失敗時 repo 不變：
+
+```sh
+node Scripts/raycast-extension.js add https://github.com/<owner>/<repo>/tree/<ref>/<path>
+node Scripts/raycast-extension.js build <name>
+```
+
+- `add` 加入新的 extension。更新既有的時加上 `--replace`，它的兩個資料夾要先沒有未 commit 的修改。`<ref>` 含有 `/` 時改用完整的 commit SHA。
+- 來源不是 `raycast/extensions` 時，看一下 `RaycastExtensions/<name>/LICENSE` 的內容是不是授權全文。原因：`add` 以檔名找授權檔，`license-check.sh` 這類檔名也會被當成授權檔。
+- `build` 用在修改 `RaycastExtensions/<name>/source/` 之後，只更新建置結果。建置結果不手改，下次建置會蓋掉。
+- 兩者之後都要跑 `TinycastTests/RaycastBundledExtensionTests`，它安裝 app 內的每個 extension 並載入所有指令，但不執行指令。指令缺少 `.js` 或無法載入時，訊息會指出是哪個指令；無法載入的 extension 不 commit。
+- 執行 `git status --ignored -- RaycastExtensions Tinycast/Resources/RaycastExtensions`，不應列出被忽略的檔案。
+- 指令實際能不能用，依 §5 在 `Tinycast Dev` 試用。
 
 ## 5. 需要使用者配合的驗證
 

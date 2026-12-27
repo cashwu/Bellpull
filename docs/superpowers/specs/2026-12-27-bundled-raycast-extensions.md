@@ -1,6 +1,6 @@
 # 內建 Raycast 延伸功能：設計
 
-狀態：實作中，T1 完成（2026-12-27）。task 見 [2026-12-27-bundled-raycast-extensions.md](../plans/2026-12-27-bundled-raycast-extensions.md)，術語見 [glossary.md](glossary.md)。安裝與執行 Raycast 延伸功能的既有規則見[原設計](2026-12-26-raycast-extensions.md)，以下寫成「原 R<n>」。
+狀態：實作中，T1、T2 完成（2026-12-27）。task 見 [2026-12-27-bundled-raycast-extensions.md](../plans/2026-12-27-bundled-raycast-extensions.md)，術語見 [glossary.md](glossary.md)。安裝與執行 Raycast 延伸功能的既有規則見[原設計](2026-12-26-raycast-extensions.md)，以下寫成「原 R<n>」。
 
 ## 要解決的問題
 
@@ -151,6 +151,7 @@ node Scripts/raycast-extension.js build <name>
 ```
 
 - `add`：接受 `https://github.com/<owner>/<repo>` 與 `…/tree/<ref>/<path>`。把 `<ref>` 換成完整 commit SHA，只下載該資料夾與授權檔，建置後寫入兩個目錄。
+  - 授權取來源 repo 根目錄的檔案；根目錄沒有時，才用該 extension 資料夾中的。原因：extension 資料夾中的授權檔可能只涵蓋附帶的圖示。
   - 已存在同名的內建 extension 時停止；加上 `--replace` 才取代，而且這兩個資料夾有未 commit 的修改時仍然停止。
   - 以下情況以錯誤結束：不是 Raycast extension、不支援 macOS、`package.json` 沒有授權或來源沒有授權檔、沒有 `package-lock.json`、`<ref>` 含有 `/` 而無法判斷、正規化後和其他內建的同名、缺少任何一個指令的 `.js`、有檔案會被這個 repo 的 `.gitignore` 忽略。
 - `build`：從 repo 內的原始碼重新建置，只更新建置結果。修改原始碼後使用。

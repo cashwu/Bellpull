@@ -34,6 +34,7 @@ tinycast/
 ├── Sources/               # app 與 helper 共用的 module
 ├── Packages/              # 計算機與語法上色，各自有測試
 ├── Helpers/               # OCR、聽寫與檔案索引的獨立程序
+├── RaycastExtensions/     # 內建 Raycast 延伸功能的原始碼、來源與授權；建置結果在 Tinycast/Resources/RaycastExtensions/
 ├── Tests/                 # TinycastTests（單元）與 TinycastEndToEndTests（操作桌面）
 ├── Config/                # xcconfig；Local.xcconfig 是本機簽章設定，不進版控
 ├── Scripts/               # 產生資料、同步翻譯與上游的發版腳本

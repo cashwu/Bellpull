@@ -22,14 +22,14 @@
     - E12 的安裝狀態與匯入候選、E14 的 `isBuiltIn` 以純函式與 manager 的單元測試驗證，畫面由 T3 實機確認
     - E13 驗證部署結果列出失敗的名稱；HUD 的顯示不測
     - end-to-end：不新增。原因：現有的 end-to-end 不涵蓋 Raycast 延伸功能，部署與拒絕安裝在上面這一層就使用真實的檔案與 runtime
-- [ ] **T2** 加入 extension 的腳本與檢查，內建 UUID Generator
-  - 狀態：待實作；必要
+- [x] **T2** 加入 extension 的腳本與檢查，內建 UUID Generator
+  - 狀態：完成（2026-12-27）；必要
   - 範圍：
-    - [ ] `Scripts/raycast-extension.js` 的 `add` 與 `build`
-    - [ ] 測試 `RaycastBundledExtensionTests`：對 app 內每個 extension 檢查安裝與載入（R9），以後加入的不必改測試
-    - [ ] 用腳本加入 `uuid-generator`，並建立 `RaycastExtensions/.gitattributes`
-    - [ ] `AGENTS.md` 的 Repository 結構加上 `RaycastExtensions/`
-    - [ ] `docs/tdd.md`：腳本的用法，以及加入或修改內建 extension 後要跑的檢查
+    - [x] `Scripts/raycast-extension.js` 的 `add` 與 `build`
+    - [x] 測試 `RaycastBundledExtensionTests`：對 app 內每個 extension 檢查安裝與載入（R9），以後加入的不必改測試
+    - [x] 用腳本加入 `uuid-generator`，並建立 `RaycastExtensions/.gitattributes`
+    - [x] `AGENTS.md` 的 Repository 結構加上 `RaycastExtensions/`
+    - [x] `docs/tdd.md`：腳本的用法，以及加入或修改內建 extension 後要跑的檢查
   - 不含：其他三個 extension
   - 介面變更：腳本的指令
   - 依賴：T1。原因：檢查要用打包與安裝的介面
@@ -37,8 +37,12 @@
   - 驗證層級：
     - 單元測試（新增）：正向 E17，負向 E18
     - 本機執行腳本：E19–E21，需要網路，不放進自動測試；記錄指令與結果
+  - 執行結果（2026-12-27，M5、macOS 27.3、Node 24）：
+    - E19：`add` 設計中 UUID Generator 的 commit，8 秒完成；執行兩次的內容相同，沒有被忽略的檔案
+    - E20：以本機的 git repo 當來源，6 種情況都以錯誤結束，repo 不變
+    - E21：原始碼沒改時 `build` 的結果不變；改了之後只有建置結果跟著變
 - [ ] **T3** 內建 Safari、Speedtest 與 Image Modification，並實機驗收
-  - 狀態：受 T2 阻擋；必要
+  - 狀態：待實作；必要
   - 範圍：
     - [ ] 用腳本依設計「第一批 extension」的 commit 加入三個 extension
     - [ ] 補上 `RaycastExtensions/sips/third-party/` 與 `RaycastExtensions/README.md` 的作者標示（設計「第一批 extension」）
