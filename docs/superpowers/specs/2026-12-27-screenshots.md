@@ -1,6 +1,6 @@
 # 搜尋截圖：設計
 
-狀態：使用者已確認範圍（2026-12-27），T1、T2 已完成，其餘待實作。task 見 [2026-12-27-screenshots.md](../plans/2026-12-27-screenshots.md)，術語見 [glossary.md](glossary.md)。
+狀態：使用者已確認範圍（2026-12-27），T1–T3 已完成，其餘待實作。task 見 [2026-12-27-screenshots.md](../plans/2026-12-27-screenshots.md)，術語見 [glossary.md](glossary.md)。
 
 ## 要解決的問題
 
@@ -137,6 +137,8 @@ final class ScreenshotLibrary {
 final class ScreenshotCoordinator {
     func applySettings()
     func show()
+    /// Every time the screen comes up: reads the folders again and regroups by date.
+    func screenOpened()
     func openSettings()
     func paste(_ image: ScreenshotImage)
     func copy(_ image: ScreenshotImage)
@@ -167,8 +169,9 @@ enum ScreenshotPasteboard {
 // AppCore: settings changed
 screenshotCoordinator.applySettings()   // library.apply(folders: enabled ? expanded : nil)
 
-// RootPaletteView: the query or the mode changed
-if vm.mode == .screenshots { core.screenshots.search(vm.query) }
+// ScreenshotsPaletteObserver, on RootPaletteView: the query or the mode changed.
+// Leaving clears the search, so its results do not flash on the way back in.
+library.search(palette.mode == .screenshots ? palette.query : "")
 
 // ScreenshotsScreen
 var rows: [ScreenshotImage] { library.results?.images ?? [] }

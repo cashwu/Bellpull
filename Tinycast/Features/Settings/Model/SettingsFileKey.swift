@@ -80,6 +80,7 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case fileSearchShowInLauncher = "fileSearch.showInLauncher"
     case fileSearchCommands = "fileSearch.commands"
     case screenshotFolders = "screenshots.folders"
+    case screenshotsCommands = "screenshots.commands"
     case notesEnabled = "notes.enabled"
     case notesRendersMarkdown = "notes.rendersMarkdown"
     case notesShowsFormattingBar = "notes.showsFormattingBar"

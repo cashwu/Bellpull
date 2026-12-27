@@ -8,6 +8,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
     case calculatorHistory
     case emoji
     case fileSearch
+    case screenshots
     case menuSearch
     case switchWindows
     case rooms
@@ -47,6 +48,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .calculatorHistory: return "plus.forwardslash.minus"
         case .emoji: return "face.smiling"
         case .fileSearch: return "doc.text.magnifyingglass"
+        case .screenshots: return SettingsTab.screenshots.systemImage
         case .menuSearch: return "menubar.rectangle"
         case .switchWindows: return "macwindow.on.rectangle"
         case .rooms: return "door.left.hand.open"
@@ -73,6 +75,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
             return String(localized: "Do math, convert units, or search your past calculations…")
         case .emoji: return String(localized: "Search emoji and symbols…")
         case .fileSearch: return String(localized: "Search files and folders…")
+        case .screenshots: return String(localized: "Search screenshots…")
         case .menuSearch: return String(localized: "Search menu bar items…")
         case .switchWindows: return String(localized: "Search open windows…")
         case .rooms: return String(localized: "Search rooms, or name a new one…")

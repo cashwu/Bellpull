@@ -93,6 +93,8 @@ struct RootPaletteView: View {
         case .fileSearch:
             return FileSearchScreen(
                 session: fileSearch, core: core, vm: vm, openActions: openActions)
+        case .screenshots:
+            return screenshotsScreen
         case .menuSearch:
             return MenuSearchScreen(session: menuSearch, core: core)
         case .switchWindows:
@@ -170,6 +172,19 @@ struct RootPaletteView: View {
             return .empty
         }
         return RaycastExtensionScreen(tree: tree, query: vm.query)
+    }
+
+    private var screenshotsScreen: ScreenshotsScreen {
+        ScreenshotsScreen(
+            library: core.screenshots, coordinator: core.screenshotCoordinator, vm: vm,
+            openActions: openActions)
+    }
+
+    private var screenshotsObserver: ScreenshotsPaletteObserver {
+        ScreenshotsPaletteObserver(library: core.screenshots, coordinator: core.screenshotCoordinator) {
+            if $0 { scroll = ScrollIntent(kind: .follow) }
+            refreshMenu(.actions)
+        }
     }
 
     /// Mode-gated ahead of the cast, which would otherwise cost every other mode a list build.
@@ -478,6 +493,7 @@ struct RootPaletteView: View {
     private func stateObservers(_ content: some View) -> some View {
         emojiObservers(content)
             .modifier(RaycastExtensionPaletteObserver(screen: raycastScreen))
+            .modifier(screenshotsObserver)
             // Every show bumps focusToken so the search field refocuses.
             .onChange(of: vm.focusToken) {
                 resetCompactSelection()

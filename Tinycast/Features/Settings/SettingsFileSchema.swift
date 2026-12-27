@@ -103,6 +103,7 @@ enum SettingsFileSchema {
         case .fileSearchShowInLauncher: return bind(settings, \.fileSearchShowInLauncher)
         case .fileSearchCommands: return launcher.commandsBinding(for: key, owner: .fileSearch)
         case .screenshotFolders: return bind(settings, \.screenshotFolders)
+        case .screenshotsCommands: return launcher.commandsBinding(for: key, owner: .screenshots)
         case .notesEnabled: return bind(settings, \.notesEnabled)
         case .notesRendersMarkdown: return bind(settings, \.notesRendersMarkdown)
         case .notesShowsFormattingBar: return bind(settings, \.notesShowsFormattingBar)

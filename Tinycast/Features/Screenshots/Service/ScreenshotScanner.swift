@@ -180,7 +180,7 @@ nonisolated struct ScreenshotScanner: Sendable {
     }
 
     /// Per thread, and restored after, as `FileIndexCrawler` does.
-    private static func withoutMaterializing<T>(_ body: () throws -> T) rethrows -> T {
+    static func withoutMaterializing<T>(_ body: () throws -> T) rethrows -> T {
         let type = IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES
         let previous = getiopolicy_np(type, IOPOL_SCOPE_THREAD)
         setiopolicy_np(type, IOPOL_SCOPE_THREAD, IOPOL_MATERIALIZE_DATALESS_FILES_OFF)

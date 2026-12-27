@@ -15,6 +15,8 @@ struct ScreenshotsSettingsView: View {
             }
             .settingsAnchor(.screenshotsScreenshots)
 
+            FeatureCommandsSection(owner: .screenshots, anchor: .screenshotsCommands)
+                .settingsEnabled(settings.screenshotsEnabled)
             ScreenshotFoldersSection()
                 .settingsEnabled(settings.screenshotsEnabled)
         }

@@ -1982,6 +1982,40 @@
         }
       }
     },
+    "%lld images not recognized yet" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld image not recognized yet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld images not recognized yet"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "還有 %lld 張尚未辨識"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld in reach" : {
       "localizations" : {
         "en" : {
@@ -6258,6 +6292,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "依名稱或用途搜尋，例如「colour」、「github」、「window」。"
+          }
+        }
+      }
+    },
+    "Can’t read your screenshot folders" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取截圖資料夾"
+          }
+        }
+      }
+    },
+    "Check that they exist and that Tinycast has permission to open them." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請確認資料夾存在，而且 Tinycast 有權限打開。"
           }
         }
       }
@@ -16915,6 +16969,16 @@
         }
       }
     },
+    "No images in your screenshot folders" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截圖資料夾裡沒有圖片"
+          }
+        }
+      }
+    },
     "No Karabiner keyboard found." : {
       "localizations" : {
         "zh-Hant" : {
@@ -17631,6 +17695,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒有可返回的房間"
+          }
+        }
+      }
+    },
+    "No screenshot folders yet" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有截圖資料夾"
+          }
+        }
+      }
+    },
+    "No screenshots found" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到截圖"
           }
         }
       }
@@ -19980,6 +20064,16 @@
         }
       }
     },
+    "Press ↵ to add one in Settings." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按 ↵ 在設定中加入。"
+          }
+        }
+      }
+    },
     "Press ↵ to open Privacy & Security, then select Tinycast under Full Disk Access." : {
       "localizations" : {
         "zh-Hant" : {
@@ -22269,6 +22363,16 @@
         }
       }
     },
+    "Screenshot commands" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截圖指令"
+          }
+        }
+      }
+    },
     "Screenshot folders" : {
       "localizations" : {
         "zh-Hant" : {
@@ -22406,6 +22510,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜尋範圍"
+          }
+        }
+      }
+    },
+    "Search Screenshots" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋截圖"
+          }
+        }
+      }
+    },
+    "Search screenshots…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋截圖…"
           }
         }
       }

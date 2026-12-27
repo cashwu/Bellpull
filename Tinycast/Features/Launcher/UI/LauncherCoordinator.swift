@@ -202,6 +202,8 @@ final class LauncherCoordinator {
             core.emojiCoordinator.show()
         case .searchFiles:
             fileSearchCoordinator.show()
+        case .searchScreenshots:
+            core.screenshotCoordinator.show()
         case .searchMenuItems:
             menuSearchCoordinator.show()
         case .switchWindows:

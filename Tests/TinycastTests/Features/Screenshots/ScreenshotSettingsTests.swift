@@ -34,7 +34,9 @@ extension ScreenshotSuite {
         @Test("E18: turning the feature off deletes the text and keeps the folders")
         func turnedOffAndOn() async throws {
             let scenario = ScreenshotScenario(in: scratch)
-            let coordinator = ScreenshotCoordinator(settings: settings, library: scenario.library)
+            let coordinator = ScreenshotApp(
+                scenario, settings: settings, in: scratch, preferences: preferences
+            ).coordinator!
             settings.screenshotFolders = [a.url.path]
             coordinator.applySettings()
             await scenario.library.waitUntilSettled()
@@ -64,7 +66,9 @@ extension ScreenshotSuite {
             let b = try ScreenshotFolder(scratch.url.appending(path: "B"))
             try b.add("b.png", text: "Keepsake", minute: 1)
             let scenario = ScreenshotScenario(in: scratch)
-            let coordinator = ScreenshotCoordinator(settings: settings, library: scenario.library)
+            let coordinator = ScreenshotApp(
+                scenario, settings: settings, in: scratch, preferences: preferences
+            ).coordinator!
             settings.screenshotsEnabled = true
             settings.screenshotFolders = [a.url.path, b.url.path]
             coordinator.applySettings()
@@ -168,6 +172,14 @@ extension ScreenshotSuite {
             #expect(feature.needsSetup(settings: settings, visibility: visibility))
             settings.screenshotsEnabled = true
             #expect(!feature.needsSetup(settings: settings, visibility: visibility))
+        }
+
+        @Test("R22: a shortcut from another Mac says the feature needs setting up here")
+        func commandSetup() {
+            let bound = LauncherFileFormat.json([("search-screenshots", .init(alias: "shots"))])
+            #expect(
+                SettingsSyncSource.setupFeatures(for: .screenshotsCommands, value: bound)
+                    == [.pane(.screenshots)])
         }
 
         @Test("R22, R23: the folders reach the other Macs and the switch does not")

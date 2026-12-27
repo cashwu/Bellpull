@@ -269,7 +269,8 @@ final class AppCore {
         palette: palette, paletteCoordinator: paletteCoordinator,
         windowController: windowController, core: self)
     @ObservationIgnored private(set) lazy var screenshotCoordinator = ScreenshotCoordinator(
-        settings: settings, library: screenshots)
+        settings: settings, library: screenshots, appIndex: appIndex, palette: palette,
+        host: ScreenshotCoordinator.Host(core: self, windowController: windowController))
     @ObservationIgnored private(set) lazy var menuSearchCoordinator = MenuSearchCoordinator(
         settings: settings, appIndex: appIndex, session: menuSearch, palette: palette,
         paletteCoordinator: paletteCoordinator, core: self)
@@ -505,6 +506,7 @@ final class AppCore {
                 case .menuSearch: self?.menuSearchCoordinator.load()
                 case .switchWindows: self?.windowSwitchCoordinator.load()
                 case .rooms, .roomWindows: self?.roomCoordinator.load()
+                case .screenshots: self?.screenshotCoordinator.screenOpened()
                 default: break
                 }
             }

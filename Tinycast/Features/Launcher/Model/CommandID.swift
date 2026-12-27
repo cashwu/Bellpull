@@ -13,6 +13,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case pasteSequentially = "command:paste-sequentially"
     case searchEmoji = "command:search-emoji"
     case searchFiles = "command:search-files"
+    case searchScreenshots = "command:search-screenshots"
     case searchMenuItems = "command:search-menu-items"
     case switchWindows = "command:switch-windows"
     case switchWindowsBackwards = "command:switch-windows-backwards"
@@ -91,6 +92,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .pasteSequentially: return "Paste Sequentially"
         case .searchEmoji: return "Search Emoji & Symbols"
         case .searchFiles: return "Search Files"
+        case .searchScreenshots: return "Search Screenshots"
         case .searchMenuItems: return "Search Menu Bar Items"
         case .switchWindows: return "Switch Windows"
         case .switchWindowsBackwards: return "Switch Windows Backwards"
@@ -145,6 +147,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .pasteSequentially: return "arrow.right.doc.on.clipboard"
         case .searchEmoji: return "face.smiling.inverse"
         case .searchFiles: return "doc.text.magnifyingglass"
+        case .searchScreenshots: return SettingsTab.screenshots.systemImage
         case .searchMenuItems: return "menubar.rectangle"
         case .switchWindows, .switchWindowsBackwards: return "macwindow.on.rectangle"
         case .openCamera: return "camera.fill"
@@ -186,6 +189,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     var tint: IconTint {
         switch self {
         case .manageWidgets: return SettingsTab.widgets.tint
+        case .searchScreenshots: return SettingsTab.screenshots.tint
         case .quickAI, .aiChat: return .purple
         case .fixGrammar, .rewrite, .translate, .summarize, .clipboardHistory, .pasteSequentially:
             return .indigo

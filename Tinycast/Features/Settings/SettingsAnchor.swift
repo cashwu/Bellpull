@@ -88,6 +88,7 @@ extension SettingsAnchor {
     static let fileSearchIgnorePatterns = Self(tab: .fileSearch, title: "Ignore Patterns")
 
     static let screenshotsScreenshots = Self(tab: .screenshots, title: "Screenshots")
+    static let screenshotsCommands = Self(tab: .screenshots, title: "Commands")
     static let screenshotsFolders = Self(tab: .screenshots, title: "Folders")
 
     static let notesNotes = Self(tab: .notes, title: "Notes")

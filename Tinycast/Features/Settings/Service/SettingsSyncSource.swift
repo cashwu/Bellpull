@@ -117,6 +117,7 @@ final class SettingsSyncSource: SyncSource {
         case .aiCommands: return .pane(.ai)
         case .quickActionCommands: return .pane(.quickActions)
         case .fileSearchCommands: return .pane(.fileSearch)
+        case .screenshotsCommands: return .pane(.screenshots)
         case .notesCommands: return .pane(.notes)
         case .snippetsCommands: return .pane(.snippets)
         case .navigationCommands: return .pane(.navigation)

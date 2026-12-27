@@ -58,7 +58,8 @@ extension FolderSyncSuite {
                 left == [
                     "general.launcherShortcut", "applications.apps", "systemSettings.panes",
                     "systemActions.actions", "commands.builtIn", "quicklinks.commands", "ai.commands",
-                    "quickActions.commands", "dictation.shortcut", "fileSearch.commands", "notes.commands",
+                    "quickActions.commands", "dictation.shortcut", "fileSearch.commands",
+                    "screenshots.commands", "notes.commands",
                     "snippets.commands", "navigation.commands", "windowManagement.shortcuts",
                     "windowManagement.aliases", "windowManagement.commands", "clipboard.commands",
                     "emoji.commands", "calendar.commands", "notes.folder", "snippets.folder"
