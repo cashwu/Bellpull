@@ -411,7 +411,8 @@ final class AppIndex {
     private var meetingEntries: [AppEntry] = []
     /// The catalog's commands a disabled feature hides; the Commands slice is recomputed from it.
     /// Raycast import starts hidden: this fork's Backup pane has no section for it to open.
-    private(set) var hiddenCommands: Set<CommandID> = [.importFromRaycast]
+    /// Support starts hidden too: this fork offers no way into that window.
+    private(set) var hiddenCommands: Set<CommandID> = [.importFromRaycast, .support]
     /// Kept out of launcher search by a "Show in launcher" switch, yet still runnable by shortcut.
     private(set) var unlistedCommands: Set<CommandID> = []
     private var nameCache = BundleNameCache()

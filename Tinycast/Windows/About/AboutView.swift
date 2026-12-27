@@ -2,6 +2,9 @@ import AppKit
 import SwiftUI
 
 struct AboutView: View {
+    /// Off in this fork, whose user needs none of upstream's contacts. Kept so merges stay clean.
+    private static let offersLinks = false
+
     @Environment(MainAppLink.self) private var mainApp
 
     private static var version: String {
@@ -23,8 +26,8 @@ struct AboutView: View {
                 }
                 .settingsAnchor(.aboutAbout)
                 if mainApp.status.updates.updatesItself { updates }
-                links
-                support
+                if Self.offersLinks { links }
+                if SupportCoordinator.isOffered { support }
             }
             .formStyle(.grouped)
             .settingsScrollTarget(.about)

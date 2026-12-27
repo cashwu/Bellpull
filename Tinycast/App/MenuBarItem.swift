@@ -27,7 +27,9 @@ struct MenuBarMenu: View {
         if AppCore.shared.updateCoordinator.updatesItself {
             Button("Check for Updates…") { AppCore.shared.updateCoordinator.checkForUpdates() }
         }
-        Button("Support \(appName)…") { AppCore.shared.supportCoordinator.showSupport() }
+        if SupportCoordinator.isOffered {
+            Button("Support \(appName)…") { AppCore.shared.supportCoordinator.showSupport() }
+        }
         Button("Settings…") { AppCore.shared.settingsCoordinator.showSettings() }
             .keyboardShortcut(",")
         Divider()

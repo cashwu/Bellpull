@@ -4,6 +4,9 @@ import SwiftUI
 /// The support window's lifecycle. Every route lands here, so the anchor moves once per showing.
 @MainActor
 final class SupportCoordinator {
+    /// Off in this fork: no menu, About card or reminder asks. Kept so upstream merges stay clean.
+    static let isOffered = false
+
     /// The one place the support page URL is written down; every surface links to this.
     static let supportPage = URL(string: "https://tinycast.dev/support")!
 
