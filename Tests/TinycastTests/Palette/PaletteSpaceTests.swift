@@ -87,6 +87,16 @@ extension PaletteSuite {
             #expect(!preview.previewPanel(nil, handle: try key(kVK_LeftArrow)))
         }
 
+        @Test("R27: a bare Escape or Space closes the preview, and any other key is left to it")
+        func previewClosingKeys() throws {
+            #expect(PaletteQuickLookController.isClosingKey(try key(kVK_Escape)))
+            #expect(PaletteQuickLookController.isClosingKey(try key(kVK_Space)))
+            #expect(!PaletteQuickLookController.isClosingKey(try key(kVK_Space, [], isRepeat: true)))
+            #expect(!PaletteQuickLookController.isClosingKey(try key(kVK_Escape, .shift)))
+            #expect(!PaletteQuickLookController.isClosingKey(try key(kVK_Space, .option)))
+            #expect(!PaletteQuickLookController.isClosingKey(try key(kVK_ANSI_A)))
+        }
+
         private func key(
             _ code: Int, _ modifiers: NSEvent.ModifierFlags = [], isRepeat: Bool = false
         ) throws -> NSEvent {

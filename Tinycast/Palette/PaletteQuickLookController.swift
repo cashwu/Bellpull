@@ -6,12 +6,21 @@ import QuickLookUI
 @MainActor
 final class PaletteQuickLookController: NSObject {
     var onKeyLost: (() -> Void)?
+    /// The panel is on its way out, and what is typed next belongs to the palette.
+    var onClose: (() -> Void)?
     /// A bare arrow pressed in the panel; false leaves it to the system.
     var onArrow: ((Int, PaletteAxis) -> Bool)?
     private var item: PreviewItem?
     private var keyObserver: NotificationToken?
+    /// From `close()` until control ends: the panel still reports itself visible while it animates out.
+    private var isClosing = false
 
+    /// False once closing: a second `orderOut` during the animation brings the panel back.
     var isVisible: Bool {
+        !isClosing && isOnScreen
+    }
+
+    private var isOnScreen: Bool {
         QLPreviewPanel.sharedPreviewPanelExists() && QLPreviewPanel.shared().isVisible
     }
 
@@ -20,12 +29,15 @@ final class PaletteQuickLookController: NSObject {
     var acceptsControl: Bool { item != nil }
 
     func toggle(_ url: URL, title: String? = nil) {
+        // Ordered front while it animates out, the panel takes key but still goes.
+        guard !(isClosing && isOnScreen) else { return }
         guard !isVisible || item?.previewItemURL != url else {
             close()
             return
         }
         item = PreviewItem(url: url, title: title)
         guard let panel = QLPreviewPanel.shared() else { return }
+        isClosing = false
         // Takes key as the palette does: macOS may refuse to activate an accessory app.
         panel.styleMask.insert(.nonactivatingPanel)
         if panel.isVisible { panel.reloadData() }
@@ -42,7 +54,25 @@ final class PaletteQuickLookController: NSObject {
 
     func close() {
         guard isVisible else { return }
+        isClosing = true
         QLPreviewPanel.shared().orderOut(nil)
+        onClose?()
+    }
+
+    /// Escape and Space ahead of the panel, whose own close keeps key until the animation ends.
+    /// Its delegate never sees them.
+    func closes(on event: NSEvent) -> Bool {
+        guard isVisible, let panel = QLPreviewPanel.shared(), event.window === panel,
+            !panel.isInFullScreenMode, !(panel.firstResponder is NSText), Self.isClosingKey(event)
+        else { return false }
+        close()
+        return true
+    }
+
+    static func isClosingKey(_ event: NSEvent) -> Bool {
+        event.type == .keyDown && !event.isARepeat
+            && [kVK_Escape, kVK_Space].contains(Int(event.keyCode))
+            && event.modifierFlags.isDisjoint(with: [.command, .option, .control, .shift])
     }
 
     func beginControl(of panel: QLPreviewPanel) {
@@ -58,6 +88,7 @@ final class PaletteQuickLookController: NSObject {
         panel.delegate = nil
         keyObserver = nil
         item = nil
+        isClosing = false
     }
 
     /// Key moves between the palette and the panel, so only its leaving both is a click away.

@@ -71,6 +71,35 @@ extension DesktopTests {
             }
         }
 
+        @Test("E37: what is typed as the preview closes reaches the search field")
+        func typedAsThePreviewCloses() async throws {
+            try await EndToEnd.run(.expanded, saved: { preferences(in: $0, isOn: true) }) { desktop in
+                try draw("Invoice 8080", to: folder(in: desktop.home).appending(path: "one.png"), scale: 0.2)
+                try desktop.launch(Self.command)
+                let field = desktop.search("screenshots")
+                try field.requireText("")
+                try #require(desktop.app.staticTexts["one.png"].waitForExistence(timeout: 20))
+                let preview = desktop.app.windows["Quick Look"].staticTexts["one.png"]
+
+                desktop.app.typeText(" ")
+                try preview.requireVisible()
+                desktop.app.typeText("z")
+                try field.requireText("")
+                try preview.requireVisible()
+                for (closing, typed) in [("\u{1b}", "invoice"), (" ", "one")] {
+                    // One call: XCUITest waits for the app to rest between two, which leaves out ⌘Y.
+                    desktop.app.typeText(closing + typed)
+                    try field.requireText(typed)
+                    try preview.requireGone()
+                    desktop.app.typeKey("a", modifierFlags: .command)
+                    desktop.app.typeKey(.delete, modifierFlags: [])
+                    try field.requireText("")
+                    desktop.app.typeText(" ")
+                    try preview.requireVisible()
+                }
+            }
+        }
+
         @Test("E18: turned off, the command is not found", arguments: Launch.palettes)
         func commandLeavesWithTheFeature(_ layout: Launch) async throws {
             try await EndToEnd.run(layout, saved: { preferences(in: $0, isOn: true) }) { desktop in

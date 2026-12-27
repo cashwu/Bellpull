@@ -48,6 +48,9 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
         quickLook.onKeyLost = { [unowned core] in
             core.paletteCoordinator.hidePalette(restoreFocus: false)
         }
+        quickLook.onClose = { [weak self] in
+            if let self, isVisible { panel?.makeKey() }
+        }
         quickLook.onArrow = { [unowned core] in core.screenshotCoordinator.movePreview($0, axis: $1) }
     }
 
@@ -130,6 +133,7 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
     private func installKeyDownMonitor() {
         keyDownMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self, let panel else { return event }
+            if quickLook.closes(on: event) { return nil }
             let menu = NSApp.keyWindow as? MenuPanel
             if panel.isKeyWindow || menu?.parent === panel, performExtensionShortcut(event, in: panel) {
                 return nil
@@ -312,7 +316,8 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
         guard let panel else { return }
         MainActor.assumeIsolated {
             quickLook.endControl(of: panel)
-            if isVisible { self.panel?.makeKey() }
+            // Already handed back by `onClose`: a menu or dialog opened since then keeps key.
+            if isVisible, NSApp.keyWindow == nil || NSApp.keyWindow === panel { self.panel?.makeKey() }
         }
     }
 
