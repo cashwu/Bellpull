@@ -7,6 +7,7 @@
 - 使用者的 `cfprefsd` 讀不到任何 app 的設定，Finder 也一樣；`~/Library/Preferences` 從 16:11 後約兩小時沒有檔案更新。設定頁改過的內容在重新啟動 app 後消失。
 - 當時它開著 508 個 `~/Library/Preferences` 目錄。重新啟動 `cfprefsd` 後恢復正常，開著的目錄剩 4 個。
 - 資料夾裡留著 1,394 個 `tinycast-tests-*.plist`，日期是 12 月 25 至 26 日：`folder-sync-A` 422 個、`folder-sync-B` 507 個、`folder-sync-C` 462 個、`content-folder` 3 個。
+- 同一天在這台跑一次完整套件（分 4 片並行），剛結束時設定檔從 1,394 個增加到 2,389 個，之後再執行測試時減為 1,409 個。`ScratchDefaults` 的註解說明空的設定檔會在下一次執行時清掉，所以真正留下的是 15 個：`folder-sync-A` 3 個、`folder-sync-B` 6 個、`folder-sync-C` 5 個、`screenshots-screen` 1 個。`cfprefsd` 開著的目錄沒有增加，所以下面的推測還缺證據。
 - 推測，還沒證實：單元測試以 `UserDefaults(suiteName:)` 建立大量暫時的設定，每個都讓 `cfprefsd` 多開一個目錄，直到達到檔案數上限。
 
 - [ ] **T1** 找出原因並修正
