@@ -53,6 +53,10 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | Raycast 指令 | `RaycastExtensionCommand`、`AppEntry.Kind.raycastCommand` | extension 提供的一個可執行項目。項目 ID 是 `raycast-extension:<extension>/<command>` |
 | 指令模式 | `RaycastExtensionCommandMode` | `view` 在面板顯示畫面，`no-view` 在背景執行到結束，`menu-bar` 顯示選單列圖示 |
 | 背景更新 | `RaycastExtensionRefreshPolicy` | 宣告 `interval` 的指令定期重新執行。和更新 extension 版本不同 |
+| 內建 extension | `RaycastBundledExtensions` | 建置結果放在 repo、隨 Tinycast 打包的 Raycast 延伸功能，不能移除，也不能安裝同名的其他版本。介面為「內建」，英文為 Built-in。設計見 [2026-12-27-bundled-raycast-extensions.md](2026-12-27-bundled-raycast-extensions.md) |
+| 部署 | `RaycastBundledExtensions.deploy(into:)` | 功能開啟時，把內建 extension 從 app 複製到安裝位置，並移除已經不再內建的。和使用者操作的「安裝」不同 |
+| 建置結果 | `Tinycast/Resources/RaycastExtensions/` | `ray` 把 extension 的原始碼轉成的 JS 與附帶檔案，Tinycast 直接執行。原始碼在 `RaycastExtensions/` |
+| 內容版本（內建 extension） | `.tinycast-bundled` | 由建置結果的檔案算出，記在部署後的資料夾中，用來判斷要不要重新部署。和 extension 自己的版本號、資料夾同步的內容版本（`SyncVersion`）不同 |
 
 ## 別名
 
