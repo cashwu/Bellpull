@@ -194,7 +194,7 @@ extension CustomCommandsSuite.CustomCommandTests {
         let children = output.split(whereSeparator: \.isWhitespace).compactMap { pid_t($0) }
         try #require(children.count == 2)
         for pid in children {
-            #expect(kill(pid, 0) == -1 && errno == ESRCH)
+            #expect(Self.isGoneOrExiting(pid))
         }
     }
 
@@ -320,6 +320,15 @@ extension CustomCommandsSuite.CustomCommandTests {
             if case .output(let text) = event { log += text }
         }
         return log
+    }
+
+    /// An exiting process closes the pty before its pid goes away, so `kill(pid, 0)` can still find it.
+    static func isGoneOrExiting(_ pid: pid_t) -> Bool {
+        var info = kinfo_proc()
+        var size = MemoryLayout<kinfo_proc>.stride
+        var name = [CTL_KERN, KERN_PROC, KERN_PROC_PID, pid]
+        guard sysctl(&name, u_int(name.count), &info, &size, nil, 0) == 0 else { return false }
+        return size == 0 || info.kp_proc.p_flag & P_WEXIT != 0 || Int32(info.kp_proc.p_stat) == SZOMB
     }
 
     static func launchFailure(_ termination: ShellCommandTermination) -> String? {
