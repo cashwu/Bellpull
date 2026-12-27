@@ -21,6 +21,59 @@ extension MCPSuite {
             await listener.close()
         }
 
+        /// The system may hold a closed listener's port a little longer, as this one does.
+        @Test func aPortLetGoShortlyAfterIsStillTaken() async throws {
+            let closing = MCPOAuthListener()
+            defer { closing.cancel() }
+            try await closing.start(state: "old", issuer: "https://auth.test", requiresIssuer: false)
+            var waits: [Duration] = []
+            let next = MCPOAuthListener(wait: { duration in
+                waits.append(duration)
+                await closing.close()
+                try await Task.sleep(for: duration)
+            })
+            defer { next.cancel() }
+            try await next.start(state: "expected", issuer: "https://auth.test", requiresIssuer: false)
+            #expect(!waits.isEmpty)
+            #expect(try await callback("?state=expected&code=c").statusCode == 200)
+            #expect(try await next.code() == "c")
+            await next.close()
+        }
+
+        @Test func aPortThatStaysOccupiedFailsAfterASecond() async throws {
+            let listener = MCPOAuthListener()
+            defer { listener.cancel() }
+            try await listener.start(state: "expected", issuer: "https://auth.test", requiresIssuer: false)
+            var waited = Duration.zero
+            let competing = MCPOAuthListener(wait: { waited += $0 })
+            await #expect(throws: MCPOAuth.Failure.listenerUnavailable) {
+                try await competing.start(state: "other", issuer: "https://auth.test", requiresIssuer: false)
+            }
+            #expect(waited == .seconds(1))
+            await competing.close()
+            await listener.close()
+        }
+
+        @Test func cancellingWhileThePortIsOccupiedStopsTrying() async throws {
+            let listener = MCPOAuthListener()
+            defer { listener.cancel() }
+            try await listener.start(state: "expected", issuer: "https://auth.test", requiresIssuer: false)
+            var waits = 0
+            var cancel: () -> Void = {}
+            let competing = MCPOAuthListener(wait: { _ in
+                waits += 1
+                cancel()
+                try Task.checkCancellation()
+            })
+            cancel = { [weak competing] in competing?.cancel() }
+            await #expect(throws: CancellationError.self) {
+                try await competing.start(state: "other", issuer: "https://auth.test", requiresIssuer: false)
+            }
+            await competing.close()
+            #expect(waits == 1)
+            await listener.close()
+        }
+
         /// A forged redirect must not spend the listener the browser's real one is still coming to.
         @Test func aWrongStateIsRefusedWithoutConsumingTheListener() async throws {
             let listener = MCPOAuthListener()

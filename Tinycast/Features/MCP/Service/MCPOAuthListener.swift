@@ -10,16 +10,20 @@ final class MCPOAuthListener {
     private var result: Result<String, Error>?
     private var accepted = false
 
+    private static let portRetryDelay: Duration = .milliseconds(20)
+    private static let portRetries = 50
+    private let wait: (Duration) async throws -> Void
+
+    init(wait: @escaping (Duration) async throws -> Void = { try await Task.sleep(for: $0) }) {
+        self.wait = wait
+    }
+
     isolated deinit { task?.cancel() }
 
     func start(
         state: String, issuer: String, requiresIssuer: Bool, timeout: Duration = .seconds(300)
     ) async throws {
         guard result == nil else { throw CancellationError() }
-        let listener = try NetworkListener(
-            using: .parameters { TCP() }
-                .localEndpoint(.hostPort(host: .ipv4(.loopback), port: 4962)))
-        listener.newConnectionLimit = 16
         try await withTaskCancellationHandler {
             try Task.checkCancellation()
             try await withCheckedThrowingContinuation { continuation in
@@ -29,7 +33,7 @@ final class MCPOAuthListener {
                         try await withThrowingTaskGroup(of: Void.self) { group in
                             group.addTask { [weak self] in
                                 try await self?.run(
-                                    listener, state: state, issuer: issuer, requiresIssuer: requiresIssuer)
+                                    state: state, issuer: issuer, requiresIssuer: requiresIssuer)
                             }
                             group.addTask {
                                 try await Task.sleep(for: timeout)
@@ -60,7 +64,7 @@ final class MCPOAuthListener {
 
     func cancel() { finish(.failure(CancellationError())) }
 
-    /// Cancels, then returns once the listener has let go of its fixed port.
+    /// Cancels, then returns once the listener has ended. The system may hold its port a little longer.
     func close() async {
         cancel()
         await task?.value
@@ -76,14 +80,31 @@ final class MCPOAuthListener {
         task?.cancel()
     }
 
-    private func run(
-        _ listener: NetworkListener<TCP>, state: String, issuer: String, requiresIssuer: Bool
-    ) async throws {
+    /// Tries again for a moment while the port is taken, as a listener that just closed may still hold it.
+    private func run(state: String, issuer: String, requiresIssuer: Bool) async throws {
+        var retries = Self.portRetries
+        while true {
+            do {
+                return try await listen(state: state, issuer: issuer, requiresIssuer: requiresIssuer)
+            } catch NWError.posix(.EADDRINUSE) {
+                guard retries > 0 else { throw MCPOAuth.Failure.listenerUnavailable }
+                retries -= 1
+                try await wait(Self.portRetryDelay)
+            }
+        }
+    }
+
+    private func listen(state: String, issuer: String, requiresIssuer: Bool) async throws {
+        let listener = try NetworkListener(
+            using: .parameters { TCP() }
+                .localEndpoint(.hostPort(host: .ipv4(.loopback), port: 4962)))
+        listener.newConnectionLimit = 16
         try await listener.onStateUpdate { [weak self] _, status in
             switch status {
             case .ready:
                 self?.ready?.resume()
                 self?.ready = nil
+            case .failed(.posix(.EADDRINUSE)): break  // Thrown as well, to `run`.
             case .waiting, .failed:
                 self?.finish(.failure(MCPOAuth.Failure.listenerUnavailable))
             default: break

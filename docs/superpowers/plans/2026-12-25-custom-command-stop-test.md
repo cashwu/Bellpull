@@ -42,10 +42,15 @@ xcodebuild test -project Tinycast.xcodeproj -scheme Tinycast -destination "platf
 
 `CallbackListenerTests` 的 `aCancelledSessionsCallbackCannotCompleteTheNextSignIn` 在一次完整測試中以 `listenerUnavailable` 失敗（2026-12-25）。之後單獨執行 40 次與再跑一次完整測試都通過，還沒有重現的方法。
 
-測試關閉第一個 listener 後，立刻以同一個 port 4962 開啟下一個。可能的原因，還沒確認：
+測試關閉第一個 listener 後，立刻以同一個 port 4962 開啟下一個。
 
-- `close()` 返回時系統還沒釋放 port。這種情況是產品的行為，取消登入後立刻重試也可能失敗。
-- 其他程序正連著這個 port，例如會探測新 port 的開發工具。
+原因（2026-12-27 確認）：系統的 `NetworkListener` 結束後，偶爾要再過一小段時間才釋放 port，這時重開會得到 `Address already in use`。這是產品的行為，登入結束或取消後立刻重試也可能碰到。沒有其他程序占用 port。
+
+- 重現：在同一個程序中重複執行 `CallbackListenerTests` 60 次，有 9 次失敗，都是這個測試。
+- 獨立程式在沒有任何連線時，關閉後立刻重開約 57,000 次，有 43 次失敗，最久約 0.16 秒後恢復。
+- 上游最新的正式版 v0.23.0 與當時的 `main` 都沒有修正。
+
+做法（使用者決定）：`MCPOAuthListener` 開啟時若 port 已被占用，每 20 ms 重試一次，最多 50 次，仍被占用才回報失敗；其他錯誤立刻回報，取消時停止重試。因此 port 真的被其他程式占用時，錯誤會晚約 1 秒出現。允許重複使用 port（`localEndpointReuseAllowed`）實測無效，沒有採用。
 
 ## T4 的問題：切換資料夾時正在寫入的文字片段
 
@@ -83,13 +88,13 @@ xcodebuild test -project Tinycast.xcodeproj -scheme Tinycast -destination "platf
   - 驗收：高負載下執行至少 50 次都通過；結束時把還沒套用的合併結果記成已套用時，測試仍會失敗；不以固定的 sleep、重試整個測試或略過斷言達成
   - 驗證層級：整合測試
 
-- [ ] **T3** 查出 callback listener 重新開啟失敗的原因並處理
-  - 狀態：未開始；非必要
+- [x] **T3** 查出 callback listener 重新開啟失敗的原因並處理
+  - 狀態：已完成（2026-12-27）；非必要
   - 範圍：
-    - [ ] 找出重現的方法，失敗時記下是誰占用 port，判斷是產品的行為還是外部程序造成
-    - [ ] 確認上游較新的正式版有沒有修正。已修正時等下次同步
-    - [ ] 上游沒有修正時，把原因與做法交給使用者決定，再修改
-  - 介面變更：無
+    - [x] 找出重現的方法，失敗時記下是誰占用 port，判斷是產品的行為還是外部程序造成
+    - [x] 確認上游較新的正式版有沒有修正。已修正時等下次同步
+    - [x] 上游沒有修正時，把原因與做法交給使用者決定，再修改
+  - 介面變更：`MCPOAuthListener.init` 增加有預設值的 `wait`，供測試控制等待；既有的呼叫端不變
   - 依賴：無
   - 驗收：能重現的情況下，修正後執行至少 100 次都通過；不以固定的 sleep、重試整個測試或略過斷言達成
   - 驗證層級：單元測試，最後跑完整驗證
