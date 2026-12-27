@@ -21,6 +21,7 @@
 
 - 用 Swift Testing，寫法見 testing.md 的 [Writing a suite](testing.md#writing-a-suite)。fork 功能的測試放在新檔案。
 - 設定、檔案、剪貼簿與 Keychain 一律隔離，做法見 [Isolation](testing.md#isolation)。原因：測試由 `Tinycast Dev.app` 執行，沒有隔離時會碰到它的真實資料。
+- 單元測試的偏好設定一律用 `ScratchDefaults`，不直接建立 `UserDefaults(suiteName:)`。這個 fork 的 `ScratchDefaults` 只把值放在記憶體，不產生設定檔。原因：寫入真的設定會讓 `cfprefsd` 為每個 domain 多開一個目錄約 10 秒，大量測試會超過它的上限，使所有 app 都無法儲存設定。
 - 時鐘、網路回應和系統操作用注入的方式替換，不依賴外部網路或測試順序。
 - 非同步與檔案流程要涵蓋成功、失敗，以及進行中被取消的情況。
 - 設計文件的驗收範例要有對應測試，測試名稱或註解標出編號，例如 `E2`。
