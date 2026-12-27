@@ -1,6 +1,6 @@
 # Raycast 延伸功能：設計
 
-狀態：已實作，使用者試用後接受驗收；未逐項實機驗證的項目列在 task 文件的 T5。task 見 [2026-12-26-raycast-extensions.md](../plans/archive/2026-12-26-raycast-extensions.md)，術語見 [glossary.md](glossary.md)。
+狀態：已實作，使用者試用後接受驗收；驗收當時未逐項實機驗證的項目列在 task 文件的 T5，之後使用者已確認沒有問題（2026-12-27）。task 見 [2026-12-26-raycast-extensions.md](../plans/archive/2026-12-26-raycast-extensions.md)，術語見 [glossary.md](glossary.md)。
 
 ## 要解決的問題
 
