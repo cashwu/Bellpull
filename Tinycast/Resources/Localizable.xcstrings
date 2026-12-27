@@ -417,6 +417,16 @@
         }
       }
     },
+    "%@ is built into Tinycast, so no other copy can be installed." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已內建在 Tinycast 中，不能安裝其他版本。"
+          }
+        }
+      }
+    },
     "%@ is disabled in AI Settings." : {
       "localizations" : {
         "zh-Hant" : {
@@ -6276,6 +6286,16 @@
         }
       }
     },
+    "Built-in" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "內建"
+          }
+        }
+      }
+    },
     "Bullet List" : {
       "localizations" : {
         "zh-Hant" : {
@@ -9314,6 +9334,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法儲存房間"
+          }
+        }
+      }
+    },
+    "Couldn't set up built-in extensions: %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法設定內建的延伸功能：%@"
           }
         }
       }

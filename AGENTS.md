@@ -53,6 +53,7 @@ tinycast/
 - 保持 Raycast 匯出檔（`.rayconfig`）的匯入入口隱藏：備份頁的區段（`BackupSettingsView.offersRaycastImport`）、設定搜尋的項目、啟動器的指令（`AppIndex.hiddenCommands` 的初始值）與歡迎導覽的匯入頁（`OnboardingModel.Step.allCases`）。匯入的程式碼保留不刪；指令頁的「Import Raycast Scripts」是另一個功能，不隱藏。原因：使用者不需要這些入口，保留程式碼可以減少合併衝突。
 - 保持備份頁的兩個上游區段隱藏：Not Included（`BackupSettingsView.offersExclusions`）不顯示；Settings File 只在 `settings.json` 鏡像仍開著時顯示（`offersSettingsFile`），讓使用者能關閉它。兩者都不列入設定搜尋的 `entries`，程式碼保留不刪。原因：偏好設定改由資料夾同步（[設計](docs/superpowers/specs/2026-12-26-folder-sync-settings.md)），同一份設定不能有兩套同步；保留程式碼可以減少合併衝突。
 - 保持筆記與文字片段選擇資料夾的入口隱藏（`NotesSettingsView.offersFolder`、`SnippetsSettingsView.offersFolderChoice`），設定搜尋也不列出，程式碼保留不刪；`notes.folder` 與 `snippets.folder` 不透過資料夾同步。原因：選了同步資料夾時，兩者固定放在其中（[設計](docs/superpowers/specs/2026-12-26-content-in-sync-folder.md)）；保留程式碼可以減少合併衝突。
+- 保持內建 Raycast 延伸功能的打包設定（[設計](docs/superpowers/specs/2026-12-27-bundled-raycast-extensions.md)）：`Tinycast.xcodeproj` 的 `explicitFolders` 與 `Package.swift` 的 `resources` 都列出 `Resources/RaycastExtensions`，`.gitignore` 最後保留它的例外，`AppCore` 建立 `RaycastExtensionManager` 時傳入 `.app`。原因：`explicitFolders` 或 `.app` 弄錯時，內建的 extension 可能不會打包或部署，而且不一定有編譯錯誤；少了 `.gitignore` 的例外，新加入的 `node_modules/` 不會進版控。`Package.swift` 不影響 app，但要和專案檔一致。
 - 介面只保留英文與繁體中文（[設計](docs/superpowers/specs/2026-12-26-languages.md)）。合併上游時移除其他語系的翻譯與表情符號關鍵字，並依設計文件的術語補齊新增字串的繁中。原因：使用者只需要這兩種語言；上游沒有繁中，新字串不補就會夾雜英文。
 - 衝突牽涉行為取捨時，說明兩邊的差異並由使用者決定。
 

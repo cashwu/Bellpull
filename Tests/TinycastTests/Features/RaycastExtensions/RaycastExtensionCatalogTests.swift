@@ -38,7 +38,7 @@ struct RaycastExtensionCatalogTests {
     func unbuiltFolder() throws {
         let source = try makeSource("unbuilt", built: false)
         #expect(throws: RaycastExtensionCatalog.InstallError.self) {
-            try RaycastExtensionCatalog.install(from: source, in: installs)
+            try RaycastExtensionCatalog.install(from: source, in: installs, excluding: .none)
         }
         #expect(installed().isEmpty)
     }
@@ -46,7 +46,7 @@ struct RaycastExtensionCatalogTests {
     @Test("E10: a reinstall that fails keeps the version that worked")
     func failedReinstall() throws {
         let first = try makeSource("first", body: "// one")
-        let copy = try RaycastExtensionCatalog.install(from: first, in: installs)
+        let copy = try RaycastExtensionCatalog.install(from: first, in: installs, excluding: .none)
         let second = try makeSource("second", body: "// two")
         let assets = second.appending(path: "assets", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: assets, withIntermediateDirectories: true)
@@ -56,7 +56,7 @@ struct RaycastExtensionCatalogTests {
         }
 
         #expect(throws: RaycastExtensionCatalog.InstallError.self) {
-            try RaycastExtensionCatalog.install(from: second, in: installs)
+            try RaycastExtensionCatalog.install(from: second, in: installs, excluding: .none)
         }
         let kept = try? String(contentsOf: copy.directory.appending(path: "greet.js"), encoding: .utf8)
         #expect(kept == "// one")
@@ -66,8 +66,8 @@ struct RaycastExtensionCatalogTests {
     @Test("a reinstall replaces every file of the old version")
     func reinstallReplaces() throws {
         try RaycastExtensionCatalog.install(
-            from: makeSource("first", commands: ["greet", "wave"]), in: installs)
-        let next = try RaycastExtensionCatalog.install(from: makeSource("second"), in: installs)
+            from: makeSource("first", commands: ["greet", "wave"]), in: installs, excluding: .none)
+        let next = try RaycastExtensionCatalog.install(from: makeSource("second"), in: installs, excluding: .none)
         let files = try FileManager.default.contentsOfDirectory(atPath: next.directory.path).sorted()
         #expect(files == ["greet.js", "package.json"])
         #expect(installed() == ["hello"])
@@ -77,7 +77,7 @@ struct RaycastExtensionCatalogTests {
     func extensionNameEscapes(name: String) throws {
         let source = try makeSource("evil", name: name)
         #expect(throws: (any Error).self) {
-            try RaycastExtensionCatalog.install(from: source, in: installs)
+            try RaycastExtensionCatalog.install(from: source, in: installs, excluding: .none)
         }
         #expect(installed().isEmpty)
     }
@@ -87,7 +87,7 @@ struct RaycastExtensionCatalogTests {
         let source = try makeSource("evil", commands: ["../outside"])
         try Data("// outside".utf8).write(to: scratch.url.appending(path: "outside.js"))
         #expect(throws: (any Error).self) {
-            try RaycastExtensionCatalog.install(from: source, in: installs)
+            try RaycastExtensionCatalog.install(from: source, in: installs, excluding: .none)
         }
         #expect(installed().isEmpty)
     }
@@ -96,10 +96,10 @@ struct RaycastExtensionCatalogTests {
         "R5: a name that would share another extension's stored data is refused",
         arguments: [("hello", "@hello"), ("me-hello", "me/hello"), ("hello", "Hello")])
     func namesThatShareData(_ first: String, _ second: String) throws {
-        try RaycastExtensionCatalog.install(from: makeSource("first", name: first), in: installs)
+        try RaycastExtensionCatalog.install(from: makeSource("first", name: first), in: installs, excluding: .none)
         let source = try makeSource("second", name: second)
         #expect(throws: RaycastExtensionCatalog.InstallError.self) {
-            try RaycastExtensionCatalog.install(from: source, in: installs)
+            try RaycastExtensionCatalog.install(from: source, in: installs, excluding: .none)
         }
         #expect(RaycastExtensionCatalog.scan(in: installs).map(\.manifest.name) == [first])
     }
@@ -107,7 +107,7 @@ struct RaycastExtensionCatalogTests {
     @Test("a build that leaves a process holding its output still finishes")
     func lingeringChild() async throws {
         let started = ContinuousClock.now
-        let result = try await RaycastExtensionInstaller(directory: installs).run(
+        let result = try await RaycastExtensionInstaller(directory: installs, excluding: .none).run(
             URL(filePath: "/bin/sh"), arguments: ["-c", "echo built; sleep 8 &"], in: scratch.url)
         #expect(result.status == 0)
         #expect(result.trimmedOutput == "built")
@@ -116,7 +116,7 @@ struct RaycastExtensionCatalogTests {
 
     @Test("Settings can name an installed command from its entry ID")
     func commandTitle() throws {
-        try RaycastExtensionCatalog.install(from: makeSource("scoped", name: "@me/hello"), in: installs)
+        try RaycastExtensionCatalog.install(from: makeSource("scoped", name: "@me/hello"), in: installs, excluding: .none)
         func title(_ entryID: String) throws -> String? {
             let reference = try #require(RaycastExtensionCommandRef(entryID: entryID))
             return RaycastExtensionCatalog.commandTitle(reference, in: installs)
@@ -129,7 +129,7 @@ struct RaycastExtensionCatalogTests {
     @Test("a scoped name installs into one folder")
     func scopedName() throws {
         let copy = try RaycastExtensionCatalog.install(
-            from: makeSource("scoped", name: "@me/hello"), in: installs)
+            from: makeSource("scoped", name: "@me/hello"), in: installs, excluding: .none)
         #expect(copy.directory.deletingLastPathComponent().path == installs.path)
         #expect(copy.manifest.name == "@me/hello")
     }
@@ -154,7 +154,7 @@ struct RaycastExtensionCatalogTests {
 
         let offered = RaycastExtensionCatalog.importableFromRaycast(in: [raycast])
         #expect(offered.map(\.manifest.name) == ["hello"])
-        for owner in offered { try RaycastExtensionCatalog.install(from: owner.directory, in: installs) }
+        for owner in offered { try RaycastExtensionCatalog.install(from: owner.directory, in: installs, excluding: .none) }
         #expect(installed() == ["hello"])
         #expect(try snapshot() == before)
     }
@@ -164,7 +164,7 @@ struct RaycastExtensionCatalogTests {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [OfflineFixture.self]
         let installer = RaycastExtensionInstaller(
-            directory: installs,
+            directory: installs, excluding: .none,
             client: RaycastExtensionStoreClient(session: URLSession(configuration: configuration)))
         let listing = RaycastExtensionListing(
             id: "1", name: "hello", title: "Hello", summary: "", author: "a", lightIconURL: nil,

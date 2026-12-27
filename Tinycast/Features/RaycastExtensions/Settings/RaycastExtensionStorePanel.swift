@@ -123,14 +123,12 @@ struct RaycastExtensionStorePanel: View {
 
     // MARK: - State
 
-    private func state(for listing: RaycastExtensionListing) -> StoreRow.InstallState {
-        if installed.contains(listing.name) { return .installed }
-        if let progress = installing[listing.id] { return .installing(progress.message) }
-        if let failure = failures[listing.id] { return .failed(failure) }
-        if library.installed.contains(where: { $0.manifest.name == listing.name }) {
-            return .alreadyInstalled
-        }
-        return .idle
+    private func state(for listing: RaycastExtensionListing) -> RaycastExtensionStoreInstallState {
+        RaycastExtensionStoreInstallState(
+            isBuiltIn: library.isBuiltIn(listing.name),
+            justInstalled: installed.contains(listing.name),
+            progress: installing[listing.id], failure: failures[listing.id],
+            wasInstalled: library.installed.contains { $0.manifest.name == listing.name })
     }
 
     // MARK: - Searching
@@ -193,20 +191,39 @@ struct RaycastExtensionStorePanel: View {
     }
 }
 
-private struct StoreRow: View {
-    enum InstallState: Equatable {
-        case idle
-        case installing(String)
-        case installed
-        case alreadyInstalled
-        case failed(String)
-    }
+/// What a store row offers for its extension.
+enum RaycastExtensionStoreInstallState: Equatable {
+    case builtIn
+    case idle
+    case installing(String)
+    case installed
+    case alreadyInstalled
+    case failed(String)
 
+    init(
+        isBuiltIn: Bool, justInstalled: Bool, progress: RaycastExtensionInstaller.Progress?, failure: String?,
+        wasInstalled: Bool
+    ) {
+        if isBuiltIn {
+            self = .builtIn
+        } else if justInstalled {
+            self = .installed
+        } else if let progress {
+            self = .installing(progress.message)
+        } else if let failure {
+            self = .failed(failure)
+        } else {
+            self = wasInstalled ? .alreadyInstalled : .idle
+        }
+    }
+}
+
+private struct StoreRow: View {
     /// Larger than a settings row's icon: in a store listing, the artwork is how a result is found.
     private static let iconSide: CGFloat = 40
 
     let listing: RaycastExtensionListing
-    let state: InstallState
+    let state: RaycastExtensionStoreInstallState
     let onInstall: () -> Void
     @Environment(\.isDarkAppearance) private var isDark
     @State private var hovered = false
@@ -269,6 +286,10 @@ private struct StoreRow: View {
     @ViewBuilder
     private var action: some View {
         switch state {
+        case .builtIn:
+            Text("Built-in")
+                .font(.callout)
+                .foregroundStyle(.secondary)
         case .idle:
             Button("Install", action: onInstall)
                 .buttonStyle(RaycastExtensionSettingsEditorButtonStyle(role: .primary, fillsWidth: false))

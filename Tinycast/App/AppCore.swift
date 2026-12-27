@@ -89,7 +89,7 @@ final class AppCore {
 
     /// Main app only: Settings asks for what it shows, and never builds the JavaScript runtime.
     @ObservationIgnored private(set) lazy var raycastExtensions = RaycastExtensionManager(
-        clipboardStore: clipboardStore)
+        clipboardStore: clipboardStore, bundled: .app)
     @ObservationIgnored private(set) lazy var raycastExtensionCoordinator = RaycastExtensionCoordinator(
         extensions: raycastExtensions, palette: palette, paletteCoordinator: paletteCoordinator,
         settingsCoordinator: settingsCoordinator, settings: settings, core: self)

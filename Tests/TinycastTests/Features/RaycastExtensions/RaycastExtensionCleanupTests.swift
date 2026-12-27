@@ -199,7 +199,7 @@ struct RaycastExtensionCleanupTests {
             try Data("module.exports = {};".utf8).write(to: source.appendingPathComponent("main.js"))
             try Data("source map".utf8).write(to: source.appendingPathComponent("main.js.map"))
             try Data("module.exports = 42;".utf8).write(to: dependencies.appendingPathComponent("index.js"))
-            let installed = try RaycastExtensionCatalog.install(from: source, in: destination)
+            let installed = try RaycastExtensionCatalog.install(from: source, in: destination, excluding: .none)
             let copied = installed.directory.appendingPathComponent("node_modules/example/index.js")
             let content = try String(contentsOf: copied, encoding: .utf8)
             expect(content == "module.exports = 42;", "bundled dependency bytes survive installation")
@@ -208,7 +208,7 @@ struct RaycastExtensionCleanupTests {
                     atPath: installed.directory.appendingPathComponent("main.js.map").path),
                 "command source maps remain excluded")
             try FileManager.default.removeItem(at: source.appendingPathComponent("node_modules"))
-            let replaced = try RaycastExtensionCatalog.install(from: source, in: destination)
+            let replaced = try RaycastExtensionCatalog.install(from: source, in: destination, excluding: .none)
             expect(
                 !FileManager.default.fileExists(
                     atPath: replaced.directory.appendingPathComponent("node_modules").path),

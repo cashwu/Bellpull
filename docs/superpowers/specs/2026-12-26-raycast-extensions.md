@@ -86,12 +86,12 @@
   | 指令的副標題、背景更新與選單列狀態 | `raycast-extension-commands.json` |
   | 從 Store 安裝的版本 | `raycast-extension-versions.json` |
 
-- **R5 移除 extension**：刪除 R4 中屬於它的內容，以及它的快速鍵、別名、最愛、隱藏狀態、排名與自訂圖示。其他 extension 和原生 extension 的不動。
+- **R5 移除 extension**：刪除 R4 中屬於它的內容，以及它的快速鍵、別名、最愛、隱藏狀態、排名與自訂圖示。其他 extension 和原生 extension 的不動。隨 app 打包的不能移除，也不能安裝同名的其他版本，見[內建 Raycast 延伸功能](2026-12-27-bundled-raycast-extensions.md)。
 - **R6 安裝失敗或取消**：不留下安裝到一半的 extension；重新安裝失敗時，原本的版本保留。
 - **R7 執行位置**：只在主程式執行。設定視窗的程序只讀取清單與狀態，修改都交給主程式。
 - **R8 連結**：
   - `raycast://extensions/<owner>/<extension>/<command>`、`com.raycast://` 與 `tinycast://extensions/…` 執行已安裝的指令。連結來自 Tinycast 以外時，先詢問使用者，可以選擇一律允許；和其他 `tinycast://` 連結的規則相同。原因：上游後來規定所有會執行指令的外部連結都要詢問，這裡沒有理由例外。舊版不會詢問。
-  - `raycast://extensions/<owner>/<extension>?source=webstore` 只開啟設定頁並找到該 extension，不會自動安裝。
+  - `raycast://extensions/<owner>/<extension>?source=webstore` 只開啟設定頁並找到該 extension，不會自動安裝；內建的標示「內建」，沒有安裝按鈕。
   - 功能關閉時不執行，提示到設定開啟。
   - 同時安裝 Raycast 時，由 macOS 決定 `raycast://` 由哪個 app 開啟。
   - extension 自己呼叫 `open("raycast://…")` 時留在 Tinycast 內處理，不詢問。

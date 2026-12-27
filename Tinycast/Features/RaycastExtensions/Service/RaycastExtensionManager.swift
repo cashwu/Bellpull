@@ -44,6 +44,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     /// Extension-scoped state the launcher and Settings read through here, like `storage`.
     let appearances: RaycastExtensionAppearanceStore
     private let locations: RaycastExtensionLocations
+    private let bundled: RaycastBundledExtensions
     private let temporaryDirectory: URL
     private let commandMetadata: RaycastExtensionCommandMetadataStore
     private let storeVersions: RaycastExtensionVersionStore
@@ -52,7 +53,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     @ObservationIgnored private weak var appIndex: AppIndex?
     @ObservationIgnored private weak var coordinator: RaycastExtensionCoordinator?
 
-    /// The entry ids an uninstall invalidated, so another feature can drop what it keyed to them.
+    /// The entry ids an uninstall or a deploy invalidated, so another feature can drop what it keyed to them.
     @ObservationIgnored var onDidUninstall: (([String]) -> Void)?
 
     @ObservationIgnored private var sessionID: String?
@@ -73,10 +74,12 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     @ObservationIgnored private var searchState = RaycastExtensionSearchState()
 
     init(
-        clipboardStore: ClipboardStore, locations: RaycastExtensionLocations = .standard,
+        clipboardStore: ClipboardStore, bundled: RaycastBundledExtensions,
+        locations: RaycastExtensionLocations = .standard,
         temporaryDirectory: URL = FileManager.default.temporaryDirectory, defaults: UserDefaults = .standard
     ) {
         self.locations = locations
+        self.bundled = bundled
         self.temporaryDirectory = temporaryDirectory
         appearances = RaycastExtensionAppearanceStore(defaults: defaults)
         commandMetadata = RaycastExtensionCommandMetadataStore(fileURL: locations.commandMetadata)
@@ -138,8 +141,23 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
                     if needsPreferences { coordinator?.showExtensionSettings(for: owner) }
                 })
         }
+        await deployBundled()
         await refresh()
         ensureBackgroundLoop()
+    }
+
+    /// Acts on the result even if the switch moved meanwhile: the files it speaks of are gone.
+    private func deployBundled() async {
+        let (bundled, directory) = (bundled, locations.extensions)
+        let result = await Task.detached(priority: .userInitiated) { bundled.deploy(into: directory) }.value
+        result.deployed.forEach(untrack)
+        for name in result.retired.extensionNames {
+            untrack(name)
+            commandMetadata.removeAll(extension: name)
+            appearances.set(nil, for: name)
+        }
+        if !result.retired.entryIDs.isEmpty { onDidUninstall?(result.retired.entryIDs) }
+        if !result.failed.isEmpty { coordinator?.reportDeployFailures(result.failed) }
     }
 
     func setShowsInLauncher(_ shows: Bool) {
@@ -164,6 +182,9 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         }
         menuBars?.synchronize(found)
     }
+
+    /// Ships with the app, so it can be neither removed nor replaced.
+    func isBuiltIn(_ name: String) -> Bool { bundled.contains(name) }
 
     func extensionNamed(_ name: String) -> InstalledRaycastExtension? {
         installed.first { $0.manifest.name == name }
@@ -245,7 +266,10 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     // MARK: - Install / uninstall
 
     func install(from source: URL) async throws {
-        untrack(try RaycastExtensionCatalog.install(from: source, in: locations.extensions).manifest.name)
+        untrack(
+            try RaycastExtensionCatalog.install(
+                from: source, in: locations.extensions, excluding: bundled
+            ).manifest.name)
         await refresh()
     }
 
@@ -265,7 +289,8 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         onProgress: @Sendable @escaping (RaycastExtensionInstaller.Progress) -> Void
     ) async throws -> InstalledRaycastExtension {
         let installer = RaycastExtensionInstaller(
-            directory: locations.extensions, packageManager: packageManager, additionalSearchPaths: additionalSearchPaths)
+            directory: locations.extensions, excluding: bundled, packageManager: packageManager,
+            additionalSearchPaths: additionalSearchPaths)
         let installed = try await installer.install(source, onProgress: onProgress)
         untrack(installed.manifest.name)
         await refresh()
@@ -281,7 +306,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         for (index, candidate) in candidates.enumerated() {
             do {
                 let name = try RaycastExtensionCatalog.install(
-                    from: candidate.directory, in: locations.extensions
+                    from: candidate.directory, in: locations.extensions, excluding: bundled
                 ).manifest.name
                 storeVersions.record(nil, for: name)
                 updates[name] = nil
@@ -296,11 +321,16 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
 
     // MARK: - Updates
 
+    /// A built-in one can still have a store record: a failed deploy leaves the store's copy in place.
+    var updatable: [RaycastExtensionManifest] {
+        let tracked = storeVersions.tracked
+        return installed.map(\.manifest).filter { tracked.contains($0.name) && !isBuiltIn($0.name) }
+    }
+
     /// Asked when Settings opens; a lookup that fails is skipped rather than reported.
     func checkForUpdates() async {
         guard isEnabled else { return }
-        let tracked = storeVersions.tracked
-        let lookups = installed.map(\.manifest).filter { tracked.contains($0.name) }
+        let lookups = updatable
         let client = RaycastExtensionStoreClient()
         let latest = await withTaskGroup(of: RaycastExtensionListing?.self) { group in
             for manifest in lookups {
@@ -340,7 +370,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         _ listing: RaycastExtensionListing,
         onProgress: @Sendable @escaping (RaycastExtensionInstaller.Progress) -> Void
     ) async throws {
-        let installed = try await RaycastExtensionInstaller(directory: locations.extensions)
+        let installed = try await RaycastExtensionInstaller(directory: locations.extensions, excluding: bundled)
             .install(listing, onProgress: onProgress)
         storeVersions.record(listing.commitSHA, for: installed.manifest.name)
         updates[installed.manifest.name] = nil
@@ -354,6 +384,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
 
     /// Takes everything keyed to it: files, storage, icon, and its shortcuts.
     func uninstall(_ installedExtension: InstalledRaycastExtension) async {
+        guard !isBuiltIn(installedExtension.manifest.name) else { return }
         menuBars?.remove(extensionName: installedExtension.manifest.name)
         if running?.extensionName == installedExtension.manifest.name { await stop() }
         if backgroundRef?.extensionName == installedExtension.manifest.name {

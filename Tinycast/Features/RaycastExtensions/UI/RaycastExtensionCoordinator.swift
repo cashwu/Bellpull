@@ -159,11 +159,13 @@ final class RaycastExtensionCoordinator {
                 title: String(localized: "Configure Extension"), systemImage: "slider.horizontal.3",
                 startsSection: true
             ) { [weak self] in self?.showExtensionSettings(for: app) })
-        items.append(
-            PopoverMenuItem(
-                title: String(localized: "Uninstall Extension"), systemImage: "trash",
-                isDestructive: true
-            ) { [weak self] in self?.confirmUninstall(app) })
+        if let owner = RaycastExtensionCommandRef(entryID: app.id)?.extensionName, !extensions.isBuiltIn(owner) {
+            items.append(
+                PopoverMenuItem(
+                    title: String(localized: "Uninstall Extension"), systemImage: "trash",
+                    isDestructive: true
+                ) { [weak self] in self?.confirmUninstall(app) })
+        }
         return items
     }
 
@@ -200,15 +202,25 @@ final class RaycastExtensionCoordinator {
 
     /// What no index prunes: left behind, these key a shortcut or a rank to a vanished command.
     func removeExtensionReferences(entryIDs: [String]) {
+        Self.removeReferences(
+            to: entryIDs, hotKeys: core.hotKeys, ranking: core.launcherRanking, favorites: core.favorites,
+            visibility: core.visibility, aliases: core.aliases)
+    }
+
+    /// Takes the stores it clears, so a test can check them without building the whole app.
+    static func removeReferences(
+        to entryIDs: [String], hotKeys: HotKeyManager, ranking: LauncherRankingStore, favorites: FavoritesStore,
+        visibility: VisibilityStore, aliases: AliasStore
+    ) {
         for entryID in entryIDs {
             let action = HotKeyAction.raycastCommand(entryID: entryID)
-            if core.hotKeys.recordingAction == action { core.hotKeys.recordingAction = nil }
-            core.hotKeys.setBinding(nil, for: action)
-            core.launcherRanking.reset(itemKey: entryID)
+            if hotKeys.recordingAction == action { hotKeys.recordingAction = nil }
+            hotKeys.setBinding(nil, for: action)
+            ranking.reset(itemKey: entryID)
         }
-        core.favorites.remove(keys: Set(entryIDs))
-        core.visibility.removeItemKeys(Set(entryIDs))
-        core.aliases.removeKeys(Set(entryIDs))
+        favorites.remove(keys: Set(entryIDs))
+        visibility.removeItemKeys(Set(entryIDs))
+        aliases.removeKeys(Set(entryIDs))
     }
 
     /// A view command takes over the palette; a no-view command closes it and runs headless.
@@ -355,6 +367,12 @@ final class RaycastExtensionCoordinator {
     /// Its own window: a no-view command closes the palette before the pill is done.
     func showHUD(_ message: String) {
         core.showMessage(message)
+    }
+
+    func reportDeployFailures(_ titles: [String]) {
+        core.showMessage(
+            String(localized: "Couldn't set up built-in extensions: \(titles.joined(separator: ", "))"),
+            tone: .danger)
     }
 
     /// The offered app's index, or nil when the user backs out.

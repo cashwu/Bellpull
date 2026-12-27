@@ -4,15 +4,15 @@
 
 順序：T1 → T2 → T3 → T4。T3 完成前不安裝日常版本。
 
-- [ ] **T1** Tinycast 支援內建 extension
-  - 狀態：待實作；必要。完成後還沒有內建任何 extension，app 看不到變化
+- [x] **T1** Tinycast 支援內建 extension
+  - 狀態：完成（2026-12-27）；必要。還沒有內建任何 extension，app 看不到變化
   - 範圍：
-    - [ ] `RaycastBundledExtensions`：清單、內容版本、部署與移除已拿掉的（R2–R4、R6、R8）
-    - [ ] 四種安裝方式拒絕同名（R5）；更新檢查與移除略過內建的（R3、R7）
-    - [ ] 設定頁、Store 畫面、匯入候選清單與動作選單（R5、R7），英文與繁中
-    - [ ] 建立只有 `.gitattributes` 的 `Tinycast/Resources/RaycastExtensions/`，加入 `Tinycast.xcodeproj` 與 `Package.swift`；`.gitignore` 的例外
-    - [ ] `AppCore` 傳入 `.app`
-    - [ ] 同步文件：`AGENTS.md`（「與上游同步」）、原設計與設計文件的狀態
+    - [x] `RaycastBundledExtensions`：清單、內容版本、部署與移除已拿掉的（R2–R4、R6、R8）
+    - [x] 四種安裝方式拒絕同名（R5）；更新檢查與移除略過內建的（R3、R7）
+    - [x] 設定頁、Store 畫面、匯入候選清單與動作選單（R5、R7），英文與繁中
+    - [x] 建立只有 `.gitattributes` 的 `Tinycast/Resources/RaycastExtensions/`，加入 `Tinycast.xcodeproj` 與 `Package.swift`；`.gitignore` 的例外
+    - [x] `AppCore` 傳入 `.app`
+    - [x] 同步文件：`AGENTS.md`（「與上游同步」）、原設計與設計文件的狀態
   - 不含：腳本、實際的 extension
   - 介面變更：設計「模組與介面變更」中，除了腳本以外的各項；「受影響的消費者」中標示 T1 的各項由這個 task 處理
   - 依賴：無
@@ -23,7 +23,7 @@
     - E13 驗證部署結果列出失敗的名稱；HUD 的顯示不測
     - end-to-end：不新增。原因：現有的 end-to-end 不涵蓋 Raycast 延伸功能，部署與拒絕安裝在上面這一層就使用真實的檔案與 runtime
 - [ ] **T2** 加入 extension 的腳本與檢查，內建 UUID Generator
-  - 狀態：受 T1 阻擋；必要
+  - 狀態：待實作；必要
   - 範圍：
     - [ ] `Scripts/raycast-extension.js` 的 `add` 與 `build`
     - [ ] 測試 `RaycastBundledExtensionTests`：對 app 內每個 extension 檢查安裝與載入（R9），以後加入的不必改測試

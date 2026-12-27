@@ -32,6 +32,7 @@ final class RaycastExtensionLibrary {
     private var editedPreferences: [String: RaycastExtensionPreferenceValue?] = [:]
 
     @ObservationIgnored private let mainApp: MainAppLink
+    @ObservationIgnored private let bundled = RaycastBundledExtensions.app
     /// Read once per extension, so an uninstall starts it over.
     @ObservationIgnored private var storage = RaycastExtensionStorage(
         directory: RaycastExtensionLocations.standard.storage)
@@ -44,6 +45,9 @@ final class RaycastExtensionLibrary {
     var updates: [String: String] { mirrored.updates }
     var updating: Set<String> { mirrored.updating }
     var catalogRevision: Int { mirrored.catalogRevision }
+
+    /// Ships with the app, so it can be neither removed nor replaced.
+    func isBuiltIn(_ name: String) -> Bool { bundled.contains(name) }
 
     func rescan() async {
         installed = await Task.detached(priority: .utility) {
@@ -117,9 +121,15 @@ final class RaycastExtensionLibrary {
         let candidates = await Task.detached(priority: .userInitiated) {
             RaycastExtensionCatalog.importableFromRaycast()
         }.value
-        let have = Set(installed.map(\.manifest.name))
-        return candidates.map {
-            RaycastImportCandidate(installed: $0, isInstalled: have.contains($0.manifest.name))
+        return Self.importCandidates(
+            from: candidates, installed: Set(installed.map(\.manifest.name)), excluding: bundled)
+    }
+
+    static func importCandidates(
+        from built: [InstalledRaycastExtension], installed: Set<String>, excluding bundled: RaycastBundledExtensions
+    ) -> [RaycastImportCandidate] {
+        built.filter { !bundled.contains($0.manifest.name) }.map {
+            RaycastImportCandidate(installed: $0, isInstalled: installed.contains($0.manifest.name))
         }
     }
 

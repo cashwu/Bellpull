@@ -371,7 +371,7 @@ extension RaycastExtensionTests {
                 .write(to: package.appendingPathComponent("index.js"))
             try Data(#"{"value":41}"#.utf8).write(to: package.appendingPathComponent("data.json"))
             let installed = try RaycastExtensionCatalog.install(
-                from: source, in: base.appendingPathComponent("installed"))
+                from: source, in: base.appendingPathComponent("installed"), excluding: .none)
             let file = installed.directory.appendingPathComponent("main.js")
             try await runtime.boot(config: .current(supportDirectory: base))
             await runtime.start(

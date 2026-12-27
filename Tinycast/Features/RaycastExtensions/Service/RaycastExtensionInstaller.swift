@@ -25,17 +25,19 @@ struct RaycastExtensionInstaller: Sendable {
 
     /// Where a finished install lands.
     let directory: URL
+    let bundled: RaycastBundledExtensions
     let client: RaycastExtensionStoreClient
     let packageManager: RaycastExtensionPackageManager
     /// From `raycastExtensionSearchPaths`, checked before the built-in list.
     let additionalSearchPaths: [String]
 
     init(
-        directory: URL,
+        directory: URL, excluding bundled: RaycastBundledExtensions,
         client: RaycastExtensionStoreClient = RaycastExtensionStoreClient(),
         packageManager: RaycastExtensionPackageManager = .automatic, additionalSearchPaths: [String] = []
     ) {
         self.directory = directory
+        self.bundled = bundled
         self.client = client
         self.packageManager = packageManager
         self.additionalSearchPaths = additionalSearchPaths
@@ -60,6 +62,12 @@ struct RaycastExtensionInstaller: Sendable {
             onProgress(.downloading)
             let checkout = workspace.appendingPathComponent("source", isDirectory: true)
             try await client.downloadFolder(source, to: checkout)
+            // The install would refuse it as well, but only after minutes of building.
+            if let manifest = try? RaycastExtensionManifest.load(directory: checkout),
+                bundled.contains(manifest.name)
+            {
+                throw RaycastExtensionCatalog.InstallError.builtIn(manifest.title)
+            }
             return try await build(
                 at: try validated(checkout),
                 into: workspace.appendingPathComponent("build", isDirectory: true),
@@ -77,7 +85,7 @@ struct RaycastExtensionInstaller: Sendable {
 
         let prepared = try await prepare(workspace)
         onProgress(.installing)
-        return try RaycastExtensionCatalog.install(from: prepared, in: directory)
+        return try RaycastExtensionCatalog.install(from: prepared, in: directory, excluding: bundled)
     }
 
     // MARK: - Prebuilt

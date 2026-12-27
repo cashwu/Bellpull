@@ -31,7 +31,7 @@ let package = Package(
             ],
             resources: [
                 .process("Resources/Localizable.xcstrings"), .process("Resources/InfoPlist.xcstrings"),
-                .copy("Resources/EmojiKeywords"),
+                .copy("Resources/EmojiKeywords"), .copy("Resources/RaycastExtensions"),
                 .copy("Resources/NowPlaying.js"), .copy("Resources/RaycastRuntime.generated.js")
             ]),
         .executableTarget(name: "ClipboardTextHelper", path: "Helpers/ClipboardTextHelper"),

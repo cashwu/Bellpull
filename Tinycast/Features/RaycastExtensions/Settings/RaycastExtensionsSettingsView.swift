@@ -162,6 +162,7 @@ struct RaycastExtensionsSettingsView: View {
                         RaycastExtensionDisclosure(
                             installed: installed,
                             isExpanded: expanded == name,
+                            isBuiltIn: library.isBuiltIn(name),
                             isUpdating: library.updating.contains(name),
                             onToggle: { expanded = expanded == name ? nil : name },
                             onUpdate: library.updates[name] == nil ? nil : { update([name]) },
@@ -502,6 +503,8 @@ private struct RaycastExtensionsDialogs: ViewModifier {
 private struct RaycastExtensionDisclosure: View {
     let installed: InstalledRaycastExtension
     let isExpanded: Bool
+    /// Ships with the app: a badge stands where the update and uninstall buttons would.
+    let isBuiltIn: Bool
     let isUpdating: Bool
     let onToggle: () -> Void
     /// Nil unless the store has a newer version.
@@ -524,18 +527,22 @@ private struct RaycastExtensionDisclosure: View {
                 resolved: installed.iconPath.map { RaycastExtensionImage.Resolved(source: .file($0)) },
                 size: Theme.Size.rowIcon)
         } trailing: {
-            if isUpdating {
-                ProgressView().controlSize(.small)
-            } else if let onUpdate {
-                Button("Update", action: onUpdate)
+            if isBuiltIn {
+                SettingsCardBadge(text: String(localized: "Built-in"))
+            } else {
+                if isUpdating {
+                    ProgressView().controlSize(.small)
+                } else if let onUpdate {
+                    Button("Update", action: onUpdate)
+                }
+                Button(action: onUninstall) {
+                    Image(systemName: "trash")
+                        .foregroundStyle(Theme.Colors.destructive)
+                }
+                .buttonStyle(.plain)
+                .help("Uninstall")
+                .accessibilityLabel("Uninstall \(installed.title)")
             }
-            Button(action: onUninstall) {
-                Image(systemName: "trash")
-                    .foregroundStyle(Theme.Colors.destructive)
-            }
-            .buttonStyle(.plain)
-            .help("Uninstall")
-            .accessibilityLabel("Uninstall \(installed.title)")
             Image(systemName: "chevron.down")
                 .rotationEffect(.degrees(isExpanded ? 180 : 0))
                 .foregroundStyle(.secondary)
@@ -613,6 +620,19 @@ private struct RaycastExtensionDisclosure: View {
     }
 }
 
+private struct SettingsCardBadge: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, Theme.Spacing.xs)
+            .padding(.vertical, 1)
+            .background(Theme.Colors.controlSurface, in: .capsule)
+    }
+}
+
 private struct SettingsCardRow<Control: View>: View {
     /// Wide enough for a path field, and the trailing edge every control in the column shares.
     static var controlWidth: CGFloat { 200 }
@@ -633,12 +653,7 @@ private struct SettingsCardRow<Control: View>: View {
                 HStack(spacing: Theme.Spacing.sm) {
                     Text(title)
                     if let badge {
-                        Text(badge)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, Theme.Spacing.xs)
-                            .padding(.vertical, 1)
-                            .background(Theme.Colors.controlSurface, in: .capsule)
+                        SettingsCardBadge(text: badge)
                     }
                 }
                 if let detail, !detail.isEmpty {

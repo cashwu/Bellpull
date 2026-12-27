@@ -23,7 +23,7 @@ struct RaycastExtensionManagerTests {
             ranking: LauncherRankingStore(fileURL: scratch.url.appending(path: "ranking.json")),
             aliases: AliasStore(defaults: preferences.defaults))
         manager = RaycastExtensionManager(
-            clipboardStore: ClipboardStore(directory: scratch.url), locations: locations,
+            clipboardStore: ClipboardStore(directory: scratch.url), bundled: .none, locations: locations,
             temporaryDirectory: scratch.url, defaults: preferences.defaults)
         manager.start(appIndex: index, coordinator: nil)
     }

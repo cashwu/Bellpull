@@ -1,6 +1,6 @@
 # 內建 Raycast 延伸功能：設計
 
-狀態：規劃完成，待實作（2026-12-27）。task 見 [2026-12-27-bundled-raycast-extensions.md](../plans/2026-12-27-bundled-raycast-extensions.md)，術語見 [glossary.md](glossary.md)。安裝與執行 Raycast 延伸功能的既有規則見[原設計](2026-12-26-raycast-extensions.md)，以下寫成「原 R<n>」。
+狀態：實作中，T1 完成（2026-12-27）。task 見 [2026-12-27-bundled-raycast-extensions.md](../plans/2026-12-27-bundled-raycast-extensions.md)，術語見 [glossary.md](glossary.md)。安裝與執行 Raycast 延伸功能的既有規則見[原設計](2026-12-26-raycast-extensions.md)，以下寫成「原 R<n>」。
 
 ## 要解決的問題
 
@@ -88,7 +88,7 @@
   - 內容版本相同時不寫入。
   - 只從安裝位置執行，不從 app 內執行。原因：extension 可以改寫自己的檔案，例如 `sips` 轉 WebP 時會刪除另一種架構的執行檔；在 app 內這樣做會讓簽章失效。
   - extension 改寫自己的 `assets/` 後，不會因此重新部署。真的損壞時的修復方式：關閉功能、刪除安裝位置中它的資料夾、再開啟功能；資料不受影響。
-- **R3 保留資料**：部署只換程式，不動偏好設定、LocalStorage、OAuth token、extension 自己的檔案、快速鍵、別名、最愛、隱藏狀態與自訂圖示。同時清掉它的 Store 版本紀錄，不再檢查更新。
+- **R3 保留資料**：部署只換程式，不動偏好設定、LocalStorage、OAuth token、extension 自己的檔案、快速鍵、別名、最愛、隱藏狀態與自訂圖示。取代只差大小寫的版本後，「清理殘留檔案」也不會把這些資料當成殘留。同時清掉它的 Store 版本紀錄，不再檢查更新。
   - 例外：取代前的版本有、內建版沒有的指令，比照 R4 清除它的快速鍵、別名、最愛、隱藏狀態與排名。原因和 R4 相同。
 - **R4 從 repo 拿掉後**：下次部署時，移除由部署產生、但已不在 app 內的 extension 程式。
   - 一併清除它的快速鍵、別名、最愛、隱藏狀態、排名、自訂圖示與背景更新狀態。原因：留著的快速鍵會繼續占用按鍵，而且沒有地方可以清除。
@@ -176,6 +176,7 @@ node Scripts/raycast-extension.js build <name>
 | 既有測試中 `RaycastExtensionCatalog.install`、`RaycastExtensionInstaller` 與 `RaycastExtensionManager` 的呼叫 | 補上 `.none` | T1 |
 | `Localizable.xcstrings` | 新文字的英文與繁中 | T1 |
 | `Tinycast.xcodeproj` 的 `explicitFolders`、`Package.swift` 的 `resources` | 加入 `Resources/RaycastExtensions` | T1 |
+| `RaycastExtensionCleanup` 的「清理殘留檔案」 | 比對名稱改為不分大小寫 | T1 |
 | `raycast-extension-versions.json` | 部署後移除該 extension 的紀錄，格式不變 | T1 |
 | 已安裝 Store 版的 Mac（`raycast-extensions/<name>/`） | 第一次部署時取代，資料保留 | T1，T3 實機確認 |
 | `.gitignore`、兩個 `.gitattributes` | 見「檔案位置」 | T1；`RaycastExtensions/` 的由 T2 |
@@ -233,11 +234,11 @@ node Scripts/raycast-extension.js build <name>
 | P5 | 每次啟動計算內容版本的成本 | 用 `shasum` 計算全部 19 MB 約 0.07 秒（沒有保留輸出）；Swift 的實作由 T3 量測 |
 | P6 | 只下載單一 extension 的方法 | sparse checkout 需 2～9 秒。partial clone 中用 `git archive` 會抓整個 repo 的內容，10 分鐘沒有完成（沒有保留輸出），不要使用 |
 | P7 | 增量建置能不能反映資料夾的增減 | 能。新增資料夾、新增與移除檔案後，Debug 增量建置（4 秒）的內容和 repo 相同（含 `.gitattributes`），簽章驗證通過 |
+| P8 | 只有 `.gitattributes` 的內建目錄能不能打包 | 能。Debug 建置的 app 內有這個目錄與檔案，`swift package describe` 沒有錯誤（T1 確認） |
 
 待驗證：
 
 - 每個指令實際執行的結果。載入檢查不執行指令，由使用者在 T3 試用；發現某個指令不能用時，先和 Store 版比較，是原本就有的問題就記錄下來，不擋住交付。
-- 只有 `.gitattributes` 的內建目錄能否正常打包，以及 `Package.swift` 的 resource 設定，由 T1 確認。
 - HUD 的顯示（R6）沒有自動測試；單元測試只驗證部署結果列出失敗的名稱。
 
 ## 合併上游時的檢查

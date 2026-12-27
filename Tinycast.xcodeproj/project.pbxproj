@@ -142,6 +142,7 @@
 			};
 			explicitFolders = (
 				Resources/EmojiKeywords,
+				Resources/RaycastExtensions,
 			);
 			path = Tinycast;
 			sourceTree = "<group>";

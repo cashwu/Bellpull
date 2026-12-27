@@ -11,11 +11,7 @@ struct InstalledRaycastExtension: Sendable, Hashable, Identifiable {
     var id: String { manifest.name }
     var title: String { manifest.title }
 
-    var commandEntryIDs: [String] {
-        manifest.commands.map {
-            RaycastExtensionCommandRef(extensionName: manifest.name, commandName: $0.name).entryID
-        }
-    }
+    var commandEntryIDs: [String] { manifest.commandEntryIDs }
 
     /// Assets usually live in `assets/`, but a few manifests point at the extension root.
     var iconPath: String? {
@@ -103,6 +99,11 @@ enum RaycastExtensionCatalog {
     /// npm-style names flattened to one path segment; a second copy that drifts orphans every file.
     static func safeName(_ name: String) -> String {
         name.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: "@", with: "")
+    }
+
+    /// What two names share when they would share stored data, on a disk that ignores case.
+    static func nameKey(_ name: String) -> String {
+        safeName(name).lowercased()
     }
 
     /// A manifest is third-party text that becomes a path, so a name may never climb out of its folder.
@@ -201,6 +202,7 @@ enum RaycastExtensionCatalog {
         case noBuiltCommands(String)
         case wrongPlatform(String)
         case nameTaken(String)
+        case builtIn(String)
         case copyFailed(String)
 
         var errorDescription: String? {
@@ -221,6 +223,8 @@ enum RaycastExtensionCatalog {
                 return String(localized: "\(name) doesn't support macOS.")
             case .nameTaken(let name):
                 return String(localized: "Its name is too close to \(name), which is already installed.")
+            case .builtIn(let name):
+                return String(localized: "\(name) is built into Tinycast, so no other copy can be installed.")
             case .copyFailed(let reason):
                 return String(localized: "Couldn't install the extension: \(reason)")
             }
@@ -242,11 +246,12 @@ enum RaycastExtensionCatalog {
     /// Manifest, built commands, `assets/` and any bundled `node_modules` — never `.js.map`s.
     @discardableResult
     static func install(
-        from source: URL, in directory: URL
+        from source: URL, in directory: URL, excluding bundled: RaycastBundledExtensions
     ) throws -> InstalledRaycastExtension {
         guard let manifest = try? RaycastExtensionManifest.load(directory: source) else {
             throw InstallError.notAnExtension(source)
         }
+        guard !bundled.contains(manifest.name) else { throw InstallError.builtIn(manifest.title) }
         guard manifest.supportsMacOS else { throw InstallError.wrongPlatform(manifest.title) }
 
         let fm = FileManager.default
@@ -255,10 +260,9 @@ enum RaycastExtensionCatalog {
         }
         guard !built.isEmpty else { throw InstallError.noBuiltCommands(manifest.title) }
 
-        // Stored data is kept by the flattened name, on a disk that ignores case.
-        let safe = safeName(manifest.name).lowercased()
+        let key = nameKey(manifest.name)
         if let other = scan(in: directory).first(where: {
-            $0.manifest.name != manifest.name && safeName($0.manifest.name).lowercased() == safe
+            $0.manifest.name != manifest.name && nameKey($0.manifest.name) == key
         }) {
             throw InstallError.nameTaken(other.manifest.name)
         }
@@ -288,12 +292,7 @@ enum RaycastExtensionCatalog {
                     at: nodeModules, to: staged.appendingPathComponent("node_modules"))
             }
             try restoreExecutablePermissions(in: staged)
-            try fm.createDirectory(at: directory, withIntermediateDirectories: true)
-            if fm.fileExists(atPath: destination.path) {
-                _ = try fm.replaceItemAt(destination, withItemAt: staged)
-            } else {
-                try fm.moveItem(at: staged, to: destination)
-            }
+            try swapIn(staged, at: destination)
         } catch {
             throw InstallError.copyFailed(error.localizedDescription)
         }
@@ -301,6 +300,18 @@ enum RaycastExtensionCatalog {
         // Re-read from the install location so the returned value points at the copy.
         let installedManifest = try RaycastExtensionManifest.load(directory: destination)
         return InstalledRaycastExtension(manifest: installedManifest, directory: destination)
+    }
+
+    /// Whole or not at all, so what was installed keeps working until the new folder is in place.
+    static func swapIn(_ staged: URL, at destination: URL) throws {
+        let fm = FileManager.default
+        try fm.createDirectory(
+            at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+        if fm.fileExists(atPath: destination.path) {
+            _ = try fm.replaceItemAt(destination, withItemAt: staged)
+        } else {
+            try fm.moveItem(at: staged, to: destination)
+        }
     }
 
     /// Both paths it owns: nothing else collects the scratch dir, and the dialog promises it goes.

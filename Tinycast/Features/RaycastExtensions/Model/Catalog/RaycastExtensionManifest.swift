@@ -206,6 +206,10 @@ struct RaycastExtensionManifest: Sendable, Hashable {
 
     var storeHandle: String { owner ?? author }
 
+    var commandEntryIDs: [String] {
+        commands.map { RaycastExtensionCommandRef(extensionName: name, commandName: $0.name).entryID }
+    }
+
     /// `platforms` is absent on older manifests, which predate Windows support and are macOS-only.
     var supportsMacOS: Bool {
         guard let platforms else { return true }
