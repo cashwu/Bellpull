@@ -66,7 +66,7 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 
 ## 文字片段庫搜尋
 
-規則與驗收範例見 [2026-12-27-snippet-library-search.md](../plans/2026-12-27-snippet-library-search.md)。
+規則與驗收範例見 [2026-12-27-snippet-library-search.md](../plans/archive/2026-12-27-snippet-library-search.md)。
 
 | 術語 | 程式碼名稱 | 意思 |
 |---|---|---|
