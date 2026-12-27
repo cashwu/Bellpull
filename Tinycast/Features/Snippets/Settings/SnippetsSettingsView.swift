@@ -8,6 +8,7 @@ struct SnippetsSettingsView: View {
     @Environment(MainAppLink.self) private var mainApp
     @Environment(SnippetsStore.self) private var snippetsStore
     @Environment(AppSettings.self) private var settings
+    @State private var query = ""
 
     var body: some View {
         @Bindable var settings = settings
@@ -66,12 +67,18 @@ struct SnippetsSettingsView: View {
     }
 
     private var library: some View {
-        Section {
-            if sortedSnippets.isEmpty {
+        let rows = snippetsStore.libraryRows(matching: query)
+        return Section {
+            if snippetsStore.snippets.isEmpty {
                 Text(snippetsStore.state == .loading ? "Loading snippets…" : "No snippets yet.")
                     .foregroundStyle(.secondary)
             } else {
-                ForEach(sortedSnippets) { record in
+                SettingsFilterField(prompt: "Search snippets…", query: $query)
+                if rows.isEmpty {
+                    Text("No snippet matches “\(query)”.")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(rows) { record in
                     SnippetSettingsRow(
                         record: record,
                         onEdit: { mainApp.send(.editSnippet(record.id)) },
@@ -142,12 +149,6 @@ struct SnippetsSettingsView: View {
             }
         }
         .accessibilityElement(children: .contain)
-    }
-
-    private var sortedSnippets: [StoredSnippet] {
-        snippetsStore.snippets.sorted {
-            $0.snippet.name.localizedCaseInsensitiveCompare($1.snippet.name) == .orderedAscending
-        }
     }
 
     private var snippetIssueTitle: String {

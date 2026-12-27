@@ -17585,6 +17585,16 @@
         }
       }
     },
+    "No snippet matches “%@”." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有與「%@」相符的文字片段。"
+          }
+        }
+      }
+    },
     "No snippets yet" : {
       "localizations" : {
         "zh-Hant" : {
