@@ -117,7 +117,7 @@ enum SettingsSearchCatalog {
 
     static let entries: [SettingsSearchEntry] =
         general + applications + systemSettings + systemActions + commands + quicklinks
-        + appleShortcuts + fallbacks + widgets + clipboard + permissions + snippets + fileSearch
+        + appleShortcuts + fallbacks + widgets + clipboard + permissions + snippets + fileSearch + screenshots
         + windowManagement
         + navigation + notes + calendar + emoji + ai + quickActions + dictation + extensions
         + raycastExtensions + backup + about
@@ -470,6 +470,16 @@ enum SettingsSearchCatalog {
         .init(
             group: .fileSearchIgnorePatterns, "Ignore Patterns",
             keywords: ["exclude", "glob", "node_modules", "skip", "ignore folder"])
+    ]
+
+    private static let screenshots: [SettingsSearchEntry] = [
+        .init(pane: .screenshots, keywords: ["images", "pictures", "screen capture"]),
+        .init(
+            .screenshotsScreenshots, "Enable Screenshot Search",
+            keywords: ["ocr", "recognize text", "text in images", "search"]),
+        .init(
+            group: .screenshotsFolders, "Screenshot folders",
+            keywords: ["locations", "images", "add folder"])
     ]
 
     private static let notes: [SettingsSearchEntry] = [

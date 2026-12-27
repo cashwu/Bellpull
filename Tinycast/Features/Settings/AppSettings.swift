@@ -379,6 +379,16 @@ final class AppSettings {
         }
     }
 
+    /// Consent to read the images themselves, so it is given on each Mac.
+    var screenshotsEnabled: Bool {
+        didSet { defaults.set(screenshotsEnabled, forKey: Key.screenshotsEnabled.rawValue) }
+    }
+
+    /// Tilde-abbreviated, like `fileSearchScopes`.
+    var screenshotFolders: [String] {
+        didSet { defaults.set(screenshotFolders, forKey: Key.screenshotFolders.rawValue) }
+    }
+
     var notesEnabled: Bool {
         didSet { defaults.set(notesEnabled, forKey: Key.notesEnabled.rawValue) }
     }
@@ -817,6 +827,8 @@ final class AppSettings {
         case .fileSearchRemovedDefaultPatterns: adopt(\.fileSearchRemovedDefaultPatterns, from: stored)
         case .fileSearchShowInLauncher: adopt(\.fileSearchShowInLauncher, from: stored)
         case .fileSearchIncludesHiddenFiles: adopt(\.fileSearchIncludesHiddenFiles, from: stored)
+        case .screenshotsEnabled: adopt(\.screenshotsEnabled, from: stored)
+        case .screenshotFolders: adopt(\.screenshotFolders, from: stored)
         case .notesEnabled: adopt(\.notesEnabled, from: stored)
         case .notesRendersMarkdown: adopt(\.notesRendersMarkdown, from: stored)
         case .notesShowsFormattingBar: adopt(\.notesShowsFormattingBar, from: stored)
@@ -1037,6 +1049,8 @@ final class AppSettings {
         fileSearchShowInLauncher = defaults.bool(forKey: Key.fileSearchShowInLauncher.rawValue)
         fileSearchIncludesHiddenFiles = defaults.bool(
             forKey: Key.fileSearchIncludesHiddenFiles.rawValue)
+        screenshotsEnabled = defaults.bool(forKey: Key.screenshotsEnabled.rawValue)
+        screenshotFolders = defaults.stringArray(forKey: Key.screenshotFolders.rawValue) ?? []
         notesEnabled = defaults.bool(forKey: Key.notesEnabled.rawValue)
         dictationEnabled = defaults.bool(forKey: Key.dictationEnabled.rawValue)
         dictationMode =

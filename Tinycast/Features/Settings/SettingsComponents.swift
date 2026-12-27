@@ -158,9 +158,15 @@ struct SettingsScopeRow: View {
     let scope: String
     let path: String
     let isMissing: Bool
+    var problem: LocalizedStringResource = "This location no longer exists."
+    /// A folder's own icon is read from inside it; false draws the plain folder instead.
+    var readsIcon = true
     let onRemove: () -> Void
 
     private var isFolder: Bool { (path as NSString).pathExtension != "app" }
+    private var icon: NSImage {
+        readsIcon ? IconCache.icon(forFile: path) : IconCache.contentTypeIcon("public.folder")
+    }
 
     var body: some View {
         LabeledContent {
@@ -168,7 +174,7 @@ struct SettingsScopeRow: View {
                 if isMissing {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
-                        .help("This location no longer exists.")
+                        .help(Text(problem))
                 }
                 Button(action: onRemove) {
                     Image(systemName: "xmark.circle.fill")
@@ -179,7 +185,7 @@ struct SettingsScopeRow: View {
             }
         } label: {
             HStack {
-                Image(nsImage: IconCache.icon(forFile: path))
+                Image(nsImage: icon)
                     .resizable()
                     .renderingMode(.original)
                     .interpolation(.high)

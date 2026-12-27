@@ -60,6 +60,7 @@ final class AppCore {
     let palette = PaletteState()
     @ObservationIgnored private(set) lazy var widgets = WidgetCoordinator(core: self)
     let fileIndexer = FileIndexer()
+    @ObservationIgnored private(set) lazy var screenshots = ScreenshotLibrary()
     @ObservationIgnored private(set) lazy var fileSearch = FileSearchSession(index: fileIndexer.index)
     let dictionary = DictionarySession()
     let menuSearch = MenuSearchSession()
@@ -267,6 +268,8 @@ final class AppCore {
         settings: settings, appIndex: appIndex, session: fileSearch, indexer: fileIndexer,
         palette: palette, paletteCoordinator: paletteCoordinator,
         windowController: windowController, core: self)
+    @ObservationIgnored private(set) lazy var screenshotCoordinator = ScreenshotCoordinator(
+        settings: settings, library: screenshots)
     @ObservationIgnored private(set) lazy var menuSearchCoordinator = MenuSearchCoordinator(
         settings: settings, appIndex: appIndex, session: menuSearch, palette: palette,
         paletteCoordinator: paletteCoordinator, core: self)
@@ -461,6 +464,7 @@ final class AppCore {
             windowSwitchCoordinator.applyEnabled()
             menuSearchCoordinator.applyEnabled()
             fileSearchCoordinator.applyPolicy()
+            screenshotCoordinator.applySettings()
             notesCoordinator.applyEnabled()
             aiChatCoordinator.applyEnabled()
             planUsageCoordinator.applyEnabled()
@@ -828,6 +832,7 @@ final class AppCore {
         folderSyncCoordinator.prepareForTermination()
         contentFolders.stop()
         clipboardTextIndexer?.stop()
+        screenshots.stop()
         emojiIndex.stop()
         // Caps Lock first: its remap is the one teardown that outlives the process.
         hyperKey.prepareForTermination()
@@ -1034,6 +1039,11 @@ final class AppCore {
                 _ = $0.fileSearchIgnorePatterns
                 _ = $0.fileSearchRemovedDefaultPatterns
             }, reproject: { $0.fileSearchCoordinator.applyPolicy() })
+        track(
+            {
+                _ = $0.screenshotsEnabled
+                _ = $0.screenshotFolders
+            }, reproject: { $0.screenshotCoordinator.applySettings() })
         track({ _ = $0.snippetsEnabled }, reproject: { $0.snippetCoordinator.applySnippetsEnabled() })
         // Not a feature switch, but the same re-projection: a combo has the chord's ⇧ bit baked in.
         track({ _ = $0.hyperKeyIncludesShift }, reproject: { $0.applyHyperChord() })

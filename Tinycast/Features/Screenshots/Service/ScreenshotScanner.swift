@@ -53,6 +53,23 @@ nonisolated struct ScreenshotScanner: Sendable {
         }
     }
 
+    /// Nil when the folder can be read. Settings asks for itself, being another process.
+    static func problem(with folder: URL) -> ScreenshotFolderProblem? {
+        withoutMaterializing {
+            var info = stat()
+            guard stat(folder.path, &info) == 0 else {
+                return [EACCES, EPERM].contains(errno) ? .unreadable : .missing
+            }
+            guard info.st_mode & S_IFMT == S_IFDIR else { return .missing }
+            // Opened too, since a folder macOS protects passes `access`.
+            guard access(folder.path, R_OK | X_OK) == 0, let stream = opendir(folder.path) else {
+                return .unreadable
+            }
+            closedir(stream)
+            return nil
+        }
+    }
+
     /// Returns the subfolders to read next.
     private func read(
         _ folder: String, into scan: inout ScreenshotScan, isImage: inout [String: Bool]

@@ -39,6 +39,7 @@ enum SettingsBackupCoverage {
         "fileSearchRemovedDefaultPatterns": .fileSearchRemovedDefaultPatterns,
         "fileSearchShowInLauncher": .fileSearchShowInLauncher,
         "fileSearchIncludesHiddenFiles": .fileSearchIncludesHiddenFiles,
+        "screenshotFolders": .screenshotFolders,
         "notesEnabled": .notesEnabled,
         "notesRendersMarkdown": .notesRendersMarkdown,
         "notesShowsFormattingBar": .notesShowsFormattingBar,
@@ -122,6 +123,8 @@ enum SettingsBackupCoverage {
             "Dictation memory use stays a device-local preference.",
         AppSettingsKey.clipboardTextSearchEnabled.rawValue:
             "Background OCR is an opt-in processing choice on this Mac; a backup must not enable it.",
+        AppSettingsKey.screenshotsEnabled.rawValue:
+            "Consent to read the images in the chosen folders; a backup must not grant it.",
         AppSettingsKey.snippetsEnabled.rawValue:
             "Doubles as keyword-expansion consent; an import must not enable keystroke listening.",
         AppSettingsKey.allowedDeepLinks.rawValue:

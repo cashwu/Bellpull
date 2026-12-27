@@ -3816,6 +3816,16 @@
         }
       }
     },
+    "Add a folder of screenshots." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增存放截圖的資料夾。"
+          }
+        }
+      }
+    },
     "AI" : {
       "comment" : "Speaker heading in exported Markdown; also the feature name",
       "localizations" : {
@@ -6248,6 +6258,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "依名稱或用途搜尋，例如「colour」、「github」、「window」。"
+          }
+        }
+      }
+    },
+    "Choose the folders your screenshots are kept in." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇存放截圖的資料夾。"
           }
         }
       }
@@ -10696,6 +10716,16 @@
         }
       }
     },
+    "Enable Screenshot Search" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用截圖搜尋"
+          }
+        }
+      }
+    },
     "ETA %@" : {
       "localizations" : {
         "zh-Hant" : {
@@ -12248,6 +12278,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finder 無法打開垃圾桶。"
+          }
+        }
+      }
+    },
+    "Finds images by the text in them. Recognized on this Mac while idle." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依圖片中的文字尋找圖片。閒置時在這台 Mac 上辨識。"
           }
         }
       }
@@ -14068,6 +14108,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "包含隱藏檔案"
+          }
+        }
+      }
+    },
+    "Includes subfolders. Images that are only in the cloud are not listed." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含子資料夾。只存在雲端的圖片不會列出。"
           }
         }
       }
@@ -22219,6 +22269,26 @@
         }
       }
     },
+    "Screenshot folders" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截圖資料夾"
+          }
+        }
+      }
+    },
+    "Screenshots" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截圖"
+          }
+        }
+      }
+    },
     "Scripts Imported" : {
       "localizations" : {
         "zh-Hant" : {
@@ -27002,6 +27072,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tinycast AI 已關閉"
+          }
+        }
+      }
+    },
+    "Tinycast can’t read this folder. Check its permissions." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinycast 無法讀取這個資料夾，請檢查權限。"
           }
         }
       }

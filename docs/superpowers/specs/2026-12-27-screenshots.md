@@ -1,6 +1,6 @@
 # 搜尋截圖：設計
 
-狀態：使用者已確認範圍（2026-12-27），T1 已完成，其餘待實作。task 見 [2026-12-27-screenshots.md](../plans/2026-12-27-screenshots.md)，術語見 [glossary.md](glossary.md)。
+狀態：使用者已確認範圍（2026-12-27），T1、T2 已完成，其餘待實作。task 見 [2026-12-27-screenshots.md](../plans/2026-12-27-screenshots.md)，術語見 [glossary.md](glossary.md)。
 
 ## 要解決的問題
 
@@ -214,7 +214,7 @@ func activate(at selection: Int) {
 - 既有測試：
   - 不改就會失敗：`SettingsFileTests.sectionsFollowSidebarOrder`（T2；`screenshots` 排在 `fileSearch` 之後）、`FolderSyncSettingsTests.everyKeySyncsOnce`（T3；加入 `screenshots.commands`）、`SettingsBackupTests.everyPreferenceIsClassifiedExactlyOnce`（T2；由 `SettingsBackupCoverage` 滿足）。
   - 加入新案例：`SettingsBackupTests` 的欄位清單與 `capabilityGrantsStayOutOfBackups`、`SettingsFileTests.capabilityGrantsHaveNoFileKey`、`CloudSyncTests.deviceSpecificSettingsStayOnTheirMac`（都在 T2）。
-- 設定視窗是另一個程序，只寫 `UserDefaults`，主程式經由現有的 `reloadDefaultsStores()` 更新，不需要 `SharedDomain`。設定頁自己檢查資料夾能不能讀取，不從主程式取得。
+- 設定視窗是另一個程序，只寫 `UserDefaults`，主程式經由現有的 `reloadDefaultsStores()` 更新，不需要 `SharedDomain`。設定頁自己檢查資料夾能不能讀取，不從主程式取得。功能關閉時不檢查、不標示，也不讀取資料夾的自訂圖示（R21），因為資料夾清單可能由另一台同步過來，這台還沒同意讀取。
 - 查過不受影響：Tab 的切換順序、⌘P 篩選、備援指令、精簡列的可選指令、帶文字的連結（`DeepLinkCoordinator.open(_:with:)` 對沒列出的指令回傳 `false`）、`ClipboardTextHelper`。`project.pbxproj` 使用同步資料夾，新檔案不必登記。
 - 字串目錄：新增的介面文字補齊繁中。`Screenshots` 為「截圖」，`Search Screenshots` 為「搜尋截圖」。
 

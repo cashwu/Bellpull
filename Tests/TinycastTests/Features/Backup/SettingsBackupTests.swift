@@ -94,6 +94,7 @@ extension BackupSuite {
             ("fileSearchScopes", .fileSearchScopes),
             ("fileSearchIgnorePatterns", .fileSearchIgnorePatterns),
             ("fileSearchRemovedDefaultPatterns", .fileSearchRemovedDefaultPatterns),
+            ("screenshotFolders", .screenshotFolders),
             ("notesEnabled", .notesEnabled),
             ("compactBarCommands", .compactBarCommands),
             ("showWidgetsInCompactMode", .showWidgetsInCompactMode),
@@ -111,7 +112,7 @@ extension BackupSuite {
         @Test(arguments: [
             AppSettingsKey.snippetsEnabled, .calendarEnabled, .autoJoinMeetings,
             .cameraPreview, .quickActionsEnabled, .allowedDeepLinks, .extensionsEnabled,
-            .extensionDeveloperMode
+            .extensionDeveloperMode, .screenshotsEnabled
         ])
         func capabilityGrantsStayOutOfBackups(_ key: AppSettingsKey) {
             #expect(SettingsBackupCoverage.deliberatelyExcluded[key.rawValue] != nil)

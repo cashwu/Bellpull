@@ -19,13 +19,13 @@
     - 單元測試（新增）：使用暫存資料夾與真實檔案，辨識函式與等待以注入替換；另加一個以真實 helper 辨識自製圖片的案例。監看用真實的檔案變更驗證
     - end-to-end 由 T3 負責，因為這時還沒有入口
     - 效能：這個 task 只以合成檔案量測，真實資料夾由 T4 量
-- [ ] **T2** 設定頁與設定的儲存
-  - 狀態：待實作；必要
+- [x] **T2** 設定頁與設定的儲存
+  - 狀態：已完成（2026-12-27）；必要。設定頁可以開關與選資料夾，`Search Screenshots` 指令要等 T3
   - 範圍：
-    - [ ] `screenshotsEnabled` 與 `screenshotFolders`，以及備份、`settings.json` 與資料夾同步的處理（R22、R23）
-    - [ ] 截圖設定頁：開關、資料夾的加入與移除、不存在或無法讀取的標示（R1、R4）
-    - [ ] 設定搜尋與繁中翻譯
-    - [ ] `ScreenshotCoordinator.applySettings` 與 `AppCore` 的接線（R21 的讀取、辨識與清除）
+    - [x] `screenshotsEnabled` 與 `screenshotFolders`，以及備份、`settings.json` 與資料夾同步的處理（R22、R23）
+    - [x] 截圖設定頁：開關、資料夾的加入與移除、不存在或無法讀取的標示（R1、R4）
+    - [x] 設定搜尋與繁中翻譯
+    - [x] `ScreenshotCoordinator.applySettings` 與 `AppCore` 的接線（R21 的讀取、辨識與清除）
   - 不含：`Search Screenshots` 指令與它的快速鍵欄位、畫面
   - 介面變更：`SettingsTab`、`AppSettings`、`AppSettingsKey`、`screenshots.folders`、`SettingsBackup`，以及設計「受影響的消費者」中與這些相關的項目
   - 依賴：T1。原因：開關要有可以啟動的 `ScreenshotLibrary`
@@ -34,7 +34,7 @@
     - 單元測試（新增）：設定的儲存、備份的匯出與匯入、`settings.json` 沒有開關、資料夾同步帶到另一台、開關與資料夾改變時套用到 `ScreenshotLibrary`
     - end-to-end 由 T3 負責；設定視窗內的操作由 T4 實機確認，原因是上游的 end-to-end 測試也不操作設定視窗的控制項
 - [ ] **T3** 搜尋截圖的指令、畫面與動作
-  - 狀態：受 T2 阻擋；必要
+  - 狀態：待實作；必要
   - 範圍：
     - [ ] `searchScreenshots` 指令、快速鍵與別名、`screenshots.commands`，以及 R21 的指令顯示與離開畫面
     - [ ] 格狀畫面、選取、分組、空白畫面與尚未辨識的提示（R6、R8–R11）

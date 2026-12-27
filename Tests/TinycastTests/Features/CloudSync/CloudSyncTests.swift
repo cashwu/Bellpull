@@ -483,7 +483,7 @@ struct CloudSyncTests {
 
     @Test(arguments: [
         SettingsFileKey.language, .notesFolder, .snippetsFolder, .dictationModel, .dictationMicrophone,
-        .fileSearchScopes, .searchScopes
+        .fileSearchScopes, .screenshotFolders, .searchScopes
     ])
     func deviceSpecificSettingsStayOnTheirMac(_ key: SettingsFileKey) {
         #expect(SyncSettingScope.category(of: key) == nil)

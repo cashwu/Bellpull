@@ -21,7 +21,7 @@ enum SyncSettingScope {
             .systemActionsEnabled, .builtInCommandsEnabled, .customCommandsEnabled,
             .quicklinksEnabled, .appleShortcutsEnabled, .aiEnabled, .dictationModel,
             .dictationMicrophone, .fileSearchEnabled, .fileSearchScopes, .notesEnabled,
-            .notesFolder, .snippetsFolder, .navigationEnabled, .windowManagementEnabled,
+            .screenshotFolders, .notesFolder, .snippetsFolder, .navigationEnabled, .windowManagementEnabled,
             .clipboardEnabled, .emojiEnabled, .widgetFlight:
             nil
         case .showInMenuBar: .showInMenuBar

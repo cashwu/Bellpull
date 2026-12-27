@@ -43,6 +43,7 @@ enum SetupFeature: Hashable, Codable, Sendable {
         case .pane(.snippets): !settings.snippetsEnabled
         case .pane(.quicklinks): !settings.quicklinksEnabled
         case .pane(.fileSearch): !settings.fileSearchEnabled
+        case .pane(.screenshots): !settings.screenshotsEnabled
         case .pane(.windowManagement): !settings.windowManagementEnabled
         case .pane(.clipboard): !settings.clipboardEnabled
         case .pane(.emoji): !settings.emojiEnabled

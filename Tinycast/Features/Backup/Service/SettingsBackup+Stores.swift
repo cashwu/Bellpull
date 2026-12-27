@@ -2,10 +2,8 @@ import Foundation
 
 @MainActor
 extension SettingsBackup {
-    static func gather(from core: AppCore, includingQuicklinks: Bool) throws -> SettingsBackup {
-        let s = core.settings
-        var backup = SettingsBackup()
-        backup.settings = SettingsData(
+    static func settingsData(from s: AppSettings) -> SettingsData {
+        SettingsData(
             clipboardEnabled: s.clipboardEnabled,
             clipboardRetentionDays: s.clipboardRetention.rawValue,
             clipboardDefaultAction: s.clipboardDefaultAction.rawValue,
@@ -43,6 +41,7 @@ extension SettingsBackup {
             fileSearchRemovedDefaultPatterns: s.fileSearchRemovedDefaultPatterns,
             fileSearchShowInLauncher: s.fileSearchShowInLauncher,
             fileSearchIncludesHiddenFiles: s.fileSearchIncludesHiddenFiles,
+            screenshotFolders: s.screenshotFolders,
             notesEnabled: s.notesEnabled,
             notesRendersMarkdown: s.notesRendersMarkdown,
             notesShowsFormattingBar: s.notesShowsFormattingBar,
@@ -80,6 +79,11 @@ extension SettingsBackup {
             calendarMenuBarHidesWhenEmpty: s.calendarMenuBarHidesWhenEmpty,
             hideCurrentEvent: s.hideCurrentEvent.rawValue,
             supportReminders: s.supportRemindersEnabled)
+    }
+
+    static func gather(from core: AppCore, includingQuicklinks: Bool) throws -> SettingsBackup {
+        var backup = SettingsBackup()
+        backup.settings = settingsData(from: core.settings)
 
         let hk = core.hotKeys
         var hotkeys = HotkeyBackup()
@@ -342,6 +346,10 @@ extension SettingsBackup {
         }
         if let flag = s.fileSearchIncludesHiddenFiles {
             settings.fileSearchIncludesHiddenFiles = flag
+            count += 1
+        }
+        if let folders = s.screenshotFolders {
+            settings.screenshotFolders = folders
             count += 1
         }
         if let flag = s.notesEnabled {

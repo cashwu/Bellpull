@@ -1,7 +1,8 @@
 enum SettingsTab: CaseIterable, Identifiable {
     case general, iCloudSync, applications, systemSettings, systemActions, commands, quicklinks,
         appleShortcuts,
-        fallbacks, widgets, clipboard, snippets, fileSearch, windowManagement, navigation, notes, calendar,
+        fallbacks, widgets, clipboard, snippets, fileSearch, screenshots, windowManagement, navigation, notes,
+        calendar,
         emoji,
         dictation, ai, quickActions, extensions, raycastExtensions, permissions, backup, about
 
@@ -32,6 +33,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .clipboard: "clipboard"
         case .snippets: "snippets"
         case .fileSearch: "file-search"
+        case .screenshots: "screenshots"
         case .windowManagement: "window-management"
         case .navigation: "navigation"
         case .notes: "notes"
@@ -66,6 +68,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .raycastExtensions: return String(localized: "Raycast Extensions")
         case .dictation: return String(localized: "Dictation")
         case .fileSearch: return String(localized: "File Search")
+        case .screenshots: return String(localized: "Screenshots")
         case .notes: return String(localized: "Notes")
         case .snippets: return String(localized: "Snippets")
         case .navigation: return String(localized: "Navigation")
@@ -97,6 +100,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .raycastExtensions: return "puzzlepiece.fill"
         case .dictation: return "waveform"
         case .fileSearch: return "doc.text.magnifyingglass"
+        case .screenshots: return "photo.on.rectangle.angled"
         case .notes: return "text.page.fill"
         case .snippets: return "curlybraces"
         case .navigation: return "arrow.left.arrow.right"
@@ -116,7 +120,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .commands, .navigation: return .graphite
         case .permissions, .quicklinks, .fileSearch: return .blue
         case .applications, .iCloudSync, .backup: return .cyan
-        case .windowManagement: return .mint
+        case .windowManagement, .screenshots: return .mint
         case .extensions: return .green
         case .notes: return .yellow
         case .systemActions, .emoji: return .orange
@@ -155,8 +159,8 @@ enum SettingsSection: CaseIterable, Identifiable {
         case .features:
             // Everyday tools first; AI is an opt-in extra.
             return [
-                .clipboard, .snippets, .fileSearch, .windowManagement, .navigation, .notes,
-                .calendar, .emoji, .dictation, .ai, .quickActions, .extensions,
+                .clipboard, .snippets, .fileSearch, .screenshots, .windowManagement, .navigation,
+                .notes, .calendar, .emoji, .dictation, .ai, .quickActions, .extensions,
                 .raycastExtensions
             ]
         case .advanced: return [.backup, .about]
