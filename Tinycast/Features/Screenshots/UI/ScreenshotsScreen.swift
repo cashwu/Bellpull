@@ -13,9 +13,6 @@ struct ScreenshotsScreen: PaletteScreen {
 
     private var hasNoFolders: Bool { coordinator.folders.isEmpty }
 
-    /// The list stays up while the next one is searched for, and must not be acted on.
-    private var isCurrent: Bool { library.results?.query == ScreenshotQuery(vm.query).text }
-
     /// ↵ on the hint opens the page that can fix it.
     var actsWithoutRows: Bool { hasNoFolders }
 
@@ -77,30 +74,33 @@ struct ScreenshotsScreen: PaletteScreen {
     }
 
     private func act(on image: ScreenshotImage, _ action: (ScreenshotImage) -> Void) {
-        guard isCurrent else { return }
+        guard coordinator.isCurrent else { return }
         action(image)
     }
 
     func move(_ delta: Int, axis: PaletteAxis, from selection: Int) -> Int? {
-        switch axis {
-        case .vertical:
-            let geometry = PaletteGridGeometry(
-                counts: coordinator.sections.sections(of: library.results).map(\.images.count),
-                columns: Self.columns)
-            return delta > 0 ? geometry.down(from: selection) : geometry.up(from: selection)
-        case .horizontal:
-            return EmojiGridGeometry.horizontalMove(from: selection, by: delta, count: rows.count)
-        }
+        let next = coordinator.selection(movedBy: delta, axis: axis, from: selection)
+        // With one image ←→ go to the text, while ↑↓ never do.
+        if next != nil || axis == .vertical { coordinator.notePicked() }
+        return next
+    }
+
+    /// A click on an image, with either button.
+    func select(_ index: Int) {
+        vm.selection = index
+        coordinator.notePicked()
     }
 
     /// Where the selection goes when `new` replaces `old`. The first image stays first, whichever it
-    /// is; any other keeps its image. Another search starts over, or where the screen was left.
+    /// is, unless it is being previewed; any other keeps its image. Another search starts over, or
+    /// where the screen was left.
     static func selection(
-        _ selection: Int, from old: ScreenshotResults?, to new: ScreenshotResults, restored: Int?
+        _ selection: Int, from old: ScreenshotResults?, to new: ScreenshotResults, restored: Int?,
+        isPreviewing: Bool = false
     ) -> Int {
         let last = max(new.images.count - 1, 0)
         guard let old, old.query == new.query else { return min(restored ?? 0, last) }
-        guard selection > 0 else { return 0 }
+        guard selection > 0 || isPreviewing else { return 0 }
         if old.images.indices.contains(selection) {
             let id = old.images[selection].id
             if let index = new.images.firstIndex(where: { $0.id == id }) { return index }
@@ -123,10 +123,10 @@ struct ScreenshotsScreen: PaletteScreen {
             ScreenshotGridView(
                 sections: sections, pendingNote: pendingNote, selection: selection,
                 thumbnails: coordinator.thumbnails, scroll: scroll,
-                onSelect: { vm.selection = $0 },
+                onSelect: select,
                 onActivate: { activate(at: vm.selection) },
                 onActions: {
-                    vm.selection = $0
+                    select($0)
                     openActions()
                 })
         }
@@ -158,10 +158,17 @@ struct ScreenshotsPaletteObserver: ViewModifier {
             .onChange(of: results) { old, new in
                 guard let new else { return }
                 let selection = ScreenshotsScreen.selection(
-                    palette.selection, from: old, to: new, restored: palette.restoredSelection)
+                    palette.selection, from: old, to: new, restored: palette.restoredSelection,
+                    isPreviewing: coordinator.isPreviewing)
                 let moved = selection != palette.selection
                 palette.selection = selection
                 resultsChanged(moved)
+            }
+            // After the results, which may move the selection to keep its image.
+            .onChange(of: coordinator.selectedImage?.url) {
+                guard coordinator.isPreviewing else { return }
+                coordinator.followPreview()
+                resultsChanged(true)
             }
             // Going back does not count as opening the screen, but does bump the token.
             .onChange(of: palette.followToken) {

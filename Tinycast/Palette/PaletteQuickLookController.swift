@@ -1,16 +1,21 @@
 import AppKit
+import Carbon.HIToolbox
 import QuickLookUI
 
 /// The system Quick Look window, over a palette that stays up behind it.
 @MainActor
 final class PaletteQuickLookController: NSObject {
     var onKeyLost: (() -> Void)?
+    /// A bare arrow pressed in the panel; false leaves it to the system.
+    var onArrow: ((Int, PaletteAxis) -> Bool)?
     private var item: PreviewItem?
     private var keyObserver: NotificationToken?
 
     var isVisible: Bool {
         QLPreviewPanel.sharedPreviewPanelExists() && QLPreviewPanel.shared().isVisible
     }
+
+    var previewedURL: URL? { isVisible ? item?.previewItemURL : nil }
 
     var acceptsControl: Bool { item != nil }
 
@@ -25,6 +30,14 @@ final class PaletteQuickLookController: NSObject {
         panel.styleMask.insert(.nonactivatingPanel)
         if panel.isVisible { panel.reloadData() }
         panel.makeKeyAndOrderFront(nil)
+    }
+
+    /// Shows another file in the open panel without taking key; nil closes it.
+    func follow(_ url: URL?) {
+        guard isVisible, url != previewedURL else { return }
+        guard let url else { return close() }
+        item = PreviewItem(url: url, title: nil)
+        QLPreviewPanel.shared().reloadData()
     }
 
     func close() {
@@ -76,11 +89,25 @@ extension PaletteQuickLookController: @MainActor QLPreviewPanelDataSource {
 
 extension PaletteQuickLookController: @MainActor QLPreviewPanelDelegate {
     func previewPanel(_ panel: QLPreviewPanel?, handle event: NSEvent?) -> Bool {
+        if let event, let arrow = Self.arrow(for: event) { return onArrow?(arrow.delta, arrow.axis) == true }
         guard let event, event.type == .keyDown, event.modifierFlags.contains(.command),
             ASCIIKeyboardLayout.character(for: event)?.lowercased() == "y"
         else { return false }
         if !event.isARepeat { close() }
         return true
+    }
+
+    private static func arrow(for event: NSEvent) -> (delta: Int, axis: PaletteAxis)? {
+        guard event.type == .keyDown,
+            event.modifierFlags.isDisjoint(with: [.command, .option, .control, .shift])
+        else { return nil }
+        switch Int(event.keyCode) {
+        case kVK_LeftArrow: return (-1, .horizontal)
+        case kVK_RightArrow: return (1, .horizontal)
+        case kVK_UpArrow: return (-1, .vertical)
+        case kVK_DownArrow: return (1, .vertical)
+        default: return nil
+        }
     }
 }
 

@@ -10,6 +10,10 @@ final class PalettePanel: NSPanel, AnimatedPanel {
 
     /// Bare backspace, which the field editor swallows before `onKeyPress` could see it.
     var onBareBackspace: (() -> Bool)?
+    /// Bare Space ahead of the field editor, told whether it is a repeat; false types it.
+    var onSpace: ((Bool) -> Bool)?
+    /// True while a click that brings key back should land too, instead of only bringing it back.
+    var landsClickTakingKey: (() -> Bool)?
     /// Escape, which a focused form field answers before `onKeyPress` could see it.
     var onEscape: (() -> Bool)?
     /// Command chords the field editor swallows, plus the ones no main menu handles.
@@ -133,6 +137,7 @@ final class PalettePanel: NSPanel, AnimatedPanel {
 
     override func sendEvent(_ event: NSEvent) {
         if consumeMenuDismissal(event) { return }
+        if event.type == .leftMouseDown, !isKeyWindow, landsClickTakingKey?() == true { makeKey() }
         if event.type == .scrollWheel, paletteState?.showsForm == true {
             onDismissMenu?()
         }
@@ -173,6 +178,14 @@ final class PalettePanel: NSPanel, AnimatedPanel {
             event.modifierFlags.isDisjoint(with: [.command, .option, .control, .shift]),
             fieldEditor?.hasMarkedText() != true,
             onBareBackspace?() == true
+        {
+            return
+        }
+        if event.type == .keyDown,
+            Int(event.keyCode) == kVK_Space,
+            event.modifierFlags.isDisjoint(with: [.command, .option, .control, .shift]),
+            fieldEditor?.hasMarkedText() != true,
+            onSpace?(event.isARepeat) == true
         {
             return
         }

@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 final class ScreenshotApp {
     enum Event: Equatable {
         case toggled, openedSettings, hid, dismissedForPaste, pasted
-        case previewed(String), revealed(String)
+        case previewed(String), closedPreview, revealed(String)
         case said(String)
     }
 
@@ -21,6 +21,8 @@ final class ScreenshotApp {
     let scenario: ScreenshotScenario
     private(set) var coordinator: ScreenshotCoordinator!
     private(set) var events: [Event] = []
+    /// What the preview shows, as the real panel keeps it.
+    private(set) var previewed: URL?
 
     init(
         _ scenario: ScreenshotScenario, settings: AppSettings, in scratch: ScratchDirectory,
@@ -47,10 +49,22 @@ final class ScreenshotApp {
                     return nil
                 },
                 pasteContents: { [unowned self] _ in events.append(.pasted) },
-                quickLook: { [unowned self] in events.append(.previewed($0.lastPathComponent)) },
+                quickLook: { [unowned self] in show($0 == previewed ? nil : $0) },
+                previewed: { [unowned self] in previewed },
+                followPreview: { [unowned self] in
+                    if previewed != nil, previewed != $0 { show($0) }
+                },
                 showInFinder: { [unowned self] in events.append(.revealed($0.lastPathComponent)) },
                 showMessage: { [unowned self] text, _ in events.append(.said(text)) }),
             sections: sections, pasteboard: board, write: write)
+    }
+
+    /// What the system panel does by itself.
+    func closePreview() { show(nil) }
+
+    private func show(_ url: URL?) {
+        previewed = url
+        events.append(url.map { .previewed($0.lastPathComponent) } ?? .closedPreview)
     }
 
     isolated deinit { board.releaseGlobally() }

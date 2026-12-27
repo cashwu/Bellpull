@@ -48,6 +48,7 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
         quickLook.onKeyLost = { [unowned core] in
             core.paletteCoordinator.hidePalette(restoreFocus: false)
         }
+        quickLook.onArrow = { [unowned core] in core.screenshotCoordinator.movePreview($0, axis: $1) }
     }
 
     var isVisible: Bool { panel?.isVisible ?? false }
@@ -439,9 +440,22 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
             core.palette.prepare(mode: .launcher)
             return true
         }
+        panel.onSpace = { [weak self] in
+            guard let core = self?.core, core.palette.mode == .screenshots else { return false }
+            return core.screenshotCoordinator.handleSpace(isRepeat: $0)
+        }
+        panel.landsClickTakingKey = { [weak self] in
+            guard let self else { return false }
+            return core.palette.mode == .screenshots && quickLook.isVisible
+        }
         installKeyDownMonitor()
         panel.onEscape = { [weak self] in
             guard let self else { return false }
+            if core.palette.mode == .screenshots, !core.palette.menuOpen, !core.palette.isComposing,
+                core.screenshotCoordinator.closePreview()
+            {
+                return true
+            }
             if core.palette.mode == .customCommandEditor, !core.palette.isComposing {
                 core.customCommandCoordinator.cancelCustomCommandEditing()
                 return true

@@ -11,7 +11,12 @@ final class ScreenshotCoordinator {
         /// Hides the palette and returns the app to paste into.
         var dismissForPaste: @MainActor () -> InjectionTarget?
         var pasteContents: @MainActor (InjectionTarget?) -> Void
+        /// Opens the preview on a file, or closes the one already on it.
         var quickLook: @MainActor (URL) -> Void
+        /// What the open preview shows.
+        var previewed: @MainActor () -> URL?
+        /// Moves the open preview to another file, or closes it.
+        var followPreview: @MainActor (URL?) -> Void
         var showInFinder: @MainActor (URL) -> Void
         var showMessage: @MainActor (String, DialogTone) -> Void
     }
@@ -30,6 +35,10 @@ final class ScreenshotCoordinator {
     private let write: Write
     /// One paste or copy at a time: a newer one cancels an older one still reading its image.
     private var writeTask: Task<Void, Never>?
+    /// The query, by generation, under which an image was last picked by hand.
+    private var pickedGeneration: UInt64?
+    /// Whether the Space being held is one that types.
+    private var isTypingSpace = false
 
     init(
         settings: AppSettings, library: ScreenshotLibrary, appIndex: AppIndex, palette: PaletteState,
@@ -89,6 +98,7 @@ final class ScreenshotCoordinator {
 
     func toggleQuickLook(_ image: ScreenshotImage) {
         guard exists(image) else { return }
+        isTypingSpace = false
         host.quickLook(image.url)
     }
 
@@ -96,6 +106,81 @@ final class ScreenshotCoordinator {
         guard exists(image) else { return }
         host.hidePalette()
         host.showInFinder(image.url)
+    }
+
+    // MARK: - Space and the open preview
+
+    var isPreviewing: Bool { host.previewed() != nil }
+
+    /// The list stays up while the next one is searched for, and must not be acted on.
+    var isCurrent: Bool { library.results?.query == ScreenshotQuery(palette.query).text }
+
+    /// Nil off this screen too.
+    var selectedImage: ScreenshotImage? {
+        guard palette.mode == .screenshots, isCurrent, let images = library.results?.images,
+            images.indices.contains(palette.selection)
+        else { return nil }
+        return images[palette.selection]
+    }
+
+    /// An arrow or a click chose the image, so Space previews it until the query changes.
+    func notePicked() {
+        if selectedImage != nil { pickedGeneration = palette.queryGeneration }
+    }
+
+    /// False when the key should type a space.
+    func handleSpace(isRepeat: Bool) -> Bool {
+        guard palette.mode == .screenshots else { return false }
+        if isRepeat { return !isTypingSpace }
+        isTypingSpace = false
+        if let previewed = host.previewed() {
+            host.quickLook(previewed)
+            return true
+        }
+        let isBrowsing = ScreenshotQuery(palette.query).text.isEmpty
+        guard isBrowsing || pickedGeneration == palette.queryGeneration, let image = selectedImage
+        else {
+            isTypingSpace = true
+            return false
+        }
+        toggleQuickLook(image)
+        return true
+    }
+
+    /// Esc. False when there is no preview to close.
+    func closePreview() -> Bool {
+        guard palette.mode == .screenshots, isPreviewing else { return false }
+        host.followPreview(nil)
+        return true
+    }
+
+    /// Where an arrow key lands from `selection`.
+    func selection(movedBy delta: Int, axis: PaletteAxis, from selection: Int) -> Int? {
+        switch axis {
+        case .vertical:
+            let geometry = PaletteGridGeometry(
+                counts: sections.sections(of: library.results).map(\.images.count),
+                columns: ScreenshotsScreen.columns)
+            return delta > 0 ? geometry.down(from: selection) : geometry.up(from: selection)
+        case .horizontal:
+            return EmojiGridGeometry.horizontalMove(
+                from: selection, by: delta, count: library.results?.images.count ?? 0)
+        }
+    }
+
+    /// An arrow pressed in the preview. False when the preview is not this screen's.
+    func movePreview(_ delta: Int, axis: PaletteAxis) -> Bool {
+        guard palette.mode == .screenshots, isPreviewing else { return false }
+        if let next = selection(movedBy: delta, axis: axis, from: palette.selection) {
+            palette.selection = next
+        }
+        notePicked()
+        return true
+    }
+
+    /// Puts the open preview on the selected image, or closes it when there is none.
+    func followPreview() {
+        host.followPreview(selectedImage?.url)
     }
 
     private func put(_ image: ScreenshotImage, then finish: @escaping @MainActor () -> Void) {
@@ -134,6 +219,8 @@ extension ScreenshotCoordinator.Host {
             dismissForPaste: { [unowned core] in core.paletteCoordinator.dismissForPaste() },
             pasteContents: { Paster.pasteContents(into: $0) },
             quickLook: { [unowned windowController] in windowController.quickLook.toggle($0) },
+            previewed: { [unowned windowController] in windowController.quickLook.previewedURL },
+            followPreview: { [unowned windowController] in windowController.quickLook.follow($0) },
             showInFinder: { AppLauncher.showInFinder($0) },
             showMessage: { [unowned core] in core.showMessage($0, tone: $1) })
     }

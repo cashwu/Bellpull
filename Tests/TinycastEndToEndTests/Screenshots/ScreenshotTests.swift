@@ -33,6 +33,44 @@ extension DesktopTests {
             }
         }
 
+        @Test("E32, E33, E35: Space previews, the arrows change the image, and typing keeps its spaces")
+        func previewedWithSpace() async throws {
+            try await EndToEnd.run(.expanded, saved: { preferences(in: $0, isOn: true) }) { desktop in
+                // Small, so that the preview does not cover the image clicked below it.
+                try draw("Invoice 8080", to: folder(in: desktop.home).appending(path: "one.png"), scale: 0.2)
+                try draw("Garden Party", to: folder(in: desktop.home).appending(path: "two.png"), scale: 0.2)
+                try desktop.launch(Self.command)
+                let field = desktop.search("screenshots")
+                try field.requireText("")
+                try #require(desktop.app.staticTexts["two.png"].waitForExistence(timeout: 20))
+                @MainActor func preview(_ name: String) -> XCUIElement {
+                    desktop.app.windows["Quick Look"].staticTexts[name]
+                }
+
+                desktop.app.typeText(" ")
+                try preview("two.png").requireVisible()
+                desktop.app.typeKey(.rightArrow, modifierFlags: [])
+                try preview("one.png").requireVisible()
+                desktop.app.typeText(" ")
+                try preview("one.png").requireGone()
+                try field.requireText("")
+
+                desktop.app.typeText(" ")
+                try preview("one.png").requireVisible()
+                desktop.app.staticTexts["two.png"].firstMatch.click()
+                try preview("two.png").requireVisible()
+                desktop.key(.escape)
+                try preview("two.png").requireGone()
+                try field.requireText("")
+
+                desktop.app.typeText("invoice")
+                try field.requireText("invoice")
+                desktop.app.typeText(" 8080")
+                try field.requireText("invoice 8080")
+                try preview("one.png").requireGone()
+            }
+        }
+
         @Test("E18: turned off, the command is not found", arguments: Launch.palettes)
         func commandLeavesWithTheFeature(_ layout: Launch) async throws {
             try await EndToEnd.run(layout, saved: { preferences(in: $0, isOn: true) }) { desktop in
@@ -53,17 +91,19 @@ extension DesktopTests {
         }
 
         /// Black text on white, large enough that nothing but the lookup is on trial.
-        private func draw(_ text: String, to file: URL) throws {
+        private func draw(_ text: String, to file: URL, scale: CGFloat = 1) throws {
             try FileManager.default.createDirectory(
                 at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             let bitmap = try #require(
                 NSBitmapImageRep(
-                    bitmapDataPlanes: nil, pixelsWide: 1200, pixelsHigh: 400, bitsPerSample: 8,
+                    bitmapDataPlanes: nil, pixelsWide: Int(1200 * scale), pixelsHigh: Int(400 * scale),
+                    bitsPerSample: 8,
                     samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
                     colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
             NSGraphicsContext.saveGraphicsState()
             defer { NSGraphicsContext.restoreGraphicsState() }
             NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+            NSAffineTransform(transform: AffineTransform(scale: scale)).concat()
             NSColor.white.setFill()
             NSRect(x: 0, y: 0, width: 1200, height: 400).fill()
             (text as NSString).draw(
