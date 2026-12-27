@@ -41,25 +41,34 @@
     - E19：`add` 設計中 UUID Generator 的 commit，8 秒完成；執行兩次的內容相同，沒有被忽略的檔案
     - E20：以本機的 git repo 當來源，6 種情況都以錯誤結束，repo 不變
     - E21：原始碼沒改時 `build` 的結果不變；改了之後只有建置結果跟著變
-- [ ] **T3** 內建 Safari、Speedtest 與 Image Modification，並實機驗收
-  - 狀態：待實作；必要
+- [x] **T3** 內建 Safari、Speedtest 與 Image Modification，並實機驗收
+  - 狀態：完成（2026-12-27）；必要
   - 範圍：
-    - [ ] 用腳本依設計「第一批 extension」的 commit 加入三個 extension
-    - [ ] 補上 `RaycastExtensions/sips/third-party/` 與 `RaycastExtensions/README.md` 的作者標示（設計「第一批 extension」）
-    - [ ] 量測 4 個 extension 都沒有變更時的部署時間，Debug 建置 5 次取中位數，目標 0.3 秒以內；超過時停下來和使用者討論
-    - [ ] Release 建置檢查（E22），不安裝
-    - [ ] 使用者在 `Tinycast Dev` 試用
+    - [x] 用腳本依設計「第一批 extension」的 commit 加入三個 extension
+    - [x] 補上 `RaycastExtensions/sips/third-party/` 與 `RaycastExtensions/README.md` 的作者標示（設計「第一批 extension」）
+    - [x] 量測 4 個 extension 都沒有變更時的部署時間，Debug 建置 5 次取中位數，目標 0.3 秒以內；超過時停下來和使用者討論
+    - [x] Release 建置檢查（E22），不安裝
+    - [x] 使用者在 `Tinycast Dev` 試用
   - 介面變更：無
   - 依賴：T2
   - 驗收：E17（4 個 extension、40 個指令）、E22；實機確認 E2、E12、E14，以及下列各項
   - 驗證層級：單元測試（當迴歸執行，案例隨內容增加）、本機 Release 建置、實機
   - 實機步驟，執行前先取得使用者同意，約 15 分鐘：
-    1. Claude 建置並啟動 `Tinycast Dev`。使用者先從 Store 安裝 Safari，設定一個別名。這一步用 T1 之前的版本執行，因為新版不能安裝同名的
+    1. Claude 啟動還沒內建 Safari 的 `Tinycast Dev`（T2 完成時的版本）。使用者先從 Store 安裝 Safari，設定一個別名。原因：新版不能安裝同名的
     2. Claude 換成新版並啟動。使用者確認別名還在、設定頁標示「內建」、Store 搜尋 Safari 沒有安裝按鈕、啟動器對 Safari 的指令按 ⌘K 沒有移除
     3. 使用者各執行至少一個指令：Safari 的 Search Bookmarks 或 Search History、Speedtest、UUID 的 Generate、Image Modification 的轉檔（包含轉成 WebP）
     4. Claude 確認轉檔後 `Tinycast Dev.app` 的簽章仍然有效，重新啟動後指令仍能使用
+  - 執行結果（2026-12-27，M5、macOS 27.3、Node 24）：
+    - 加入：Safari 141 秒、Speedtest 8 秒、Image Modification 9 秒。4 個 extension 共 40 個指令都能安裝與載入（E17）
+    - 發現腳本把 `node_modules/` 的 source map 帶進建置結果，內含暫存路徑，每次建置都不同；已修正，重複建置的結果相同
+    - 依使用者要求補上 npm 套件的授權：腳本產生 `THIRD-PARTY-LICENSES.txt`，4 個 extension 都已重新建置，其他檔案不變
+    - 部署時間：0.030、0.027、0.026、0.027、0.026 秒，中位數 0.027 秒
+    - E22：封鎖網路並把 npm、node 換成會失敗的程式後，Release 建置成功；簽章驗證通過，內容與執行權限和 repo 相同
+    - 實機（使用者操作並回報）：Store 版 Safari 換成內建版後，別名與隱藏狀態都還在（E2）；設定頁標示「內建」、Store 沒有安裝按鈕（E12）、⌘K 沒有移除（E14）；Safari、Speedtest、UUID 的指令與轉成 JPEG 都正常
+    - 轉成 WebP：使用者以 HEIC 試用，指令執行到 `cwebp` 後失敗，原因是它不支援 HEIC，Store 版的執行檔相同，結果也一樣，記在設計文件的已知問題。同一張圖的 JPEG 以同一個執行檔直接轉換成功，沒有再從介面操作
+    - 上述操作刪除了安裝位置的 x86 執行檔；app 的簽章仍然有效，重新啟動後沒有重新部署
 - [ ] **T4** 新增個人 skill：給 GitHub 網址就加入 extension
-  - 狀態：受 T3 阻擋；必要
+  - 狀態：待實作；必要
   - 位置：使用者的個人 skill 目錄，不在這個 repo，另外 commit
   - 範圍：
     - [ ] 使用者給 GitHub 網址時：確認工作目錄狀態 → 查授權，附帶執行檔時列出並請使用者決定 → `add` → 跑 `RaycastBundledExtensionTests` → 取得同意後在 `Tinycast Dev` 試用 → 附上 commit message 等使用者決定

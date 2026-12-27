@@ -1,6 +1,6 @@
 # 內建 Raycast 延伸功能：設計
 
-狀態：實作中，T1、T2 完成（2026-12-27）。task 見 [2026-12-27-bundled-raycast-extensions.md](../plans/2026-12-27-bundled-raycast-extensions.md)，術語見 [glossary.md](glossary.md)。安裝與執行 Raycast 延伸功能的既有規則見[原設計](2026-12-26-raycast-extensions.md)，以下寫成「原 R<n>」。
+狀態：實作中，T1–T3 完成（2026-12-27）。task 見 [2026-12-27-bundled-raycast-extensions.md](../plans/2026-12-27-bundled-raycast-extensions.md)，術語見 [glossary.md](glossary.md)。安裝與執行 Raycast 延伸功能的既有規則見[原設計](2026-12-26-raycast-extensions.md)，以下寫成「原 R<n>」。
 
 ## 要解決的問題
 
@@ -53,10 +53,12 @@
 
 | 內容 | 位置 |
 |---|---|
-| 建置結果（會打包進 app） | `Tinycast/Resources/RaycastExtensions/<name>/`：`package.json`、每個指令的 `.js`、`assets/`、`node_modules/`（有才放） |
+| 建置結果（會打包進 app） | `Tinycast/Resources/RaycastExtensions/<name>/`：`package.json`、每個指令的 `.js`、`assets/`、`node_modules/`（有才放）、`THIRD-PARTY-LICENSES.txt`（有打包 npm 套件才有） |
 | 原始碼（不打包） | `RaycastExtensions/<name>/source/` |
 | 來源紀錄 | `RaycastExtensions/<name>/source.json`：GitHub 的 repo、路徑與完整 commit SHA |
 | 授權 | `RaycastExtensions/<name>/LICENSE`：來源 repo 的授權全文；附帶的執行檔另外放在 `RaycastExtensions/<name>/third-party/` |
+
+`THIRD-PARTY-LICENSES.txt` 是打包進這些檔案的 npm 套件的授權全文，由腳本產生。原因：`ray` 把套件編進 JS 時不會附上授權。
 
 `<name>` 是 manifest 的 `name`，其中的 `/` 換成 `-`，和既有的安裝資料夾相同。
 
@@ -75,9 +77,13 @@
 
 | 執行檔 | 授權 | 要補的內容 |
 |---|---|---|
-| `potrace` 1.16 | GPLv2 | 同版本的原始碼壓縮檔 |
+| `potrace` 1.16（和官方發布的 x86_64 執行檔相同） | GPLv2 | 同版本的原始碼壓縮檔 |
 | `pngout` | 只允許在免費散布的非商業專案中再散布，並在一般使用者看得到的地方標示作者 | 作者姓名與網站，寫在 `RaycastExtensions/README.md`；這份 README 只放這類標示，不列出內建清單 |
-| `cwebp`、`dwebp` 1.3.0 | libwebp 是 BSD。兩者都靜態連結 libpng 1.6.39 與 zlib 1.2.13；`cwebp` 另含 libjpeg-turbo、libtiff、Zstandard 與 LERC | 上述各套件的授權全文，libwebp 含 `PATENTS`；T3 再確認 `cwebp` 是否也含 liblzma 與 libdeflate，以及有沒有其他套件 |
+| `cwebp`、`dwebp` 1.3.2（和 Google 發布的 macOS 執行檔相同） | libwebp 是 BSD。兩者都靜態連結 libpng 1.6.39 與 zlib 1.2.13；`cwebp` 另含 libjpeg-turbo 2.1.5.1、libtiff、Zstandard 1.5.5、LERC、liblzma 5.4.3 與 libdeflate | 上述各套件的授權全文，libwebp 含 `PATENTS`、LERC 含 `NOTICE` |
+
+`cwebp`、`dwebp` 的版本由 `-version` 確認，extension 附的 README 寫的 1.3.0 不正確。其中靜態連結的套件由執行檔中的字串判斷；沒有發現 GPL 的 jbigkit。libtiff、LERC 與 libdeflate 查不到確切版本，授權全文分別取自 4.5.1、4.0.0 與 1.18。
+
+Safari 編譯出的 `SafariTabs` 使用 Raycast 的 `extensions-swift-tools` 1.0.5，它的 repo 沒有授權檔，沒有內容可以補（2026-12-27 查）。
 
 ## 行為規則
 
@@ -155,6 +161,9 @@ node Scripts/raycast-extension.js build <name>
   - 已存在同名的內建 extension 時停止；加上 `--replace` 才取代，而且這兩個資料夾有未 commit 的修改時仍然停止。
   - 以下情況以錯誤結束：不是 Raycast extension、不支援 macOS、`package.json` 沒有授權或來源沒有授權檔、沒有 `package-lock.json`、`<ref>` 含有 `/` 而無法判斷、正規化後和其他內建的同名、缺少任何一個指令的 `.js`、有檔案會被這個 repo 的 `.gitignore` 忽略。
 - `build`：從 repo 內的原始碼重新建置，只更新建置結果。修改原始碼後使用。
+- 兩個指令都會產生 `THIRD-PARTY-LICENSES.txt`：從 source map 找出實際打包的 npm 套件，收錄套件中的授權檔與 `NOTICE`。套件沒有附授權檔時，寫出它的 `package.json` 宣告的授權。少了 source map、找不到套件，或無法判斷來源屬於哪個套件時以錯誤結束；為此建置前先移除套件自帶、來源不在該套件資料夾內的 source map。
+  - 限制：只檢查套件中名為 `*.js.map`（含 `.cjs.map`、`.mjs.map`）的檔案。套件把來源錯誤的 source map 內嵌在 JS、用其他檔名，或只列出它內嵌的別的套件時，可能漏列而不報錯。目前的 4 個 extension 沒有這種情況；加入新的 extension 後，對照 `package.json` 的 `dependencies` 看一次清單。
+  - 套件發布時已內嵌的其他套件，列出的是 npm 安裝的版本。
 - 原始碼取自剛下載、還沒建置的內容，因為 `ray` 會在原始碼中產生檔案。被 extension 自己的 `.gitignore` 忽略的檔案不放進來，例如 `raycast-env.d.ts`，`ray` 建置時會重新產生。
 - 先篩選出要存進 repo 的原始碼，再以同一份內容做上述檢查與建置。原因：這樣才能保證之後 `build` 用得了；例如 `package-lock.json` 被 extension 自己的 `.gitignore` 忽略時，`add` 會以缺少該檔的錯誤結束。
 - 忽略規則在暫存的 git 目錄中檢查：放入這個 repo 的 `.gitignore`，檔案放在最後的相對路徑。原因：巢狀的 `.gitignore` 只在實際位置才有作用。`third-party/` 不受 `--replace` 影響。
@@ -232,14 +241,21 @@ node Scripts/raycast-extension.js build <name>
 | P2 | Xcode 能不能只靠資料夾打包 | 能。`explicitFolders` 加一行後，Release 建置的內容和 repo 完全相同，7 個執行檔保留權限，簽章驗證通過（以 ad hoc 簽章測試） |
 | P3 | 指令能不能在 Tinycast 的 JS runtime 載入 | 4 個 extension 共 40 個指令都能載入。檢查時要帶入 manifest 的偏好設定預設值，否則 Safari 有 5 個指令會失敗 |
 | P4 | 能不能直接從 app 內執行 | 不能。刪除 app 內 `sips` 會刪的一個檔案後，`codesign` 回報 `a sealed resource is missing or invalid` |
-| P5 | 每次啟動計算內容版本的成本 | 用 `shasum` 計算全部 19 MB 約 0.07 秒（沒有保留輸出）；Swift 的實作由 T3 量測 |
+| P5 | 每次啟動計算內容版本的成本 | 用 `shasum` 計算全部 19 MB 約 0.07 秒（沒有保留輸出）。Swift 的實作在 4 個 extension 都沒有變更時，Debug 建置 5 次的中位數是 0.027 秒；第一次部署 0.06 秒（T3） |
 | P6 | 只下載單一 extension 的方法 | sparse checkout 需 2～9 秒。partial clone 中用 `git archive` 會抓整個 repo 的內容，10 分鐘沒有完成（沒有保留輸出），不要使用 |
 | P7 | 增量建置能不能反映資料夾的增減 | 能。新增資料夾、新增與移除檔案後，Debug 增量建置（4 秒）的內容和 repo 相同（含 `.gitattributes`），簽章驗證通過 |
 | P8 | 只有 `.gitattributes` 的內建目錄能不能打包 | 能。Debug 建置的 app 內有這個目錄與檔案，`swift package describe` 沒有錯誤（T1 確認） |
 
 待驗證：
 
-- 每個指令實際執行的結果。載入檢查不執行指令，由使用者在 T3 試用；發現某個指令不能用時，先和 Store 版比較，是原本就有的問題就記錄下來，不擋住交付。
+- 每個指令實際執行的結果。載入檢查不執行指令；T3 試用了每個 extension 的部分指令，其餘的在日常使用中發現問題時，先和 Store 版比較，是原本就有的問題就記錄下來，不擋住交付。
+
+已知問題（Store 版也有）：
+
+- Image Modification 不能把 HEIC 直接轉成 WebP，會顯示 `Cannot read input picture file`。原因：它把 HEIC 原檔交給 `cwebp`，而附帶的 `cwebp` 不支援這個格式。先轉成 JPEG 或 PNG 再轉即可。
+
+其他：
+
 - HUD 的顯示（R6）沒有自動測試；單元測試只驗證部署結果列出失敗的名稱。
 
 ## 合併上游時的檢查

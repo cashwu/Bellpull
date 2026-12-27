@@ -91,8 +91,8 @@ function download(source, checkout) {
   return commit;
 }
 
-/** `LICENSE`, `LICENSE.md`, `LICENSE-MIT`, `COPYING.LESSER`; not a `license-check.ts`. */
-const isLicense = (name) => /^(licen[cs]e|copying)([.-].*)?$/i.test(name) && !/\.([cm]?[jt]sx?|json)$/i.test(name);
+/** `LICENSE`, `LICENSE.md`, `LICENSE-MIT`, `UNLICENSE`, `COPYING.LESSER`; not a `license-check.ts`. */
+const isLicense = (name) => /^((un)?licen[cs]e|copying)([.-].*)?$/i.test(name) && !/\.([cm]?[jt]sx?|json)$/i.test(name);
 
 /** The repository's own license. The extension's folder may hold one for an icon only, so it comes second. */
 function readLicense(checkout, commit, folder) {
@@ -169,6 +169,7 @@ function build(source, manifest, output, scratch) {
   run("npm", ["ci", "--ignore-scripts", "--include=dev", "--no-audit", "--no-fund"]);
   const ray = path.join(work, "node_modules/.bin/ray");
   if (!fs.existsSync(ray)) throw new Stop(`${manifest.name} isn't built with ray.`);
+  dropMisleadingMaps(path.join(work, "node_modules"));
   run(ray, ["build", "-e", "dist", "-o", built, "--non-interactive"]);
 
   const files = manifest.commands.map((command) => `${command.name}.js`);
@@ -179,6 +180,72 @@ function build(source, manifest, output, scratch) {
   for (const folder of ["assets", "node_modules"]) {
     if (fs.existsSync(path.join(built, folder))) copy(path.join(built, folder), path.join(output, folder));
   }
+  const dependencies = path.join(output, "node_modules");
+  const bundled = fs.existsSync(dependencies)
+    ? fs.readdirSync(dependencies, { recursive: true }).filter((file) => file.endsWith(".js.map"))
+    : [];
+  const maps = [...files.map((file) => `${file}.map`), ...bundled.map((file) => path.join("node_modules", file))];
+  const licenses = packageLicenses(built, maps, work);
+  if (licenses) fs.writeFileSync(path.join(output, "THIRD-PARTY-LICENSES.txt"), licenses);
+  // Source maps name this build's temporary folder, so they would change on every run.
+  for (const file of bundled) fs.rmSync(path.join(dependencies, file));
+}
+
+/** Keeps a package's own map only if it leads to that package: ray's maps repeat whatever it says. */
+function dropMisleadingMaps(folder) {
+  for (const name of fs.readdirSync(folder, { recursive: true })) {
+    const file = path.join(folder, name);
+    const owner = file.match(/^.*\/node_modules\/(?:@[^/]+\/)?[^/]+\//)?.[0];
+    if (!owner || !/\.[cm]?js\.map$/.test(name) || !fs.statSync(file).isFile()) continue;
+    let map;
+    try {
+      map = JSON.parse(fs.readFileSync(file, "utf8"));
+    } catch {
+      // Not a map: removed below.
+    }
+    const root = map?.sourceRoot ?? "";
+    const isOwn = (source) =>
+      typeof source === "string" && ![root, source].some((part) => /^([a-z][\w+.-]*:|\/\/)/i.test(part))
+      && path.resolve(path.dirname(file), root, source).startsWith(owner);
+    if (!Array.isArray(map?.sources) || typeof root !== "string" || !map.sources.every(isOwn)) fs.rmSync(file);
+  }
+}
+
+/** The licenses of the npm packages compiled into the shipped files, which only the source maps name. */
+function packageLicenses(built, maps, work) {
+  // A map leads from the folder ray was given to the resolved path of the package.
+  const root = fs.realpathSync(work);
+  const packages = new Map();
+  for (const map of maps) {
+    if (!fs.existsSync(path.join(built, map))) throw new Stop(`The build has no ${map} to tell its packages from.`);
+    const { sources, sourceRoot } = JSON.parse(fs.readFileSync(path.join(built, map), "utf8"));
+    for (const source of sources) {
+      // ray's names for its own runtime and for the extension's compiled Swift.
+      if (/^(raycast-shared|swift):/.test(source)) continue;
+      const file = path.resolve(path.dirname(path.join(built, map)), sourceRoot ?? "", source);
+      const match = file.match(/^(.*)\/node_modules\/((?:@[^/]+\/)?[^/]+)\//);
+      // ray's own wrappers sit in the build, not in a package.
+      if (match && file.startsWith(`${built}/node_modules/`)) continue;
+      if (!match && file.startsWith(`${root}/`)) continue;
+      if (!match) throw new Stop(`Can't tell which package ${source} in ${map} belongs to.`);
+      // npm may have put a nested package further up.
+      let parent = match[1];
+      while (parent.startsWith(root) && !fs.existsSync(path.join(parent, "node_modules", match[2], "package.json"))) {
+        parent = path.dirname(parent);
+      }
+      if (!parent.startsWith(root)) throw new Stop(`Can't find ${match[2]}, which ${map} was built from.`);
+      const folder = path.join(parent, "node_modules", match[2]);
+      const { name, version, license } = JSON.parse(fs.readFileSync(path.join(folder, "package.json"), "utf8"));
+      packages.set(`${name} ${version}`, { folder, license });
+    }
+  }
+  return [...packages].sort(([a], [b]) => (a < b ? -1 : 1)).map(([title, { folder, license }]) => {
+    const texts = fs.readdirSync(folder).filter((file) => isLicense(file) || /^notice([.-].*)?$/i.test(file)).sort()
+      .map((file) => fs.readFileSync(path.join(folder, file), "utf8").replaceAll("\r\n", "\n").trim());
+    const declared = typeof license === "string" ? license : "no license";
+    const body = texts.length ? texts.join("\n\n") : `No license file in the package; its package.json declares ${declared}.`;
+    return `${"=".repeat(80)}\n${title}\n${"=".repeat(80)}\n\n${body}\n`;
+  }).join("\n");
 }
 
 /** At the final paths, since a nested .gitignore only applies where it sits. */
