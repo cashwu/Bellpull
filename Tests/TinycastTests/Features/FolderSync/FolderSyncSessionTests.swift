@@ -215,19 +215,20 @@ extension FolderSyncSuite {
             source.afterSnapshot[0] = { try macs.b.editLink(id, link: "https://reading.example.com") }
             source.count = 0
             let published = try Data(contentsOf: macs.shared.file(of: macs.b))
-            // Merging and starting to save don't suspend in between, so this first sees A's version
-            // while the state is being saved.
-            let quitting = Task {
-                while macs.b.entry(id)?.item != merged {
-                    try Task.checkCancellation()
-                    await Task.yield()
+            let quitting = Box<Task<Data, any Error>>()
+            // The sync doesn't suspend from merging to saving the state, so what is queued here runs
+            // during that save, before anything is applied.
+            source.onMerge = {
+                quitting.value = Task {
+                    try #require(macs.b.entry(id)?.item == merged)
+                    try #require(macs.b.links == ["Jira|https://reading.example.com"])
+                    macs.b.store.recordQuit(at: macs.b.time)
+                    return try Data(contentsOf: macs.b.stateFile)
                 }
-                macs.b.store.recordQuit(at: macs.b.time)
-                return try Data(contentsOf: macs.b.stateFile)
             }
             await macs.b.sync()
-            quitting.cancel()
-            try await quitting.value.write(to: macs.b.stateFile)
+            let state = try await #require(quitting.value).value
+            try state.write(to: macs.b.stateFile)
             try published.write(to: macs.shared.file(of: macs.b))
             await macs.b.relaunch()
 
@@ -357,6 +358,8 @@ extension FolderSyncSuite {
         let source: any FolderSyncSource
         var beforeSnapshot: [Int: () throws -> Void] = [:]
         var afterSnapshot: [Int: () throws -> Void] = [:]
+        /// Runs once, as the next merge begins.
+        var onMerge: (() -> Void)?
         var count = 0
         var id: FolderSyncSourceID { source.id }
         var clearsOtherItems: Bool { source.clearsOtherItems }
@@ -369,7 +372,12 @@ extension FolderSyncSuite {
         func refreshOwners() { source.refreshOwners() }
         func canHold(_ key: String) -> Bool { source.canHold(key) }
         func ownerKind(of key: String) -> FolderSyncOwners.Kind? { source.ownerKind(of: key) }
-        func merge(_ items: [FolderSyncItem]) -> [FolderSyncItem.ID: FolderSyncItem] { source.merge(items) }
+
+        func merge(_ items: [FolderSyncItem]) -> [FolderSyncItem.ID: FolderSyncItem] {
+            onMerge?()
+            onMerge = nil
+            return source.merge(items)
+        }
 
         func snapshot() async -> [String: Data]? {
             defer { count += 1 }

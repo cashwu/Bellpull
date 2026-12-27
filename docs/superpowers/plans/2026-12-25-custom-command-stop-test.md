@@ -29,7 +29,14 @@ xcodebuild test -project Tinycast.xcodeproj -scheme Tinycast -destination "platf
 
 `FolderSyncSessionTests` 的 `anEditMadeWhileFilesAreReadSurvivesQuitting` 在高負載時偶爾以 `CancellationError` 失敗（2026-12-25，load average 約 37～118，10 次中有 1 次）。
 
-測試要在合併結果存檔的期間模擬結束 app，做法是以 `Task.yield()` 反覆檢查。可能的原因，還沒確認：負載高時檢查的 task 沒有在存檔期間輪到執行，同步已經結束，檢查就被取消。
+測試要在合併結果存檔的期間模擬結束 app，原本以 `Task.yield()` 反覆檢查合併結果是否出現。
+
+原因（2026-12-27 確認）：只有存檔的那幾毫秒看得到合併結果，之後套用時會換成使用者剛才的修改。`Task.yield()` 會先到執行緒池排隊再回到 main actor，這段比存檔慢時就會錯過，檢查一直等到被取消。這是測試的問題，產品的行為正確。
+
+- 自然執行沒有重現：同時執行 6～8 個，共 860 次都通過（load average 約 5～18）。
+- 只把每次檢查延遲 8 ms，10 次都以相同的 `CancellationError` 失敗。
+
+做法：來源開始合併時，把模擬結束的 task 排進 main actor。從合併到開始存檔之間不會暫停，所以它一定在存檔期間執行，不需要反覆檢查；測試也會確認當時已合併、還沒套用。
 
 ## T3 的問題：登入 callback 的 listener
 
@@ -54,10 +61,10 @@ xcodebuild test -project Tinycast.xcodeproj -scheme Tinycast -destination "platf
   - 驗收：以上述的並行方式執行至少 100 次都通過；子程序沒有被終止時測試仍會失敗；不以固定的 sleep、重試整個測試或略過斷言達成
   - 驗證層級：單元測試，最後跑完整驗證
 
-- [ ] **T2** 讓資料夾同步的 E42 測試不受負載影響
-  - 狀態：未開始；非必要
+- [x] **T2** 讓資料夾同步的 E42 測試不受負載影響
+  - 狀態：已完成（2026-12-27）；非必要
   - 範圍：
-    - [ ] 確認失敗的原因，改成能確定在存檔期間執行的做法
+    - [x] 確認失敗的原因，改成能確定在存檔期間執行的做法
   - 介面變更：無
   - 依賴：無
   - 驗收：高負載下執行至少 50 次都通過；結束時把還沒套用的合併結果記成已套用時，測試仍會失敗；不以固定的 sleep、重試整個測試或略過斷言達成
