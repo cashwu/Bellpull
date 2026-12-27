@@ -429,7 +429,8 @@ extension ScreenshotSuite {
             }
         }
 
-        /// Where the pictures' red half is drawn.
+        /// Where the pictures' red half is drawn. The window takes its screen's color space, and a wide
+        /// gamut one turns their red into about 0.94, 0.34, 0.19, so only its lead over the others counts.
         private func red(in mounted: MountedView) -> CGRect {
             let view = mounted.hosting
             guard let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return .null }
@@ -438,7 +439,7 @@ extension ScreenshotSuite {
             for y in 0..<image.pixelsHigh {
                 for x in 0..<image.pixelsWide {
                     if let color = image.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB),
-                        color.redComponent > 0.8, color.blueComponent < 0.3, color.greenComponent < 0.3
+                        color.redComponent - max(color.greenComponent, color.blueComponent) > 0.4
                     {
                         result = result.union(CGRect(x: x, y: y, width: 1, height: 1))
                     }
