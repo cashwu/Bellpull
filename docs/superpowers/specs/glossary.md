@@ -63,3 +63,12 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 別名 | `AliasStore`（上游） | 使用者替啟動器項目取的另一個名稱，搜尋時完全符合的排在最前面。每個項目最多一個。介面英文為 Alias |
 | 動作選單 | `AppActionsMenu`（上游） | 在啟動器選到項目後按 ⌘K 打開的選單。介面英文為 Actions |
 | 別名編輯 | `AliasCoordinator` | 從動作選單新增、修改或清除別名的流程 |
+
+## 文字片段庫搜尋
+
+規則與驗收範例見 [2026-12-27-snippet-library-search.md](../plans/2026-12-27-snippet-library-search.md)。標「新增」的名稱在對應的 task 完成前不存在。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 文字片段庫 | `SettingsAnchor.snippetsLibrary`（上游） | 設定的「文字片段」頁中，列出所有文字片段的區段，包含停用的。和啟動器的「搜尋文字片段」畫面（`SnippetsStore.browserRows(matching:)`，只列啟用的）不同。介面英文為 Library |
+| 文字片段庫搜尋 | `SnippetsStore.libraryRows(matching:)`（新增） | 依名稱、關鍵字與檔名篩選文字片段庫 |
