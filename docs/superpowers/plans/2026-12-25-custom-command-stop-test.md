@@ -47,6 +47,15 @@ xcodebuild test -project Tinycast.xcodeproj -scheme Tinycast -destination "platf
 - `close()` 返回時系統還沒釋放 port。這種情況是產品的行為，取消登入後立刻重試也可能失敗。
 - 其他程序正連著這個 port，例如會探測新 port 的開發工具。
 
+## T4 的問題：切換資料夾時正在寫入的文字片段
+
+`ContentFolderTests` 的 `aSnippetBeingWritten`（E106）要驗證：文字片段正在寫入時切換到同步資料夾，要等寫入完成才切換。以下是讀程式碼的推論（2026-12-27），還沒有實際重現，也沒有失敗的紀錄。
+
+- 測試以 `async let` 開始儲存後，只 `Task.yield()` 一次就切換資料夾，沒有確認儲存已經開始。
+- 儲存在切換前就做完時，測試照樣通過，但沒有驗到「正在寫入」的情況。
+- 儲存拖到資料夾換位置之後才開始時，會因舊的檔案位置丟出 `invalidFileLocation` 而失敗。
+- 就算碰到正在寫入，拿掉 `ContentFolderCoordinator.bring` 複製後比對 `idleMark` 的保護，測試也未必會失敗，因為切換後的 `finish` 會再複製一次，補上切換前的變更。
+
 ## Task
 
 - [x] **T1** 查出子程序還在的原因並處理
@@ -80,3 +89,15 @@ xcodebuild test -project Tinycast.xcodeproj -scheme Tinycast -destination "platf
   - 依賴：無
   - 驗收：能重現的情況下，修正後執行至少 100 次都通過；不以固定的 sleep、重試整個測試或略過斷言達成
   - 驗證層級：單元測試，最後跑完整驗證
+
+- [ ] **T4** 讓寫入中的文字片段測試確實驗到保護
+  - 狀態：未開始；非必要
+  - 範圍：
+    - [ ] 暫時拿掉複製後比對 `idleMark` 的保護，確認測試會不會失敗，做完還原
+    - [ ] 不會失敗時，改成把寫入停在中途再切換資料夾，並確認流程真的等了寫入。可用 `SnippetRepository` 既有的 `mutationHooks`，`ContentFolderMac` 需要加注入點；停住要有上限，避免保護失效時卡住
+    - [ ] 會失敗時，只剩時序的問題，把要不要修改交給使用者決定
+  - 不含：產品程式碼的修改。發現產品的行為錯誤時，先回報使用者
+  - 介面變更：無
+  - 依賴：無
+  - 驗收：有修改時，高負載下執行至少 50 次都通過；拿掉上述保護時測試會失敗；不以固定的 sleep、重試整個測試或略過斷言達成
+  - 驗證層級：整合測試，有修改時最後跑完整驗證
