@@ -72,3 +72,15 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 |---|---|---|
 | 文字片段庫 | `SettingsAnchor.snippetsLibrary`（上游） | 設定的「文字片段」頁中，列出所有文字片段的區段，包含停用的。和啟動器的「搜尋文字片段」畫面（`SnippetsStore.browserRows(matching:)`，只列啟用的）不同。介面英文為 Library |
 | 文字片段庫搜尋 | `SnippetsStore.libraryRows(matching:)`（新增） | 依名稱、關鍵字與檔名篩選文字片段庫 |
+
+## 搜尋截圖
+
+設計見 [2026-12-27-screenshots.md](2026-12-27-screenshots.md)。名稱在對應的 task 完成前不存在。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 搜尋截圖 | `Screenshots`、`CommandID.searchScreenshots`、`PaletteMode.screenshots` | 瀏覽所選資料夾中的圖片，並以檔名或圖中文字搜尋的功能。介面英文為 Search Screenshots |
+| 截圖 | `ScreenshotImage` | 截圖資料夾中的任何圖片，不判斷是否真的由截圖產生。介面英文為 Screenshots |
+| 截圖資料夾 | `screenshotFolders` | 使用者在設定中選的資料夾，包含子資料夾。和檔案搜尋的範圍（`fileSearchScopes`，上游）各自獨立 |
+| 截圖庫 | `ScreenshotLibrary` | 讀取截圖資料夾、辨識文字並回答搜尋的唯一擁有者 |
+| 尚未辨識 | `ScreenshotResults.pendingCount` | 還在等待辨識文字的截圖張數，不含重試後仍失敗的 |
