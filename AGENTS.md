@@ -8,7 +8,7 @@
 
 - [docs/tdd.md](docs/tdd.md)：TDD 循環、測試隔離規則、驗證指令、完成條件與安裝方式。
 - `docs/superpowers/specs/`：fork 各功能的設計，包含不做清單、行為規則、介面變更與驗收範例；其中 `glossary.md` 是術語與對應的程式碼名稱，命名衝突時以它為準。規劃第一個功能時建立。
-- [docs/task.md](docs/task.md)：還沒開始的待辦項目，例如選做或待釐清的 task。
+- [docs/task.md](docs/task.md)：還沒開始的 task，以及 task 的編號（`<功能前綴>-T<n>`）與必填欄位規則；新增 task 前先讀。
 - `docs/superpowers/plans/`：開發中功能的 task，包含範圍、依賴、驗收條件與完成狀態。已完成的在其中的 `archive/`，只在追溯決定時查閱。
 - 上游的參考文件：[architecture.md](docs/architecture.md)（分層、程序與目錄）、[ui.md](docs/ui.md)（設計系統）、[standards.md](docs/standards.md)（Swift 寫法）、[docs/README.md](docs/README.md#features)（各功能的規則）。改到相關部分時才讀對應的段落。
 
