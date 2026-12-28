@@ -60,11 +60,13 @@ extension CalcTimeZone {
             }
             let note = dayOffsetNote(at: begin, from: source, to: target, calendar: calendar)
             guard let note else { return nil }
-            let lead = day.isEmpty ? "" : dayString(begin, zone: target, now: now, calendar: calendar) + ", "
+            let separator = CalcDateOrder.spanSeparator(calendar)
+            let lead =
+                day.isEmpty ? "" : dayString(begin, zone: target, now: now, calendar: calendar) + separator
             let answer = lead + spanString(begin, end, zone: target, calendar: calendar)
             return CalcResult(
                 expression: (day.isEmpty
-                    ? "" : dayString(begin, zone: source, now: now, calendar: calendar) + ", ")
+                    ? "" : dayString(begin, zone: source, now: now, calendar: calendar) + separator)
                     + spanString(begin, end, zone: source, calendar: calendar),
                 sourceBadge: label(for: source), targetBadge: label(for: target),
                 payload: .value(display: answer + (day.isEmpty ? note : ""), copyText: answer))

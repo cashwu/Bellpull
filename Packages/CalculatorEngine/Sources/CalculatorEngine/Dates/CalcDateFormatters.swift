@@ -48,7 +48,8 @@ public enum CalcDateFormatters {
         // Follow the injected calendar's locale so weekday/month names match the user's language.
         formatter.locale = locale
         switch layout {
-        case .pattern(let pattern): formatter.dateFormat = pattern
+        case .pattern(let pattern):
+            formatter.dateFormat = CalcDateOrder.pattern(pattern, calendar: calendar)
         case .template(let template):
             formatter.setLocalizedDateFormatFromTemplate(template)
             // ICU puts U+202F before AM/PM; a plain space keeps a pasted answer plain text.

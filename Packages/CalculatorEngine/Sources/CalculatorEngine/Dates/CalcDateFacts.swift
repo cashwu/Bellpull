@@ -103,9 +103,10 @@ enum CalcDateFacts {
             calendar.component(.weekOfYear, from: start) == week,
             let end = calendar.date(byAdding: .day, value: 6, to: start)
         else { return nil }
+        let patterns = CalcDateOrder.weekPatterns(from: start, to: end, calendar: calendar)
         let text =
-            format(start, "EEE, d MMM", calendar: calendar) + " – "
-            + format(end, "EEE, d MMM, yyyy", calendar: calendar)
+            format(start, patterns.start, calendar: calendar) + " – "
+            + format(end, patterns.end, calendar: calendar)
         return CalcResult(
             expression: query, sourceBadge: String(year),
             targetBadge: String(localized: "Week of the Year", bundle: .module),
