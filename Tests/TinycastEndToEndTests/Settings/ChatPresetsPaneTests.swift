@@ -155,6 +155,40 @@ extension DesktopTests {
             }
         }
 
+        @Test("E10, E19: where a preset opens and its alias are set on the pane and work at once")
+        func aPresetsPlaceAndAliasAreSetOnThePane() async throws {
+            try await run(aiEnabled: true) { desktop in
+                let main = try #require(instances.first)
+                let settings = desktop.app
+                try await open("settings/chat-presets")
+                try await drive(settings, notBeing: main, showing: "Chat Presets")
+                try settings.buttons["Edit \(Self.preset)"].clickWhenReady()
+                try settings.popUpButtons.matching(
+                    NSPredicate(format: "value == 'AI Chat Window'")
+                ).firstMatch.clickWhenReady()
+                try settings.menuItems["Quick AI"].clickWhenReady()
+                try settings.buttons["Save"].clickWhenReady()
+                try settings.buttons["Save"].requireGone()
+
+                let alias = settings.textFields.matching(NSPredicate(format: "value == 'comic'")).firstMatch
+                try alias.requireVisible()
+                alias.click()
+                settings.typeKey("a", modifierFlags: .command)
+                settings.typeText("zq\n")
+                try await waitFor {
+                    (EndToEnd.savedPreference("launcherAliases") as? [String: String])?.values.first == "zq"
+                }
+
+                try await open("search")
+                try await drive(desktop.app, being: main, showing: desktop.search())
+                try desktop.search().requireText("")
+                desktop.app.typeText("zq")
+                try desktop.app.staticTexts[Self.preset].requireVisible()
+                desktop.key(.return)
+                try desktop.search("ai").requireText("")
+            }
+        }
+
         // MARK: Setup
 
         private func run(

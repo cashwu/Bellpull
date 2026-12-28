@@ -123,16 +123,19 @@ struct AIScreen: PaletteScreen {
     ) -> PaletteHeaderAccessory? {
         let attachments = chat.pendingAttachments
         let addressed = chatCoordinator.addressedServer(in: vm.query)
-        guard !attachments.isEmpty || addressed != nil else { return nil }
-        let width =
-            (attachments.isEmpty ? 0 : AttachmentsPill.width(for: attachments, metrics))
-            + (addressed == nil ? 0 : ComposerChip.width(metrics))
-            + (attachments.isEmpty || addressed == nil ? 0 : metrics.spacing.sm)
+        let preset = chatCoordinator.offersPresets(for: chat) ? chat.session.preset : nil
+        let widths: [CGFloat] = [
+            preset.map { ChatPresetPill.width(for: $0, metrics) },
+            addressed.map { _ in ComposerChip.width(metrics) },
+            attachments.isEmpty ? nil : AttachmentsPill.width(for: attachments, metrics)
+        ].compactMap(\.self)
+        guard !widths.isEmpty else { return nil }
         return PaletteHeaderAccessory(
-            width: width + metrics.spacing.md,
+            width: widths.reduce(metrics.spacing.md, +) + CGFloat(widths.count - 1) * metrics.spacing.sm,
             fieldNames: [], firstIncompleteField: nil,
             view: AnyView(
                 HStack(spacing: metrics.spacing.sm) {
+                    if let preset { ChatPresetPill(stamp: preset) }
                     if let addressed {
                         ComposerChip(symbol: "wrench.and.screwdriver", label: "@\(addressed.slug)")
                     }

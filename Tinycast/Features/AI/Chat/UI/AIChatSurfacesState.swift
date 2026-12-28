@@ -97,11 +97,18 @@ final class AIChatSurfacesState {
         }
     }
 
-    /// Quick AI's conversation moves over whole, reply and staged files included.
+    /// Quick AI's conversation moves over whole, reply and staged files included. With no message or
+    /// file there, an empty window chat stays and takes the preset; false means the window kept its chat.
     @discardableResult
     func continueQuickAIInWindow(draft: String = "") -> Bool {
-        guard !quickAI.session.messages.isEmpty || !quickAI.pendingAttachments.isEmpty else {
-            // Nothing moves, so the line joins the window chat's own unsent text rather than replace it.
+        let preset = quickAIPreset
+        let hasContent = !quickAI.session.messages.isEmpty || !quickAI.pendingAttachments.isEmpty
+        guard hasContent || (preset != nil && !window.session.messages.isEmpty) else {
+            if let preset {
+                window.usePreset(preset)
+                dropUnusedQuickAIPreset()
+            }
+            // The chat stays, so the line joins the window chat's own unsent text rather than replace it.
             if !draft.isEmpty {
                 window.draft = window.draft.isEmpty ? draft : window.draft + "\n" + draft
             }
@@ -112,6 +119,15 @@ final class AIChatSurfacesState {
         show(moved)
         if !draft.isEmpty { window.draft = draft }
         return true
+    }
+
+    /// As the chat has it now: its model and tools may have been changed since it took the preset.
+    private var quickAIPreset: ChatPreset? {
+        quickAI.session.preset.map {
+            ChatPreset(
+                id: $0.presetID, name: $0.name, iconSymbol: $0.symbol, instructions: $0.instructions,
+                model: quickAI.session.model, toolScope: quickAI.toolScope)
+        }
     }
 
     private func show(_ next: AIChatState) {
@@ -128,6 +144,17 @@ final class AIChatSurfacesState {
         if quickAI.holds(id) { return true }
         guard holder(of: id) == nil else { return false }
         return quickAI.open(id: id)
+    }
+
+    /// An empty chat takes the preset where it is, so its staged files stay; any other one ends.
+    func startQuickAIChat(from preset: ChatPreset) {
+        if !quickAI.session.messages.isEmpty { quickAI.startNewChat() }
+        quickAI.usePreset(preset)
+    }
+
+    /// A preset called up but never sent with goes; what was staged for it stays.
+    func dropUnusedQuickAIPreset() {
+        if quickAI.session.preset != nil { quickAI.usePreset(nil) }
     }
 
     // MARK: - Every surface

@@ -46,15 +46,15 @@
     - end-to-end（新增）：正向 E1、E7 的焦點，負向 E2 的「AI 關閉時沒有這個項目」。在暫存家目錄放入 `chat-presets.json`，模型用指向本機位址的 API 連線（不需要 API key，畫面顯示的是這個模型，不是 Claude Sonnet）；不送出訊息，不連外部網路。執行會操作桌面並搶走焦點，由 Claude 執行，每次執行前先取得使用者同意
     - 完整驗證當迴歸
   - 結果（2026-12-28，Claude 執行，使用者同意）：E1＋E7、E2 的 end-to-end 測試通過；另有一個案例驗證在設定新增、刪除 preset 後啟動器與別名跟著更新（E3、E5）。刻意改壞對應的程式碼時測試會失敗
-- [ ] **AI-T2** 每個 preset 選擇開啟位置，並在設定頁編輯別名
-  - 狀態：可開工；必要
+- [x] **AI-T2** 每個 preset 選擇開啟位置，並在設定頁編輯別名
+  - 狀態：已完成（2026-12-28）；必要
   - 目的：短問答的 preset 直接在啟動器面板回答；建立 preset 後能順手填別名
   - 範圍：
-    - [ ] `ChatPreset.opensIn` 與編輯畫面的「開啟位置」（R15–R17）
-    - [ ] `ChatPresetCoordinator` 依開啟位置選擇，`AIChatSurfacesState.startQuickAIChat(from:)`（R7、R9）
-    - [ ] 快速 AI 顯示 preset 名稱、移除沒有用到的 preset、⌘J 帶到視窗（R10–R12）
-    - [ ] 「聊天預設組合」頁每一列加上別名欄（R4）
-    - [ ] 設定搜尋的項目、新字串與繁中翻譯
+    - [x] `ChatPreset.opensIn` 與編輯畫面的「開啟位置」（R15–R17）
+    - [x] `ChatPresetCoordinator` 依開啟位置選擇，`AIChatSurfacesState.startQuickAIChat(from:)`（R7、R9）
+    - [x] 快速 AI 顯示 preset 名稱、移除沒有用到的 preset、⌘J 帶到視窗（R10–R12）
+    - [x] 「聊天預設組合」頁每一列加上別名欄（R4）
+    - [x] 設定搜尋的項目、新字串與繁中翻譯
   - 不含：在快速 AI 挑選 preset、拖入檔案
   - 介面變更：`ChatPreset.Surface`、`opensIn`、`QuickAICoordinator`、`AIScreen`、`AIChatSurfacesState` 的其餘項目，以及標示 AI-T2 的消費者
   - 依賴：AI-T1
@@ -63,6 +63,7 @@
     - 單元測試（新增）：E11–E14、E18、E20 與 E10 的狀態；E19 以兩個共用偏好設定的 store 確認
     - end-to-end（新增）：正向 E10（到送出之前），負向 E11 的「重新打開後沒有 preset」。執行條件同 AI-T1
     - 完整驗證當迴歸
+  - 結果（2026-12-28，Claude 執行，使用者同意）：E10–E12 的 end-to-end 測試通過，包含視窗已開、焦點在側邊欄時按 ⌘J；另有一個案例驗證在設定頁改開啟位置與別名後立刻生效（E10、E19）。刻意改壞對應的程式碼時測試會失敗
 - [ ] **AI-T3** preset 的別名透過資料夾同步
   - 狀態：可開工；必要
   - 目的：在一台 Mac 設定的別名，其他 Mac 也能用
@@ -86,6 +87,7 @@
     - [ ] 視窗在背景、在另一個桌面空間，或焦點在側邊欄時呼叫 preset，直接打字會進入輸入區（R8）
     - [ ] 呼叫後把一個檔案拖進視窗，並送出一則訊息，確認回答依照 preset 的 prompt。使用使用者已登入的 Claude，會用到少量額度
     - [ ] 呼叫會用到 Apple Intelligence 的 preset（R13），確認浮動訊息完整顯示，停留時間足夠讀完；來不及讀時，和使用者討論是否改成附「前往設定」按鈕的對話框
+    - [ ] 在快速 AI 呼叫 preset 後，把模型改成 Apple Intelligence，輸入列不再顯示 preset；改回其他模型後又出現（R10）。不送出訊息
     - [ ] 結果記在本文件
   - 介面變更：無
   - 依賴：AI-T1、AI-T2、AI-T3、AI-T9

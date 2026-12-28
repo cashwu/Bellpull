@@ -125,7 +125,7 @@ extension AISuite {
             answering.send("Quick question", using: stalled)
             answering.draft = "half a line"
             mac.coordinator.startChat(presetID: comic.id)
-            #expect(mac.shown == 1)
+            #expect(mac.shown == [.window])
             #expect(mac.chats.window !== answering)
             #expect(mac.chats.window.session.preset == comic.stamp)
             #expect(mac.chats.window.session.model == Self.sonnet)
@@ -147,7 +147,7 @@ extension AISuite {
             empty.attach(AIChatTests.image(1))
             empty.draft = "abc"
             mac.coordinator.startChat(presetID: comic.id)
-            #expect(mac.shown == 1)
+            #expect(mac.shown == [.window])
             #expect(mac.chats.window === empty)
             #expect(empty.session.preset == comic.stamp)
             #expect(empty.session.model == Self.sonnet)
@@ -204,7 +204,7 @@ extension AISuite {
             let mac = try Mac(appleIntelligence: true)
             mac.settings.enabledInstalledProviders = [.claude]
             mac.coordinator.startChat(presetID: try mac.save("html comic", model: Self.sonnet).id)
-            #expect(mac.shown == 1)
+            #expect(mac.shown == [.window])
             #expect(mac.reports.isEmpty)
         }
 
@@ -215,7 +215,7 @@ extension AISuite {
             mac.settings.select(Self.codex)
             let comic = try mac.save("html comic", model: Self.sonnet)
             mac.coordinator.startChat(presetID: comic.id)
-            #expect(mac.shown == 1)
+            #expect(mac.shown == [.window])
             #expect(mac.reports.isEmpty)
             #expect(mac.chats.window.session.preset == comic.stamp)
             #expect(mac.settings.effectiveModel(for: mac.chats.window.session.model) == Self.codex)
@@ -226,7 +226,7 @@ extension AISuite {
             let mac = try Mac()
             try #require(mac.settings.defaultModel == nil)
             mac.coordinator.startChat(presetID: try mac.save("html comic").id)
-            #expect(mac.shown == 1)
+            #expect(mac.shown == [.window])
             #expect(mac.reports.isEmpty)
         }
 
@@ -256,7 +256,7 @@ extension AISuite {
             mac.coordinator.startChat(presetID: comic.id)
             mac.isEnabled = true
             mac.coordinator.startChat(presetID: UUID())
-            #expect(mac.shown == 0)
+            #expect(mac.shown.isEmpty)
             #expect(mac.chats.window.session.preset == nil)
         }
     }
@@ -264,7 +264,7 @@ extension AISuite {
 
 extension AISuite.ChatPresetCoordinatorTests {
     /// Whether the on-device model can answer, which may change while Tinycast runs.
-    private final class Availability: Sendable {
+    final class Availability: Sendable {
         private let value = Mutex(false)
 
         func set(_ available: Bool) { value.withLock { $0 = available } }
@@ -273,7 +273,7 @@ extension AISuite.ChatPresetCoordinatorTests {
 
     /// The launcher, the chats and the stores behind them, wired as `AppCore` wires them.
     @MainActor
-    private final class Mac {
+    final class Mac {
         private let folder: ScratchDirectory
         private let preferences: ScratchDefaults
         private let visibility: VisibilityStore
@@ -288,7 +288,7 @@ extension AISuite.ChatPresetCoordinatorTests {
         let settings: AISettingsStore
         private(set) var coordinator: ChatPresetCoordinator!
         var isEnabled = true
-        private(set) var shown = 0
+        private(set) var shown: [ChatPreset.Surface] = []
         private(set) var reports: [String] = []
 
         init(appleIntelligence: Bool = false, available: Availability = Availability()) throws {
@@ -312,7 +312,8 @@ extension AISuite.ChatPresetCoordinatorTests {
             coordinator = ChatPresetCoordinator(
                 presets: presets, chats: chats, appIndex: index, aliases: aliases, favorites: favorites,
                 ranking: ranking, settings: settings, isEnabled: { isEnabled() },
-                show: { [unowned self] in shown += 1 }, report: { [unowned self] in reports.append($0) })
+                show: { [unowned self] in shown.append($0) },
+                report: { [unowned self] in reports.append($0) })
             presets.onChange = { [unowned self] _ in coordinator.applyPresence() }
             presets.load()
             coordinator.applyPresence()
@@ -321,6 +322,9 @@ extension AISuite.ChatPresetCoordinatorTests {
         }
 
         isolated deinit { history.close() }
+
+        /// What Settings' own process holds: another store over the same preferences.
+        func settingsAliases() -> AliasStore { AliasStore(defaults: preferences.defaults) }
 
         var file: URL { folder.url.appending(path: "presets/chat-presets.json") }
         var rows: [AppEntry] { index.apps.filter { $0.kind == .chatPreset } }
@@ -334,11 +338,13 @@ extension AISuite.ChatPresetCoordinatorTests {
 
         @discardableResult
         func save(
-            _ name: String, model: AIModelSelection? = nil, toolScope: ChatToolScope = ChatToolScope()
+            _ name: String, model: AIModelSelection? = nil, toolScope: ChatToolScope = ChatToolScope(),
+            opensIn: ChatPreset.Surface? = nil
         ) throws -> ChatPreset {
             try presets.add(
                 ChatPreset(
-                    name: name, instructions: "Draw it as a comic.", model: model, toolScope: toolScope))
+                    name: name, instructions: "Draw it as a comic.", model: model, toolScope: toolScope,
+                    opensIn: opensIn))
         }
 
         func point(at preset: ChatPreset) {
@@ -357,15 +363,17 @@ extension AISuite.ChatPresetCoordinatorTests {
         func isPointedAt(_ preset: ChatPreset) -> Bool { references(to: preset).contains(true) }
         func hasAll(of preset: ChatPreset) -> Bool { !references(to: preset).contains(false) }
 
-        /// The window neither opens nor changes its chat, and the reader is told which preset to fix.
+        /// Neither surface opens nor changes its chat, and the reader is told which preset to fix.
         func expectRefusal(of preset: ChatPreset, sourceLocation: SourceLocation = #_sourceLocation) {
-            let window = chats.window
+            let (window, quickAI) = (chats.window, chats.quickAI)
             window.draft = "abc"
             coordinator.startChat(presetID: preset.id)
-            #expect(shown == 0, sourceLocation: sourceLocation)
+            #expect(shown.isEmpty, sourceLocation: sourceLocation)
             #expect(chats.window === window, sourceLocation: sourceLocation)
             #expect(window.session.preset == nil, sourceLocation: sourceLocation)
             #expect(window.draft == "abc", sourceLocation: sourceLocation)
+            #expect(chats.quickAI === quickAI, sourceLocation: sourceLocation)
+            #expect(quickAI.session.preset == nil, sourceLocation: sourceLocation)
             #expect(reports.count == 1, sourceLocation: sourceLocation)
             #expect(reports.first?.contains(preset.name) == true, sourceLocation: sourceLocation)
         }

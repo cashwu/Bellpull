@@ -71,6 +71,8 @@ final class AIChatState {
         session.preset = preset?.stamp
         session.model = preset?.model
         toolScope = preset?.toolScope ?? ChatToolScope()
+        // It was about the setup this replaces.
+        notice = nil
         return true
     }
 

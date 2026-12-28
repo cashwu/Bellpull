@@ -303,9 +303,14 @@ final class AppCore {
         presets: chatPresets, chats: aiChats, appIndex: appIndex, aliases: aliases,
         favorites: favorites, ranking: launcherRanking, settings: aiSettings,
         isEnabled: { [settings] in settings.aiEnabled },
-        show: { [unowned self] in
-            paletteCoordinator.hidePalette(restoreFocus: false)
-            aiChatCoordinator.showWindow(focusingComposer: true)
+        show: { [unowned self] surface in
+            switch surface {
+            case .window:
+                paletteCoordinator.hidePalette(restoreFocus: false)
+                aiChatCoordinator.showWindow(focusingComposer: true)
+            case .quickAI:
+                paletteCoordinator.showPalette(mode: .ai)
+            }
         },
         report: { [unowned self] message in
             if paletteCoordinator.isVisible { paletteCoordinator.hidePalette() }

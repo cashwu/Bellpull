@@ -3911,6 +3911,16 @@
         }
       }
     },
+    "AI Chat Window" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 聊天視窗"
+          }
+        }
+      }
+    },
     "AI Commands & Presets" : {
       "localizations" : {
         "zh-Hant" : {
@@ -5393,6 +5403,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已套用 %@。"
+          }
+        }
+      }
+    },
+    "Applies when you start the preset from the launcher." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從啟動器呼叫此預設組合時適用。"
           }
         }
       }
@@ -19233,6 +19253,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenCode 已在 AI 設定中停用。"
+          }
+        }
+      }
+    },
+    "Opens In" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟位置"
           }
         }
       }

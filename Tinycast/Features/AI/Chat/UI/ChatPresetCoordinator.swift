@@ -11,14 +11,15 @@ final class ChatPresetCoordinator {
     private let ranking: LauncherRankingStore
     private let settings: AISettingsStore
     private let isEnabled: () -> Bool
-    private let show: () -> Void
+    private let show: (ChatPreset.Surface) -> Void
     private let report: (String) -> Void
 
-    /// `show` and `report` both close the launcher.
+    /// `show` closes the launcher or turns it into Quick AI; `report` always closes it.
     init(
         presets: ChatPresetStore, chats: AIChatSurfacesState, appIndex: AppIndex, aliases: AliasStore,
         favorites: FavoritesStore, ranking: LauncherRankingStore, settings: AISettingsStore,
-        isEnabled: @escaping () -> Bool, show: @escaping () -> Void, report: @escaping (String) -> Void
+        isEnabled: @escaping () -> Bool, show: @escaping (ChatPreset.Surface) -> Void,
+        report: @escaping (String) -> Void
     ) {
         self.presets = presets
         self.chats = chats
@@ -46,8 +47,12 @@ final class ChatPresetCoordinator {
             report(String(localized: "Use a model other than Apple Intelligence for “\(preset.name)”"))
             return
         }
-        chats.startWindowChat(from: preset)
-        show()
+        let surface = preset.opensIn ?? .window
+        switch surface {
+        case .window: chats.startWindowChat(from: preset)
+        case .quickAI: chats.startQuickAIChat(from: preset)
+        }
+        show(surface)
     }
 
     /// Chats it started keep their stamp; only the preset goes.

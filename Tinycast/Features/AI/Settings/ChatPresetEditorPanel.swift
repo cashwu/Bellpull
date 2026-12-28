@@ -15,6 +15,7 @@ struct ChatPresetEditorPanel: View {
     @State private var instructions: String
     @State private var model: AIModelSelection?
     @State private var toolScope: ChatToolScope
+    @State private var opensIn: ChatPreset.Surface
     @State private var failure: String?
     @State private var showingIconPicker = false
 
@@ -36,6 +37,7 @@ struct ChatPresetEditorPanel: View {
         _instructions = State(initialValue: request.preset?.instructions ?? "")
         _model = State(initialValue: request.preset?.model)
         _toolScope = State(initialValue: request.preset?.toolScope ?? ChatToolScope())
+        _opensIn = State(initialValue: request.preset?.opensIn ?? .window)
     }
 
     var body: some View {
@@ -52,6 +54,8 @@ struct ChatPresetEditorPanel: View {
             instructionsField
 
             modelField
+
+            opensInField
 
             if !coordinator.mcpServers.isEmpty {
                 toolsField
@@ -142,6 +146,22 @@ struct ChatPresetEditorPanel: View {
         }
     }
 
+    private var opensInField: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
+            Text("Opens In")
+                .font(.callout.weight(.medium))
+            Picker("Opens In", selection: $opensIn) {
+                Text("AI Chat Window").tag(ChatPreset.Surface.window)
+                Text("Quick AI").tag(ChatPreset.Surface.quickAI)
+            }
+            .labelsHidden()
+            .fixedSize()
+            Text("Applies when you start the preset from the launcher.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
     private var toolsField: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             Toggle("Use Tools", isOn: $toolScope.isEnabled)
@@ -179,7 +199,7 @@ struct ChatPresetEditorPanel: View {
         let draft = ChatPreset(
             id: existing?.id ?? UUID(), name: name, iconSymbol: iconSymbol,
             instructions: instructions, model: model, toolScope: toolScope,
-            createdAt: existing?.createdAt ?? Date())
+            opensIn: opensIn, createdAt: existing?.createdAt ?? Date())
         do {
             if existing == nil {
                 try coordinator.addChatPreset(draft)

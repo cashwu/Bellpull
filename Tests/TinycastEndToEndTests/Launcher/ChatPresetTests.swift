@@ -9,6 +9,7 @@ extension DesktopTests {
     struct ChatPresetTests {
         private static let comic = "6f1b0c52-6a0b-4b7e-9c55-0d5b8f0e7a11"
         private static let reviewer = "7a2c1d63-7b1c-4c8f-8d66-1e6c9f1f8b22"
+        private static let sketchPad = "9c4e3f85-9d3e-4ea1-8f88-3a8eb131ad44"
         private static let connection = "8b3d2e74-8c2d-4d90-9e77-2f7da0209c33"
 
         @Test("E1, E7: a preset opens an empty chat ready to type into, wherever focus was")
@@ -65,6 +66,66 @@ extension DesktopTests {
             }
         }
 
+        @Test("E10, E11, E12: a preset opens in Quick AI, moves to the window, and unused is gone next time")
+        func aPresetOpensInQuickAI() async throws {
+            try await EndToEnd.run(.expanded, saved: { _ in preferences }, prepare: savePresets) { desktop in
+                let app = desktop.app
+                let quickAI = desktop.search("ai")
+                let pill = control("Sketch Pad", in: app)
+                app.typeText("qd")
+                try app.staticTexts["Sketch Pad"].requireVisible()
+                desktop.key(.return)
+                try quickAI.requireText("")
+                try pill.requireVisible()
+                try control("sketch-1", in: app).requireVisible()
+
+                desktop.key(.escape)
+                try desktop.search().requireVisible()
+                try await desktop.reopen(url: URL(string: "tinycast-dev-e2e://command/ai-chat"))
+                try quickAI.requireText("")
+                try control("plain-1", in: app).requireVisible()
+                try pill.requireGone()
+
+                desktop.key(.escape)
+                try desktop.search().requireVisible()
+                desktop.key(.escape)
+                try await desktop.reopen(url: URL(string: "tinycast-dev-e2e://search"))
+                try desktop.search().requireText("")
+                app.typeText("qd")
+                try app.staticTexts["Sketch Pad"].requireVisible()
+                desktop.key(.return)
+                try quickAI.requireText("")
+                app.typeText("abc")
+                try quickAI.requireText("abc")
+                desktop.command("j")
+                try quickAI.requireGone()
+                let window = app.windows["New Chat"]
+                try control("Sketch Pad", in: window).requireVisible()
+                try control("sketch-1", in: window).requireVisible()
+                let composer = window.textViews["Message"]
+                try composer.requireText("abc")
+                app.typeText("def")
+                try composer.requireText("abcdef")
+
+                // The window is open on an empty chat, which stays, so nothing but ⌘J moves focus back.
+                let sidebar = window.textFields.firstMatch
+                sidebar.click()
+                app.typeText("zz")
+                try sidebar.requireText("zz")
+                try await desktop.reopen(url: URL(string: "tinycast-dev-e2e://command/ai-chat"))
+                try quickAI.requireText("")
+                app.typeText("ghi")
+                try quickAI.requireText("ghi")
+                desktop.command("j")
+                try quickAI.requireGone()
+                try composer.requireText("abcdef\nghi")
+                app.typeText("jkl")
+                try composer.requireText("abcdef\nghijkl")
+                try sidebar.requireText("zz")
+                try control("Sketch Pad", in: window).requireVisible()
+            }
+        }
+
         // MARK: Setup
 
         /// The only provider is an address on this Mac where nothing listens, and nothing is sent.
@@ -79,14 +140,18 @@ extension DesktopTests {
                 "aiDisabledRoutes": ["appleIntelligence"], "aiConnections": Data(connection.utf8),
                 "aiDefaultModel": Data(model.utf8),
                 "launcherAliases": [
-                    "chat-preset:\(Self.comic)": "comic", "chat-preset:\(Self.reviewer)": "rev"
+                    "chat-preset:\(Self.comic)": "comic", "chat-preset:\(Self.reviewer)": "rev",
+                    "chat-preset:\(Self.sketchPad)": "qd"
                 ]
             ]
         }
 
         private func savePresets(_ support: URL) throws {
             let model = #","model":{"api":{"connection":"\#(Self.connection)","model":"sketch-1"}}"#
-            let presets = [(Self.comic, "html comic", model), (Self.reviewer, "Reviewer", "")].map {
+            let presets = [
+                (Self.comic, "html comic", model), (Self.reviewer, "Reviewer", ""),
+                (Self.sketchPad, "Sketch Pad", model + #","opensIn":"quickAI""#)
+            ].map {
                 """
                 {"id":"\($0)","name":"\($1)","instructions":"Help.",\
                 "toolScope":{"isEnabled":true,"excluded":[]},"createdAt":0\($2)}

@@ -17,6 +17,7 @@ struct ChatPresetsSection: View {
                         .frame(width: Theme.Size.settingsRowIcon)
                 } trailing: {
                     editButton(for: preset)
+                    AliasField(key: preset.entryID, name: preset.name)
                     deleteButton(for: preset)
                 }
             }

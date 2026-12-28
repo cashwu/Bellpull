@@ -75,6 +75,8 @@ final class ChatPresetStore {
         let symbol = draft.iconSymbol?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         value.iconSymbol = symbol.isEmpty ? nil : symbol
         value.instructions = draft.instructions.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Spelled out, the default would make an untouched preset look edited to folder sync.
+        if value.opensIn == .window { value.opensIn = nil }
         guard !value.name.isEmpty else { throw .emptyName }
         guard !value.name.contains("\0") else { throw .invalidCharacter }
         guard !value.instructions.isEmpty else { throw .emptyInstructions }

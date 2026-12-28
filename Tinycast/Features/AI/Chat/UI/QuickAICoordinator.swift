@@ -73,6 +73,7 @@ final class QuickAICoordinator {
 
     /// The one place deciding whether summoning resumes; Pop to Root only forgets the screen.
     private func applyOpenPolicy() {
+        chats.dropUnusedQuickAIPreset()
         // A reply still arriving was asked for; resetting would discard the answer.
         guard !chat.isStreaming else { return }
         let recent = core.chatHistory.conversations.first

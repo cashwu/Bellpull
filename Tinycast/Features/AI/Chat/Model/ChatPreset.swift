@@ -5,6 +5,11 @@ struct ChatPreset: Codable, Hashable, Identifiable, Sendable {
     static let entryIDPrefix = "chat-preset:"
     static let sfSymbol = "text.bubble"
 
+    /// Where a chat called from the launcher opens.
+    enum Surface: String, Codable, Sendable {
+        case window, quickAI
+    }
+
     /// What a started chat keeps of its preset, and the tools it last sent with.
     struct Stamp: Codable, Equatable, Sendable {
         let presetID: UUID
@@ -21,12 +26,14 @@ struct ChatPreset: Codable, Hashable, Identifiable, Sendable {
     /// Nil follows AI Chat's default model.
     var model: AIModelSelection?
     var toolScope: ChatToolScope
+    /// Nil is the window; the store never saves `.window`, so an untouched preset keeps its bytes.
+    var opensIn: Surface?
     var createdAt: Date
 
     init(
         id: UUID = UUID(), name: String, iconSymbol: String? = nil, instructions: String,
         model: AIModelSelection? = nil, toolScope: ChatToolScope = ChatToolScope(),
-        createdAt: Date = Date()
+        opensIn: Surface? = nil, createdAt: Date = Date()
     ) {
         self.id = id
         self.name = name
@@ -34,6 +41,7 @@ struct ChatPreset: Codable, Hashable, Identifiable, Sendable {
         self.instructions = instructions
         self.model = model
         self.toolScope = toolScope
+        self.opensIn = opensIn
         self.createdAt = createdAt
     }
 

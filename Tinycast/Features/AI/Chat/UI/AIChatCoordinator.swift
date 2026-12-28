@@ -154,7 +154,7 @@ final class AIChatCoordinator {
     /// Quick AI's ⌘J: the conversation, its staged files and the half-typed line all move over.
     func continueInWindow(draft: String) {
         chats.continueQuickAIInWindow(draft: draft)
-        showWindow()
+        showWindow(focusingComposer: true)
     }
 
     /// A chat with no message yet is unsaved, so it has nothing to pin, copy or delete.

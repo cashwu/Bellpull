@@ -33,6 +33,12 @@ extension SettingsSuite {
             #expect(entries.map(\.tab) == [.chatPresets])
         }
 
+        @Test(arguments: ["alias", "quick ai"])
+        func whatAPresetsRowAndEditorOfferIsFoundOnThePane(_ query: String) {
+            let found = SettingsSearchCatalog.results(for: query).filter { $0.tab == .chatPresets }
+            #expect(found.map(\.title).contains("Add Chat Preset"))
+        }
+
         /// E21: the AI pane no longer has the section, so no result may lead there for it.
         @Test func theAIPaneOffersNothingAboutPresets() {
             let titles = SettingsSearchCatalog.entries.filter { $0.tab == .ai }.map(\.title)

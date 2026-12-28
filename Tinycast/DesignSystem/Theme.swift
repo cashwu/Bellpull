@@ -194,6 +194,8 @@ enum Theme {
         /// A sent image in the transcript; a staged one is a small preview in a composer pill.
         static let chatImageThumb: CGFloat = 96
         static let chatAttachmentGlyph: CGFloat = 16
+        /// The widest a preset's name gets in Quick AI's header, before its end is cut off.
+        static let chatPresetName: CGFloat = 140
         /// A staged file's preview in its pill, kept under the pill's height so it reads inside it.
         static let chatAttachmentThumb: CGFloat = 18
         static let chatAttachmentRemove: CGFloat = 14

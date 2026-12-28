@@ -100,7 +100,7 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 聊天預設組合頁 | `SettingsTab.chatPresets` | 設定中管理 preset 的獨立頁面，由 AI 的開關控制是否可用。介面英文為 Chat Presets |
 | 呼叫 | `ChatPresetCoordinator.startChat(presetID:)` | 從啟動器執行 preset，打開套用它的空白對話，不送出訊息 |
 | 套用 | `AIChatState.usePreset(_:)`（上游） | 把 preset 的內容複製到還沒有訊息的對話 |
-| 開啟位置 | `ChatPreset.Surface`、`opensIn`（新增，AI-T2） | 呼叫後開在 AI 聊天視窗或快速 AI。介面英文為 Opens In。和決定對話要接續或重新開始的「Opens to」（`AIOpensTo`，上游）不同 |
-| AI 聊天視窗 | `AIChatSurfacesState.window`（上游） | 獨立的對話視窗，可以拖入檔案。介面英文為 AI Chat |
+| 開啟位置 | `ChatPreset.Surface`、`opensIn` | 呼叫後開在 AI 聊天視窗或快速 AI。介面英文為 Opens In。和決定對話要接續或重新開始的「Opens to」（`AIOpensTo`，上游）不同 |
+| AI 聊天視窗 | `AIChatSurfacesState.window`（上游） | 獨立的對話視窗，可以拖入檔案。介面英文為 AI Chat，開啟位置的選項寫成 AI Chat Window |
 | 快速 AI | `AIChatSurfacesState.quickAI`、`PaletteMode.ai`（上游） | 啟動器面板中的對話畫面。介面英文為 Quick AI |
 | 暫時不在 | `FolderSyncOwners.Kind.switchable`（新增，AI-T3） | 別名所屬的項目因功能關閉或檔案無法讀取而讀不到，不是被使用者刪除。和 app 解除安裝後的「不在這台」（`.installed`）用同樣的方式恢復 |
