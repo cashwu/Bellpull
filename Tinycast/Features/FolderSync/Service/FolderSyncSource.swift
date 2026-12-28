@@ -10,7 +10,8 @@ protocol FolderSyncSource: AnyObject {
     /// Looks again at which apps are here. Called before a sync reads anything: until the next one,
     /// `snapshot` and `canHold` have to agree, or an app that comes or goes would look like an edit.
     func refreshOwners()
-    /// Every local item's payload, or nil while the source can't speak for its data.
+    /// Every local item's payload, or nil while the source can't speak for its data. It can name items
+    /// that `canHold` refuses, whose content is still on this Mac while their owner isn't.
     func snapshot() async -> [String: Data]?
     /// False for an alias or hotkey whose item isn't on this Mac: absent, but not deleted.
     func canHold(_ key: String) -> Bool
@@ -54,8 +55,18 @@ struct FolderSyncOwners {
         case library
         /// An app or settings pane: it can go and return without the user having done anything here.
         case installed
+        /// A chat preset: with AI off since launch, or its file unreadable, none can be found.
+        case switchable
         /// Everything else settings.json names: commands, system actions and window management.
         case builtIn
+
+        /// Whether it can go and return by itself, so what is first read after that is no edit.
+        var returnsByItself: Bool {
+            switch self {
+            case .installed, .switchable: true
+            case .library, .builtIn: false
+            }
+        }
     }
 
     /// Where the items settings.json names are found.
@@ -77,12 +88,14 @@ struct FolderSyncOwners {
 
     let quicklinks: QuicklinkStore
     let quickActions: CustomQuickActionStore
+    let chatPresets: ChatPresetStore
     /// Nil leaves out everything but what belongs to quicklinks and quick actions.
     let settingsItems: SettingsItems?
     /// Shared by the sources that share these owners.
     private let found = Found()
 
-    /// While either library is unreadable, a missing item says nothing.
+    /// While either library is unreadable, a missing item says nothing. Presets don't count: they are
+    /// `switchable`, and having AI off mustn't hold back every other alias.
     var isAvailable: Bool { quicklinks.isAvailable && quickActions.isAvailable }
 
     func observe() {
@@ -90,6 +103,7 @@ struct FolderSyncOwners {
         _ = quicklinks.isAvailable
         _ = quickActions.actions
         _ = quickActions.isAvailable
+        _ = chatPresets.presets
         guard let settingsItems else { return }
         _ = settingsItems.layouts.layouts
         _ = settingsItems.rooms.rooms
@@ -106,12 +120,15 @@ struct FolderSyncOwners {
             return settingsItems == nil || command.isQueryDriven ? nil : .builtIn
         }
         if let action = HotKeyAction(entryID: key) { return kind(of: action) }
+        // Has an alias, but can't have a hotkey.
+        if ChatPreset.id(fromEntryID: key) != nil { return settingsItems == nil ? nil : .switchable }
         return settingsItems != nil && Self.isBundleID(key) ? .installed : nil
     }
 
     func contains(entry key: String) -> Bool {
         guard let kind = kind(ofEntry: key) else { return false }
         if kind == .installed { return hasApp(key) || hasPane(key) }
+        if let id = ChatPreset.id(fromEntryID: key) { return chatPresets.preset(id: id) != nil }
         return HotKeyAction(entryID: key).map(contains) ?? true
     }
 
@@ -120,7 +137,7 @@ struct FolderSyncOwners {
         switch kind(ofEntry: key) {
         case .installed: true
         case .builtIn: CommandID(rawValue: key) != nil || SystemActionCatalog.action(forEntryID: key) != nil
-        case .library, nil: false
+        case .library, .switchable, nil: false
         }
     }
 
@@ -284,11 +301,14 @@ extension RecordFolderSyncSource where Record == CustomQuickAction {
 }
 
 extension RecordFolderSyncSource where Record == ChatPreset {
-    static func chatPresets(_ store: ChatPresetStore, isActive: @escaping () -> Bool) -> Self {
+    static func chatPresets(
+        _ store: ChatPresetStore, aliases: AliasStore, isActive: @escaping () -> Bool
+    ) -> Self {
         Self(
             .chatPresets, source: RecordSyncSource.chatPresets(store, isActive: isActive),
             canonical: sortingExcludedServers,
-            isCopy: { $0.name == $1.name && $0.instructions == $1.instructions })
+            isCopy: { $0.name == $1.name && $0.instructions == $1.instructions },
+            didDelete: { aliases.setAlias("", for: ChatPreset.entryIDPrefix + $0) })
     }
 
     /// The servers a preset leaves out are a set, which encodes in a new order on every launch.

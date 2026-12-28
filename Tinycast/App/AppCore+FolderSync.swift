@@ -22,7 +22,7 @@ extension AppCore {
 
     private func makeFolderSyncSources() -> FolderSyncCoordinator.Sources {
         let owners = FolderSyncOwners(
-            quicklinks: quicklinks, quickActions: customQuickActions,
+            quicklinks: quicklinks, quickActions: customQuickActions, chatPresets: chatPresets,
             settingsItems: .init(
                 layouts: windowLayouts, rooms: rooms, sizes: customWindowSizes, appIndex: appIndex))
         let lists = LauncherListSyncSource(
@@ -36,7 +36,7 @@ extension AppCore {
         let sources: [any FolderSyncSource] = [
             RecordFolderSyncSource.quicklinks(quicklinks, aliases: aliases, hotKeys: hotKeys),
             RecordFolderSyncSource.chatPresets(
-                chatPresets, isActive: { [unowned self] in settings.aiEnabled }),
+                chatPresets, aliases: aliases, isActive: { [unowned self] in settings.aiEnabled }),
             RecordFolderSyncSource.quickActions(customQuickActions, aliases: aliases, hotKeys: hotKeys),
             ListFolderSyncSource.favorites(lists), ListFolderSyncSource.fallbacks(lists),
             SettingsFolderSyncSource(bindings: settingsBindings),

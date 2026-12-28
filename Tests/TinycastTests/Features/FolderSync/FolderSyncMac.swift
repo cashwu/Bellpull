@@ -102,6 +102,7 @@ final class FolderSyncMac {
     var fileName: String { FolderSyncDocument.fileName(for: store.state.deviceID) }
     var stateFile: URL { stateDirectory.appending(path: "state.json") }
     var stateDirectory: URL { scratch.url.appending(path: "State", directoryHint: .isDirectory) }
+    var presetFile: URL { scratch.url.appending(path: "chat-presets.json") }
     var quicklinkDatabase: URL { scratch.url.appending(path: "quicklinks.sqlite3") }
     /// What the user chose: a link, so going offline doesn't look like choosing another folder.
     var folder: URL { scratch.url.appending(path: "Synced", directoryHint: .notDirectory) }
@@ -116,13 +117,14 @@ final class FolderSyncMac {
         store = await FolderSyncStateStore.open(
             directory: library.appending(path: "State", directoryHint: .isDirectory), hardwareID: name)
         quicklinks = QuicklinkStore(directory: library)
-        presets = ChatPresetStore(directory: library, isEnabled: { true })
         quickActions = CustomQuickActionStore(directory: library)
         favorites = FavoritesStore(defaults: preferences.defaults)
         fallbacks = FallbackStore(defaults: preferences.defaults)
         aliases = AliasStore(defaults: preferences.defaults)
         hotKeys = HotKeyManager(defaults: preferences.defaults, center: FakeHotKeyCenter())
-        settings = AppSettings(defaults: preferences.defaults, domain: preferences.name)
+        let settings = AppSettings(defaults: preferences.defaults, domain: preferences.name)
+        self.settings = settings
+        presets = ChatPresetStore(directory: library, isEnabled: { settings.aiEnabled })
         visibility = VisibilityStore(defaults: preferences.defaults)
         layouts = WindowLayoutStore(defaults: preferences.defaults)
         rooms = RoomStore(defaults: preferences.defaults)
@@ -147,10 +149,11 @@ final class FolderSyncMac {
         coordinator = nil
         while ending != nil { await Task.yield() }
         refresh = ControlledWaits()
-        settings = AppSettings(defaults: preferences.defaults, domain: preferences.name)
+        let settings = AppSettings(defaults: preferences.defaults, domain: preferences.name)
+        self.settings = settings
         store = await FolderSyncStateStore.open(directory: stateDirectory, hardwareID: hardwareID ?? name)
         quicklinks = QuicklinkStore(directory: scratch.url)
-        presets = ChatPresetStore(directory: scratch.url, isEnabled: { true })
+        presets = ChatPresetStore(directory: scratch.url, isEnabled: { settings.aiEnabled })
         quickActions = CustomQuickActionStore(directory: scratch.url)
         favorites = FavoritesStore(defaults: preferences.defaults)
         fallbacks = FallbackStore(defaults: preferences.defaults)
@@ -192,6 +195,20 @@ final class FolderSyncMac {
             quickActionIDs: Set(quickActions.actions.map(\.id)))
         hotKeys.dictationHoldToTalk = settings.dictationMode == .pushToTalk
         followSettings()
+        followAISwitch()
+    }
+
+    /// Reads the presets again once a change of the switch is observed, as `AppCore` does.
+    private func followAISwitch() {
+        withObservationTracking {
+            _ = settings.aiEnabled
+        } onChange: { [weak self, settings] in
+            Task { @MainActor in
+                guard let self, settings === self.settings else { return }
+                self.followAISwitch()
+                self.presets.load()
+            }
+        }
     }
 
     /// Takes over what depends on a setting only once its change is observed, as `AppCore` does.
@@ -296,7 +313,7 @@ final class FolderSyncMac {
     private func makeSources() -> FolderSyncCoordinator.Sources {
         let home = scratch.url
         let owners = FolderSyncOwners(
-            quicklinks: quicklinks, quickActions: quickActions,
+            quicklinks: quicklinks, quickActions: quickActions, chatPresets: presets,
             settingsItems: syncsSettings
                 ? FolderSyncOwners.SettingsItems(
                     layouts: layouts, rooms: rooms, sizes: sizes,
@@ -312,7 +329,7 @@ final class FolderSyncMac {
             hotKeySource, AliasSyncSource(aliases: aliases, owners: owners),
             RecordFolderSyncSource.quicklinks(quicklinks, aliases: aliases, hotKeys: hotKeys),
             RecordFolderSyncSource.chatPresets(
-                presets, isActive: { [weak self] in self?.isAIEnabled ?? false }),
+                presets, aliases: aliases, isActive: { [weak self] in self?.isAIEnabled ?? false }),
             RecordFolderSyncSource.quickActions(quickActions, aliases: aliases, hotKeys: hotKeys),
             ListFolderSyncSource.favorites(lists), ListFolderSyncSource.fallbacks(lists)
         ]
@@ -501,6 +518,12 @@ final class FolderSyncMac {
         hotKeys.setBinding(nil, for: .quicklink(id: id))
         favorites.remove(keys: [key])
         aliases.removeKeys([key])
+    }
+
+    /// Removes a preset with its alias, as its coordinator does.
+    func deletePreset(_ preset: ChatPreset) throws {
+        try presets.remove(id: preset.id)
+        aliases.removeKeys([preset.entryID])
     }
 
     static func entryID(_ id: UUID) -> String { Quicklink.entryIDPrefix + id.uuidString.lowercased() }

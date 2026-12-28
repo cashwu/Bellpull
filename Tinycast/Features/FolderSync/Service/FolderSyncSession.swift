@@ -167,7 +167,11 @@ final class FolderSyncSession {
             var entry = known[id]
             let ownerKind = source.ownerKind(of: key)
             guard isHeld(id, by: source) else {
-                setAside(id, isAbsent: ownerKind == .installed)
+                if entry == nil, let payload = local[key], !source.canHold(key) {
+                    // Known from now on, or it would look like an edit once its owner returns.
+                    store.state.entries[id] = firstRead(payload, of: id, known: nil)
+                }
+                setAside(id, isAbsent: ownerKind?.returnsByItself == true)
                 continue
             }
             let version = local[key].map(SyncVersion.of)
@@ -299,8 +303,9 @@ final class FolderSyncSession {
                 entries[id]
                 ?? FolderSyncStateStore.Entry(
                     item: winner, localVersion: nil, isApplied: false, isFromJoin: false,
-                    isAbsent: source.ownerKind(of: id.key) == .installed && !isHeld(id, by: source))
-            if let local, local[id.key] == winner.payload {
+                    isAbsent: source.ownerKind(of: id.key)?.returnsByItself == true
+                        && !isHeld(id, by: source))
+            if let local, local[id.key] == winner.payload, !entry.isAbsent {
                 entry.isApplied = true
             } else if entry.item.payload != winner.payload {
                 entry.isApplied = false

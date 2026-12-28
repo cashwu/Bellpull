@@ -20,8 +20,11 @@
 |---|---|---|---|
 | `SS` | 搜尋截圖 | [2026-12-27-screenshots.md](superpowers/specs/2026-12-27-screenshots.md) | T7 |
 | `AI` | 從 Sift 移入的 AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md) | T9 |
+| `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T8 |
 
 ## 待辦
+
+### 從 Sift 移入的 AI 功能
 
 以下都來自使用者要把 Sift 的主要功能逐步移入 Tinycast（2026-12-28），使用者決定先討論再做。AI-T1～T4 與 AI-T9 見[從啟動器呼叫聊天預設組合](superpowers/plans/2026-12-28-chat-preset-launcher.md)。
 
@@ -56,4 +59,16 @@
   - 來源：使用者在 Sift 唯一的自訂指令就是讀取含 `SKILL.md` 的資料夾
   - 目的：prompt 只維護一份，修改 `SKILL.md` 後不用重新貼到 preset
   - 開工前要確認：各台 Mac 的資料夾位置不同時如何同步；是否也需要 Sift 在送出前後執行本機指令的功能
+  - 依賴：無
+
+### 資料夾同步
+
+- [ ] **FS-T8** app 不在時加入資料夾，舊別名不蓋掉新的
+  - 狀態：待釐清；選做
+  - 來源：AI-T3 的 review 讀程式碼時發現（2026-12-28），尚未重現；使用者同意列為 task。聊天預設組合的別名已在 AI-T3 修正
+  - 目的：裝回 app 後，它在這台的舊別名不會蓋掉其他 Mac 較新的別名，符合[偏好設定同步](superpowers/specs/2026-12-26-folder-sync-settings.md)的 R28
+  - 開工前要確認：
+    - 先寫失敗測試重現：B 留有某個 app 的別名但 app 不在，加入還沒有這個別名的資料夾；A 之後修改別名；B 在讀到 A 的修改之前裝回 app 並同步
+    - 快捷鍵與隱藏狀態是否有同樣的問題，要不要一起修
+    - 比照 AI-T3 的做法時，已解除安裝的 app 留下的別名也會寫進資料夾，是否可以接受
   - 依賴：無

@@ -1,6 +1,6 @@
 # 從啟動器呼叫聊天預設組合：設計
 
-狀態：使用者已確認範圍（2026-12-28）；獨立的設定頁面（AI-T9）、從啟動器呼叫（AI-T1）與開啟位置（AI-T2）已實作，別名同步（AI-T3）尚未。task 見 [2026-12-28-chat-preset-launcher.md](../plans/2026-12-28-chat-preset-launcher.md)，術語見 [glossary.md](glossary.md)。
+狀態：使用者已確認範圍（2026-12-28）；獨立的設定頁面（AI-T9）、從啟動器呼叫（AI-T1）、開啟位置（AI-T2）與別名同步（AI-T3）已實作，繁中實機確認（AI-T4）尚未。task 見 [2026-12-28-chat-preset-launcher.md](../plans/2026-12-28-chat-preset-launcher.md)，術語見 [glossary.md](glossary.md)。
 
 本文的「preset」指介面上的「聊天預設組合」（`ChatPreset`）。
 
@@ -106,6 +106,7 @@
 | `SettingsTab` | 新增 `chatPresets`，slug 是 `chat-presets`，排在 `ai` 之後（R21） |
 | `SettingsAnchor.aiChatPresets` | 改名為 `chatPresets`，所屬頁面從 `.ai` 改為 `.chatPresets` |
 | `FolderSyncOwners` | 新增 `chatPresets` 與 `Kind.switchable`。`kind(ofEntry:)` 與 `contains(entry:)` 要明確處理 preset：後者對沒有 `HotKeyAction` 的項目一律回傳 `true`。`Kind` 說明擁有者是否會自行消失再回來，`FolderSyncSession` 改用它判斷，不再直接比較 `.installed`（R19） |
+| `AliasSyncSource`、`FolderSyncSession` | preset 讀不到時，本機留著的別名仍會讀出，並以既有內容記為不在本機。原因：AI 關閉時加入資料夾，或資料夾還沒有這個別名時，沒有紀錄就會在恢復後算成操作（R19） |
 
 呼叫端用法：
 
@@ -206,7 +207,7 @@ case .deleteChatPreset(let id): core.chatPresetCoordinator.remove(id: id)
 沒有執行探針；下列結論來自閱讀程式碼（`26aead3e`）。
 
 - `FolderSyncSession.record` 對 `.library` 的項目，在擁有者不在時清掉本機版本，但不標記為暫時不在；恢復後內容若和資料夾不同，會記成一次新的編輯。快速連結與快速動作的 store 不受功能開關影響，所以沒有這個問題；preset 的 store 在 AI 關閉時啟動就不讀取，恢復後會讓舊別名蓋掉新的（E16）。執行中才關閉 AI 時，已讀取的 preset 仍在記憶體，不會發生。R19 因此需要 `Kind.switchable`。
-- 待驗證：E16 目前的錯誤結果，由 AI-T3 先寫的失敗測試確認。測試沒有失敗時，先檢查是否真的重新啟動、測試的 store 是否依 AI 開關讀取；確認情境正確仍不失敗，才停下來和使用者討論要不要移除 R19 的處理。
+- E16 的錯誤結果已由 AI-T3 先寫的失敗測試確認：照快速連結的規則處理時，兩台的別名都變回 `comic`。
 - `ChatComposerTextView` 只在對話 ID 改變時取得焦點；沿用空白對話時 ID 不變，所以 R8 需要另外要求焦點，在 AI-T1 處理。
 - 待驗證：視窗在另一個桌面空間時，焦點是否回到輸入區，由 AI-T4 實機確認，沒有時在 AI-T4 修正。
 

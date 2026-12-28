@@ -23,7 +23,10 @@ final class AliasSyncSource: FolderSyncSource {
 
     func snapshot() async -> [String: Data]? {
         guard owners.isAvailable else { return nil }
-        return aliases.aliases.filter { owners.contains(entry: $0.key) }.compactMapValues(SyncPayload.encode)
+        // Those of presets that can't be found are still here, and the session has to know them as old.
+        return aliases.aliases.filter {
+            owners.contains(entry: $0.key) || owners.kind(ofEntry: $0.key) == .switchable
+        }.compactMapValues(SyncPayload.encode)
     }
 
     func canHold(_ key: String) -> Bool { owners.contains(entry: key) }

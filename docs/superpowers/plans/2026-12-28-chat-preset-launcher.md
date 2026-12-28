@@ -64,14 +64,14 @@
     - end-to-end（新增）：正向 E10（到送出之前），負向 E11 的「重新打開後沒有 preset」。執行條件同 AI-T1
     - 完整驗證當迴歸
   - 結果（2026-12-28，Claude 執行，使用者同意）：E10–E12 的 end-to-end 測試通過，包含視窗已開、焦點在側邊欄時按 ⌘J；另有一個案例驗證在設定頁改開啟位置與別名後立刻生效（E10、E19）。刻意改壞對應的程式碼時測試會失敗
-- [ ] **AI-T3** preset 的別名透過資料夾同步
-  - 狀態：可開工；必要
+- [x] **AI-T3** preset 的別名透過資料夾同步
+  - 狀態：已完成（2026-12-28）；必要
   - 目的：在一台 Mac 設定的別名，其他 Mac 也能用
   - 範圍：
-    - [ ] `FolderSyncMac` 的 preset store 依 AI 開關讀取，再寫 E16 的失敗測試，確認現有規則會讓舊別名蓋掉新的
-    - [ ] `FolderSyncOwners` 認得 preset，以及「暫時不在」的處理（R18、R19）
-    - [ ] 同步刪除 preset 時清除別名（R18）
-    - [ ] 更新[資料夾同步的設計](../specs/2026-12-24-folder-sync.md)（來源表格的別名列、「AI 指令沒有個別的快捷鍵或別名」與 R8），以及[偏好設定同步的設計](../specs/2026-12-26-folder-sync-settings.md) R28（「重新出現」只適用於 app 與系統設定面板）與介面表格的 `FolderSyncSession`、`FolderSyncOwners`
+    - [x] `FolderSyncMac` 的 preset store 依 AI 開關讀取，再寫 E16 的失敗測試，確認現有規則會讓舊別名蓋掉新的
+    - [x] `FolderSyncOwners` 認得 preset，以及「暫時不在」的處理（R18、R19）
+    - [x] 同步刪除 preset 時清除別名（R18）
+    - [x] 更新[資料夾同步的設計](../specs/2026-12-24-folder-sync.md)（來源表格的別名列、「AI 指令沒有個別的快捷鍵或別名」與 R8），以及[偏好設定同步的設計](../specs/2026-12-26-folder-sync-settings.md) R28（「重新出現」只適用於 app 與系統設定面板）與介面表格的 `FolderSyncSession`、`FolderSyncOwners`
   - 不含：開啟位置的同步，它隨 AI-T2 自動包含
   - 介面變更：`FolderSyncOwners`，以及標示 AI-T3 的消費者
   - 依賴：AI-T1
@@ -79,8 +79,9 @@
   - 驗證層級：
     - 單元測試（新增）：E15–E17，以 `FolderSyncMac` 模擬兩台 Mac，讀寫暫存資料夾中的真實檔案，涵蓋正向 E15 與負向 E17。它就是這個 repo 最接近真實同步的自動化層，end-to-end 測試只能啟動一個 app
     - 完整驗證當迴歸
+  - 結果（2026-12-28，Claude 執行）：E15–E17 的單元測試通過，另有案例驗證 preset 檔案無法讀取，以及 AI 關閉時加入資料夾或匯入別名後，舊別名都不會蓋掉新的（R19）。刻意改壞對應的程式碼時測試會失敗
 - [ ] **AI-T4** 在繁中介面實機確認
-  - 狀態：可開工，AI-T1 到 AI-T3 與 AI-T9 完成後；必要
+  - 狀態：可開工；必要
   - 目的：確認自動測試到不了的焦點、拖曳與外觀
   - 範圍：
     - [ ] Claude 取得使用者同意後，在 `Tinycast Dev`（介面繁中）操作 E1、E6、E10、E12、E19、E21、E22

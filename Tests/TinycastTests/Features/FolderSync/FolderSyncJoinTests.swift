@@ -206,8 +206,8 @@ extension FolderSyncSuite {
             }
             macs.b.isAIEnabled = false
             await macs.b.sync()
-            for preset in macs.b.presets.presets { try macs.b.presets.remove(id: preset.id) }
             macs.b.isAIEnabled = true
+            for preset in macs.b.presets.presets { try macs.b.presets.remove(id: preset.id) }
             macs.at(10)
             await macs.b.leave()
             #expect(try macs.shared.document(of: macs.b).items.map { $0.payload == nil } == [false])

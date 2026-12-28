@@ -14,7 +14,7 @@ final class FolderSyncStateStore {
         var isApplied: Bool
         /// Here when the source joined and unchanged since, so a deletion from before then is undone once.
         var isFromJoin: Bool
-        /// Its app or settings pane isn't on this Mac, so what is here once that returns is no edit.
+        /// What it belongs to isn't on this Mac but can return by itself, and what is here then is no edit.
         var isAbsent = false
     }
 

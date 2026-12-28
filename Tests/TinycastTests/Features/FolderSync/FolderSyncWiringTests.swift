@@ -79,7 +79,7 @@ extension FolderSyncSuite {
             #expect(!mac.visibility.isVisible(pane))
 
             let owners = FolderSyncOwners(
-                quicklinks: mac.quicklinks, quickActions: mac.quickActions,
+                quicklinks: mac.quicklinks, quickActions: mac.quickActions, chatPresets: mac.presets,
                 settingsItems: .init(
                     layouts: mac.layouts, rooms: mac.rooms, sizes: mac.sizes, appIndex: index))
             #expect(owners.contains(entry: bundleID))
