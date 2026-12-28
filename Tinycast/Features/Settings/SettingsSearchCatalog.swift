@@ -478,6 +478,9 @@ enum SettingsSearchCatalog {
             .screenshotsScreenshots, "Enable Screenshot Search",
             keywords: ["ocr", "recognize text", "text in images", "search"]),
         .init(
+            .screenshotsScreenshots, "Default action",
+            keywords: ["enter", "return", "paste", "copy", "primary"]),
+        .init(
             group: .screenshotsCommands, "Screenshot commands",
             keywords: ["shortcut", "launcher"]),
         .init(

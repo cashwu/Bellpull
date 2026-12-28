@@ -95,6 +95,7 @@ extension BackupSuite {
             ("fileSearchIgnorePatterns", .fileSearchIgnorePatterns),
             ("fileSearchRemovedDefaultPatterns", .fileSearchRemovedDefaultPatterns),
             ("screenshotFolders", .screenshotFolders),
+            ("screenshotDefaultAction", .screenshotDefaultAction),
             ("notesEnabled", .notesEnabled),
             ("compactBarCommands", .compactBarCommands),
             ("showWidgetsInCompactMode", .showWidgetsInCompactMode),

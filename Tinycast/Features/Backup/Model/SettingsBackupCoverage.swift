@@ -40,6 +40,7 @@ enum SettingsBackupCoverage {
         "fileSearchShowInLauncher": .fileSearchShowInLauncher,
         "fileSearchIncludesHiddenFiles": .fileSearchIncludesHiddenFiles,
         "screenshotFolders": .screenshotFolders,
+        "screenshotDefaultAction": .screenshotDefaultAction,
         "notesEnabled": .notesEnabled,
         "notesRendersMarkdown": .notesRendersMarkdown,
         "notesShowsFormattingBar": .notesShowsFormattingBar,

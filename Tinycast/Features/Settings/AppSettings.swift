@@ -389,6 +389,13 @@ final class AppSettings {
         didSet { defaults.set(screenshotFolders, forKey: Key.screenshotFolders.rawValue) }
     }
 
+    /// What ↵ does on a screenshot; ⌘↵ does the other.
+    var screenshotDefaultAction: ScreenshotDefaultAction {
+        didSet {
+            defaults.set(screenshotDefaultAction.rawValue, forKey: Key.screenshotDefaultAction.rawValue)
+        }
+    }
+
     var notesEnabled: Bool {
         didSet { defaults.set(notesEnabled, forKey: Key.notesEnabled.rawValue) }
     }
@@ -829,6 +836,7 @@ final class AppSettings {
         case .fileSearchIncludesHiddenFiles: adopt(\.fileSearchIncludesHiddenFiles, from: stored)
         case .screenshotsEnabled: adopt(\.screenshotsEnabled, from: stored)
         case .screenshotFolders: adopt(\.screenshotFolders, from: stored)
+        case .screenshotDefaultAction: adopt(\.screenshotDefaultAction, from: stored)
         case .notesEnabled: adopt(\.notesEnabled, from: stored)
         case .notesRendersMarkdown: adopt(\.notesRendersMarkdown, from: stored)
         case .notesShowsFormattingBar: adopt(\.notesShowsFormattingBar, from: stored)
@@ -1051,6 +1059,9 @@ final class AppSettings {
             forKey: Key.fileSearchIncludesHiddenFiles.rawValue)
         screenshotsEnabled = defaults.bool(forKey: Key.screenshotsEnabled.rawValue)
         screenshotFolders = defaults.stringArray(forKey: Key.screenshotFolders.rawValue) ?? []
+        screenshotDefaultAction =
+            defaults.string(forKey: Key.screenshotDefaultAction.rawValue)
+            .flatMap(ScreenshotDefaultAction.init) ?? .paste
         notesEnabled = defaults.bool(forKey: Key.notesEnabled.rawValue)
         dictationEnabled = defaults.bool(forKey: Key.dictationEnabled.rawValue)
         dictationMode =

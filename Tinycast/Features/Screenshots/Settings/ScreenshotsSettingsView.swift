@@ -15,6 +15,17 @@ struct ScreenshotsSettingsView: View {
             }
             .settingsAnchor(.screenshotsScreenshots)
 
+            Section {
+                Picker(selection: $settings.screenshotDefaultAction) {
+                    ForEach(ScreenshotDefaultAction.allCases) { action in
+                        Text(action.title).tag(action)
+                    }
+                } label: {
+                    SettingsRowTitle(.screenshotsScreenshots, "Default action")
+                    Text("↵ does this, and Paste takes its shortcut.")
+                }
+            }
+            .settingsEnabled(settings.screenshotsEnabled)
             FeatureCommandsSection(owner: .screenshots, anchor: .screenshotsCommands)
                 .settingsEnabled(settings.screenshotsEnabled)
             ScreenshotFoldersSection()

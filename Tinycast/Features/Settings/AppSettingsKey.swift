@@ -47,6 +47,7 @@ enum AppSettingsKey: String, CaseIterable {
     case fileSearchIncludesHiddenFiles = "fileSearchIncludesHiddenFiles"
     case screenshotsEnabled = "screenshotsEnabled"
     case screenshotFolders = "screenshotFolders"
+    case screenshotDefaultAction = "screenshotDefaultAction"
     case notesEnabled = "notesEnabled"
     case notesRendersMarkdown = "notesRendersMarkdown"
     case notesShowsFormattingBar = "notesShowsFormattingBar"

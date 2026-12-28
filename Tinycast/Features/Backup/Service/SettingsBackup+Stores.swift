@@ -42,6 +42,7 @@ extension SettingsBackup {
             fileSearchShowInLauncher: s.fileSearchShowInLauncher,
             fileSearchIncludesHiddenFiles: s.fileSearchIncludesHiddenFiles,
             screenshotFolders: s.screenshotFolders,
+            screenshotDefaultAction: s.screenshotDefaultAction.rawValue,
             notesEnabled: s.notesEnabled,
             notesRendersMarkdown: s.notesRendersMarkdown,
             notesShowsFormattingBar: s.notesShowsFormattingBar,
@@ -350,6 +351,10 @@ extension SettingsBackup {
         }
         if let folders = s.screenshotFolders {
             settings.screenshotFolders = folders
+            count += 1
+        }
+        if let raw = s.screenshotDefaultAction, let action = ScreenshotDefaultAction(rawValue: raw) {
+            settings.screenshotDefaultAction = action
             count += 1
         }
         if let flag = s.notesEnabled {

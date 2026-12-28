@@ -103,6 +103,7 @@ enum SettingsFileSchema {
         case .fileSearchShowInLauncher: return bind(settings, \.fileSearchShowInLauncher)
         case .fileSearchCommands: return launcher.commandsBinding(for: key, owner: .fileSearch)
         case .screenshotFolders: return bind(settings, \.screenshotFolders)
+        case .screenshotDefaultAction: return bind(settings, \.screenshotDefaultAction)
         case .screenshotsCommands: return launcher.commandsBinding(for: key, owner: .screenshots)
         case .notesEnabled: return bind(settings, \.notesEnabled)
         case .notesRendersMarkdown: return bind(settings, \.notesRendersMarkdown)
@@ -198,6 +199,7 @@ extension SearchSensitivity: SettingsFileRawValue {}
 extension WindowCycle: SettingsFileRawValue {}
 extension ClipboardDefaultAction: SettingsFileRawValue {}
 extension SnippetDefaultAction: SettingsFileRawValue {}
+extension ScreenshotDefaultAction: SettingsFileRawValue {}
 extension EmojiSkinTone: SettingsFileRawValue {}
 extension EmojiGridColumns: SettingsFileRawValue {}
 extension DictationModel: SettingsFileRawValue {}

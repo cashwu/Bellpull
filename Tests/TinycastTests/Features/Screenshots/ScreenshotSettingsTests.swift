@@ -31,6 +31,47 @@ extension ScreenshotSuite {
             #expect(relaunched.screenshotFolders == ["~/Pictures/Shots"])
         }
 
+        @Test("E40: ↵ pastes until the user chooses, and the choice is kept")
+        func defaultActionStored() {
+            #expect(settings.screenshotDefaultAction == .paste)
+            settings.screenshotDefaultAction = .copy
+            #expect(relaunchedDefaultAction() == .copy)
+            preferences.defaults.set("future", forKey: "screenshotDefaultAction")
+            #expect(relaunchedDefaultAction() == .paste)
+        }
+
+        private func relaunchedDefaultAction() -> ScreenshotDefaultAction {
+            AppSettings(defaults: preferences.defaults, domain: preferences.name).screenshotDefaultAction
+        }
+
+        @Test("E41: a backup carries the default action, and one without it changes nothing")
+        func defaultActionBackup() throws {
+            settings.screenshotDefaultAction = .copy
+            var exported = SettingsBackup()
+            exported.settings = SettingsBackup.settingsData(from: settings)
+            let imported = try JSONDecoder().decode(
+                SettingsBackup.self, from: JSONEncoder().encode(exported))
+            let otherPreferences = try ScratchDefaults("screenshots-import")
+            let other = AppSettings(defaults: otherPreferences.defaults, domain: otherPreferences.name)
+            _ = imported.applySettings(try #require(imported.settings), to: other)
+            #expect(other.screenshotDefaultAction == .copy)
+
+            _ = SettingsBackup().applySettings(SettingsBackup.SettingsData(), to: other)
+            #expect(other.screenshotDefaultAction == .copy)
+        }
+
+        @Test("E41: the default action reaches the other Macs")
+        func defaultActionSync() async throws {
+            #expect(SettingsFileKey(rawValue: "screenshots.defaultAction") != nil)
+            let macs = try await ThreeMacs.joined(syncsSettings: true)
+            macs.at(10)
+            macs.a.settings.screenshotDefaultAction = .copy
+            try await macs.settle()
+            for mac in [macs.b, macs.c] {
+                #expect(mac.settings.screenshotDefaultAction == .copy)
+            }
+        }
+
         @Test("E18: turning the feature off deletes the text and keeps the folders")
         func turnedOffAndOn() async throws {
             let scenario = ScreenshotScenario(in: scratch)

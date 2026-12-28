@@ -274,6 +274,54 @@ extension ScreenshotSuite {
             #expect(app.board.data(forType: .png) == data)
         }
 
+        @Test("E38: with Copy chosen, ↵ copies without pasting and ⌘↵ pastes")
+        func copyByDefault() async throws {
+            let data = try a.addPicture("a4.png", .png, minute: 4)
+            settings.screenshotDefaultAction = .copy
+            let app = app()
+            await app.open([a.url])
+            app.screen.activate(at: 0)
+            await app.wait { app.events.count >= 3 }
+            #expect(app.events == [.toggled, .hid, .said("Copied")])
+            #expect(app.board.data(forType: .png) == data)
+
+            app.board.clearContents()
+            #expect(app.screen.secondary(at: 0))
+            await app.wait { app.events.count >= 5 }
+            #expect(app.events.suffix(2) == [.dismissedForPaste, .pasted])
+            #expect(app.board.data(forType: .png) == data)
+        }
+
+        @Test(
+            "E39: the footer and the menu follow the default action",
+            arguments: ScreenshotDefaultAction.allCases)
+        func defaultActionLabels(_ action: ScreenshotDefaultAction) async throws {
+            settings.screenshotDefaultAction = action
+            let app = app()
+            await app.open([a.url])
+            let titles = action == .paste ? ["Paste", "Copy to Clipboard"] : ["Copy to Clipboard", "Paste"]
+            #expect(app.screen.primaryActionTitle == titles[0])
+            let menu = try #require(app.screen.actions(at: 0))
+            #expect(menu.items.map(\.title) == titles + ["Quick Look", "Show in Finder"])
+            #expect(menu.items.map(\.shortcut) == ["↵", "⌘↵", "⌘Y", "⌘F"])
+
+            menu.items[0].action()
+            let done: ScreenshotApp.Event = action == .paste ? .pasted : .said("Copied")
+            await app.wait { app.events.count >= 3 }
+            #expect(app.events.last == done)
+        }
+
+        @Test("E39: a paste named after its app stays with the paste action")
+        func pasteTargetLabel() async throws {
+            settings.screenshotDefaultAction = .copy
+            let app = app()
+            await app.open([a.url])
+            app.palette.pasteTarget = PasteTarget(app: .current)
+            #expect(app.screen.primaryActionTitle == "Copy to Clipboard")
+            let menu = try #require(app.screen.actions(at: 0))
+            #expect(menu.items[1].title == app.palette.pasteTarget?.pasteTitle)
+        }
+
         @Test("E17: every action on a deleted file says it is gone and nothing else")
         func missingFile() async throws {
             let app = app()

@@ -18,7 +18,8 @@ struct ScreenshotsScreen: PaletteScreen {
 
     var primaryActionTitle: String {
         hasNoFolders
-            ? String(localized: "Open Settings") : vm.pasteTarget?.pasteTitle ?? String(localized: "Paste")
+            ? String(localized: "Open Settings")
+            : coordinator.defaultAction.title(pastingInto: vm.pasteTarget)
     }
 
     private func image(at selection: Int) -> ScreenshotImage? {
@@ -30,17 +31,12 @@ struct ScreenshotsScreen: PaletteScreen {
 
     func actions(at selection: Int) -> PopoverMenuContent? {
         guard let image = image(at: selection) else { return nil }
-        let target = vm.pasteTarget
+        let defaultAction = coordinator.defaultAction
         return PopoverMenuContent(
             header: image.url.lastPathComponent,
             items: [
-                PopoverMenuItem(
-                    title: target?.pasteTitle ?? String(localized: "Paste"),
-                    icon: .paste(target, fallback: "doc.on.clipboard"), shortcut: "↵"
-                ) { act(on: image, coordinator.paste) },
-                PopoverMenuItem(
-                    title: String(localized: "Copy to Clipboard"), systemImage: "doc.on.doc", shortcut: "⌘↵"
-                ) { act(on: image, coordinator.copy) },
+                item(defaultAction, shortcut: "↵", image: image),
+                item(defaultAction.alternate, shortcut: "⌘↵", image: image),
                 PopoverMenuItem(
                     title: String(localized: "Quick Look"), systemImage: "eye", startsSection: true,
                     shortcut: "⌘Y"
@@ -51,15 +47,29 @@ struct ScreenshotsScreen: PaletteScreen {
             ])
     }
 
+    private func item(
+        _ action: ScreenshotDefaultAction, shortcut: String, image: ScreenshotImage
+    ) -> PopoverMenuItem {
+        let target = vm.pasteTarget
+        let icon: PopoverMenuIcon =
+            switch action {
+            case .paste: .paste(target, fallback: "doc.on.clipboard")
+            case .copy: .symbol("doc.on.doc")
+            }
+        return PopoverMenuItem(
+            title: action.title(pastingInto: target), icon: icon, shortcut: shortcut
+        ) { act(on: image) { coordinator.perform(action, on: $0) } }
+    }
+
     func activate(at selection: Int) {
         if hasNoFolders { return coordinator.openSettings() }
         guard let image = image(at: selection) else { return }
-        act(on: image, coordinator.paste)
+        act(on: image) { coordinator.perform(coordinator.defaultAction, on: $0) }
     }
 
     func secondary(at selection: Int) -> Bool {
         guard let image = image(at: selection) else { return false }
-        act(on: image, coordinator.copy)
+        act(on: image) { coordinator.perform(coordinator.defaultAction.alternate, on: $0) }
         return true
     }
 
@@ -136,6 +146,16 @@ struct ScreenshotsScreen: PaletteScreen {
     var pendingNote: String? {
         guard let results = library.results, !results.query.isEmpty else { return nil }
         return ScreenshotsEmptyView.pendingNote(results.pendingCount)
+    }
+}
+
+extension ScreenshotDefaultAction {
+    /// Names the app a paste goes to, once one is known.
+    fileprivate func title(pastingInto target: PasteTarget?) -> String {
+        switch self {
+        case .paste: target?.pasteTitle ?? title
+        case .copy: title
+        }
     }
 }
 

@@ -86,6 +86,16 @@ final class ScreenshotCoordinator {
         host.openSettings()
     }
 
+    /// What ↵ does; ⌘↵ does its alternate.
+    var defaultAction: ScreenshotDefaultAction { settings.screenshotDefaultAction }
+
+    func perform(_ action: ScreenshotDefaultAction, on image: ScreenshotImage) {
+        switch action {
+        case .paste: paste(image)
+        case .copy: copy(image)
+        }
+    }
+
     func paste(_ image: ScreenshotImage) {
         let target = host.dismissForPaste()
         put(image) { [host] in host.pasteContents(target) }

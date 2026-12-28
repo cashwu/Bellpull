@@ -59,6 +59,7 @@ struct SettingsBackup: Codable {
         var fileSearchShowInLauncher: Bool?
         var fileSearchIncludesHiddenFiles: Bool?
         var screenshotFolders: [String]?
+        var screenshotDefaultAction: String?
         var notesEnabled: Bool?
         var notesRendersMarkdown: Bool?
         var notesShowsFormattingBar: Bool?

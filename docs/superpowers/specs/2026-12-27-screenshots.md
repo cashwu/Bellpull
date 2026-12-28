@@ -1,6 +1,6 @@
 # 搜尋截圖：設計
 
-狀態：使用者已確認範圍（2026-12-27），已完成（2026-12-27）；選做的 SS-T5（在設定選擇預設動作）還沒實作，見[待辦任務](../../task.md)。task 見 [2026-12-27-screenshots.md](../plans/archive/2026-12-27-screenshots.md)，術語見 [glossary.md](glossary.md)。
+狀態：使用者已確認範圍（2026-12-27），已完成（2026-12-27）；預設動作的設定（SS-T5）已完成（2026-12-28）。task 見 [2026-12-27-screenshots.md](../plans/archive/2026-12-27-screenshots.md) 與 [2026-12-28-screenshot-default-action.md](../plans/archive/2026-12-28-screenshot-default-action.md)，術語見 [glossary.md](glossary.md)。
 
 ## 要解決的問題
 
@@ -13,7 +13,7 @@
 ## 使用者的決定（2026-12-27）
 
 - 功能比照 Raycast 的 Search Screenshots，資料夾在設定中選擇。
-- ↵ 貼上，⌘↵ 拷貝。
+- ↵ 貼上，⌘↵ 拷貝；可以在設定對調（2026-12-28，R28）。
 - 輸入多個詞時，每個詞都出現就算符合，不限順序與位置。
 - 包含子資料夾。
 - 可以用空白鍵預覽圖片，和 Finder 相同；打字途中按空白鍵仍輸入空格（R26）。
@@ -32,7 +32,7 @@
 - **在啟動器主畫面直接列出截圖**：從「搜尋截圖」進入即可，避免一般搜尋混入圖片。
 - **改善文字辨識的準確度**：沿用剪貼簿的辨識方式。大圖可能辨識成空白，見「探針結果」。
 
-選做：在設定中選擇 ↵ 的動作。範圍已確認，還沒實作，見[待辦任務](../../task.md)的 SS-T5。
+預設動作的選項也不包含快速查看與在 Finder 中顯示，它們已有自己的按鍵。
 
 ## 行為規則
 
@@ -60,6 +60,7 @@
 
 ### 動作
 
+- **R28 預設動作**：在設定選擇「貼上」（預設）或「拷貝到剪貼簿」。↵ 與點兩下執行選擇的動作，⌘↵ 執行另一個。面板底部的動作名稱與 ⌘K 選單的按鍵標示都依設定顯示，選單中預設動作排第一。沒有設定資料夾時，↵ 仍打開設定頁（R11）。下面 R12、R13 標示的按鍵是預設值。
 - **R12 貼上（↵、點兩下）**：關閉面板，把圖片貼到原本使用中的 app。剪貼簿同時放圖片內容（PNG）與檔案位置，和剪貼簿歷史貼上圖片的方式相同。不是 PNG 的圖片先轉成 PNG；轉換失敗時只放檔案位置。
 - **R13 拷貝（⌘↵）**：內容和 R12 相同，只放到剪貼簿，不貼上。面板關閉並顯示「已拷貝」的提示。
 - **R14 剪貼簿歷史**：貼上與拷貝的圖片都會進入剪貼簿歷史，和檔案搜尋的貼上檔案、拷貝檔案相同。
@@ -85,6 +86,7 @@
 - **R21 開關**：預設關閉。關閉時沒有指令、不讀取資料夾、不辨識，並刪除已辨識的文字；資料夾清單保留。正停在「搜尋截圖」時關閉，就回到啟動器；它在其他畫面底下時，也從返回的順序中移除。原因：文字可能含有私人內容，不再使用就不留下，和檔案搜尋的索引相同。
 - **R22 開關不外帶**：開關不進備份、`settings.json` 與資料夾同步。原因：開啟代表同意在這台 Mac 讀取圖片內容，和剪貼簿的圖片文字搜尋相同。
 - **R23 資料夾清單**：以 `~` 開頭的形式儲存，進備份與 `settings.json`，也透過資料夾同步，和檔案搜尋的範圍相同。另一台沒有的資料夾依 R4 處理。
+- **R29 預設動作的儲存**：進備份與 `settings.json`，也透過資料夾同步到其他 Mac，和剪貼簿歷史的預設動作相同。啟動時，本機儲存的值不認得就使用「貼上」；備份或 `settings.json` 的值不認得時，保留目前的設定。
 - **R24 辨識結果**：只留在這台 Mac，不進備份與同步，也不列入 Time Machine。
 
 ## 做法
@@ -146,6 +148,9 @@ final class ScreenshotCoordinator {
     /// Every time the screen comes up: reads the folders again and regroups by date.
     func screenOpened()
     func openSettings()
+    /// What ↵ does; ⌘↵ does its alternate.
+    var defaultAction: ScreenshotDefaultAction { get }
+    func perform(_ action: ScreenshotDefaultAction, on image: ScreenshotImage)
     func paste(_ image: ScreenshotImage)
     func copy(_ image: ScreenshotImage)
     func toggleQuickLook(_ image: ScreenshotImage)
@@ -156,6 +161,11 @@ final class ScreenshotCoordinator {
     /// An arrow pressed in the preview. False when the preview is not this screen's.
     func movePreview(_ delta: Int, axis: PaletteAxis) -> Bool
     func showInFinder(_ image: ScreenshotImage)
+}
+
+enum ScreenshotDefaultAction: String {
+    case paste, copy
+    var alternate: Self { get }
 }
 
 /// The one place that puts an image on a pasteboard: reads and converts off the main actor, then
@@ -190,7 +200,7 @@ var rows: [ScreenshotImage] { library.results?.images ?? [] }
 func activate(at selection: Int) {
     if hasNoFolders { return coordinator.openSettings() }
     guard library.results?.query == trimmedQuery, let image = image(at: selection) else { return }
-    coordinator.paste(image)
+    coordinator.perform(coordinator.defaultAction, on: image)
 }
 ```
 
@@ -209,9 +219,9 @@ func activate(at selection: Int) {
 | `CommandID` | 新增 `searchScreenshots`（`command:search-screenshots`），名稱 `Search Screenshots`；不需要同意即可由連結執行 |
 | `PaletteMode` | 新增 `screenshots` |
 | `SettingsTab` | 新增 `screenshots`，slug `screenshots`，標題 `Screenshots`，排在檔案搜尋之後 |
-| `AppSettings`、`AppSettingsKey` | 新增 `screenshotsEnabled`（預設 `false`）與 `screenshotFolders`（預設空） |
-| `SettingsFileKey` | 新增 `screenshots.folders` 與 `screenshots.commands`（指令的快速鍵與別名） |
-| `SettingsBackup.SettingsData` | 新增選填的 `screenshotFolders` |
+| `AppSettings`、`AppSettingsKey` | 新增 `screenshotsEnabled`（預設 `false`）、`screenshotFolders`（預設空）與 `screenshotDefaultAction`（預設 `paste`） |
+| `SettingsFileKey` | 新增 `screenshots.folders`、`screenshots.defaultAction` 與 `screenshots.commands`（指令的快速鍵與別名） |
+| `SettingsBackup.SettingsData` | 新增選填的 `screenshotFolders` 與 `screenshotDefaultAction` |
 | `PalettePanel` | 新增 `onSpace`，在輸入框收到空白鍵之前詢問；沒有設定或回傳 `false` 時照舊輸入空格；新增 `landsClickTakingKey`，預覽開著時點面板，第一下就選到圖片，其他畫面照舊只取得焦點 |
 | `PaletteQuickLookController` | 新增 `onArrow`、`previewedURL` 與 `follow(_:)`。其他畫面打開的預覽，方向鍵照舊沒有作用。新增 `onClose` 與 `closes(on:)`：用 Esc、空白鍵或 ⌘Y 關閉時，立刻把焦點交還面板，不等動畫結束；所有畫面的預覽都相同，例外見 R27 |
 
@@ -226,7 +236,7 @@ func activate(at selection: Int) {
   - `RootPaletteView` 在搜尋文字、畫面與 `ScreenshotLibrary.results` 改變時的處理
   - `AppCore` 的 `paletteCoordinator.onScreenOpening`：每次顯示時重新讀取。不能放在 `ScreenshotCoordinator.show()`，因為 `showPalette` 恢復原本的畫面時不會經過它
   - `AppCore` 的啟動、設定追蹤與結束
-- `SyncSettingScope`：`screenshots.folders` 為 `nil`，`screenshots.commands` 為 `hotkeysAndAliases`。資料夾同步依既有規則會同步前者，不修改 `SettingsFolderSyncSource`。
+- `SyncSettingScope`：`screenshots.folders` 為 `nil`，`screenshots.commands` 為 `hotkeysAndAliases`，`screenshots.defaultAction` 為 `otherSettings`。資料夾同步依既有規則會同步前者，不修改 `SettingsFolderSyncSource`。
 - 已儲存的資料：只新增設定 key，舊備份沒有新欄位時不改變設定；不需要遷移。舊版 Tinycast 收到不認得的設定時，依資料夾同步的 R26 原樣保留。
 - 既有測試：
   - 不改就會失敗：`SettingsFileTests.sectionsFollowSidebarOrder`（T2；`screenshots` 排在 `fileSearch` 之後）、`FolderSyncSettingsTests.everyKeySyncsOnce`（T3；加入 `screenshots.commands`）、`SettingsBackupTests.everyPreferenceIsClassifiedExactlyOnce`（T2；由 `SettingsBackupCoverage` 滿足）。
@@ -278,6 +288,10 @@ func activate(at selection: Int) {
 | E35 | R27 | 預覽 `a3` 時按 →，再按空白鍵與 ↵ | 預覽換成 `a2`，關閉後貼上的也是 `a2` |
 | E36 | R10、R27 | 預覽第一張 `a3` 時出現新圖片 `a4`，之後 `a3` 被刪除 | 出現新圖片時預覽與選取仍是 `a3`；刪除後兩者換成同一張其他圖片 |
 | E37 | R27 | 預覽 `a3` 時按 Esc、空白鍵或 ⌘Y 關閉，不等待就輸入 `invoice` | 搜尋欄是 `invoice`，沒有漏字 |
+| E38 | R28 | 預設動作設為「拷貝到剪貼簿」，選 `a4.png` 按 ↵，再按 ⌘↵ | ↵ 只拷貝並顯示「已拷貝」，不貼上；⌘↵ 貼上 |
+| E39 | R28 | 分別選「貼上」與「拷貝到剪貼簿」，看面板底部與 ⌘K 選單 | 底部是選擇的動作；選單第一項是它並標示 ↵，第二項是另一個並標示 ⌘↵ |
+| E40 | R28、R29 | 沒有設定過；設為「拷貝到剪貼簿」後重新啟動；儲存的值不認得 | 依序是「貼上」、「拷貝到剪貼簿」、「貼上」 |
+| E41 | R29 | 匯入含預設動作的備份；匯入沒有這個欄位的備份；在一台 Mac 變更 | 套用；不改變設定；另外兩台也變更 |
 
 效能目標（這台 M2 Max，2,748 張真實圖片）：重新讀取資料夾低於 0.5 秒且不在主執行緒；搜尋從送出到結果更新低於 100 毫秒。各量 5 次，取中位數。移動選取時不重算分組：分組只在結果改變與顯示畫面時計算。原因：隔天打開時，圖片沒有變，但「今天」已經不同。
 

@@ -87,4 +87,5 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 截圖 | `ScreenshotImage` | 截圖資料夾中的任何圖片，不判斷是否真的由截圖產生。介面英文為 Screenshots |
 | 截圖資料夾 | `screenshotFolders` | 使用者在設定中選的資料夾，包含子資料夾。和檔案搜尋的範圍（`fileSearchScopes`，上游）各自獨立 |
 | 截圖庫 | `ScreenshotLibrary` | 讀取截圖資料夾、辨識文字並回答搜尋的唯一擁有者 |
+| 截圖的預設動作 | `ScreenshotDefaultAction`、`screenshotDefaultAction` | ↵ 與點兩下執行的動作：貼上或拷貝到剪貼簿；⌘↵ 執行另一個。介面英文為 Default action |
 | 尚未辨識 | `ScreenshotResults.pendingCount` | 還在等待辨識文字的截圖張數，不含重試後仍失敗的 |
