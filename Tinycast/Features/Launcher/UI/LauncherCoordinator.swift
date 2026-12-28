@@ -100,6 +100,12 @@ final class LauncherCoordinator {
             core.quickActionCoordinator.run(id: id)
             return
         }
+        // The coordinator hides the palette itself, once it knows the preset can start.
+        if app.kind == .chatPreset {
+            guard let id = ChatPreset.id(fromEntryID: app.id) else { return }
+            core.chatPresetCoordinator.startChat(presetID: id)
+            return
+        }
         if app.kind == .customCommand {
             guard let id = CustomCommand.id(fromEntryID: app.id) else { return }
             customCommandCoordinator.runCustomCommand(id: id, values: arguments)
@@ -170,8 +176,9 @@ final class LauncherCoordinator {
         case .snippet:
             guard let snippetID = StoredSnippet.id(fromEntryID: app.id) else { return }
             snippetCoordinator.expandSnippet(id: snippetID, target: previous)
-        case .command, .quickAction, .customCommand, .systemAction, .windowCommand, .windowLayout,
-            .windowRoom, .quicklink, .appleShortcut, .extensionCommand, .raycastCommand, .meeting:
+        case .command, .quickAction, .chatPreset, .customCommand, .systemAction, .windowCommand,
+            .windowLayout, .windowRoom, .quicklink, .appleShortcut, .extensionCommand, .raycastCommand,
+            .meeting:
             break  // handled above
         }
     }

@@ -25,18 +25,18 @@
     - 完整驗證當迴歸
   - 結果（2026-12-28，Claude 執行，使用者同意）：E21、E22 的 end-to-end 測試通過，另有一個案例驗證頁面開著時從別處開啟 AI；刻意改壞對應的程式碼時測試會失敗
 
-- [ ] **AI-T1** 在啟動器以名稱或別名呼叫 preset，打開 AI 聊天視窗
-  - 狀態：可開工；必要
+- [x] **AI-T1** 在啟動器以名稱或別名呼叫 preset，打開 AI 聊天視窗
+  - 狀態：已完成（2026-12-28）；必要
   - 目的：輸入 preset 的名稱或別名，按 ↵ 就打開套用它的空白對話
   - 範圍：
-    - [ ] `AppEntry.Kind.chatPreset`、`AppIndex.setChatPresets` 與兩處區段順序（R1、R3）
-    - [ ] `ChatPresetStore.onChange` 與啟動器項目的更新（R1、R2）
-    - [ ] `ChatPresetCoordinator` 與在 `AppCore` 的接線，`AIChatSurfacesState.startWindowChat(from:)`（R6、R7、R13、R14）
-    - [ ] `AISettingsStore.effectiveModel(for:)`；還沒有預設模型時先呼叫 `resolveDefaultModel()` 再判斷（R13、R14）
-    - [ ] 呼叫後游標一定在視窗的輸入區（R8）
-    - [ ] 刪除改由主程式執行並清理別名、喜好項目與學習排序（R5）
-    - [ ] 新字串與繁中翻譯
-    - [ ] [別名的設計](../specs/2026-12-26-alias-action.md) R1 列出的項目加上聊天預設組合
+    - [x] `AppEntry.Kind.chatPreset`、`AppIndex.setChatPresets` 與兩處區段順序（R1、R3）
+    - [x] `ChatPresetStore.onChange` 與啟動器項目的更新（R1、R2）
+    - [x] `ChatPresetCoordinator` 與在 `AppCore` 的接線，`AIChatSurfacesState.startWindowChat(from:)`（R6、R7、R13、R14）
+    - [x] `AISettingsStore.effectiveModel(for:)`；還沒有預設模型時先呼叫 `resolveDefaultModel()` 再判斷（R13、R14）
+    - [x] 呼叫後游標一定在視窗的輸入區（R8）
+    - [x] 刪除改由主程式執行並清理別名、喜好項目與學習排序（R5）
+    - [x] 新字串與繁中翻譯
+    - [x] [別名的設計](../specs/2026-12-26-alias-action.md) R1 列出的項目加上聊天預設組合
   - 不含：開啟位置、快速 AI、設定頁的別名欄、同步別名、快捷鍵。動作選單的「新增別名…」不用修改就能使用（R4）
   - 介面變更：設計「介面變更」中 `ChatPreset` 的 entry ID、`ChatPresetStore.onChange`、`ChatPresetCoordinator`（開啟位置先固定為視窗）、`AppEntry`、`AppIndex`、`AISettingsStore`、`AIChatCoordinator`、`AIChatSurfacesState.startWindowChat(from:)`、`SettingsAction`，以及標示 AI-T1 的消費者
   - 依賴：AI-T9。兩者都會改到 `ChatPresetsSection`，先搬移再改刪除的做法，可以避免重複修改
@@ -45,8 +45,9 @@
     - 單元測試（新增）：E2–E9 的狀態與判斷，以 `ChatPresetCoordinator` 與 `AIChatSurfacesState` 為對象；E8、E9 使用真的 `AISettingsStore`，不替換模型的判斷
     - end-to-end（新增）：正向 E1、E7 的焦點，負向 E2 的「AI 關閉時沒有這個項目」。在暫存家目錄放入 `chat-presets.json`，模型用指向本機位址的 API 連線（不需要 API key，畫面顯示的是這個模型，不是 Claude Sonnet）；不送出訊息，不連外部網路。執行會操作桌面並搶走焦點，由 Claude 執行，每次執行前先取得使用者同意
     - 完整驗證當迴歸
+  - 結果（2026-12-28，Claude 執行，使用者同意）：E1＋E7、E2 的 end-to-end 測試通過；另有一個案例驗證在設定新增、刪除 preset 後啟動器與別名跟著更新（E3、E5）。刻意改壞對應的程式碼時測試會失敗
 - [ ] **AI-T2** 每個 preset 選擇開啟位置，並在設定頁編輯別名
-  - 狀態：可開工，AI-T1 完成後；必要
+  - 狀態：可開工；必要
   - 目的：短問答的 preset 直接在啟動器面板回答；建立 preset 後能順手填別名
   - 範圍：
     - [ ] `ChatPreset.opensIn` 與編輯畫面的「開啟位置」（R15–R17）
@@ -63,7 +64,7 @@
     - end-to-end（新增）：正向 E10（到送出之前），負向 E11 的「重新打開後沒有 preset」。執行條件同 AI-T1
     - 完整驗證當迴歸
 - [ ] **AI-T3** preset 的別名透過資料夾同步
-  - 狀態：可開工，AI-T1 完成後；必要
+  - 狀態：可開工；必要
   - 目的：在一台 Mac 設定的別名，其他 Mac 也能用
   - 範圍：
     - [ ] `FolderSyncMac` 的 preset store 依 AI 開關讀取，再寫 E16 的失敗測試，確認現有規則會讓舊別名蓋掉新的

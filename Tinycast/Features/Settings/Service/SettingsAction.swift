@@ -25,6 +25,7 @@ enum SettingsAction: Codable, Sendable {
     case deleteWindowLayout(UUID)
     case deleteCustomWindowSize(UUID)
     case deleteCustomQuickAction(UUID)
+    case deleteChatPreset(UUID)
     case setShortcut(HotKeyAction, HotKeyBinding?)
     case clearClipboardHistory
     case rebuildFileIndex

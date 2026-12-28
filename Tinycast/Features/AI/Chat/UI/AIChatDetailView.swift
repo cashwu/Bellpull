@@ -151,6 +151,7 @@ private struct AIChatComposer: View {
                 }
                 ChatComposerTextView(
                     text: $chat.draft, focusKey: chat.session.id,
+                    focusRequest: coordinator.composerFocusRequests,
                     maximumTextHeight: maximumTextHeight, handle: editor,
                     isFileDragTargeted: $isDropTargeted,
                     onDropFiles: { coordinator.attach(files: $0, to: chat) },

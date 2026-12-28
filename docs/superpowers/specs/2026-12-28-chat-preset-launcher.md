@@ -1,6 +1,6 @@
 # 從啟動器呼叫聊天預設組合：設計
 
-狀態：使用者已確認範圍（2026-12-28）；獨立的設定頁面（AI-T9）已實作，其他尚未。task 見 [2026-12-28-chat-preset-launcher.md](../plans/2026-12-28-chat-preset-launcher.md)，術語見 [glossary.md](glossary.md)。
+狀態：使用者已確認範圍（2026-12-28）；獨立的設定頁面（AI-T9）與從啟動器呼叫（AI-T1）已實作，其他尚未。task 見 [2026-12-28-chat-preset-launcher.md](../plans/2026-12-28-chat-preset-launcher.md)，術語見 [glossary.md](glossary.md)。
 
 本文的「preset」指介面上的「聊天預設組合」（`ChatPreset`）。
 

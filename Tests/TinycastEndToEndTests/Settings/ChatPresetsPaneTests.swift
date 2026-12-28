@@ -9,6 +9,7 @@ extension DesktopTests {
     struct ChatPresetsPaneTests {
         private static let preset = "html comic"
         private static let added = "Reviewer"
+        private static let aliases = ["chat-preset:6f1b0c52-6a0b-4b7e-9c55-0d5b8f0e7a11": "comic"]
         /// Known only from the stub command's list; without it the row shows the bare ID.
         private static let modelName = "Sketch One"
         /// In the repository, as macOS won't run a file the sandboxed test runner wrote.
@@ -118,6 +119,42 @@ extension DesktopTests {
             }
         }
 
+        /// Settings asks the main app to delete, which clears the alias and the launcher's row with it.
+        @Test("E3, E5: the launcher follows a preset added or deleted in Settings, alias included")
+        func theLauncherFollowsThePane() async throws {
+            try await run(aiEnabled: true) { desktop in
+                let main = try #require(instances.first)
+                let settings = desktop.app
+                try await open("settings/chat-presets")
+                try await drive(settings, notBeing: main, showing: "Chat Presets")
+                #expect(EndToEnd.savedPreference("launcherAliases") as? [String: String] == Self.aliases)
+                try settings.buttons["Delete \(Self.preset)"].clickWhenReady()
+                try settings.buttons["Delete"].firstMatch.clickWhenReady()
+                try settings.staticTexts[Self.preset].requireGone()
+                #expect(savedNames(in: desktop).isEmpty)
+                try await waitFor {
+                    (EndToEnd.savedPreference("launcherAliases") as? [String: String] ?? [:]).isEmpty
+                }
+
+                try settings.buttons["Add Chat Preset"].clickWhenReady()
+                try settings.textFields["Writing Assistant"].clickWhenReady()
+                settings.typeText(Self.added)
+                let instructions = settings.textViews.firstMatch
+                try instructions.requireVisible()
+                instructions.click()
+                settings.typeText("Review the text.")
+                try settings.buttons["Save"].clickWhenReady()
+                try settings.staticTexts[Self.added].requireVisible()
+
+                try await open("search")
+                try await drive(desktop.app, being: main, showing: desktop.search())
+                try desktop.search().requireText("")
+                desktop.app.typeText("chat presets")
+                try desktop.app.staticTexts[Self.added].requireVisible()
+                try desktop.app.staticTexts[Self.preset].requireGone()
+            }
+        }
+
         // MARK: Setup
 
         private func run(
@@ -145,7 +182,7 @@ extension DesktopTests {
                 "AppleLanguages": ["en"], "aiEnabled": aiEnabled, "settingsFileEnabled": true,
                 "aiDisabledRoutes": ["appleIntelligence"],
                 "aiInstalledProviders": Data(#"["cursor"]"#.utf8),
-                "aiInstalledOverrides": Data(overrides.utf8)
+                "aiInstalledOverrides": Data(overrides.utf8), "launcherAliases": Self.aliases
             ]
         }
 
@@ -181,6 +218,12 @@ extension DesktopTests {
         private func drive(
             _ app: XCUIApplication, being instance: NSRunningApplication, showing window: String
         ) async throws {
+            try await drive(app, being: instance, showing: app.windows[window])
+        }
+
+        private func drive(
+            _ app: XCUIApplication, being instance: NSRunningApplication, showing element: XCUIElement
+        ) async throws {
             var held = 0
             let deadline = ContinuousClock.now + .seconds(10)
             while held < 3, ContinuousClock.now < deadline {
@@ -188,10 +231,10 @@ extension DesktopTests {
                     held = 0
                 }
                 follow(instance, in: app)
-                held = app.windows[window].exists ? held + 1 : 0
+                held = element.exists ? held + 1 : 0
                 try await Task.sleep(for: .milliseconds(200))
             }
-            try #require(held == 3, "No window \(window)")
+            try #require(held == 3, "No \(element)")
         }
 
         private func follow(_ instance: NSRunningApplication, in app: XCUIApplication) {

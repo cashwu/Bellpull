@@ -6892,6 +6892,16 @@
         }
       }
     },
+    "Chat Preset" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聊天預設組合"
+          }
+        }
+      }
+    },
     "Chat Presets" : {
       "localizations" : {
         "zh-Hant" : {
@@ -24472,6 +24482,16 @@
         }
       }
     },
+    "Start Chat" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始聊天"
+          }
+        }
+      }
+    },
     "Start a new conversation after" : {
       "localizations" : {
         "zh-Hant" : {
@@ -28831,6 +28851,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用工具"
+          }
+        }
+      }
+    },
+    "Use a model other than Apple Intelligence for “%@”" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請改用 Apple Intelligence 以外的模型：「%@」"
           }
         }
       }

@@ -92,7 +92,8 @@ extension LauncherSuite {
                     id: "raycast-extension:hello/greet", name: "Greet", url: scratch.url, bundleID: nil,
                     kind: .raycastCommand)
             ])
-            let kinds: [AppEntry.Kind] = [.quicklink, .snippet, .raycastCommand]
+            index.setChatPresets([ChatPreset(name: "html comic", instructions: "Draw it as a comic.")])
+            let kinds: [AppEntry.Kind] = [.quicklink, .snippet, .raycastCommand, .chatPreset]
             let entries = try kinds.map { kind in try #require(index.apps.first { $0.kind == kind }) }
             for (number, entry) in entries.enumerated() {
                 #expect(coordinator().actionTitle(for: entry) == "Add Alias…")

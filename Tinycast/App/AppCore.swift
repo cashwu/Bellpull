@@ -299,6 +299,18 @@ final class AppCore {
         chats: aiChats, settings: settings, appIndex: appIndex,
         paletteCoordinator: paletteCoordinator, settingsCoordinator: settingsCoordinator,
         core: self)
+    @ObservationIgnored private(set) lazy var chatPresetCoordinator = ChatPresetCoordinator(
+        presets: chatPresets, chats: aiChats, appIndex: appIndex, aliases: aliases,
+        favorites: favorites, ranking: launcherRanking, settings: aiSettings,
+        isEnabled: { [settings] in settings.aiEnabled },
+        show: { [unowned self] in
+            paletteCoordinator.hidePalette(restoreFocus: false)
+            aiChatCoordinator.showWindow(focusingComposer: true)
+        },
+        report: { [unowned self] message in
+            if paletteCoordinator.isVisible { paletteCoordinator.hidePalette() }
+            showMessage(message, tone: .danger)
+        })
     @ObservationIgnored private(set) lazy var planUsageCoordinator = PlanUsageCoordinator(
         monitor: planUsage, settings: settings, aiSettings: aiSettings, installedAI: installedAI,
         subscription: chatGPTSubscription, core: self)
@@ -467,6 +479,7 @@ final class AppCore {
             fileSearchCoordinator.applyPolicy()
             screenshotCoordinator.applySettings()
             notesCoordinator.applyEnabled()
+            chatPresets.onChange = { [weak self] _ in self?.chatPresetCoordinator.applyPresence() }
             aiChatCoordinator.applyEnabled()
             planUsageCoordinator.applyEnabled()
             mcpCoordinator.applyEnabled()

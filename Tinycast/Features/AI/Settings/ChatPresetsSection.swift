@@ -3,6 +3,7 @@ import SwiftUI
 struct ChatPresetsSection: View {
     @Environment(AIChatCoordinator.self) private var coordinator
     @Environment(ChatPresetStore.self) private var store
+    @Environment(MainAppLink.self) private var mainApp
     @State private var editing: ChatPresetEditRequest?
     @State private var pendingDeletion: ChatPreset?
 
@@ -39,7 +40,7 @@ struct ChatPresetsSection: View {
             isPresented: deletionBinding, presenting: pendingDeletion
         ) { preset in
             Button("Delete", role: .destructive) {
-                coordinator.deleteChatPreset(id: preset.id)
+                mainApp.send(.deleteChatPreset(preset.id))
             }
         } message: { _ in
             Text("Chats it started keep their instructions.")

@@ -145,7 +145,7 @@ struct LauncherList: View {
         let kinds: [AppEntry.Kind] = [
             .meeting, .application, .systemSettings, .extensionCommand, .raycastCommand, .quicklink,
             .appleShortcut, .snippet, .systemAction, .windowLayout, .windowRoom, .windowCommand, .customCommand,
-            .quickAction, .command
+            .quickAction, .chatPreset, .command
         ]
         for kind in kinds {
             guard let group = grouped[kind], !group.isEmpty else { continue }

@@ -98,7 +98,7 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 |---|---|---|
 | 聊天預設組合（preset） | `ChatPreset`（上游） | 存好的 instructions、模型、effort 與工具，用來開始一個對話。介面英文為 Chat Presets。和處理選取文字的快速動作（`QuickAction`，上游）、視窗管理的快捷鍵預設組合（`WindowShortcutPreset`，上游）不同 |
 | 聊天預設組合頁 | `SettingsTab.chatPresets` | 設定中管理 preset 的獨立頁面，由 AI 的開關控制是否可用。介面英文為 Chat Presets |
-| 呼叫 | `ChatPresetCoordinator.startChat(presetID:)`（新增，AI-T1） | 從啟動器執行 preset，打開套用它的空白對話，不送出訊息 |
+| 呼叫 | `ChatPresetCoordinator.startChat(presetID:)` | 從啟動器執行 preset，打開套用它的空白對話，不送出訊息 |
 | 套用 | `AIChatState.usePreset(_:)`（上游） | 把 preset 的內容複製到還沒有訊息的對話 |
 | 開啟位置 | `ChatPreset.Surface`、`opensIn`（新增，AI-T2） | 呼叫後開在 AI 聊天視窗或快速 AI。介面英文為 Opens In。和決定對話要接續或重新開始的「Opens to」（`AIOpensTo`，上游）不同 |
 | AI 聊天視窗 | `AIChatSurfacesState.window`（上游） | 獨立的對話視窗，可以拖入檔案。介面英文為 AI Chat |

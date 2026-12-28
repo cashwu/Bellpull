@@ -187,6 +187,8 @@ final class SettingsProcessController {
             core.customWindowSizeCoordinator.removeCustomWindowSize(id: id)
         case .deleteCustomQuickAction(let id):
             core.quickActionCoordinator.removeCustomQuickAction(id: id)
+        case .deleteChatPreset(let id):
+            core.chatPresetCoordinator.remove(id: id)
         case .setShortcut(let action, let binding):
             core.hotKeys.setBinding(binding, for: action)
         case .clearClipboardHistory:

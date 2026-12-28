@@ -73,6 +73,12 @@ final class AIChatSurfacesState {
         if window.session.preset != nil { window.usePreset(nil) }
     }
 
+    /// An empty chat takes the preset where it is, so its staged files and unsent line stay.
+    func startWindowChat(from preset: ChatPreset) {
+        newWindowChat()
+        window.usePreset(preset)
+    }
+
     func applyWindowOpenPolicy(opensTo: AIOpensTo, newAfter: AINewChatAfter, now: Date = Date()) {
         guard !window.isStreaming else { return }
         guard window.draft.isEmpty, window.pendingAttachments.isEmpty else { return }

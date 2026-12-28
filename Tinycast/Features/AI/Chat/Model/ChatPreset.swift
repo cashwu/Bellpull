@@ -2,6 +2,7 @@ import Foundation
 
 /// A saved way to start a chat: its own instructions, and optionally its own model and tools.
 struct ChatPreset: Codable, Hashable, Identifiable, Sendable {
+    static let entryIDPrefix = "chat-preset:"
     static let sfSymbol = "text.bubble"
 
     /// What a started chat keeps of its preset, and the tools it last sent with.
@@ -37,6 +38,13 @@ struct ChatPreset: Codable, Hashable, Identifiable, Sendable {
     }
 
     var symbol: String { iconSymbol ?? Self.sfSymbol }
+
+    var entryID: String { Self.entryIDPrefix + id.uuidString.lowercased() }
+
+    static func id(fromEntryID entryID: String) -> UUID? {
+        guard entryID.hasPrefix(entryIDPrefix) else { return nil }
+        return UUID(uuidString: String(entryID.dropFirst(entryIDPrefix.count)))
+    }
 
     var stamp: Stamp {
         Stamp(

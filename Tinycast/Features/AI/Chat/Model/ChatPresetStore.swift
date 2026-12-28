@@ -6,6 +6,7 @@ final class ChatPresetStore {
     private(set) var presets: [ChatPreset] = []
     /// False when the file wouldn't read; every mutation then refuses rather than pretends.
     private(set) var isAvailable = true
+    @ObservationIgnored var onChange: (([ChatPreset]) -> Void)?
 
     private let fileURL: URL
     private let isEnabled: () -> Bool
@@ -93,5 +94,6 @@ final class ChatPresetStore {
             (try? data.write(to: fileURL, options: .atomic)) != nil
         else { throw .storageUnavailable }
         presets = ordered
+        onChange?(presets)
     }
 }

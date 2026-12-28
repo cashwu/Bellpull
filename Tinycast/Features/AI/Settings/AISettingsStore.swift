@@ -295,6 +295,24 @@ final class AISettingsStore {
         defaultModel = selection
     }
 
+    /// The selection while it is still reachable; otherwise the default a new chat takes.
+    func effectiveModel(for selection: AIModelSelection?) -> AIModelSelection? {
+        if let selection, isReachable(selection) { return selection }
+        return defaultModel
+    }
+
+    /// A route removed in Settings falls back to the default rather than failing the chat.
+    private func isReachable(_ selection: AIModelSelection) -> Bool {
+        switch selection {
+        case .appleIntelligence:
+            return true
+        case .api(let connection, let model, _):
+            return self.connection(id: connection)?.models.contains(model) == true
+        case .codex, .claude, .grok, .openCode, .cursor:
+            return selection.source.installedKind.map { enabledInstalledProviders.contains($0) } ?? false
+        }
+    }
+
     func isRouteEnabled(_ source: AIModelSource) -> Bool {
         if let kind = source.installedKind { return enabledInstalledProviders.contains(kind) }
         return !disabledRoutes.contains(source.storageKey)

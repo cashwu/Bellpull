@@ -71,6 +71,7 @@ extension AppCore {
         let previous = chatPresets.presets
         chatPresets.load()
         guard chatPresets.presets != previous else { return }
+        chatPresets.onChange?(chatPresets.presets)
         for preset in previous where chatPresets.preset(id: preset.id) != preset {
             aiChats.followPreset(id: preset.id, to: chatPresets.preset(id: preset.id))
         }

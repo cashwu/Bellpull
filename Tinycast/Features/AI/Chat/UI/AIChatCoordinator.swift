@@ -12,6 +12,8 @@ final class AIChatCoordinator {
     private let settingsCoordinator: SettingsCoordinator
     private unowned let core: AppCore
     private let window: AppWindowController
+    /// Moves on to pull focus into the composer of a chat that stays, wherever focus was.
+    private(set) var composerFocusRequests = 0
     /// Chats with a title request in flight, so a quick second reply never asks twice.
     @ObservationIgnored private var naming: [UUID: Task<Void, Never>] = [:]
 
@@ -48,10 +50,12 @@ final class AIChatCoordinator {
             core.applyInstalledAILifecycle()
             core.chatHistory.close()
             core.quickAICoordinator.leave()
+            core.chatPresetCoordinator.applyPresence()
             return
         }
         core.applyInstalledAILifecycle()
         core.chatPresets.load()
+        core.chatPresetCoordinator.applyPresence()
         // Deferred off the launch path like the clipboard's own read; history fills in behind it.
         Task {
             guard settings.aiEnabled else { return }
@@ -71,8 +75,9 @@ final class AIChatCoordinator {
     // MARK: - The window
 
     /// Reopens on whatever it last showed: the conversation is `AppCore`'s, not the window's.
-    func showWindow(applyingOpenPolicy: Bool = false) {
+    func showWindow(applyingOpenPolicy: Bool = false, focusingComposer: Bool = false) {
         guard settings.aiEnabled else { return }
+        if focusingComposer { composerFocusRequests += 1 }
         prepareForChat()
         guard !window.focus() else { return }
         if applyingOpenPolicy {
@@ -250,16 +255,6 @@ final class AIChatCoordinator {
     func updateChatPreset(_ draft: ChatPreset) throws(ChatPresetError) {
         try core.chatPresets.update(draft)
         chats.followPreset(id: draft.id, to: core.chatPresets.preset(id: draft.id))
-    }
-
-    /// Chats it started keep their stamp; only the preset goes.
-    func deleteChatPreset(id: UUID) {
-        do {
-            try core.chatPresets.remove(id: id)
-            chats.followPreset(id: id, to: nil)
-        } catch {
-            core.showMessage(error.localizedDescription, tone: .danger)
-        }
     }
 
     // MARK: - Titles
@@ -630,22 +625,7 @@ final class AIChatCoordinator {
 
     /// The chat's own model while it is still reachable; otherwise the default a new chat takes.
     func model(for chat: AIChatState) -> AIModelSelection? {
-        if let own = chat.session.model, isReachable(own) { return own }
-        return core.aiSettings.defaultModel
-    }
-
-    /// A route removed in Settings falls back to the default rather than failing the chat.
-    private func isReachable(_ selection: AIModelSelection) -> Bool {
-        switch selection {
-        case .appleIntelligence:
-            return true
-        case .api(let connection, let model, _):
-            return core.aiSettings.connection(id: connection)?.models.contains(model) == true
-        case .codex, .claude, .grok, .openCode, .cursor:
-            return selection.source.installedKind.map {
-                core.aiSettings.enabledInstalledProviders.contains($0)
-            } ?? false
-        }
+        core.aiSettings.effectiveModel(for: chat.session.model)
     }
 
     private func provider(

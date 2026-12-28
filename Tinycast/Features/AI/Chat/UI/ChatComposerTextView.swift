@@ -6,6 +6,8 @@ struct ChatComposerTextView: NSViewRepresentable {
     @Binding var text: String
     /// A new value pulls focus into the field: a switched chat is one you are about to type into.
     let focusKey: UUID
+    /// A new value pulls focus in too, but leaves the text and any dictation into it alone.
+    var focusRequest = 0
     let maximumTextHeight: CGFloat
     let handle: ComposerTextViewHandle
     @Binding var isFileDragTargeted: Bool
@@ -71,8 +73,10 @@ struct ChatComposerTextView: NSViewRepresentable {
         textView.onFileDragTargeted = { [$isFileDragTargeted] in $isFileDragTargeted.wrappedValue = $0 }
         // Only an outside write lands here; echoing the view's own text back would reset the caret.
         if textView.string != text { textView.string = text }
-        guard context.coordinator.focusedKey != focusKey else { return }
+        guard context.coordinator.focusedKey != focusKey || context.coordinator.focusRequest != focusRequest
+        else { return }
         context.coordinator.focusedKey = focusKey
+        context.coordinator.focusRequest = focusRequest
         // Next turn: on first mount the view has no window to become first responder of yet.
         Task { @MainActor [weak textView] in
             guard let textView else { return }
@@ -105,6 +109,7 @@ struct ChatComposerTextView: NSViewRepresentable {
         var onInvalidate: (ComposerTextView) -> Void
         var onSubmit: () -> Void
         var focusedKey: UUID?
+        var focusRequest: Int?
 
         init(
             text: Binding<String>, onInvalidate: @escaping (ComposerTextView) -> Void,

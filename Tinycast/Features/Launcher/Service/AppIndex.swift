@@ -6,6 +6,7 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         case systemSettings
         case command
         case quickAction
+        case chatPreset
         case customCommand
         case snippet
         case systemAction
@@ -39,6 +40,11 @@ struct AppEntry: Identifiable, Hashable, Sendable {
                 return KindDescriptor(
                     label: "Quick Action", sectionTitle: "Quick Actions",
                     openVerb: "Run Quick Action", canHideFromSearch: true,
+                    canRevealInFinder: false, canDragOut: false, isSymbolIcon: true, rankPriority: 3)
+            case .chatPreset:
+                return KindDescriptor(
+                    label: "Chat Preset", sectionTitle: "Chat Presets",
+                    openVerb: "Start Chat", canHideFromSearch: false,
                     canRevealInFinder: false, canDragOut: false, isSymbolIcon: true, rankPriority: 3)
             case .customCommand:
                 return KindDescriptor(
@@ -182,7 +188,7 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         case .command, .quickAction, .customCommand, .systemAction, .windowCommand, .windowLayout,
             .windowRoom, .quicklink, .appleShortcut, .extensionCommand, .raycastCommand, .snippet:
             return HotKeyAction(entryID: id)
-        case .meeting:
+        case .chatPreset, .meeting:
             return nil
         }
     }
@@ -209,6 +215,8 @@ struct AppEntry: Identifiable, Hashable, Sendable {
                     symbol: symbolName ?? CustomQuickAction.sfSymbol, tint: SettingsTab.quickActions.tint)
             }
             return .tile(symbol: command.sfSymbol, tint: command.tint)
+        case .chatPreset:
+            return .tile(symbol: symbolName ?? ChatPreset.sfSymbol, tint: SettingsTab.chatPresets.tint)
         case .systemAction:
             guard let action = SystemActionCatalog.action(forEntryID: id) else {
                 return .symbol("questionmark")
@@ -281,6 +289,14 @@ extension AppEntry {
             id: action.entryID, name: action.name,
             url: URL(string: "tinycast://quick-action/" + action.id.uuidString)!,
             bundleID: nil, kind: .quickAction, symbolName: action.iconSymbol)
+    }
+
+    /// Owned by AI's switch, which also keeps it out of Suggestions, as it does AI's own commands.
+    init(_ preset: ChatPreset) {
+        self.init(
+            id: preset.entryID, name: preset.name,
+            url: URL(string: "tinycast://chat-preset/" + preset.id.uuidString)!,
+            bundleID: nil, kind: .chatPreset, settingsOwner: .ai, symbolName: preset.iconSymbol)
     }
 
     init(_ command: CustomCommand) {
@@ -408,6 +424,7 @@ final class AppIndex {
     private var extensionCommandEntries: [AppEntry] = []
     private var raycastCommandEntries: [AppEntry] = []
     private var customQuickActionEntries: [AppEntry] = []
+    private var chatPresetEntries: [AppEntry] = []
     private var meetingEntries: [AppEntry] = []
     /// The catalog's commands a disabled feature hides; the Commands slice is recomputed from it.
     /// Raycast import starts hidden: this fork's Backup pane has no section for it to open.
@@ -492,6 +509,14 @@ final class AppIndex {
         let entries = actions.sorted(by: CustomQuickAction.precedes).map(AppEntry.init)
         guard entries != customQuickActionEntries else { return }
         customQuickActionEntries = entries
+        publishEntries()
+    }
+
+    /// Replaces the preset slice, in the order Settings and the composer's menu list them.
+    func setChatPresets(_ presets: [ChatPreset]) {
+        let entries = presets.sorted(by: ChatPreset.precedes).map(AppEntry.init)
+        guard entries != chatPresetEntries else { return }
+        chatPresetEntries = entries
         publishEntries()
     }
 
@@ -726,7 +751,7 @@ final class AppIndex {
                     + Self.systemActionEntries + windowLayoutEntries + windowRoomEntries
                     + windowCommandEntries
                     + customWindowSizeEntries + customCommandEntries + quickActionEntries
-                    + commandEntries)
+                    + chatPresetEntries + commandEntries)
         guard updated != searchEntries else { return }
         searchEntries = updated
         apps = updated.filter(\.isPrimaryInstallation)
