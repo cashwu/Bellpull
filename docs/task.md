@@ -19,7 +19,41 @@
 | 前綴 | 功能 | 設計文件 | 已用到 |
 |---|---|---|---|
 | `SS` | 搜尋截圖 | [2026-12-27-screenshots.md](superpowers/specs/2026-12-27-screenshots.md) | T7 |
+| `AI` | 從 Sift 移入的 AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md) | T9 |
 
 ## 待辦
 
-無。
+以下都來自使用者要把 Sift 的主要功能逐步移入 Tinycast（2026-12-28），使用者決定先討論再做。AI-T1～T4 與 AI-T9 見[從啟動器呼叫聊天預設組合](superpowers/plans/2026-12-28-chat-preset-launcher.md)。
+
+- [ ] **AI-T5** preset 的全域快捷鍵
+  - 狀態：待釐清；選做
+  - 來源：規劃 AI-T1 時使用者決定這次不做（2026-12-28）
+  - 目的：在任何 app 按快捷鍵就打開套用 preset 的對話
+  - 開工前要確認：有別名之後是否還需要；要不要同時提供深層連結；快捷鍵是否透過資料夾同步
+  - 依賴：AI-T1、AI-T2
+- [ ] **AI-T6** 貼上網址，摘要網頁內容
+  - 狀態：待釐清；選做
+  - 來源：使用者在 Sift 的主要用途之一；大多數網頁是透過 Firecrawl 取得
+  - 目的：在套用 preset 的對話貼上網址，就能摘要該頁的正文
+  - 開工前要確認：
+    - 取得網頁的方式：直接下載、本機的 `firecrawl-local`、Firecrawl 雲端（要 API key 與費用），或用現有的 MCP 伺服器，不寫新的擷取功能
+    - 何時擷取：訊息只有一個網址時自動擷取，或由 preset 決定
+    - 失敗時的行為；Sift 的規則是不依網址猜內容
+    - 是否需要 Safari 的分享選單與背景摘要
+  - 依賴：AI-T1
+- [ ] **AI-T7** 摘要 SRT 字幕
+  - 狀態：待釐清；選做
+  - 來源：使用者在 Sift 的主要用途之一
+  - 目的：把 `.srt` 拖進套用 preset 的對話，就能摘要
+  - 開工前要確認：
+    - 要支援的格式；`AIAttachmentPolicy` 目前不接受 `.srt` 與 `.vtt`
+    - 文字附件的上限，目前是 32 KB（`AIAttachmentBudget.maxInlinedTextBytes`），較長的影片字幕會超過；放寬是否只限字幕
+    - 是否先移除時間碼與序號來縮短內容
+    - 是否需要 Finder 的右鍵選單與背景摘要
+  - 依賴：AI-T1
+- [ ] **AI-T8** preset 的 prompt 讀取 skill 資料夾
+  - 狀態：待釐清；選做
+  - 來源：使用者在 Sift 唯一的自訂指令就是讀取含 `SKILL.md` 的資料夾
+  - 目的：prompt 只維護一份，修改 `SKILL.md` 後不用重新貼到 preset
+  - 開工前要確認：各台 Mac 的資料夾位置不同時如何同步；是否也需要 Sift 在送出前後執行本機指令的功能
+  - 依賴：無
