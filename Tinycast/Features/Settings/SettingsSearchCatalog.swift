@@ -119,7 +119,7 @@ enum SettingsSearchCatalog {
         general + applications + systemSettings + systemActions + commands + quicklinks
         + appleShortcuts + fallbacks + widgets + clipboard + permissions + snippets + fileSearch + screenshots
         + windowManagement
-        + navigation + notes + calendar + emoji + ai + quickActions + dictation + extensions
+        + navigation + notes + calendar + emoji + ai + chatPresets + quickActions + dictation + extensions
         + raycastExtensions + backup + about
 
     private static let general: [SettingsSearchEntry] = [
@@ -339,12 +339,6 @@ enum SettingsSearchCatalog {
             .aiSystemPrompt, "Send a system prompt",
             keywords: ["instructions", "persona"]),
         .init(
-            group: .aiChatPresets, "Chat Presets",
-            keywords: ["persona", "instructions", "system prompt"]),
-        .init(
-            .aiChatPresets, "Add Chat Preset",
-            keywords: ["new", "persona", "instructions", "system prompt"]),
-        .init(
             .aiMCPServers, "Enable MCP servers",
             keywords: ["tools", "model context protocol"]),
         .init(
@@ -353,6 +347,13 @@ enum SettingsSearchCatalog {
         .init(
             group: .aiCommands, "AI commands",
             keywords: ["shortcut", "launcher", "chat"])
+    ]
+
+    private static let chatPresets: [SettingsSearchEntry] = [
+        .init(pane: .chatPresets, keywords: ["persona", "instructions", "system prompt"]),
+        .init(
+            .chatPresets, "Add Chat Preset",
+            keywords: ["new", "persona", "instructions", "system prompt"])
     ]
 
     private static let extensions: [SettingsSearchEntry] =

@@ -18,6 +18,7 @@ struct SettingsDetailView: View {
             case .widgets: WidgetsSettingsView()
             case .fallbacks: FallbacksSettingsView()
             case .ai: AISettingsView()
+            case .chatPresets: ChatPresetsSettingsView()
             case .quickActions: QuickActionsSettingsView()
             case .extensions: ExtensionsSettingsView()
             case .raycastExtensions: RaycastExtensionsSettingsView()

@@ -752,17 +752,19 @@ final class AIChatCoordinator {
         core.applyInstalledAILifecycle()
     }
 
+    static let presetSettings = SettingsRequest(tab: .chatPresets)
+
     func showSettings() {
-        showSettings(revealing: nil)
+        showSettings(SettingsRequest(tab: .ai))
     }
 
     func showChatPresetSettings() {
-        showSettings(revealing: .section(.aiChatPresets))
+        showSettings(Self.presetSettings)
     }
 
-    private func showSettings(revealing target: SettingsTarget?) {
+    private func showSettings(_ request: SettingsRequest) {
         if paletteCoordinator.isVisible { paletteCoordinator.hidePalette(restoreFocus: false) }
-        settingsCoordinator.showSettings(tab: .ai, revealing: target)
+        settingsCoordinator.show(request)
     }
 
     func availability(for chat: AIChatState) -> String? {

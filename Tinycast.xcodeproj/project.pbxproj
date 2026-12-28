@@ -94,6 +94,7 @@
 		335B93B35A744C7399316D73 /* Exceptions for "TinycastEndToEndTests" folder in "TinycastEndToEndTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Fixtures/cursor-agent-stub.sh,
 				TinycastEndToEndTests.entitlements,
 			);
 			target = 305D13FF966B2AD3AF293B50 /* TinycastEndToEndTests */;

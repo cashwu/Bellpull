@@ -22,10 +22,10 @@ struct ChatPresetsSection: View {
             Button {
                 editing = ChatPresetEditRequest(preset: nil)
             } label: {
-                SettingsRowTitle(.aiChatPresets, "Add Chat Preset")
+                SettingsRowTitle(.chatPresets, "Add Chat Preset")
             }
         } header: {
-            SettingsSectionHeader(.aiChatPresets)
+            SettingsSectionHeader(.chatPresets)
         } footer: {
             Text("A preset's instructions replace the system prompt in the chats it starts.")
                 .font(.caption)

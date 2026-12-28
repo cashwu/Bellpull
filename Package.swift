@@ -48,7 +48,7 @@ let package = Package(
             ],
             resources: [.copy("Fixtures")]),
         .testTarget(
-            name: "TinycastEndToEndTests", exclude: ["TinycastEndToEndTests.entitlements"]),
+            name: "TinycastEndToEndTests", exclude: ["Fixtures", "TinycastEndToEndTests.entitlements"]),
         .testTarget(
             name: "CalculatorEngineTests", dependencies: ["CalculatorEngine"],
             path: "Packages/CalculatorEngine/Tests/CalculatorEngineTests"),

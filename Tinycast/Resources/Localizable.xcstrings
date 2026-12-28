@@ -28180,6 +28180,16 @@
         }
       }
     },
+    "Turn on AI to use chat presets." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟 AI 後才能使用聊天預設組合。"
+          }
+        }
+      }
+    },
     "Turn on Apple Intelligence in System Settings to chat on device." : {
       "localizations" : {
         "zh-Hant" : {
