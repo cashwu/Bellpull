@@ -5192,6 +5192,16 @@
         }
       }
     },
+    "Apple Intelligence can't use the instructions of “%@”." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence 無法使用「%@」的指示。"
+          }
+        }
+      }
+    },
     "Apple Intelligence could not complete the response." : {
       "localizations" : {
         "zh-Hant" : {
@@ -7180,6 +7190,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇其他檔案…"
+          }
+        }
+      }
+    },
+    "Choose Another Model" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請選擇其他模型"
           }
         }
       }
@@ -28881,16 +28901,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用工具"
-          }
-        }
-      }
-    },
-    "Use a model other than Apple Intelligence for “%@”" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請改用 Apple Intelligence 以外的模型：「%@」"
           }
         }
       }

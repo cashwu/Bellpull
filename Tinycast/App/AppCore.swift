@@ -312,6 +312,17 @@ final class AppCore {
                 paletteCoordinator.showPalette(mode: .ai)
             }
         },
+        needsAnotherModel: { [unowned self] preset in
+            if paletteCoordinator.isVisible { paletteCoordinator.hidePalette() }
+            Task { @MainActor in
+                let opensSettings = await reportFailure(
+                    title: String(localized: "Choose Another Model"),
+                    message: String(
+                        localized: "Apple Intelligence can't use the instructions of “\(preset.name)”."),
+                    symbol: preset.symbol, recovery: String(localized: "Open Settings"))
+                if opensSettings { settingsCoordinator.showSettings(tab: .chatPresets) }
+            }
+        },
         report: { [unowned self] message in
             if paletteCoordinator.isVisible { paletteCoordinator.hidePalette() }
             showMessage(message, tone: .danger)

@@ -1,5 +1,4 @@
 import AppKit
-import SwiftUI
 import Synchronization
 import Testing
 
@@ -164,25 +163,6 @@ extension AISuite {
             mac.expectRefusal(of: try mac.save("html comic", model: model))
         }
 
-        /// The HUD is one line of limited width and cuts the end off, so the advice leads.
-        @Test("R13: the refusal is readable in the HUD, in both languages")
-        func theRefusalFitsTheHUD() throws {
-            let mac = try Mac(appleIntelligence: true)
-            mac.coordinator.startChat(presetID: try mac.save("html comic").id)
-            let english = try #require(mac.reports.first)
-            let key = english.replacing("html comic", with: "%@")
-            let chinese = try InterfaceTables().shown(key)
-            try #require(chinese != key)
-            for message in [english, chinese.replacing("%@", with: "html comic")] {
-                #expect(message.contains("Apple Intelligence"))
-                #expect(!message.hasPrefix("“html comic”") && !message.hasPrefix("「html comic」"))
-                let hud = NSHostingView(rootView: MessageHUDView(message: message, accessory: .tone(.danger)))
-                let widest = NSHostingView(
-                    rootView: MessageHUDView(message: message + message, accessory: .tone(.danger)))
-                #expect(hud.fittingSize.width < widest.fittingSize.width, "\(message) is cut off")
-            }
-        }
-
         @Test("A preset has no shortcut and no deep link to copy")
         func aPresetHasNoShortcutOrDeepLink() {
             let row = AppEntry(ChatPreset(name: "html comic", instructions: "Draw."))
@@ -290,6 +270,8 @@ extension AISuite.ChatPresetCoordinatorTests {
         var isEnabled = true
         private(set) var shown: [ChatPreset.Surface] = []
         private(set) var reports: [String] = []
+        /// Presets the reader was asked to give another model.
+        private(set) var needingModel: [ChatPreset] = []
 
         init(appleIntelligence: Bool = false, available: Availability = Availability()) throws {
             available.set(appleIntelligence)
@@ -313,6 +295,7 @@ extension AISuite.ChatPresetCoordinatorTests {
                 presets: presets, chats: chats, appIndex: index, aliases: aliases, favorites: favorites,
                 ranking: ranking, settings: settings, isEnabled: { isEnabled() },
                 show: { [unowned self] in shown.append($0) },
+                needsAnotherModel: { [unowned self] in needingModel.append($0) },
                 report: { [unowned self] in reports.append($0) })
             presets.onChange = { [unowned self] _ in coordinator.applyPresence() }
             presets.load()
@@ -374,8 +357,8 @@ extension AISuite.ChatPresetCoordinatorTests {
             #expect(window.draft == "abc", sourceLocation: sourceLocation)
             #expect(chats.quickAI === quickAI, sourceLocation: sourceLocation)
             #expect(quickAI.session.preset == nil, sourceLocation: sourceLocation)
-            #expect(reports.count == 1, sourceLocation: sourceLocation)
-            #expect(reports.first?.contains(preset.name) == true, sourceLocation: sourceLocation)
+            #expect(needingModel == [preset], sourceLocation: sourceLocation)
+            #expect(reports.isEmpty, sourceLocation: sourceLocation)
         }
     }
 }

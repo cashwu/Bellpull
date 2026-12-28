@@ -12,14 +12,15 @@ final class ChatPresetCoordinator {
     private let settings: AISettingsStore
     private let isEnabled: () -> Bool
     private let show: (ChatPreset.Surface) -> Void
+    private let needsAnotherModel: (ChatPreset) -> Void
     private let report: (String) -> Void
 
-    /// `show` closes the launcher or turns it into Quick AI; `report` always closes it.
+    /// `show` closes the launcher or turns it into Quick AI; the other two always close it.
     init(
         presets: ChatPresetStore, chats: AIChatSurfacesState, appIndex: AppIndex, aliases: AliasStore,
         favorites: FavoritesStore, ranking: LauncherRankingStore, settings: AISettingsStore,
         isEnabled: @escaping () -> Bool, show: @escaping (ChatPreset.Surface) -> Void,
-        report: @escaping (String) -> Void
+        needsAnotherModel: @escaping (ChatPreset) -> Void, report: @escaping (String) -> Void
     ) {
         self.presets = presets
         self.chats = chats
@@ -30,6 +31,7 @@ final class ChatPresetCoordinator {
         self.settings = settings
         self.isEnabled = isEnabled
         self.show = show
+        self.needsAnotherModel = needsAnotherModel
         self.report = report
     }
 
@@ -44,7 +46,7 @@ final class ChatPresetCoordinator {
         settings.resolveDefaultModel()
         // The on-device model is never sent instructions, so the preset would do nothing.
         guard settings.effectiveModel(for: preset.model)?.isOnDevice != true else {
-            report(String(localized: "Use a model other than Apple Intelligence for “\(preset.name)”"))
+            needsAnotherModel(preset)
             return
         }
         let surface = preset.opensIn ?? .window

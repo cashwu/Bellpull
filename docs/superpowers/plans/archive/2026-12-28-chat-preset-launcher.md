@@ -1,6 +1,6 @@
 # 從啟動器呼叫聊天預設組合：task 文件
 
-設計、規則與驗收範例見[設計文件](../specs/2026-12-28-chat-preset-launcher.md)，術語見 [glossary.md](../specs/glossary.md)。每個 task 完成時要符合[完成條件](../../tdd.md#6-完成條件)。編號與欄位規則見 [docs/task.md](../../task.md#規則)。
+設計、規則與驗收範例見[設計文件](../../specs/2026-12-28-chat-preset-launcher.md)，術語見 [glossary.md](../../specs/glossary.md)。每個 task 完成時要符合[完成條件](../../../tdd.md#6-完成條件)。編號與欄位規則見 [docs/task.md](../../../task.md#規則)。
 
 來源（全部 task 相同）：使用者要求把 Sift 的主要功能逐步移入 Tinycast，先做從啟動器呼叫 preset（2026-12-28）。另有來源的寫在該 task。
 
@@ -36,7 +36,7 @@
     - [x] 呼叫後游標一定在視窗的輸入區（R8）
     - [x] 刪除改由主程式執行並清理別名、喜好項目與學習排序（R5）
     - [x] 新字串與繁中翻譯
-    - [x] [別名的設計](../specs/2026-12-26-alias-action.md) R1 列出的項目加上聊天預設組合
+    - [x] [別名的設計](../../specs/2026-12-26-alias-action.md) R1 列出的項目加上聊天預設組合
   - 不含：開啟位置、快速 AI、設定頁的別名欄、同步別名、快捷鍵。動作選單的「新增別名…」不用修改就能使用（R4）
   - 介面變更：設計「介面變更」中 `ChatPreset` 的 entry ID、`ChatPresetStore.onChange`、`ChatPresetCoordinator`（開啟位置先固定為視窗）、`AppEntry`、`AppIndex`、`AISettingsStore`、`AIChatCoordinator`、`AIChatSurfacesState.startWindowChat(from:)`、`SettingsAction`，以及標示 AI-T1 的消費者
   - 依賴：AI-T9。兩者都會改到 `ChatPresetsSection`，先搬移再改刪除的做法，可以避免重複修改
@@ -71,7 +71,7 @@
     - [x] `FolderSyncMac` 的 preset store 依 AI 開關讀取，再寫 E16 的失敗測試，確認現有規則會讓舊別名蓋掉新的
     - [x] `FolderSyncOwners` 認得 preset，以及「暫時不在」的處理（R18、R19）
     - [x] 同步刪除 preset 時清除別名（R18）
-    - [x] 更新[資料夾同步的設計](../specs/2026-12-24-folder-sync.md)（來源表格的別名列、「AI 指令沒有個別的快捷鍵或別名」與 R8），以及[偏好設定同步的設計](../specs/2026-12-26-folder-sync-settings.md) R28（「重新出現」只適用於 app 與系統設定面板）與介面表格的 `FolderSyncSession`、`FolderSyncOwners`
+    - [x] 更新[資料夾同步的設計](../../specs/2026-12-24-folder-sync.md)（來源表格的別名列、「AI 指令沒有個別的快捷鍵或別名」與 R8），以及[偏好設定同步的設計](../../specs/2026-12-26-folder-sync-settings.md) R28（「重新出現」只適用於 app 與系統設定面板）與介面表格的 `FolderSyncSession`、`FolderSyncOwners`
   - 不含：開啟位置的同步，它隨 AI-T2 自動包含
   - 介面變更：`FolderSyncOwners`，以及標示 AI-T3 的消費者
   - 依賴：AI-T1
@@ -80,17 +80,25 @@
     - 單元測試（新增）：E15–E17，以 `FolderSyncMac` 模擬兩台 Mac，讀寫暫存資料夾中的真實檔案，涵蓋正向 E15 與負向 E17。它就是這個 repo 最接近真實同步的自動化層，end-to-end 測試只能啟動一個 app
     - 完整驗證當迴歸
   - 結果（2026-12-28，Claude 執行）：E15–E17 的單元測試通過，另有案例驗證 preset 檔案無法讀取，以及 AI 關閉時加入資料夾或匯入別名後，舊別名都不會蓋掉新的（R19）。刻意改壞對應的程式碼時測試會失敗
-- [ ] **AI-T4** 在繁中介面實機確認
-  - 狀態：可開工；必要
+- [x] **AI-T4** 在繁中介面實機確認
+  - 狀態：已完成（2026-12-28）；必要
   - 目的：確認自動測試到不了的焦點、拖曳與外觀
   - 範圍：
-    - [ ] Claude 取得使用者同意後，在 `Tinycast Dev`（介面繁中）操作 E1、E6、E10、E12、E19、E21、E22
-    - [ ] 視窗在背景、在另一個桌面空間，或焦點在側邊欄時呼叫 preset，直接打字會進入輸入區（R8）
-    - [ ] 呼叫後把一個檔案拖進視窗，並送出一則訊息，確認回答依照 preset 的 prompt。使用使用者已登入的 Claude，會用到少量額度
-    - [ ] 呼叫會用到 Apple Intelligence 的 preset（R13），確認浮動訊息完整顯示，停留時間足夠讀完；來不及讀時，和使用者討論是否改成附「前往設定」按鈕的對話框
-    - [ ] 在快速 AI 呼叫 preset 後，把模型改成 Apple Intelligence，輸入列不再顯示 preset；改回其他模型後又出現（R10）。不送出訊息
-    - [ ] 結果記在本文件
-  - 介面變更：無
+    - [x] Claude 取得使用者同意後，在 `Tinycast Dev`（介面繁中）操作 E1、E6、E10、E12、E19、E21、E22
+    - [x] 視窗在背景、在另一個桌面空間，或焦點在側邊欄時呼叫 preset，直接打字會進入輸入區（R8）
+    - [x] 呼叫後把一個檔案拖進視窗，並送出一則訊息，確認回答依照 preset 的 prompt。使用使用者已登入的 Claude，會用到少量額度
+    - [x] 呼叫會用到 Apple Intelligence 的 preset（R13），確認浮動訊息完整顯示，停留時間足夠讀完；使用者決定改成附「打開設定」按鈕的對話框
+    - [x] 在快速 AI 呼叫 preset 後，把模型改成 Apple Intelligence，輸入列不再顯示 preset；改回其他模型後又出現（R10）。不送出訊息
+    - [x] 視窗已開在其他 app 後面時，按 ↵ 呼叫後移到最前面（R8）；實機確認時發現沒有，一併修正
+    - [x] 結果記在本文件
+  - 介面變更：`ChatPresetCoordinator` 多一個 `needsAnotherModel` 參數；`AppWindowController` 改變切換到前景的方式
   - 依賴：AI-T1、AI-T2、AI-T3、AI-T9
   - 驗收：上列操作的實際結果符合預期
   - 驗證層級：實機。end-to-end 測試固定以英文啟動，也不送出訊息
+  - 結果（2026-12-28，macOS 27.3，Debug 建置，Claude 以合成的按鍵與滑鼠操作，使用者同意）：
+    - 符合預期：E1、E6、E10、E12、E19、E21（沒有實際新增、編輯與刪除 preset，由既有的 end-to-end 測試涵蓋）、E22，以及 R10 的隱藏與再出現。設定頁的別名在按 ↵ 或離開欄位時寫入
+    - 拖入文字檔並送出訊息後，回答依照 preset 的 prompt；E6 的背景回答完整存進歷史
+    - 焦點在側邊欄時以 ↵ 呼叫，以及前景是另一個空間中的全螢幕視窗時用滑鼠點選 preset，之後直接打字都進入輸入區
+    - R13 原本的浮動訊息完整顯示，但約 2.4 秒就消失。改成對話框後，Esc 關閉它，↵ 與點選「打開設定」都打開「聊天預設組合」頁，而且在最前面。之後再把 preset 名稱從標題移到內文，因為標題只有一行，長名稱會被截斷；這個文字調整沒有再看過畫面
+    - 視窗已開在其他 app 後面時，按 ↵ 呼叫後沒有移到最前面，使用者在日常版以實體鍵盤操作「AI 聊天」指令 5 次都是如此。原因與修正見設計文件的探針結果。修正後從 Finder 上方呼叫 preset 3 次與「AI 聊天」1 次，都移到最前面，直接打字進入輸入區
+    - 視窗切換沒有自動測試：end-to-end 測試在修正前也通過，抓不到這個問題，所以沒有保留

@@ -1,6 +1,6 @@
 # 從啟動器呼叫聊天預設組合：設計
 
-狀態：使用者已確認範圍（2026-12-28）；獨立的設定頁面（AI-T9）、從啟動器呼叫（AI-T1）、開啟位置（AI-T2）與別名同步（AI-T3）已實作，繁中實機確認（AI-T4）尚未。task 見 [2026-12-28-chat-preset-launcher.md](../plans/2026-12-28-chat-preset-launcher.md)，術語見 [glossary.md](glossary.md)。
+狀態：使用者已確認範圍（2026-12-28）；獨立的設定頁面（AI-T9）、從啟動器呼叫（AI-T1）、開啟位置（AI-T2）與別名同步（AI-T3）已實作，並在繁中介面實機確認（AI-T4）。task 見 [2026-12-28-chat-preset-launcher.md](../plans/archive/2026-12-28-chat-preset-launcher.md)，術語見 [glossary.md](glossary.md)。
 
 本文的「preset」指介面上的「聊天預設組合」（`ChatPreset`）。
 
@@ -59,14 +59,14 @@
 
 - **R6 套用的內容**：打開的對話套用 preset 的 instructions、模型、effort 與工具，不自動送出任何訊息。規則和從輸入區選單挑選相同。
 - **R7 新對話**：目標位置的對話已有訊息時開新對話，原本的對話留在歷史。還是空白對話時直接改用這個 preset，保留已附加的檔案；視窗輸入區打到一半的文字也保留。
-- **R8 開在視窗**：啟動器關閉，AI 聊天視窗移到最前面，游標在輸入區，不論視窗原本是否開著、焦點在哪裡。原本的對話還在回答時，繼續在背景回答。原本的對話已有訊息時，輸入區未送出的文字與附加的檔案會消失，和視窗的 ⌘N 相同。
+- **R8 開在視窗**：啟動器關閉，AI 聊天視窗移到最前面，游標在輸入區，不論視窗原本是否開著、是否在其他 app 後面、焦點在哪裡。原本的對話還在回答時，繼續在背景回答。原本的對話已有訊息時，輸入區未送出的文字與附加的檔案會消失，和視窗的 ⌘N 相同。
 - **R9 開在快速 AI**：留在啟動器面板，切換到快速 AI，搜尋文字清空。快速 AI 還在回答時，停止並儲存那個對話，和從啟動器直接問新問題相同。
 - **R10 快速 AI 顯示 preset**：對話套用了 preset 時，輸入列顯示它的圖示與名稱，送出後仍顯示；名稱過長時縮短，滑鼠停留可看到全名。模型改成 Apple Intelligence 時不顯示。原因：快速 AI 目前沒有任何地方看得出套用了哪個 preset。
 - **R11 沒有用到的 preset 不留下**：在快速 AI 套用 preset 後沒有送出訊息就離開，下次以快捷鍵、指令或沒有文字的 Tab 打開快速 AI 時，先移除這個 preset，保留已附加的檔案，再照「Opens to」的現有規則決定接續哪個對話；接續的對話本來就有的 preset 不受影響。用啟動器的快捷鍵恢復剛關閉的畫面時不移除。帶著文字按 Tab 是問新問題，照現有規則開新對話。
 - **R12 移到視窗**：快速 AI 是套用了 preset 的空白對話時按 ⌘J，preset、目前的模型（可能已改選）與工具都帶到視窗：
   - 沒有附加檔案，視窗也是空白對話：沿用視窗的對話，視窗已附加的檔案保留，打到一半的文字接在視窗原有的文字之後，另起一行。
   - 其他情況：照現有規則把整個對話移到視窗，取代視窗目前的對話，結果和 R8 相同。
-- **R13 Apple Intelligence**：preset 實際會使用的模型是 Apple Intelligence 時（沒有指定模型而預設模型是它，或指定的模型已不能用而退回它），不打開對話、不改變現有的對話，關閉啟動器並顯示訊息，請使用者替這個 preset 選擇其他模型。還沒有預設模型時，先照現有規則選出一個再判斷。原因：上游不會把 instructions 傳給裝置上的模型，打開後 preset 等於沒有作用；打開視窗時才選，會繞過這個判斷。
+- **R13 Apple Intelligence**：preset 實際會使用的模型是 Apple Intelligence 時（沒有指定模型而預設模型是它，或指定的模型已不能用而退回它），不打開對話、不改變現有的對話，關閉啟動器並顯示對話框，說明 Apple Intelligence 無法使用這個 preset 的指示；按「打開設定」（預設按鈕）前往「聊天預設組合」頁，按「好」只關閉對話框。還沒有預設模型時，先照現有規則選出一個再判斷。原因：上游不會把 instructions 傳給裝置上的模型，打開後 preset 等於沒有作用；打開視窗時才選，會繞過這個判斷。使用者接著要去改設定，會自動消失的浮動訊息來不及讀。
 - **R14 指定的模型不能用**：退回的預設模型不是 Apple Intelligence 時照常打開，模型選單顯示實際使用的模型，和上游相同。沒有任何可用模型時也照常打開，由對話畫面顯示現有的提示。
 
 ### 開啟位置
@@ -93,12 +93,13 @@
 | 模組 | 變更 |
 |---|---|
 | `ChatPreset` | 新增 `Surface`（`window`、`quickAI`）、`opensIn: Surface?`（`nil` 是視窗）、`entryIDPrefix`（`chat-preset:`）、`entryID` 與 `id(fromEntryID:)`，後三者比照 `CustomQuickAction` |
-| `ChatPresetCoordinator`（新增，`Features/AI/Chat/UI/`） | 從啟動器使用 preset 的唯一擁有者：啟動器項目的更新、呼叫（R6–R9、R13、R14）、刪除與清理（R5）。由 `AppCore` 建立並持有，依賴全部注入，不持有 `AppCore`，比照 `AliasCoordinator`，才能單元測試 |
+| `ChatPresetCoordinator`（新增，`Features/AI/Chat/UI/`） | 從啟動器使用 preset 的唯一擁有者：啟動器項目的更新、呼叫（R6–R9、R13、R14）、刪除與清理（R5）。R13 的對話框透過 `needsAnotherModel` 顯示，`report` 只用於刪除失敗。由 `AppCore` 建立並持有，依賴全部注入，不持有 `AppCore`，比照 `AliasCoordinator`，才能單元測試 |
 | `ChatPresetStore` | 新增 `onChange`，寫入成功後呼叫，比照 `CustomQuickActionStore`。儲存前把 `.window` 整理成 `nil`（R17） |
 | `AppEntry` | 新增 `Kind.chatPreset` 與 `init(_ preset: ChatPreset)`，`settingsOwner` 是 `.ai` |
 | `AppIndex` | 新增 `setChatPresets(_:)` |
 | `AISettingsStore` | 新增 `effectiveModel(for:)`：選擇的模型還能用就用它，否則用預設模型。從 `AIChatCoordinator.model(for:)` 與 `isReachable(_:)` 移入，兩者只用到這個 store，移入後才能單元測試 |
 | `AIChatCoordinator` | `model(for:)` 改用 `AISettingsStore.effectiveModel(for:)`；`applyEnabled()` 通知啟動器項目更新；`deleteChatPreset(id:)` 移除，改由 `ChatPresetCoordinator` 執行；`showWindow` 可以要求游標回到輸入區（R8） |
+| `AppWindowController` | 切換到前景改用 `NSApp.activate(ignoringOtherApps: true)`（R8）。共用這個類別的設定、指令輸出、歡迎導覽與支持視窗也一起改變 |
 | `AIChatSurfacesState` | 新增 `startWindowChat(from:)`、`startQuickAIChat(from:)`（R7–R9）與 `dropUnusedQuickAIPreset()`（R11）；`continueQuickAIInWindow` 處理套用了 preset 的空白對話（R12），帶過去的是對話目前的 preset、模型與工具，不重新讀取 `ChatPresetStore` |
 | `QuickAICoordinator` | `applyOpenPolicy()` 先呼叫 `dropUnusedQuickAIPreset()`（R11） |
 | `AIScreen` | `headerAccessory` 在現有的標籤旁顯示 preset（R10） |
@@ -117,7 +118,8 @@ final class ChatPresetCoordinator {
         presets: ChatPresetStore, chats: AIChatSurfacesState, appIndex: AppIndex, aliases: AliasStore,
         favorites: FavoritesStore, ranking: LauncherRankingStore, settings: AISettingsStore,
         isEnabled: @escaping () -> Bool,
-        show: @escaping (ChatPreset.Surface) -> Void, report: @escaping (String) -> Void)
+        show: @escaping (ChatPreset.Surface) -> Void,
+        needsAnotherModel: @escaping (ChatPreset) -> Void, report: @escaping (String) -> Void)
     /// Matches the launcher's rows to the store and the AI switch.
     func applyPresence()
     /// Settles a missing default model first, or opening the window would pick one after the check.
@@ -186,7 +188,7 @@ case .deleteChatPreset(let id): core.chatPresetCoordinator.remove(id: id)
 | E5 | R5 | 替 preset 設定別名並加入喜好項目，再從設定刪除它 | 三者都清除。檔案無法寫入時，preset、別名與喜好項目都保留 |
 | E6 | R7、R8 | 視窗的對話正在回答，從啟動器呼叫 preset | 視窗換成新的空白對話；原本的回答在背景完成並存進歷史 |
 | E7 | R7、R8 | 視窗是空白對話，已附加一個檔案、打了 `abc`，焦點在側邊欄的搜尋欄，從啟動器呼叫 preset，再直接打字 | 套用 preset，檔案與 `abc` 都還在；新打的字進入輸入區 |
-| E8 | R13 | 預設模型是 Apple Intelligence，呼叫沒有指定模型的 preset；另一次啟動時沒有預設模型，Apple Intelligence 也不能使用，之後才變成可以使用 | 都不打開對話，現有的對話不變，顯示訊息 |
+| E8 | R13 | 預設模型是 Apple Intelligence，呼叫沒有指定模型的 preset；另一次啟動時沒有預設模型，Apple Intelligence 也不能使用，之後才變成可以使用 | 都不打開對話，現有的對話不變，顯示對話框 |
 | E9 | R14 | preset 指定的服務已關閉，預設模型是 Codex | 打開對話，模型顯示 Codex |
 | E10 | R9、R10、R15 | preset 的開啟位置是快速 AI，從啟動器呼叫 | 面板切換到快速 AI，輸入列空白並顯示 preset 名稱；送出訊息後名稱仍在 |
 | E11 | R11 | 「Opens to」是新對話。接續 E10，沒有送出就關閉，再以指令打開快速 AI；另一次先附加檔案再關閉 | 都沒有 preset；檔案保留 |
@@ -202,14 +204,15 @@ case .deleteChatPreset(let id): core.chatPresetCoordinator.remove(id: id)
 | E21 | R21 | AI 開啟，已有一個 preset。打開設定的「聊天預設組合」頁，再打開 AI 頁；另外從 AI 聊天視窗選「管理預設組合…」 | 新頁面列出該 preset，可以新增、編輯與刪除；AI 頁沒有這個區段；「管理預設組合…」打開新頁面 |
 | E22 | R22 | AI 關閉，打開「聊天預設組合」頁，按前往 AI 頁的按鈕，開啟 AI 後回到這一頁 | 一開始內容停用並顯示說明；開啟後說明消失，內容可以使用 |
 
-## 探針結果與待驗證
+## 探針結果
 
-沒有執行探針；下列結論來自閱讀程式碼（`26aead3e`）。
+除另外註明的測試與實機結果外，下列結論來自閱讀程式碼（`26aead3e`）。
 
 - `FolderSyncSession.record` 對 `.library` 的項目，在擁有者不在時清掉本機版本，但不標記為暫時不在；恢復後內容若和資料夾不同，會記成一次新的編輯。快速連結與快速動作的 store 不受功能開關影響，所以沒有這個問題；preset 的 store 在 AI 關閉時啟動就不讀取，恢復後會讓舊別名蓋掉新的（E16）。執行中才關閉 AI 時，已讀取的 preset 仍在記憶體，不會發生。R19 因此需要 `Kind.switchable`。
 - E16 的錯誤結果已由 AI-T3 先寫的失敗測試確認：照快速連結的規則處理時，兩台的別名都變回 `comic`。
 - `ChatComposerTextView` 只在對話 ID 改變時取得焦點；沿用空白對話時 ID 不變，所以 R8 需要另外要求焦點，在 AI-T1 處理。
-- 待驗證：視窗在另一個桌面空間時，焦點是否回到輸入區，由 AI-T4 實機確認，沒有時在 AI-T4 修正。
+- 視窗在另一個桌面空間時，呼叫後會切換過去，焦點回到輸入區（AI-T4 實機確認）。
+- 啟動器是不會讓 Tinycast 變成前景 app 的面板，所以按 ↵ 時前景仍是其他 app，而 `NSApp.activate()` 只是請求切換，macOS 可以拒絕。同一個探針版各呼叫 7 次：`activate()` 都沒有移到最前面，`activate(ignoringOtherApps: true)` 都有。因此 `AppWindowController` 改用後者。Apple 註明它將來會淘汰，macOS 移除它時要另找做法。
 
 ## 實作順序
 

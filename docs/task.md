@@ -26,7 +26,7 @@
 
 ### 從 Sift 移入的 AI 功能
 
-以下都來自使用者要把 Sift 的主要功能逐步移入 Tinycast（2026-12-28），使用者決定先討論再做。AI-T1～T4 與 AI-T9 見[從啟動器呼叫聊天預設組合](superpowers/plans/2026-12-28-chat-preset-launcher.md)。
+以下都來自使用者要把 Sift 的主要功能逐步移入 Tinycast（2026-12-28），使用者決定先討論再做。AI-T1～T4 與 AI-T9 見[從啟動器呼叫聊天預設組合](superpowers/plans/archive/2026-12-28-chat-preset-launcher.md)。
 
 - [ ] **AI-T5** preset 的全域快捷鍵
   - 狀態：待釐清；選做
