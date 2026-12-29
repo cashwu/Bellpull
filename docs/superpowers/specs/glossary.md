@@ -173,3 +173,13 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 全天日期 | `EventDays`、`EventDraft.allDay` | 全天行程的開始與結束日期，結束當天包含在內。有值就是全天行程 |
 | 可寫入的行事曆 | `EventCalendars`、`EventCalendar` | 能加入新行程的行事曆。和 `MeetingCalendar`（上游）不同，那個是設定頁用來選擇要顯示哪些行事曆的清單，包含唯讀的 |
 | 上次選的行事曆 | `CalendarStore` 的 `lastEventCalendar` | 使用者上次在表單選過且建立成功的行事曆，每台 Mac 各自記住 |
+
+## 從 macOS 文字替代匯入
+
+設計見 [2026-12-29-text-replacement-import.md](2026-12-29-text-replacement-import.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 文字替代 | `TextReplacementImport` | macOS「系統設定 › 鍵盤」中的縮寫與內容，由系統擁有，Tinycast 只讀取。介面英文為 Text Replacement。和文字片段（`Snippet`，上游）不同 |
+| 輸入碼 | `replace`（系統的欄位） | 文字替代的縮寫，匯入後成為文字片段的關鍵字（`Snippet.keyword`，上游） |
+| 要匯入的項目 | `TextReplacementImporter.Offer` | 確認前整理出的清單：可以匯入的，以及因關鍵字已被文字片段使用或彼此重複而略過的 |

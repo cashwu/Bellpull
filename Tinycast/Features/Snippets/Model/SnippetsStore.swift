@@ -120,10 +120,14 @@ final class SnippetsStore {
     }
 
     @discardableResult
-    func importSnippets(_ imported: [Snippet]) async throws -> [StoredSnippet] {
+    func importSnippets(
+        _ imported: [Snippet], skippingUsedKeywords: Bool = false
+    ) async throws -> [StoredSnippet] {
         guard !imported.isEmpty else { return [] }
         let destination = snippetsDirectory
-        let created = try await performMutation { try $0.importSnippets(imported) }
+        let created = try await performMutation {
+            try $0.importSnippets(imported, skippingUsedKeywords: skippingUsedKeywords)
+        }
         guard isStarted, destination == snippetsDirectory else { return created }
         if !created.isEmpty {
             let createdIDs = Set(created.map(\.id))

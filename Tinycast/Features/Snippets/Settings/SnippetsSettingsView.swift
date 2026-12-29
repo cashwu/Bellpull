@@ -92,6 +92,8 @@ struct SnippetsSettingsView: View {
                 SettingsRowTitle(.snippetsLibrary, "New Snippet")
             }
 
+            TextReplacementImportRow()
+
             LabeledContent {
                 if Self.offersFolderChoice {
                     if settings.snippetsFolder != nil {

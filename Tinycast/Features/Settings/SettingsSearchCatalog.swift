@@ -528,6 +528,9 @@ enum SettingsSearchCatalog {
             .snippetsLibrary, "New Snippet",
             keywords: ["add", "keyword", "expansion"]),
         .init(
+            .snippetsLibrary, "Import Text Replacements",
+            keywords: ["macos", "keyboard", "shortcut", "substitution"]),
+        .init(
             .snippetsLibrary, "Snippets Folder",
             keywords: ["reveal", "finder", "markdown", "files"])
     ]

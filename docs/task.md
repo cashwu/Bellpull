@@ -25,7 +25,7 @@
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2） | T6 |
 | `FL` | 檔案搜尋 | [2026-12-29-file-open-with.md](superpowers/specs/2026-12-29-file-open-with.md) | T6 |
 | `NT` | 筆記 | 尚無 | T8 |
-| `SN` | 文字片段 | 尚無 | T5 |
+| `SN` | 文字片段 | [2026-12-29-text-replacement-import.md](superpowers/specs/2026-12-29-text-replacement-import.md)（T1） | T5 |
 | `QL` | 快速連結 | 尚無 | T2 |
 | `EM` | 表情符號 | 尚無 | T1 |
 | `WM` | 視窗管理與切換視窗 | [2026-12-29-window-switch-close.md](superpowers/specs/2026-12-29-window-switch-close.md)（T1） | T5 |
@@ -110,17 +110,6 @@
 
 #### 其他功能
 
-- [ ] **SN-T1** 從 macOS 文字替代匯入
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/snippets)
-  - 目的：原本在系統設定建立的文字替代可以直接變成文字片段
-  - 現況：可以匯入檔案與連結，沒有讀取系統文字替代的功能
-  - 開工前要確認：
-    - 先確認讀得到系統文字替代，以及是否需要權限
-    - 匯入後和系統的替代同時觸發時怎麼處理
-    - 名稱怎麼產生；關鍵字重複時怎麼處理
-    - 是否也支援 Alfred
-  - 依賴：無
 - [ ] **NT-T1** 每日筆記
   - 狀態：待釐清；選做
   - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/notes)

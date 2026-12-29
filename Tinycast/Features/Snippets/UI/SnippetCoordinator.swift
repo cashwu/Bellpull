@@ -4,6 +4,7 @@ import AppKit
 @Observable
 final class SnippetCoordinator {
     private(set) var editor: SnippetEditorSession?
+    let textReplacements: TextReplacementImporter
     private let store: SnippetsStore
     private let listener: SnippetKeywordListener
     private let injector: TextInjector
@@ -41,6 +42,7 @@ final class SnippetCoordinator {
         self.paletteCoordinator = paletteCoordinator
         self.palette = palette
         self.showMessage = showMessage
+        textReplacements = TextReplacementImporter(store: store, showMessage: showMessage)
         self.core = core
     }
 

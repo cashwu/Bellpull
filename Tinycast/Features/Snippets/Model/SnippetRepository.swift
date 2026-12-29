@@ -192,11 +192,16 @@ struct SnippetRepository: Sendable {
         }
     }
 
-    func importSnippets(_ snippets: [Snippet]) throws(RepositoryError) -> [StoredSnippet] {
+    func importSnippets(
+        _ snippets: [Snippet], skippingUsedKeywords: Bool = false
+    ) throws(RepositoryError) -> [StoredSnippet] {
         try directoryLock.withLock { () throws(RepositoryError) -> [StoredSnippet] in
             try mappedError(at: snippetsDirectory) {
                 // A disabled store has no snapshot, and another import may already hold this lock.
-                var seen = Set(try loadUnlocked().records.map { ImportKey($0.snippet) })
+                let existing = try loadUnlocked().records.map(\.snippet)
+                let snippets =
+                    skippingUsedKeywords ? snippets.withUnusedKeywords(besides: existing) : snippets
+                var seen = Set(existing.map(ImportKey.init))
                 var created: [StoredSnippet] = []
                 do {
                     for snippet in snippets where seen.insert(ImportKey(snippet)).inserted {
