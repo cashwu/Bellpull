@@ -9526,6 +9526,16 @@
         }
       }
     },
+    "Couldn’t close “%@”" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法關閉「%@」"
+          }
+        }
+      }
+    },
     "Couldn’t Delete “%@”" : {
       "localizations" : {
         "zh-Hant" : {
@@ -9772,6 +9782,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法提交表單。請再試一次。"
+          }
+        }
+      }
+    },
+    "Couldn’t toggle fullscreen for “%@”" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法切換「%@」的全螢幕狀態"
           }
         }
       }
@@ -31085,6 +31105,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」不是有效的標頭名稱。"
+          }
+        }
+      }
+    },
+    "“%@” is still open" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」尚未關閉"
           }
         }
       }

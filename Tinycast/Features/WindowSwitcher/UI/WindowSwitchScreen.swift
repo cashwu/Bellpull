@@ -33,6 +33,7 @@ struct WindowSwitchScreen: PaletteScreen {
                     coordinator.minimize(entry)
                 })
         }
+        items += coordinator.windowActions.menuItems(for: entry)
         items.append(
             PopoverMenuItem(
                 title: String(localized: "Hide Application"), systemImage: "eye.slash", startsSection: true,
@@ -61,6 +62,8 @@ struct WindowSwitchScreen: PaletteScreen {
         let coordinator = core.windowSwitchCoordinator
         switch shortcut {
         case .minimizeWindow: coordinator.minimize(entry)
+        case .closeWindow: coordinator.windowActions.close(entry)
+        case .toggleFullScreen: coordinator.windowActions.toggleFullScreen(entry)
         case .hideApp: coordinator.hideApplication(entry)
         case .quit: coordinator.quitApplication(entry)
         default: return false

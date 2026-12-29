@@ -38,6 +38,10 @@ enum PaletteShortcut: Equatable {
     case forceQuit
     /// ⌃⇧M; ⌘M stays the app menu's Minimize.
     case minimizeWindow
+    /// ⌃⇧W; ⌘W stays the app menu's Close.
+    case closeWindow
+    /// ⌃⇧F.
+    case toggleFullScreen
     /// ⌃⇧H; ⌘H stays the app menu's Hide.
     case hideApp
     /// ⌘R.
@@ -83,6 +87,8 @@ enum PaletteShortcut: Equatable {
         if command, shift, matches("h") { return .hideFromSearch }
         if control, shift, matches("q") { return option ? .forceQuit : .quit }
         if control, shift, matches("m") { return .minimizeWindow }
+        if control, shift, matches("w") { return .closeWindow }
+        if control, shift, matches("f") { return .toggleFullScreen }
         if control, shift, matches("h") { return .hideApp }
         if command, matches("r") { return .restart }
         if command, !shift, matches("n") { return .newItem }
@@ -99,7 +105,7 @@ enum PaletteShortcut: Equatable {
         switch self {
         case .copyFile, .copyName, .copyPath, .copyText, .pasteFile, .quickLook, .openInApp,
             .openInTerminal, .showDetails, .toggleFavorite, .hideFromSearch, .quit, .forceQuit, .minimizeWindow,
-            .hideApp, .restart, .edit, .rename, .duplicate, .showInFinder:
+            .closeWindow, .toggleFullScreen, .hideApp, .restart, .edit, .rename, .duplicate, .showInFinder:
             true
         case .commandDelete, .delete, .deleteAll, .pin, .favoriteSlot, .continueInChat, .newItem,
             .settings, .copyCalculation:
@@ -111,7 +117,7 @@ enum PaletteShortcut: Equatable {
         switch self {
         case .delete, .deleteAll, .copyFile, .copyName, .copyPath, .copyText, .copyCalculation,
             .quickLook, .openInApp, .openInTerminal, .showDetails, .toggleFavorite,
-            .hideFromSearch, .minimizeWindow, .newItem, .settings, .edit, .rename, .duplicate, .showInFinder:
+            .hideFromSearch, .minimizeWindow, .closeWindow, .toggleFullScreen, .newItem, .settings, .edit, .rename, .duplicate, .showInFinder:
             true
         case .commandDelete, .pasteFile, .quit, .forceQuit, .hideApp, .restart, .pin, .favoriteSlot,
             .continueInChat:

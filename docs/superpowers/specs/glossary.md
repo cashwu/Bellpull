@@ -142,3 +142,13 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 打開方式 | `FileOpenActions`、`OpenWithApps` | 動作選單中列出 app 的子選單，選擇後用該 app 打開檔案搜尋找到的檔案或資料夾。介面英文為 Open With。和快速連結儲存的 `openWithBundleID`（上游）不同，它只影響這一次 |
 | 建議的 app | `OpenWithApps.suggested` | macOS 認為能打開該檔案的 app，預設 app 排第一 |
 | 終端機 | `fileSearchTerminal`、`FileOpenCoordinator.terminal` | ⌘T 用來打開資料夾的 app。前者是使用者的選擇，後者是這台 Mac 實際使用的。介面英文為 Terminal |
+
+## 切換視窗的視窗動作
+
+設計見 [2026-12-29-window-switch-close.md](2026-12-29-window-switch-close.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 關閉視窗 | `WindowSwitchActions.close(_:)`、`PaletteShortcut.closeWindow` | 在切換視窗的清單中按下該視窗的關閉按鈕。和關閉 Tinycast 自己的面板不同。介面英文為 Close Window |
+| 切換全螢幕 | `WindowSwitchActions.toggleFullScreen(_:)`、`PaletteShortcut.toggleFullScreen` | 對清單中選取的視窗切換全螢幕。和視窗管理的同名指令（`WindowCommand`，上游）不同，那個只作用在最前面的視窗。介面英文為 Toggle Fullscreen |
+| 關閉狀態 | `WindowCloseProgress` | 按下關閉按鈕後的結果：還開著、正在詢問使用者，或已關閉 |

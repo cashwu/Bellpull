@@ -8,6 +8,10 @@ final class WindowSwitchCoordinator {
     private let palette: PaletteState
     private let paletteCoordinator: PaletteCoordinator
     private unowned let core: AppCore
+    private(set) lazy var windowActions = WindowSwitchActions(
+        session: session, palette: palette, resolve: { [unowned self] in liveElement(for: $0) },
+        switchTo: { [unowned self] in activate($0) },
+        showFailure: { [unowned self] in core.showMessage($0, tone: .danger) })
     /// Armed by a repeat press with its modifiers held: letting go switches, as ⌘Tab does.
     private var releaseMonitor: Any?
     private static let chordModifiers: NSEvent.ModifierFlags = [.command, .option, .control, .shift]
@@ -83,6 +87,8 @@ final class WindowSwitchCoordinator {
     /// Every open sweeps anew, a restore included: hiding dropped the last snapshot.
     func load() {
         guard Permissions.isAccessibilityTrusted() else { session.reset(); return }
+        // Made before the rows are, as it keeps the selection in place when one leaves.
+        _ = windowActions
         session.present(WindowSwitchSweep.snapshot(ranks: WindowZOrder.appRanks()))
     }
 

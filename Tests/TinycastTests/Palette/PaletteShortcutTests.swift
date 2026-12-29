@@ -135,6 +135,15 @@ extension PaletteSuite {
                 testDescription: "⌃⇧M minimizes the window", key: "m", shift: true, control: true,
                 expected: .minimizeWindow),
             Chord(
+                testDescription: "⌃⇧W closes the window", key: "w", shift: true, control: true,
+                expected: .closeWindow),
+            Chord(testDescription: "⌃W is not the close chord", key: "w", control: true, expected: nil),
+            Chord(testDescription: "⌘W stays the app menu's Close", key: "w", command: true, expected: nil),
+            Chord(
+                testDescription: "⌃⇧F toggles fullscreen", key: "f", shift: true, control: true,
+                expected: .toggleFullScreen),
+            Chord(testDescription: "⌃F is not the fullscreen chord", key: "f", control: true, expected: nil),
+            Chord(
                 testDescription: "⌘M stays the app menu's Minimize", key: "m", command: true, expected: nil),
             Chord(
                 testDescription: "⌃⇧H hides the app", key: "h", shift: true, control: true, expected: .hideApp
@@ -193,7 +202,7 @@ extension PaletteSuite {
         @Test(arguments: [
             PaletteShortcut.copyFile, .copyName, .copyPath, .copyText, .pasteFile, .quickLook, .openInApp,
             .openInTerminal, .showDetails, .toggleFavorite, .hideFromSearch, .quit, .forceQuit, .minimizeWindow, .hideApp,
-            .restart, .edit, .duplicate, .showInFinder
+            .closeWindow, .toggleFullScreen, .restart, .edit, .duplicate, .showInFinder
         ])
         func theCompactBarSkips(_ shortcut: PaletteShortcut) {
             #expect(shortcut.requiresExpanded)
@@ -210,7 +219,7 @@ extension PaletteSuite {
         @Test(arguments: [
             PaletteShortcut.delete, .deleteAll, .copyFile, .copyName, .copyPath, .copyText, .copyCalculation,
             .quickLook, .openInApp, .openInTerminal, .showDetails, .toggleFavorite, .hideFromSearch,
-            .minimizeWindow, .newItem, .settings, .edit, .duplicate, .showInFinder
+            .minimizeWindow, .closeWindow, .toggleFullScreen, .newItem, .settings, .edit, .duplicate, .showInFinder
         ])
         func anOpenMenuClosesFor(_ shortcut: PaletteShortcut) {
             #expect(shortcut.closesMenu)
