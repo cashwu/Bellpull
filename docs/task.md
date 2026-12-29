@@ -19,7 +19,7 @@
 | 前綴 | 功能 | 設計文件 | 已用到 |
 |---|---|---|---|
 | `SS` | 搜尋截圖 | [2026-12-27-screenshots.md](superpowers/specs/2026-12-27-screenshots.md) | T7 |
-| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13） | T36 |
+| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13） | T36 |
 | `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T8 |
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1） | T8 |
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2） | T6 |
@@ -43,16 +43,6 @@
 
 #### AI 功能
 
-- [ ] **AI-T12** 快速 AI 的回答貼到原本的 app
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/ai/quick-ai)
-  - 目的：問完直接把答案放進正在編輯的地方，不用先拷貝再切換
-  - 現況：只有「拷貝上一則回應」（⇧⌘C）；輸入區空白時按 ↵ 沒有作用
-  - 開工前要確認：
-    - 用空白輸入區的 ↵ 貼上（Raycast 的預設），或另設快捷鍵
-    - 貼上 Markdown 原文或純文字
-    - 貼上後是否關閉面板；沒有可貼上的 app 時怎麼處理
-  - 依賴：無
 - [ ] **AI-T14** 告訴模型今天的日期
   - 狀態：待釐清；選做
   - 來源：和 Raycast 比較（2026-12-28）；核對 Tinycast 程式碼時發現，不是來自 Raycast 的功能
@@ -129,7 +119,7 @@
 
 ### AI 功能（和 Raycast 比較）
 
-以下來自使用者要求比較 Raycast 的 AI 功能，找出 Tinycast 可以調整或新增的地方，並全部列為 task（2026-12-28）。比較對象是當天的 Raycast 官方手冊與 v2.13～v2.18 更新日誌；「現況」來自閱讀 `b14007af` 的文件與程式碼，沒有實機操作。全部是選做，開工前先由使用者選定並確認問題。AI-T12、T14 與 T15 在最前面的「建議先做」。
+以下來自使用者要求比較 Raycast 的 AI 功能，找出 Tinycast 可以調整或新增的地方，並全部列為 task（2026-12-28）。比較對象是當天的 Raycast 官方手冊與 v2.13～v2.18 更新日誌；「現況」來自閱讀 `b14007af` 的文件與程式碼，沒有實機操作。全部是選做，開工前先由使用者選定並確認問題。AI-T14 與 T15 在最前面的「建議先做」。
 
 #### 小調整
 

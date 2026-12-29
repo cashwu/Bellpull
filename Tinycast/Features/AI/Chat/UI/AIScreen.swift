@@ -17,7 +17,11 @@ struct AIScreen: PaletteScreen {
     let rows = [Row()]
 
     var primaryActionTitle: String {
-        chat.isStreaming ? String(localized: "Stop") : String(localized: "Send")
+        switch chat.returnAction(for: vm.query) {
+        case .stop: String(localized: "Stop")
+        case .paste: vm.pasteTarget?.pasteTitle ?? String(localized: "Paste")
+        case .send: String(localized: "Send")
+        }
     }
 
     func actions(at selection: Int) -> PopoverMenuContent? {
@@ -62,11 +66,23 @@ struct AIScreen: PaletteScreen {
                     coordinator.editMessage()
                 })
         }
+        let pastes = chat.pastableResponse != nil
+        if pastes {
+            items.append(
+                PopoverMenuItem(
+                    title: vm.pasteTarget.map { String(localized: "Paste Last Response to \($0.name)") }
+                        ?? String(localized: "Paste Last Response"),
+                    icon: .paste(vm.pasteTarget, fallback: "doc.on.clipboard"), startsSection: true,
+                    shortcut: "⌘↵"
+                ) {
+                    coordinator.pasteLastResponse()
+                })
+        }
         if chat.lastAssistantText != nil {
             items.append(
                 PopoverMenuItem(
                     title: String(localized: "Copy Last Response"), systemImage: "doc.on.doc",
-                    startsSection: true,
+                    startsSection: !pastes,
                     shortcut: "⇧⌘C"
                 ) {
                     coordinator.copyLastResponse()
@@ -101,14 +117,14 @@ struct AIScreen: PaletteScreen {
 
     func activate(at selection: Int) {
         let setAside = chat.edit?.draft ?? ""
-        if chat.isStreaming {
-            coordinator.stopResponse()
-        } else if coordinator.send(vm.query) {
-            vm.query = setAside
+        switch chat.returnAction(for: vm.query) {
+        case .stop: coordinator.stopResponse()
+        case .paste: coordinator.pasteLastResponse()
+        case .send: if coordinator.send(vm.query) { vm.query = setAside }
         }
     }
 
-    func secondary(at selection: Int) -> Bool { false }
+    func secondary(at selection: Int) -> Bool { coordinator.pasteLastResponse() }
 
     /// There is one row, so ↑ over an empty field has nothing else to mean.
     func move(_ delta: Int, axis: PaletteAxis, from selection: Int) -> Int? {

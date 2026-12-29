@@ -19,6 +19,9 @@ final class AIChatState {
     /// This chat's tools menu; a new chat starts with every connected server on.
     var toolScope = ChatToolScope()
 
+    /// Pasted or dropped files still being read, which are not in `pendingAttachments` yet.
+    var stagingReads = 0
+
     /// Every path that consumes or drops the staged images moves this on, so a late decode knows
     @ObservationIgnored private(set) var stagingGeneration = 0
 
@@ -322,6 +325,40 @@ final class AIChatState {
 
     var lastAssistantText: String? {
         session.messages.last(where: { $0.role == .assistant && !$0.text.isEmpty })?.text
+    }
+
+    /// What `finishLast` saves for a reply with no text, in each language it may have been saved in.
+    private static let emptyReplies = Set(
+        Bundle.tinycast.localizations.compactMap { language in
+            Bundle.tinycast.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:))?
+                .localizedString(forKey: "No response", value: nil, table: nil)
+        })
+
+    /// The reply another app can take: the last one, whole, without its suggested replies.
+    var pastableResponse: String? {
+        guard let last = session.messages.last, last.role == .assistant, last.state == .complete,
+            !Self.emptyReplies.contains(last.text)
+        else { return nil }
+        // Per segment, as the transcript hides them: after a search the fence starts no line.
+        var answer = last.segments.reduce(into: "") { answer, segment in
+            guard case .text(let text) = segment else { return }
+            let prose = ChatChoices.split(text).text
+            // `split` trims what it leaves, which may be the break after the segment before.
+            answer += prose == text ? text : text.prefix(while: \.isWhitespace) + prose
+        }
+        if answer != last.text { answer = answer.trimmingCharacters(in: .whitespacesAndNewlines) }
+        return answer.allSatisfy(\.isWhitespace) ? nil : answer
+    }
+
+    enum ReturnAction { case stop, paste, send }
+
+    /// What ↵ does in Quick AI, where `input` is the palette's query.
+    func returnAction(for input: String) -> ReturnAction {
+        if isStreaming { return .stop }
+        guard input.allSatisfy(\.isWhitespace), pendingAttachments.isEmpty, stagingReads == 0,
+            edit == nil, pastableResponse != nil
+        else { return .send }
+        return .paste
     }
 
     private func receive(_ event: AIStreamEvent) {

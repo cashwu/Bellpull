@@ -20133,6 +20133,26 @@
         }
       }
     },
+    "Paste Last Response" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "貼上上一則回覆"
+          }
+        }
+      }
+    },
+    "Paste Last Response to %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將上一則回覆貼到 %@"
+          }
+        }
+      }
+    },
     "Paste to %@" : {
       "localizations" : {
         "zh-Hant" : {

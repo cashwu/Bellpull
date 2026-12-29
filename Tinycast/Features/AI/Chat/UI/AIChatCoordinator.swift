@@ -606,12 +606,14 @@ final class AIChatCoordinator {
     /// Files first, raw bytes as fallback; the chord is consumed, never pasting a path.
     private func stage(files: [URL], pasted: Data?, into chat: AIChatState) {
         let generation = chat.stagingGeneration
+        chat.stagingReads += 1
         Task { [weak self, weak chat] in
             let read = await Task.detached(priority: .userInitiated) {
                 () -> [ChatAttachmentReader.Outcome] in
                 if !files.isEmpty { return files.map(ChatAttachmentReader.read) }
                 return pasted.map { [ChatAttachmentReader.image($0)] } ?? []
             }.value
+            chat?.stagingReads -= 1
             guard let self, let chat else { return }
             guard generation == chat.stagingGeneration else {
                 core.showMessage(

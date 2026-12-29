@@ -177,6 +177,15 @@ final class QuickAICoordinator {
         chatCoordinator.copyLastResponse(in: chat)
     }
 
+    @discardableResult
+    func pasteLastResponse() -> Bool {
+        guard let text = chat.pastableResponse else { return false }
+        Paster.pasteString(
+            text, into: paletteCoordinator.dismissForPaste(),
+            completion: core.clipboardCoordinator.reportFailedPaste)
+        return true
+    }
+
     /// Backspace on an empty composer takes the last staged image before it backs out of chat.
     func removeLastAttachment() -> Bool {
         chat.removeLastAttachment()

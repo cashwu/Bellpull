@@ -120,7 +120,7 @@ final class ClipboardCoordinator {
             into: paletteCoordinator.pasteTarget, delivery: .inPlace, completion: reportFailedPaste)
     }
 
-    private func reportFailedPaste(delivered: Bool, count: Int) {
+    func reportFailedPaste(delivered: Bool, count: Int) {
         guard Paster.needsManualPaste(delivered: delivered, count: count) else { return }
         core.showMessage(
             String(localized: "Couldn’t paste. The item is on the clipboard."), tone: .danger)
