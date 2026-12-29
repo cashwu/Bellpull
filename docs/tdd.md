@@ -71,6 +71,17 @@ git diff --check
 - 同步上游後還要確認 `CloudSyncCoordinator.start()` 仍呼叫 `CloudSyncAvailability.keepsSyncOn`，而且上游新增的設定頁都列在 `SettingsSection.tabs`。原因：啟動時的接線沒有測試；`SettingsTab.allCases` 由 `tabs` 推導，漏列的頁不會讓測試失敗。
 - 完整測試出現失敗時，先在沒有修改的版本重跑同一組，分清是原本就有的失敗還是這次造成的，並在回報中列出。
 
+### push 前的驗證
+
+每次 push 前依序執行，rebase 之前的測試結果不算數：
+
+1. 工作樹沒有未 commit 的修改後，執行 `git pull --rebase`。有還沒 push 的上游合併時改用 `git pull --rebase=merges`，否則合併 commit 會被攤平。
+2. 有衝突時，兩邊的修改都要保留；牽涉行為取捨時由使用者決定。
+3. 看一下拉下來的 commit 有沒有影響這次的修改，例如統一過的翻譯用詞或同一個畫面的新行為。
+4. 跑上面的完整驗證。失敗時先修正，不 push。
+5. 再執行一次 `git fetch`。遠端又有新的 commit 時，從步驟 1 重來。
+6. 取得使用者同意後 push。
+
 ### 內建 Raycast 延伸功能
 
 規則見[設計](superpowers/specs/2026-12-27-bundled-raycast-extensions.md)。兩個指令都需要 git、npm 與網路，成功才寫入 repo，失敗時 repo 不變：

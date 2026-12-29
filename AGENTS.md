@@ -120,6 +120,7 @@ docs: 建立 tdd.md 與 AGENTS.md
 - 每次 commit 前都要先取得使用者同意。task 完成後保留修改，附上建議的 commit message 等使用者決定。
 - 每個 task 獨立 commit，不混入不屬於該 task 的修改。
 - 每次 `git push` 前都要另外取得使用者同意。原因：GitHub 上的這個 repo 是公開的。
+- 每次 push 前先 `git pull --rebase`，再跑完整驗證，通過後才 push，做法見 [tdd.md](docs/tdd.md) 的「push 前的驗證」。原因：遠端常有其他工作階段或另一台 Mac 推上去的 commit，自動合併成功不代表合在一起仍然正確。
 
 ## 維護本文件
 
