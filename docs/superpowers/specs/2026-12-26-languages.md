@@ -157,6 +157,7 @@ xcodebuild clean -project Tinycast.xcodeproj -scheme Tinycast -destination "plat
 |---|---|---|
 | file／folder／document | 檔案／資料夾／文件 | macOS 權限名稱「檔案和檔案夾」除外 |
 | Copy／Duplicate／a copy | 拷貝／複製／副本 | 和 macOS 相同，用來區分兩種動作 |
+| Add／New／Create | 新增 | 使用者新增一個項目時都用同一個詞；放進既有清單時譯為加入，例如加入喜好項目。例外：New Chat 譯為新聊天，因為它也是聊天的預設標題。索引、備份與「建立時間」仍用建立 |
 | Undo／Restore／Reset | 還原／回復／重設 | |
 | open／turn on／enable | 打開／開啟／啟用 | |
 | shortcut、hotkey | 快速鍵 | |
@@ -176,7 +177,7 @@ xcodebuild clean -project Tinycast.xcodeproj -scheme Tinycast -destination "plat
 | import／export／backup | 匯入／匯出／備份 | |
 | sign in／account | 登入／帳號 | |
 | provider／server／connection | 供應商／伺服器／連線 | |
-| chat／conversation／message／prompt | 聊天／對話／訊息／提示詞 | |
+| chat／conversation／message／prompt | 聊天／對話／訊息／提示詞 | 刪除所有聊天的確認內文譯為聊天，和標題一致 |
 | usage／limit／token | 用量／額度／token | 登入憑證的 token 譯為權杖 |
 | calendar event／meeting | 行程／會議 | |
 | access／permission | 取用、取用權限／權限 | access 當動詞時譯為取用，當名詞時譯為取用權限 |

@@ -84,7 +84,7 @@
 - **筆記**：選不選同步資料夾都不顯示 Notes Folder 列，並從設定搜尋移除。筆記視窗的 ⌘O 仍可打開資料夾。
 - **文字片段**：Snippets Folder 列只留目前路徑與 Open Folder，不顯示 Use Default 與 Choose…；設定搜尋的關鍵字移除 `location`、`path`、`dotfiles`。
 - **備份頁**：還沒選資料夾時的說明加一句「Notes and snippets are kept in this folder too.」／「筆記與文字片段也會放在這個資料夾」
-- **失敗提示**（HUD）：「Couldn't copy everything into the sync folder. Tinycast will keep trying.」／「無法將所有內容複製到同步資料夾，Tinycast 會繼續重試。」
+- **失敗提示**（HUD）：「Couldn't copy everything into the sync folder. Tinycast will keep trying.」／「無法將所有內容拷貝到同步資料夾，Tinycast 會繼續重試。」
 
 上游的 [notes.md](../../features/notes.md) 與 [snippets.md](../../features/snippets.md) 仍描述選擇資料夾的列；這些文件不修改，以本節為準。沒選同步資料夾、但以前選過自訂位置的使用者，位置照舊有效，只是不能在介面中改。
 

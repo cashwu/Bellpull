@@ -4289,7 +4289,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "要從連結加入 %lld 個快速連結嗎？"
+                  "value" : "要從連結新增 %lld 個快速連結嗎？"
                 }
               }
             }
@@ -4323,7 +4323,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "要從連結加入 %lld 個文字片段嗎？"
+                  "value" : "要從連結新增 %lld 個文字片段嗎？"
                 }
               }
             }
@@ -8214,7 +8214,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已建立指令"
+            "value" : "已新增指令"
           }
         }
       }
@@ -9213,7 +9213,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法將所有內容複製到同步資料夾，Tinycast 會繼續重試。"
+            "value" : "無法將所有內容拷貝到同步資料夾，Tinycast 會繼續重試。"
           }
         }
       }
@@ -9223,7 +9223,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法建立行程"
+            "value" : "無法新增行程"
           }
         }
       }
@@ -9693,7 +9693,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "建立自訂指令"
+            "value" : "新增自訂指令"
           }
         }
       }
@@ -9703,7 +9703,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "建立行程"
+            "value" : "新增行程"
           }
         }
       }
@@ -9713,7 +9713,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "根據目前的視窗建立佈局"
+            "value" : "根據目前的視窗新增佈局"
           }
         }
       }
@@ -9723,7 +9723,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "建立筆記"
+            "value" : "新增筆記"
           }
         }
       }
@@ -9733,7 +9733,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "建立筆記  ⌘N"
+            "value" : "新增筆記  ⌘N"
           }
         }
       }
@@ -9743,7 +9743,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "建立快速連結"
+            "value" : "新增快速連結"
           }
         }
       }
@@ -9753,7 +9753,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "建立房間"
+            "value" : "新增房間"
           }
         }
       }
@@ -9763,7 +9763,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "建立房間「%@」"
+            "value" : "新增房間「%@」"
           }
         }
       }
@@ -9773,7 +9773,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "建立文字片段"
+            "value" : "新增文字片段"
           }
         }
       }
@@ -9783,7 +9783,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "建立視窗佈局"
+            "value" : "新增視窗佈局"
           }
         }
       }
@@ -9793,7 +9793,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 Tinycast 中建立第一則筆記"
+            "value" : "在 Tinycast 中新增第一則筆記"
           }
         }
       }
@@ -11770,7 +11770,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已建立行程"
+            "value" : "已新增行程"
           }
         }
       }
@@ -11830,7 +11830,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "除已釘選的對話外，所有已儲存的對話都將移除。此操作無法還原。"
+            "value" : "除已釘選的聊天外，所有已儲存的聊天都將刪除。此操作無法還原。"
           }
         }
       }
@@ -18840,7 +18840,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只為這些資料夾及其內容建立索引。已包含的子資料夾不需另外加入。"
+            "value" : "只為這些資料夾及其內容建立索引。已包含的子資料夾不需另外新增。"
           }
         }
       }
@@ -19735,7 +19735,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "貼上為純文字"
+            "value" : "以純文字貼上"
           }
         }
       }
@@ -20189,7 +20189,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按 ↵ 在設定中加入。"
+            "value" : "按 ↵ 在設定中新增。"
           }
         }
       }
@@ -20455,7 +20455,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已建立快速連結"
+            "value" : "已新增快速連結"
           }
         }
       }
@@ -22104,7 +22104,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "以右鍵按一下圖示即可建立或搜尋筆記。"
+            "value" : "以右鍵按一下圖示即可新增或搜尋筆記。"
           }
         }
       }
@@ -24315,7 +24315,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已建立文字片段"
+            "value" : "已新增文字片段"
           }
         }
       }
@@ -28406,7 +28406,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輸入名稱以建立你的第一個房間"
+            "value" : "輸入名稱以新增你的第一個房間"
           }
         }
       }
@@ -29717,7 +29717,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你還沒有建立任何快速連結。"
+            "value" : "你還沒有新增任何快速連結。"
           }
         }
       }
