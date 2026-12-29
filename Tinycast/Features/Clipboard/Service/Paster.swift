@@ -18,20 +18,22 @@ enum Paster {
 
     @MainActor @discardableResult
     static func paste(
-        _ item: ClipboardItem, store: ClipboardStore, into target: InjectionTarget?
+        _ item: ClipboardItem, store: ClipboardStore, into target: InjectionTarget?,
+        completion: @escaping @MainActor (Bool, Int) -> Void
     ) -> Bool {
         guard copy(item, store: store) else { return false }
-        pasteContents(into: target)
+        pasteContents(into: target, completion: completion)
         return true
     }
 
     /// Paste only the item's text, so a file arrives as its path and the receiver's style applies.
     @MainActor @discardableResult
     static func pastePlainText(
-        _ item: ClipboardItem, store: ClipboardStore, into target: InjectionTarget?
+        _ item: ClipboardItem, store: ClipboardStore, into target: InjectionTarget?,
+        completion: @escaping @MainActor (Bool, Int) -> Void
     ) -> Bool {
         guard let text = item.plainText else { return false }
-        pasteString(text, into: target)
+        pasteString(text, into: target, completion: completion)
         store.promote(item)
         return true
     }
@@ -56,10 +58,11 @@ enum Paster {
 
     @MainActor
     static func pasteString(
-        _ text: String, into target: InjectionTarget?, delivery: Delivery = .activate()
+        _ text: String, into target: InjectionTarget?, delivery: Delivery = .activate(),
+        completion: (@MainActor (Bool, Int) -> Void)? = nil
     ) {
         copyString(text)
-        pasteContents(into: target, delivery: delivery)
+        pasteContents(into: target, delivery: delivery, completion: completion)
     }
 
     @MainActor
@@ -82,7 +85,9 @@ enum Paster {
     static func pasteContents(
         into target: InjectionTarget?, delivery: Delivery = .activate(),
         on board: NSPasteboard = .general,
-        canPost: @escaping @MainActor (NSRunningApplication, Bool) -> Bool = canSendCommand,
+        canPost: @escaping @MainActor (NSRunningApplication, Bool) -> Bool = {
+            canSendCommand(to: $0, prompt: $1)
+        },
         post: @escaping @MainActor (pid_t) -> Bool = postCommandV,
         completion: (@MainActor (Bool, Int) -> Void)? = nil
     ) {
@@ -124,6 +129,14 @@ enum Paster {
         }
     }
 
+    /// Whether a paste failed with its item still on the pasteboard, so ⌘V by hand finishes it.
+    @MainActor
+    static func needsManualPaste(
+        delivered: Bool, count: Int, on board: NSPasteboard = .general
+    ) -> Bool {
+        !delivered && board.changeCount == count
+    }
+
     /// Whether anything was written; a vanished item leaves the pasteboard untouched.
     @MainActor @discardableResult
     static func write(
@@ -160,28 +173,53 @@ enum Paster {
         return true
     }
 
-    static func canSendCommand(to app: NSRunningApplication, prompt: Bool) -> Bool {
-        !IsSecureEventInputEnabled() && Permissions.canControl(app, prompt: prompt)
+    static func canSendCommand(
+        _ command: Command = .paste, to app: NSRunningApplication, prompt: Bool,
+        secureInputEnabled: () -> Bool = IsSecureEventInputEnabled,
+        canControl: (NSRunningApplication, Bool) -> Bool = { Permissions.canControl($0, prompt: $1) }
+    ) -> Bool {
+        command.isAllowed(secureInputEnabled) && canControl(app, prompt)
     }
 
     @MainActor
     static func postCommandV(toPid pid: pid_t) -> Bool {
-        postCommand(key: CGKeyCode(kVK_ANSI_V), toPid: pid)
+        postCommand(.paste, toPid: pid)
     }
 
     /// Synthesize ⌘C, for reading a selection an app will not surface over Accessibility.
     @MainActor
     static func postCommandC(toPid pid: pid_t) -> Bool {
-        postCommand(key: CGKeyCode(kVK_ANSI_C), toPid: pid)
+        postCommand(.copy, toPid: pid)
+    }
+
+    enum Command {
+        case copy, paste
+
+        var key: CGKeyCode {
+            switch self {
+            case .copy: CGKeyCode(kVK_ANSI_C)
+            case .paste: CGKeyCode(kVK_ANSI_V)
+            }
+        }
+
+        /// A focused password field holds Secure Input and still accepts a synthetic ⌘V, so only
+        /// reading a selection stops for it.
+        func isAllowed(_ secureInputEnabled: () -> Bool) -> Bool {
+            self == .paste || !secureInputEnabled()
+        }
     }
 
     @MainActor
-    private static func postCommand(key: CGKeyCode, toPid pid: pid_t) -> Bool {
-        guard !IsSecureEventInputEnabled() else { return false }
+    static func postCommand(
+        _ command: Command, toPid pid: pid_t,
+        secureInputEnabled: () -> Bool = IsSecureEventInputEnabled,
+        send: (CGEvent, pid_t) -> Void = { $0.postToPid($1) }
+    ) -> Bool {
+        guard command.isAllowed(secureInputEnabled) else { return false }
         let source = CGEventSource(stateID: .combinedSessionState)
 
-        guard let down = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: true),
-            let up = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: false)
+        guard let down = CGEvent(keyboardEventSource: source, virtualKey: command.key, keyDown: true),
+            let up = CGEvent(keyboardEventSource: source, virtualKey: command.key, keyDown: false)
         else { return false }
 
         down.flags = .maskCommand
@@ -189,8 +227,8 @@ enum Paster {
         down.setIntegerValueField(.eventSourceUserData, value: tinycastEventTag)
         up.setIntegerValueField(.eventSourceUserData, value: tinycastEventTag)
 
-        down.postToPid(pid)
-        up.postToPid(pid)
+        send(down, pid)
+        send(up, pid)
         return true
     }
 }

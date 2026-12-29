@@ -95,7 +95,9 @@ final class ClipboardCoordinator {
     func paste(_ item: ClipboardItem) {
         let target = paletteCoordinator.dismissForPaste()
         // A paste promotes the item, so follow it and keep the moved row highlighted.
-        if Paster.paste(item, store: clipboardStore, into: target) {
+        if Paster.paste(
+            item, store: clipboardStore, into: target, completion: reportFailedPaste)
+        {
             palette.selectClip(item, in: clipboardStore)
         } else {
             reportUnavailable(item)
@@ -105,14 +107,23 @@ final class ClipboardCoordinator {
     /// A file's path stays valid text after the file goes, so this never reports it missing.
     func pasteAsPlainText(_ item: ClipboardItem) {
         let target = paletteCoordinator.dismissForPaste()
-        if Paster.pastePlainText(item, store: clipboardStore, into: target) {
+        if Paster.pastePlainText(
+            item, store: clipboardStore, into: target, completion: reportFailedPaste)
+        {
             palette.selectClip(item, in: clipboardStore)
         }
     }
 
     func pasteKeepingWindowOpen(_ item: ClipboardItem) {
         guard Paster.write(item, store: clipboardStore) else { return reportUnavailable(item) }
-        Paster.pasteContents(into: paletteCoordinator.pasteTarget, delivery: .inPlace)
+        Paster.pasteContents(
+            into: paletteCoordinator.pasteTarget, delivery: .inPlace, completion: reportFailedPaste)
+    }
+
+    private func reportFailedPaste(delivered: Bool, count: Int) {
+        guard Paster.needsManualPaste(delivered: delivered, count: count) else { return }
+        core.showMessage(
+            String(localized: "Couldn’t paste. The item is on the clipboard."), tone: .danger)
     }
 
     /// Each press pastes the next older entry into the app in front, never promoting it.
@@ -133,10 +144,10 @@ final class ClipboardCoordinator {
             Paster.pasteContents(
                 into: target, delivery: .inPlace,
                 completion: { [weak self] delivered, count in
-                    guard let self, !delivered, NSPasteboard.general.changeCount == count else { return }
+                    guard let self, Paster.needsManualPaste(delivered: delivered, count: count)
+                    else { return }
                     pasteSequence?.retryLastPaste(changeCount: count)
-                    core.showMessage(
-                        String(localized: "Couldn’t paste. The item is on the clipboard."), tone: .danger)
+                    reportFailedPaste(delivered: delivered, count: count)
                 })
             return
         }
