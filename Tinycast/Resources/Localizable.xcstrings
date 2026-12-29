@@ -6819,6 +6819,16 @@
         }
       }
     },
+    "Cancel Editing" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消編輯"
+          }
+        }
+      }
+    },
     "Cancelled" : {
       "localizations" : {
         "zh-Hant" : {
@@ -11138,12 +11148,32 @@
         }
       }
     },
+    "Edit Last Message" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯上一則訊息"
+          }
+        }
+      }
+    },
     "Edit MCP Server" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "編輯 MCP 伺服器"
+          }
+        }
+      }
+    },
+    "Edit Message" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯訊息"
           }
         }
       }
@@ -11184,6 +11214,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "編輯"
+          }
+        }
+      }
+    },
+    "Editing Message" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在編輯訊息"
           }
         }
       }
@@ -23594,6 +23634,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "傳送系統提示詞"
+          }
+        }
+      }
+    },
+    "Sending replaces everything after it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送後會取代之後的所有訊息。"
           }
         }
       }

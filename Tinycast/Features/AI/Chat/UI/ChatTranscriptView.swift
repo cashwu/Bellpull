@@ -22,6 +22,10 @@ struct ChatTranscriptView: View {
     let surface: ChatSurface
     /// Offered on the last reply once it has finished; nil where a surface has no room for it.
     var onRegenerate: (() -> Void)?
+    /// Puts a question back in the composer; nil while a reply is arriving.
+    var onEdit: ((UUID) -> Void)?
+    /// The question being edited: outlined, with what sending will replace dimmed after it.
+    var editingID: UUID?
     /// Answers with one of the last reply's choices; nil leaves them unshown.
     var onChoose: ((String) -> Void)?
     var find: ChatFindHighlight?
@@ -38,7 +42,13 @@ struct ChatTranscriptView: View {
         var atEnd: Bool
     }
 
+    private var replacedIDs: Set<UUID> {
+        guard let editingID else { return [] }
+        return Set(messages.drop { $0.id != editingID }.dropFirst().map(\.id))
+    }
+
     var body: some View {
+        let replaced = replacedIDs
         ScrollViewReader { proxy in
             ScrollView {
                 // Not lazy: every anchored jump and the end test measure an estimated height
@@ -51,11 +61,15 @@ struct ChatTranscriptView: View {
                             status: isLast ? status : nil,
                             onRegenerate: isLast && message.role == .assistant
                                 ? onRegenerate : nil,
+                            onEdit: message.role == .user
+                                ? onEdit.map { edit in { edit(message.id) } } : nil,
+                            isBeingEdited: message.id == editingID,
                             // Only the latest reply's choices still answer anything.
                             onChoose: isLast && message.state == .complete ? onChoose : nil
                         )
                         .equatable()
                         .environment(\.chatTextHighlight, highlight(for: message.id))
+                        .opacity(replaced.contains(message.id) ? Theme.Size.chatReplacedOpacity : 1)
                         .id(message.id)
                     }
                     if let total = usage?.totalTokens {
@@ -101,7 +115,8 @@ struct ChatTranscriptView: View {
                     followsTail = false
                 }
             }
-            .onChange(of: messages.count) {
+            // Not the count: an edited last question leaves as many messages as there were.
+            .onChange(of: messages.last { $0.role == .user }?.id) {
                 followsTail = true
                 follow(proxy, always: true)
             }
@@ -184,6 +199,8 @@ private struct ChatMessageView: View, @MainActor Equatable {
     let surface: ChatSurface
     let status: String?
     let onRegenerate: (() -> Void)?
+    let onEdit: (() -> Void)?
+    let isBeingEdited: Bool
     let onChoose: ((String) -> Void)?
     @Environment(\.chatTextHighlight) private var highlight
 
@@ -228,6 +245,7 @@ private struct ChatMessageView: View, @MainActor Equatable {
     private var footer: some View {
         HStack(spacing: metrics.spacing.sm) {
             if message.role == .user { timestamp }
+            if let onEdit, !isBeingEdited { ChatEditButton(action: onEdit) }
             ChatCopyButton(text: parts.text)
             if let onRegenerate { RegenerateButton(action: onRegenerate) }
             if message.role == .assistant { timestamp }
@@ -264,6 +282,12 @@ private struct ChatMessageView: View, @MainActor Equatable {
                     RoundedRectangle(cornerRadius: metrics.radius.row, style: .continuous)
                         .fill(message.role == .user ? Theme.Colors.controlSurface : Color.clear)
                 )
+                .overlay {
+                    if isBeingEdited {
+                        RoundedRectangle(cornerRadius: metrics.radius.row, style: .continuous)
+                            .strokeBorder(Color.accentColor)
+                    }
+                }
         }
     }
 
@@ -338,6 +362,7 @@ extension ChatMessageView {
     static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.message == rhs.message && lhs.surface == rhs.surface && lhs.status == rhs.status
             && (lhs.onRegenerate == nil) == (rhs.onRegenerate == nil)
+            && (lhs.onEdit == nil) == (rhs.onEdit == nil) && lhs.isBeingEdited == rhs.isBeingEdited
             && (lhs.onChoose == nil) == (rhs.onChoose == nil)
     }
 }

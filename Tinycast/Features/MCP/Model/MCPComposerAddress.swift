@@ -11,4 +11,10 @@ enum MCPComposerAddress {
         let rest = trimmed.dropFirst(handle.count + 1)
         return (slug, String(rest.drop { $0 == " " }))
     }
+
+    /// `parse` undone, for a sent question put back in the composer; a server now gone is left out.
+    static func compose(slug: String?, text: String, slugs: Set<String>) -> String {
+        guard let slug, slugs.contains(slug) else { return text }
+        return "@\(slug) \(text)"
+    }
 }

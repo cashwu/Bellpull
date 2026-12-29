@@ -11,7 +11,7 @@ struct AIChatDetailView: View {
 
     /// The last reply's options, once it has finished; typing or sending moves past them.
     private var suggestions: [String] {
-        guard coordinator.aiSettings.choicesEnabled, !chat.isStreaming,
+        guard coordinator.aiSettings.choicesEnabled, !chat.isStreaming, chat.edit == nil,
             let last = chat.session.messages.last, last.role == .assistant, last.state == .complete
         else { return [] }
         return ChatChoices.split(last.text).choices
@@ -84,7 +84,9 @@ struct AIChatDetailView: View {
             ChatTranscriptView(
                 messages: chat.session.messages, status: chat.liveStatus, usage: chat.usage,
                 surface: .window,
-                onRegenerate: chat.isStreaming ? nil : { coordinator.regenerate(in: chat) },
+                onRegenerate: chat.canRegenerate ? { coordinator.regenerate(in: chat) } : nil,
+                onEdit: chat.canEditMessages ? { coordinator.editMessage($0, in: chat) } : nil,
+                editingID: chat.edit?.messageID,
                 find: find.isSearching
                     ? ChatFindHighlight(
                         query: find.needle, matches: Set(occurrences.map(\.messageID)),
@@ -142,6 +144,7 @@ private struct AIChatComposer: View {
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, Theme.Spacing.sm)
             }
+            if chat.edit != nil { ChatEditBanner { coordinator.cancelEditing(in: chat) } }
             chips
             ZStack(alignment: .topLeading) {
                 if chat.draft.isEmpty {
@@ -150,12 +153,14 @@ private struct AIChatComposer: View {
                         .allowsHitTesting(false)
                 }
                 ChatComposerTextView(
-                    text: $chat.draft, focusKey: chat.session.id,
+                    text: $chat.draft, focusKey: chat.edit?.messageID ?? chat.session.id,
                     focusRequest: coordinator.composerFocusRequests,
                     maximumTextHeight: maximumTextHeight, handle: editor,
                     isFileDragTargeted: $isDropTargeted,
                     onDropFiles: { coordinator.attach(files: $0, to: chat) },
-                    onInvalidate: { coordinator.dictation.cancel(in: $0) }, onSubmit: submit)
+                    onInvalidate: { coordinator.dictation.cancel(in: $0) }, onSubmit: submit,
+                    onRecall: { coordinator.editMessage(in: chat) },
+                    onCancel: { coordinator.cancelEditing(in: chat) })
             }
             // The text's edge is the + glyph's, which sits centred in its own hover square.
             .padding(.horizontal, Theme.Spacing.sm)
@@ -250,10 +255,11 @@ private struct AIChatComposer: View {
     }
 
     private func submit() {
+        let setAside = chat.edit?.draft ?? ""
         if chat.isStreaming {
             coordinator.stopResponse(in: chat)
         } else if coordinator.send(chat.draft, in: chat) {
-            chat.draft = ""
+            chat.draft = setAside
         }
     }
 }

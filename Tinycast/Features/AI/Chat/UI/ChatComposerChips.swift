@@ -77,7 +77,7 @@ struct AttachmentChip: View {
     @ViewBuilder private var leading: some View {
         switch attachment.kind {
         case .image:
-            ComposerThumbnail(data: attachment.preview, id: attachment.id)
+            ComposerThumbnail(data: attachment.preview)
         case .pdf, .text:
             Image(systemName: attachment.glyph)
                 .font(metrics.typography.chip)
@@ -90,11 +90,10 @@ struct AttachmentChip: View {
     }
 }
 
-/// Decoded once per attachment: `ForEach` keys on its id, so a per-keystroke re-render reuses it.
+/// Decoded once per preview, about a kilobyte to compare, so a per-keystroke re-render reuses it.
 private struct ComposerThumbnail: View {
     @Environment(\.metrics) private var metrics
     let data: Data?
-    let id: UUID
 
     @State private var image: NSImage?
 
@@ -110,6 +109,6 @@ private struct ComposerThumbnail: View {
         }
         .frame(width: metrics.size.chatAttachmentThumb, height: metrics.size.chatAttachmentThumb)
         .clipShape(RoundedRectangle(cornerRadius: metrics.radius.thumbnail, style: .continuous))
-        .task(id: id) { image = data.flatMap(NSImage.init(data:)) }
+        .task(id: data) { image = data.flatMap(NSImage.init(data:)) }
     }
 }

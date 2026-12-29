@@ -192,6 +192,16 @@ final class PaletteState {
         return true
     }
 
+    /// What was typed on a screen no longer applies, whether it is showing or a step behind.
+    func clearQuery(of mode: PaletteMode) {
+        if self.mode == mode { query = "" }
+        backStack = backStack.map {
+            guard $0.mode == mode else { return $0 }
+            return PaletteFrame(
+                mode: $0.mode, query: "", selection: $0.selection, launcherRowID: $0.launcherRowID)
+        }
+    }
+
     /// Tab's step deeper into the ring: the screen crossed from is the step back, query and all.
     func pushCarryingQuery(mode: PaletteMode) {
         backStack.append(PaletteFrame(mode: self.mode, query: query, selection: selection))

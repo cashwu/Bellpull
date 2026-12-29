@@ -169,7 +169,8 @@ final class ChatHistoryStore {
     }
 
     /// The harness's name for a chat; stored beside it, so a later save cannot derive it away.
-    func setGeneratedTitle(_ title: String, id: UUID) {
+    /// Nil hands the title back to the first question, for a chat whose first question changed.
+    func setGeneratedTitle(_ title: String?, id: UUID) {
         guard var conversation = conversation(id: id), write(.generatedTitle(title), of: id)
         else { return }
         conversation.generatedTitle = title
@@ -276,7 +277,7 @@ final class ChatHistoryStore {
     /// One fact a conversation's meta row holds; writing one never touches the others.
     private enum Meta {
         case customTitle(String?)
-        case generatedTitle(String)
+        case generatedTitle(String?)
         case pinned(Bool)
         case model(AIModelSelection)
 
@@ -302,7 +303,7 @@ final class ChatHistoryStore {
         bind(id.uuidString, to: statement, at: 1)
         switch meta {
         case .customTitle(let title): if let title { bind(title, to: statement, at: 2) }
-        case .generatedTitle(let title): bind(title, to: statement, at: 2)
+        case .generatedTitle(let title): if let title { bind(title, to: statement, at: 2) }
         case .pinned(let pinned): sqlite3_bind_int64(statement, 2, pinned ? 1 : 0)
         case .model(let model):
             guard let json = try? JSONEncoder().encode(model),
@@ -325,7 +326,7 @@ final class ChatHistoryStore {
             rewriteTail(of: session, database: database), saveModel(of: session),
             savePreset(of: session, in: database), write(.customTitle(payload.customTitle), of: session.id),
             write(.pinned(payload.isPinned), of: session.id),
-            payload.generatedTitle.map({ write(.generatedTitle($0), of: session.id) }) ?? true,
+            write(.generatedTitle(payload.generatedTitle), of: session.id),
             sqlite3_exec(database, "COMMIT", nil, nil, nil) == SQLITE_OK
         else {
             sqlite3_exec(database, "ROLLBACK", nil, nil, nil)
@@ -439,11 +440,20 @@ final class ChatHistoryStore {
         return sqlite3_step(statement) == SQLITE_DONE
     }
 
-    /// A session only appends or replaces its last, so a save rewrites the stored tail alone.
+    /// Rewrites from the first message that is not the stored one, and always the last: a reply
+    /// grows under one ID, while an edited question takes a new one wherever it sits.
     private func rewriteTail(of session: ChatSession, database: OpaquePointer) -> Bool {
-        let stored = storedMessageCount(of: session.id, in: database)
-        // A store holding more rows than memory is foreign state; rewrite it whole, never splice.
-        let rewriteFrom = stored > session.messages.count ? 0 : max(stored - 1, 0)
+        let stored = storedMessageIDs(of: session.id, in: database)
+        let unchanged = zip(stored, session.messages).prefix { $0 == $1.id.uuidString }.count
+        let rewriteFrom =
+            if unchanged < min(stored.count, session.messages.count) {
+                unchanged
+            } else if stored.count > session.messages.count {
+                // Rows past a transcript that ends the same are foreign: rewrite it whole, never splice.
+                0
+            } else {
+                max(stored.count - 1, 0)
+            }
         guard
             let deletion = prepare(
                 "DELETE FROM messages WHERE conversation_id = ? AND position >= ?;", in: database)
@@ -481,15 +491,16 @@ final class ChatHistoryStore {
         }
     }
 
-    private func storedMessageCount(of id: UUID, in database: OpaquePointer) -> Int {
+    private func storedMessageIDs(of id: UUID, in database: OpaquePointer) -> [String] {
         guard
             let statement = prepare(
-                "SELECT COUNT(*) FROM messages WHERE conversation_id = ?;", in: database)
-        else { return 0 }
+                "SELECT id FROM messages WHERE conversation_id = ? ORDER BY position;", in: database)
+        else { return [] }
         defer { sqlite3_finalize(statement) }
         bind(id.uuidString, to: statement, at: 1)
-        guard sqlite3_step(statement) == SQLITE_ROW else { return 0 }
-        return Int(sqlite3_column_int64(statement, 0))
+        var ids: [String] = []
+        while sqlite3_step(statement) == SQLITE_ROW { ids.append(text(statement, 0)) }
+        return ids
     }
 
     private func saveSearches(of message: ChatMessage, in database: OpaquePointer) -> Bool {

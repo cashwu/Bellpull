@@ -132,6 +132,14 @@ struct ChatSession: Equatable, Sendable {
         return true
     }
 
+    var lastQuestion: ChatMessage? { messages.last { $0.role == .user } }
+
+    /// An edit's first half: the question goes, and everything that was said after it.
+    mutating func dropMessages(from id: UUID) {
+        guard let index = messages.firstIndex(where: { $0.id == id }) else { return }
+        messages.removeSubrange(index...)
+    }
+
     func markdownTranscript(title: String) -> String {
         var parts = ["# \(title)"]
         for message in messages

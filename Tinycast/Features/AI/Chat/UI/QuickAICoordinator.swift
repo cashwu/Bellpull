@@ -18,6 +18,7 @@ final class QuickAICoordinator {
         self.palette = palette
         self.paletteCoordinator = paletteCoordinator
         self.core = core
+        chats.onQuickAIEditEnded = { [palette] in palette.clearQuery(of: .ai) }
     }
 
     private var chat: AIChatState { chats.quickAI }
@@ -74,6 +75,8 @@ final class QuickAICoordinator {
     /// The one place deciding whether summoning resumes; Pop to Root only forgets the screen.
     private func applyOpenPolicy() {
         chats.dropUnusedQuickAIPreset()
+        // Even when Pop to Root would still bring the screen back: a summon starts from the chat as sent.
+        _ = chat.endEditing()
         // A reply still arriving was asked for; resetting would discard the answer.
         guard !chat.isStreaming else { return }
         let recent = core.chatHistory.conversations.first
@@ -152,6 +155,22 @@ final class QuickAICoordinator {
 
     func regenerate() {
         chatCoordinator.regenerate(in: chat)
+    }
+
+    @discardableResult
+    func editMessage(_ id: UUID? = nil) -> Bool {
+        guard
+            let text = chatCoordinator.beginEditing(id, in: chat, settingAside: palette.query)
+        else { return false }
+        palette.rewriteQuery(text)
+        return true
+    }
+
+    @discardableResult
+    func cancelEditing() -> Bool {
+        guard let draft = chat.endEditing() else { return false }
+        palette.rewriteQuery(draft)
+        return true
     }
 
     func copyLastResponse() {

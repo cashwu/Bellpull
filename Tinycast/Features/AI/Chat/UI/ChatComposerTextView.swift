@@ -14,6 +14,9 @@ struct ChatComposerTextView: NSViewRepresentable {
     let onDropFiles: ([URL]) -> Void
     let onInvalidate: (ComposerTextView) -> Void
     let onSubmit: () -> Void
+    /// ↑ with nothing typed, and Escape; false leaves the key to the field.
+    var onRecall: () -> Bool = { false }
+    var onCancel: () -> Bool = { false }
 
     private static var font: NSFont { .preferredFont(forTextStyle: .body) }
 
@@ -36,7 +39,9 @@ struct ChatComposerTextView: NSViewRepresentable {
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(text: $text, onInvalidate: onInvalidate, onSubmit: onSubmit)
+        Coordinator(
+            text: $text, onInvalidate: onInvalidate, onSubmit: onSubmit, onRecall: onRecall,
+            onCancel: onCancel)
     }
 
     func makeNSView(context: Context) -> NSScrollView {
@@ -69,6 +74,8 @@ struct ChatComposerTextView: NSViewRepresentable {
         context.coordinator.text = $text
         context.coordinator.onInvalidate = onInvalidate
         context.coordinator.onSubmit = onSubmit
+        context.coordinator.onRecall = onRecall
+        context.coordinator.onCancel = onCancel
         textView.onDropFiles = onDropFiles
         textView.onFileDragTargeted = { [$isFileDragTargeted] in $isFileDragTargeted.wrappedValue = $0 }
         // Only an outside write lands here; echoing the view's own text back would reset the caret.
@@ -108,16 +115,21 @@ struct ChatComposerTextView: NSViewRepresentable {
         var text: Binding<String>
         var onInvalidate: (ComposerTextView) -> Void
         var onSubmit: () -> Void
+        var onRecall: () -> Bool
+        var onCancel: () -> Bool
         var focusedKey: UUID?
         var focusRequest: Int?
 
         init(
             text: Binding<String>, onInvalidate: @escaping (ComposerTextView) -> Void,
-            onSubmit: @escaping () -> Void
+            onSubmit: @escaping () -> Void, onRecall: @escaping () -> Bool,
+            onCancel: @escaping () -> Bool
         ) {
             self.text = text
             self.onInvalidate = onInvalidate
             self.onSubmit = onSubmit
+            self.onRecall = onRecall
+            self.onCancel = onCancel
         }
 
         func textDidChange(_ notification: Notification) {
@@ -127,7 +139,12 @@ struct ChatComposerTextView: NSViewRepresentable {
 
         /// Never called mid-composition, so Return confirming an input method's text stays its own.
         func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-            guard selector == #selector(NSResponder.insertNewline(_:)) else { return false }
+            switch selector {
+            case #selector(NSResponder.moveUp(_:)): return textView.string.isEmpty && onRecall()
+            case #selector(NSResponder.cancelOperation(_:)): return onCancel()
+            case #selector(NSResponder.insertNewline(_:)): break
+            default: return false
+            }
             if NSApp.currentEvent?.modifierFlags.contains(.shift) == true {
                 textView.insertNewlineIgnoringFieldEditor(nil)
             } else {

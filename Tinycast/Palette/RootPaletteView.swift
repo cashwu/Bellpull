@@ -730,6 +730,9 @@ struct RootPaletteView: View {
             }
             .onKeyPress(.escape) {
                 if vm.isComposing, !menuOpen { return .ignored }
+                if !menuOpen, vm.mode == .ai, core.quickAICoordinator.cancelEditing() {
+                    return .handled
+                }
                 switch PaletteEscapeAction.resolve(
                     menuOpen: menuOpen, menuQuery: vm.menuQuery,
                     argumentFocused: argumentFocused != nil, query: vm.query,

@@ -433,6 +433,7 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
             if core.palette.mode == .ai, core.quickAICoordinator.removeLastAttachment() {
                 return true
             }
+            if core.palette.mode == .ai, core.quickAICoordinator.cancelEditing() { return true }
             if core.palette.mode == .extensionCommand, core.extensionCoordinator.shown?.screen.pop() == true {
                 return true
             }

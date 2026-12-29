@@ -12,6 +12,10 @@ final class AIChatState {
     private(set) var pendingAttachments: [ChatAttachment] = []
     /// The window's unsent text; Quick AI's lives in the palette query instead.
     var draft = ""
+    /// The question being edited; sending then replaces it and everything after it.
+    private(set) var edit: ChatEdit? {
+        didSet { if oldValue != nil, edit == nil { onEditEnded?(self) } }
+    }
     /// This chat's tools menu; a new chat starts with every connected server on.
     var toolScope = ChatToolScope()
 
@@ -21,6 +25,7 @@ final class AIChatState {
     private let history: ChatHistoryStore
     @ObservationIgnored private var replyTask: Task<Void, Never>?
     @ObservationIgnored private var replyGeneration = 0
+    @ObservationIgnored private var previewTask: Task<Void, Never>?
     /// Deltas buffered between flushes, so the transcript re-renders per cadence, not per token.
     @ObservationIgnored private var pendingText = ""
     @ObservationIgnored private var pendingReasoning = ""
@@ -28,6 +33,8 @@ final class AIChatState {
     @ObservationIgnored private var reasoningStartedAt: Date?
     /// Told when a reply ends whole, which is when a chat has something to be named by.
     @ObservationIgnored var onReplyFinished: (@MainActor (AIChatState) -> Void)?
+    /// Told however an edit ends, so text kept outside the chat goes with it.
+    @ObservationIgnored var onEditEnded: (@MainActor (AIChatState) -> Void)?
     @ObservationIgnored private var flushTask: Task<Void, Never>?
     @ObservationIgnored private var lastFlush = ContinuousClock().now
 
@@ -46,11 +53,15 @@ final class AIChatState {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty || !pendingAttachments.isEmpty, !isStreaming else { return false }
         notice = nil
+        if isEditingFirstMessage { history.setGeneratedTitle(nil, id: session.id) }
+        session = nextSession
         session.append(
             ChatMessage(
                 role: .user, text: text, images: pendingAttachments.compactMap(\.image),
                 documents: pendingAttachments.compactMap(\.document), toolScope: toolScope))
         clearStaging()
+        pendingAttachments = edit?.attachments ?? []
+        edit = nil
         if let model { session.model = model }
         startReply(
             using: provider, webSearch: webSearch, instructions: instructions,
@@ -88,13 +99,83 @@ final class AIChatState {
         using provider: any AIProvider, model: AIModelSelection? = nil, webSearch: Bool = false,
         instructions: String? = nil, contextBudget: Int = ChatSession.defaultTextBudget
     ) -> Bool {
-        guard !isStreaming, session.dropTrailingReply() else { return false }
+        guard canRegenerate, session.dropTrailingReply() else { return false }
         notice = nil
         if let model { session.model = model }
         startReply(
             using: provider, webSearch: webSearch, instructions: instructions,
             contextBudget: contextBudget)
         return true
+    }
+
+    var canRegenerate: Bool {
+        !isStreaming && edit == nil && session.messages.last?.role == .assistant
+    }
+
+    // MARK: - Editing a question
+
+    var canEditMessages: Bool { !isStreaming && session.lastQuestion != nil }
+
+    /// ⌘E and ↑ start an edit but never move one already open to another question.
+    var canEditLastQuestion: Bool { canEditMessages && edit == nil }
+
+    var isEditingFirstMessage: Bool {
+        edit != nil && edit?.messageID == session.messages.first?.id
+    }
+
+    /// What the next message goes out after: an edit replaces its question and all that followed.
+    var nextSession: ChatSession {
+        guard let edit else { return session }
+        var kept = session
+        kept.dropMessages(from: edit.messageID)
+        return kept
+    }
+
+    /// Stages the question's files; its text is the caller's to show, since Quick AI's is the query.
+    func beginEditing(_ id: UUID, settingAside draft: String) -> ChatMessage? {
+        guard canEditMessages, edit?.messageID != id,
+            let question = session.messages.first(where: { $0.id == id && $0.role == .user })
+        else { return nil }
+        edit = ChatEdit(
+            messageID: id, draft: edit?.draft ?? draft,
+            attachments: edit?.attachments ?? pendingAttachments)
+        clearStaging()
+        pendingAttachments = question.attachments
+        scalePreviews()
+        return question
+    }
+
+    /// Off the main actor: a sent picture is up to 1,568 px, and a question carries six.
+    private func scalePreviews() {
+        let pictures = pendingAttachments.compactMap { file in file.image.map { (file.id, $0.data) } }
+        guard !pictures.isEmpty else { return }
+        previewTask = Task { [weak self] in
+            for (id, picture) in pictures {
+                let preview = await Task.detached(priority: .userInitiated) {
+                    ChatAttachmentReader.preview(picture)
+                }.value
+                guard let self, !Task.isCancelled else { return }
+                // Removed meanwhile; the pictures after it still need theirs.
+                guard let index = pendingAttachments.firstIndex(where: { $0.id == id }) else { continue }
+                pendingAttachments[index].preview = preview
+            }
+        }
+    }
+
+    /// Hands back the text set aside when the edit began; nil when nothing was being edited.
+    func endEditing() -> String? {
+        guard let ended = edit else { return nil }
+        edit = nil
+        clearStaging()
+        pendingAttachments = ended.attachments
+        return ended.draft
+    }
+
+    /// The question is out of reach with its chat, so the text over it is nobody's draft.
+    private func dropEdit() {
+        guard edit != nil else { return }
+        edit = nil
+        draft = ""
     }
 
     private func startReply(
@@ -170,6 +251,8 @@ final class AIChatState {
     }
 
     private func clearStaging() {
+        previewTask?.cancel()
+        previewTask = nil
         pendingAttachments = []
         stagingGeneration += 1
     }
@@ -194,6 +277,7 @@ final class AIChatState {
     private func clearSession() {
         if session.preset != nil { toolScope = ChatToolScope() }
         session = ChatSession()
+        dropEdit()
         notice = nil
         clearStaging()
     }
@@ -206,6 +290,7 @@ final class AIChatState {
         let leavesPreset = session.preset != nil
         cancel()
         session = loaded
+        dropEdit()
         if let preset = loaded.preset {
             toolScope = preset.toolScope
         } else if leavesPreset {
@@ -435,6 +520,15 @@ enum ChatAttachmentRefusal: Equatable, Sendable {
     }
 }
 
+extension ChatMessage {
+    /// Staged again as they were sent. A picture keeps no name, and its preview follows.
+    fileprivate var attachments: [ChatAttachment] {
+        images.map {
+            ChatAttachment(payload: .image($0), name: String(localized: "Image"), preview: nil)
+        } + documents.map { ChatAttachment(payload: .document($0), name: $0.name, preview: nil) }
+    }
+}
+
 /// A staged file with the name and preview the chip shows; neither ever goes on the wire.
 struct ChatAttachment: Identifiable, Equatable, Sendable {
     /// One staged list holds all three, so every lifetime rule applies to them alike.
@@ -454,7 +548,8 @@ struct ChatAttachment: Identifiable, Equatable, Sendable {
     let payload: Payload
     let name: String
     /// A ~40px PNG, about a kilobyte: six cost less to decode than one keystroke's re-render.
-    let preview: Data?
+    /// A picture staged again from a sent question gets it a moment later.
+    fileprivate(set) var preview: Data?
 
     var image: AIImage? {
         guard case .image(let image) = payload else { return nil }

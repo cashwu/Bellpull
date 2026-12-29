@@ -53,6 +53,15 @@ struct AIScreen: PaletteScreen {
                     coordinator.regenerate()
                 })
         }
+        if chat.canEditLastQuestion {
+            items.append(
+                PopoverMenuItem(
+                    title: String(localized: "Edit Last Message"), systemImage: "pencil",
+                    shortcut: "⌘E"
+                ) {
+                    coordinator.editMessage()
+                })
+        }
         if chat.lastAssistantText != nil {
             items.append(
                 PopoverMenuItem(
@@ -91,20 +100,28 @@ struct AIScreen: PaletteScreen {
     }
 
     func activate(at selection: Int) {
+        let setAside = chat.edit?.draft ?? ""
         if chat.isStreaming {
             coordinator.stopResponse()
         } else if coordinator.send(vm.query) {
-            vm.query = ""
+            vm.query = setAside
         }
     }
 
     func secondary(at selection: Int) -> Bool { false }
+
+    /// There is one row, so ↑ over an empty field has nothing else to mean.
+    func move(_ delta: Int, axis: PaletteAxis, from selection: Int) -> Int? {
+        if axis == .vertical, delta < 0, vm.query.isEmpty { coordinator.editMessage() }
+        return nil
+    }
 
     func perform(_ shortcut: PaletteShortcut, at selection: Int) -> Bool {
         switch shortcut {
         case .continueInChat: coordinator.continueInChat()
         case .newItem: coordinator.startNewChat()
         case .restart where canRegenerate: coordinator.regenerate()
+        case .edit where chat.canEditLastQuestion: coordinator.editMessage()
         case .copyFile where chat.lastAssistantText != nil: coordinator.copyLastResponse()
         case .quickLook: coordinator.showHistory()
         case .pin where chat.isStreaming: coordinator.stopResponse()
@@ -114,9 +131,7 @@ struct AIScreen: PaletteScreen {
         return true
     }
 
-    private var canRegenerate: Bool {
-        !chat.isStreaming && chat.session.messages.last?.role == .assistant
-    }
+    private var canRegenerate: Bool { chat.canRegenerate }
 
     func headerAccessory(
         at selection: Int, focus: FocusState<String?>.Binding
@@ -125,6 +140,7 @@ struct AIScreen: PaletteScreen {
         let addressed = chatCoordinator.addressedServer(in: vm.query)
         let preset = chatCoordinator.offersPresets(for: chat) ? chat.session.preset : nil
         let widths: [CGFloat] = [
+            chat.edit.map { _ in ChatEditPill.width(metrics) },
             preset.map { ChatPresetPill.width(for: $0, metrics) },
             addressed.map { _ in ComposerChip.width(metrics) },
             attachments.isEmpty ? nil : AttachmentsPill.width(for: attachments, metrics)
@@ -135,6 +151,7 @@ struct AIScreen: PaletteScreen {
             fieldNames: [], firstIncompleteField: nil,
             view: AnyView(
                 HStack(spacing: metrics.spacing.sm) {
+                    if chat.edit != nil { ChatEditPill { coordinator.cancelEditing() } }
                     if let preset { ChatPresetPill(stamp: preset) }
                     if let addressed {
                         ComposerChip(symbol: "wrench.and.screwdriver", label: "@\(addressed.slug)")
@@ -156,7 +173,8 @@ struct AIScreen: PaletteScreen {
                 availability: { chatCoordinator.availability(for: chat) },
                 onConfigure: chatCoordinator.showSettings,
                 onAppear: chatCoordinator.prepareForChat,
-                onChoose: { coordinator.send($0) }))
+                onChoose: { coordinator.send($0) },
+                onEdit: { coordinator.editMessage($0) }))
     }
 }
 
@@ -167,6 +185,7 @@ private struct AIChatView: View {
     let onConfigure: () -> Void
     let onAppear: () -> Void
     let onChoose: (String) -> Void
+    let onEdit: (UUID) -> Void
 
     var body: some View {
         Group {
@@ -183,7 +202,10 @@ private struct AIChatView: View {
                     status: chat.liveStatus,
                     usage: chat.usage,
                     surface: .palette,
-                    onChoose: chat.isStreaming || !settings.choicesEnabled ? nil : onChoose
+                    onEdit: chat.canEditMessages ? onEdit : nil,
+                    editingID: chat.edit?.messageID,
+                    onChoose: chat.isStreaming || chat.edit != nil || !settings.choicesEnabled
+                        ? nil : onChoose
                 )
                 .environment(\.chatExpandsReasoning, settings.expandsReasoning)
             }

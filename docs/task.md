@@ -19,7 +19,7 @@
 | 前綴 | 功能 | 設計文件 | 已用到 |
 |---|---|---|---|
 | `SS` | 搜尋截圖 | [2026-12-27-screenshots.md](superpowers/specs/2026-12-27-screenshots.md) | T7 |
-| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md) | T36 |
+| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10） | T36 |
 | `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T8 |
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1） | T8 |
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2） | T6 |
@@ -43,17 +43,6 @@
 
 #### AI 功能
 
-- [ ] **AI-T10** 編輯已送出的訊息並重問
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/ai/chat)
-  - 目的：問錯或漏寫時，直接修改原本的提問再送出，不用重打或開新對話
-  - 現況：只能重新產生最後一則回答（`AIChatState.regenerate`）
-  - 開工前要確認：
-    - 修改後，該則之後的訊息直接取代，或先保留成另一個對話（見 AI-T30）
-    - 能不能編輯較早的提問，還是只有最後一則
-    - 快速 AI 是否也支援；是否加上在空輸入區按 ↑ 的操作
-    - 原本的附件是否保留
-  - 依賴：無
 - [ ] **AI-T11** 搜尋對話內文
   - 狀態：待釐清；選做
   - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/ai/chat)
@@ -161,7 +150,7 @@
 
 ### AI 功能（和 Raycast 比較）
 
-以下來自使用者要求比較 Raycast 的 AI 功能，找出 Tinycast 可以調整或新增的地方，並全部列為 task（2026-12-28）。比較對象是當天的 Raycast 官方手冊與 v2.13～v2.18 更新日誌；「現況」來自閱讀 `b14007af` 的文件與程式碼，沒有實機操作。全部是選做，開工前先由使用者選定並確認問題。AI-T10～T15 在最前面的「建議先做」。
+以下來自使用者要求比較 Raycast 的 AI 功能，找出 Tinycast 可以調整或新增的地方，並全部列為 task（2026-12-28）。比較對象是當天的 Raycast 官方手冊與 v2.13～v2.18 更新日誌；「現況」來自閱讀 `b14007af` 的文件與程式碼，沒有實機操作。全部是選做，開工前先由使用者選定並確認問題。AI-T11～T15 在最前面的「建議先做」。
 
 #### 小調整
 
@@ -317,7 +306,7 @@
     - 從任一則訊息，或只從目前的結尾分出
     - 模型、預設組合與附件是否一起帶過去
     - 新對話的標題
-  - 依賴：無；規則要和 AI-T10 一起決定
+  - 依賴：無。[AI-T10](superpowers/specs/2026-12-29-edit-sent-message.md) 編輯提問時直接取代後續訊息，要保留原本的對話由這個 task 處理
 - [ ] **AI-T31** 長對話自動摘要
   - 狀態：待釐清；選做
   - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/ai/chat)

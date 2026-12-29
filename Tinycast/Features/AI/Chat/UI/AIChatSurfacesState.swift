@@ -21,15 +21,27 @@ final class AIChatSurfacesState {
         }
     }
 
+    /// Quick AI's text is the palette's, so whoever holds that clears what the edit left in it.
+    @ObservationIgnored var onQuickAIEditEnded: (@MainActor () -> Void)?
+
     init(history: ChatHistoryStore) {
         self.history = history
         quickAI = AIChatState(history: history)
         window = AIChatState(history: history)
+        for state in [quickAI, window] { followEdits(of: state) }
+    }
+
+    private func followEdits(of state: AIChatState) {
+        state.onEditEnded = { [weak self] in
+            guard let self, $0 === quickAI else { return }
+            onQuickAIEditEnded?()
+        }
     }
 
     private func makeState() -> AIChatState {
         let state = AIChatState(history: history)
         state.onReplyFinished = onReplyFinished
+        followEdits(of: state)
         return state
     }
 
@@ -51,6 +63,8 @@ final class AIChatSurfacesState {
         if window.holds(id) { return true }
         let next: AIChatState
         if quickAI.holds(id) {
+            // Unlike ⌘J, nothing brings the query along, and an edit without its text is a trap.
+            _ = quickAI.endEditing()
             next = quickAI
             quickAI = makeState()
         } else if let answering = answeringElsewhere.removeValue(forKey: id), answering.isStreaming {
@@ -80,7 +94,7 @@ final class AIChatSurfacesState {
     }
 
     func applyWindowOpenPolicy(opensTo: AIOpensTo, newAfter: AINewChatAfter, now: Date = Date()) {
-        guard !window.isStreaming else { return }
+        guard !window.isStreaming, window.edit == nil else { return }
         guard window.draft.isEmpty, window.pendingAttachments.isEmpty else { return }
         let hasTranscript = !window.session.messages.isEmpty
         guard hasTranscript || window.session.preset == nil else { return }
@@ -141,7 +155,11 @@ final class AIChatSurfacesState {
     /// Refused while another surface has it: two writers would each save over the other.
     @discardableResult
     func openInQuickAI(id: UUID) -> Bool {
-        if quickAI.holds(id) { return true }
+        if quickAI.holds(id) {
+            // The screen opens afresh, so the query that held the edit is gone.
+            _ = quickAI.endEditing()
+            return true
+        }
         guard holder(of: id) == nil else { return false }
         return quickAI.open(id: id)
     }

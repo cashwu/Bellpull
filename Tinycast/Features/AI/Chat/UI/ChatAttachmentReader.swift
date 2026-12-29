@@ -64,7 +64,7 @@ nonisolated enum ChatAttachmentReader {
     }
 
     /// The pill's thumbnail, encoded once here rather than decoded per keystroke in the header.
-    private static func preview(_ png: Data) -> Data? {
+    static func preview(_ png: Data) -> Data? {
         guard let source = NSBitmapImageRep(data: png) else { return nil }
         return scaled(source, toFit: 40)
     }

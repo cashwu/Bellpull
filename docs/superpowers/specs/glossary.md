@@ -183,3 +183,12 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 文字替代 | `TextReplacementImport` | macOS「系統設定 › 鍵盤」中的縮寫與內容，由系統擁有，Tinycast 只讀取。介面英文為 Text Replacement。和文字片段（`Snippet`，上游）不同 |
 | 輸入碼 | `replace`（系統的欄位） | 文字替代的縮寫，匯入後成為文字片段的關鍵字（`Snippet.keyword`，上游） |
 | 要匯入的項目 | `TextReplacementImporter.Offer` | 確認前整理出的清單：可以匯入的，以及因關鍵字已被文字片段使用或彼此重複而略過的 |
+
+## 編輯已送出的訊息
+
+設計見 [2026-12-29-edit-sent-message.md](2026-12-29-edit-sent-message.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 編輯訊息 | `AIChatState.edit`、`ChatEdit` | 把已送出的提問放回輸入區修改，送出後取代那則提問與之後的訊息。介面英文為 Edit Message。和重新產生回覆（`AIChatState.regenerate`，上游）不同，那個不改提問 |
+| 收起來的內容 | `ChatEdit.draft`、`ChatEdit.attachments` | 開始編輯前輸入區已有的文字與附件，取消或送出後放回 |

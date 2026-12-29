@@ -21,6 +21,17 @@ extension PaletteSuite {
 
         // MARK: Screen motions
 
+        @Test func aScreensQueryIsClearedWithoutTouchingTheOthers() {
+            let state = Self.searchingLauncher()
+            state.push(mode: .ai)
+            state.query = "half changed"
+            state.push(mode: .aiHistory)
+            state.query = "docs"
+            state.clearQuery(of: .ai)
+            #expect(state.query == "docs")
+            #expect(state.backStack.map(\.query) == ["clipboard", ""])
+        }
+
         @Test func aPreparedScreenIsARootWithNothingBehindIt() {
             #expect(!Self.searchingLauncher().canGoBack)
         }

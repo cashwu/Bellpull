@@ -326,11 +326,14 @@ final class AIChatCoordinator {
         guard settings.aiEnabled else { return false }
         do {
             let address = MCPComposerAddress.parse(input, slugs: core.mcpCoordinator.slugs)
+            let renames = chat.isEditingFirstMessage
             let sent = chat.send(
                 address.rest, using: try provider(for: chat, scopedTo: address.slug),
                 model: model(for: chat), webSearch: webSearch(for: chat),
                 instructions: instructions(for: chat), contextBudget: contextBudget(for: chat),
                 toolScope: address.slug)
+            // A title still being asked for would name the question this one replaced.
+            if sent, renames { naming.removeValue(forKey: chat.session.id)?.cancel() }
             // Named while the answer streams, so the sidebar has a title before the reply ends.
             if sent { nameIfNeeded(chat) }
             return sent
@@ -338,6 +341,32 @@ final class AIChatCoordinator {
             chat.report(error.localizedDescription)
             return false
         }
+    }
+
+    /// The question's text to type over, or nil when it cannot be edited now; no `id` is the last one.
+    func beginEditing(
+        _ id: UUID?, in chat: AIChatState, settingAside draft: String
+    ) -> String? {
+        guard let id = id ?? (chat.canEditLastQuestion ? chat.session.lastQuestion?.id : nil),
+            let question = chat.beginEditing(id, settingAside: draft)
+        else { return nil }
+        return MCPComposerAddress.compose(
+            slug: question.toolScope, text: question.text, slugs: core.mcpCoordinator.slugs)
+    }
+
+    /// The window's, whose text is the chat's own draft; Quick AI's is the palette's query.
+    @discardableResult
+    func editMessage(_ id: UUID? = nil, in chat: AIChatState) -> Bool {
+        guard let text = beginEditing(id, in: chat, settingAside: chat.draft) else { return false }
+        chat.draft = text
+        return true
+    }
+
+    @discardableResult
+    func cancelEditing(in chat: AIChatState) -> Bool {
+        guard let draft = chat.endEditing() else { return false }
+        chat.draft = draft
+        return true
     }
 
     /// The same question, asked of whichever model is selected now, of the server it named.
@@ -477,7 +506,7 @@ final class AIChatCoordinator {
 
     /// The context card's facts; the gauge redraws per flush, so it skips the card's model title.
     func contextReport(for chat: AIChatState, detailed: Bool = true) -> ChatContextReport {
-        let session = chat.session
+        let session = chat.nextSession
         let budget = contextBudget(for: chat)
         let can = capabilities(for: chat)
         let scope = chat.toolScope

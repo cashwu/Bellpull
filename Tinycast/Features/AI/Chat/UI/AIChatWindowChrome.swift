@@ -200,6 +200,8 @@ final class AIChatWindowChrome: NSObject, WindowChrome, NSToolbarDelegate, NSSea
             coordinator.newChat()
         case ([.command], "r") where AIChatActionsMenu.canRegenerate(chat):
             coordinator.regenerate(in: chat)
+        case ([.command], "e") where chat.canEditLastQuestion:
+            coordinator.editMessage(in: chat)
         case ([.command, .shift], "c") where chat.lastAssistantText != nil:
             coordinator.copyLastResponse(in: chat)
         case ([.command], ".") where chat.isStreaming:
@@ -222,7 +224,7 @@ final class AIChatWindowChrome: NSObject, WindowChrome, NSToolbarDelegate, NSSea
 @MainActor
 enum AIChatActionsMenu {
     static func canRegenerate(_ chat: AIChatState) -> Bool {
-        !chat.isStreaming && chat.session.messages.last?.role == .assistant
+        chat.canRegenerate
     }
 
     static func build(
@@ -246,6 +248,12 @@ enum AIChatActionsMenu {
                     String(localized: "Regenerate Response"), symbol: "arrow.clockwise", key: "r"
                 ) {
                     coordinator.regenerate(in: chat)
+                })
+        }
+        if chat.canEditLastQuestion {
+            menu.addItem(
+                ClosureMenuItem(String(localized: "Edit Last Message"), symbol: "pencil", key: "e") {
+                    coordinator.editMessage(in: chat)
                 })
         }
         menu.addItem(.separator())
