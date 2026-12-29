@@ -203,6 +203,13 @@ final class ClipboardCoordinator {
             onDeleted: windowController.quickLook.close)
     }
 
+    var rename: ClipboardRename {
+        ClipboardRename(
+            store: clipboardStore, palette: palette,
+            ask: { [unowned core] in await core.editClipboardName($0) },
+            showFailure: { [unowned core] in core.showMessage($0, tone: .danger) })
+    }
+
     /// Reachable with the feature off, so what was kept before can still be erased afterwards.
     func clearHistory() {
         clipboardStore.open()

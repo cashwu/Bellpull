@@ -129,6 +129,9 @@ enum BackupComposer {
     )
         throws -> (written: Int, missing: Int)
     {
+        guard let names = ClipboardNames.read(inDatabaseAt: database) else {
+            throw ExportError.clipboardUnavailable
+        }
         let writer = try bundle.clipboardWriter()
         var written = 0
         var missing = 0
@@ -136,10 +139,11 @@ enum BackupComposer {
         let complete = ClipboardStore.forEachStoredItem(inDatabaseAt: database) { item in
             guard failure == nil else { return }
             do {
-                guard let portable = try portableItem(item, into: bundle) else {
+                guard var portable = try portableItem(item, into: bundle) else {
                     missing += 1
                     return
                 }
+                portable.name = names[item.id]
                 try writer.write(portable)
                 written += 1
             } catch {

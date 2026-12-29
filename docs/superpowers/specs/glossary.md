@@ -109,6 +109,15 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 時間範圍 | `ClipboardRecentSpan` | 往回刪除多久，從 5 分鐘到 24 小時。和保留期限（`ClipboardRetention`，上游）不同 |
 | 最後一次使用 | `ClipboardItem.createdAt`（上游） | 清單日期分組所用的時間：拷貝時記錄，之後依設計的 R3 與 R10 更新 |
 
+## 重新命名剪貼簿項目
+
+設計見 [2026-12-29-clipboard-rename.md](2026-12-29-clipboard-rename.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 名稱 | `ClipboardStore.names`、`ClipboardNames` | 使用者替剪貼簿項目取的名稱，在清單取代內容顯示，搜尋時和內容一起比對。每個項目最多一個，不影響貼上的內容。和啟動器的別名（`AliasStore`，上游）不同 |
+| 重新命名項目 | `ClipboardRename` | 從動作選單或 ⌥⌘E 新增、修改或移除名稱的流程。介面英文為 Rename Entry。和修改內容的編輯項目（`ClipboardEditRunner`，上游）不同 |
+
 ## 聊天預設組合
 
 設計見 [2026-12-28-chat-preset-launcher.md](2026-12-28-chat-preset-launcher.md)。

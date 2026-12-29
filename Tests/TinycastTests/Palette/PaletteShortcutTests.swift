@@ -162,8 +162,8 @@ extension PaletteSuite {
                 testDescription: "⇧⌘E is not the edit chord", key: "e", command: true, shift: true,
                 expected: nil),
             Chord(
-                testDescription: "⌥⌘E is not the edit chord", key: "e", command: true, option: true,
-                expected: nil
+                testDescription: "⌥⌘E renames the row", key: "e", command: true, option: true,
+                expected: .rename
             ),
             Chord(
                 testDescription: "⌃⌘E is not the edit chord", key: "e", command: true, control: true,

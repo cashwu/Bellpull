@@ -161,6 +161,22 @@ final class DialogController: NSObject, NSWindowDelegate {
     }
 
     /// The text as typed, nil when cancelled.
+    func editClipboardName(_ current: String) async -> String? {
+        let state = ClipboardNameState(text: current)
+        let request = DialogRequest(
+            title: String(localized: "Rename Entry"),
+            message: current.isEmpty ? nil : String(localized: "Clear the field to remove the name."),
+            symbol: nil,
+            actions: [
+                DialogAction(title: String(localized: "Save")),
+                DialogAction(title: String(localized: "Cancel"), role: .cancel)
+            ],
+            defaultIndex: 0, cancelIndex: 1, accessory: .clipboardName(state))
+        guard await present(request) == 0 else { return nil }
+        return state.text
+    }
+
+    /// The text as typed, nil when cancelled.
     func editAlias(name: String, current: String) async -> String? {
         let state = AliasEditState(name: name, text: current)
         let request = DialogRequest(
@@ -221,7 +237,7 @@ final class DialogController: NSObject, NSWindowDelegate {
             case nil, .volume, .hotKey: metrics.size.dialogCompactWidth
             case .snippetArguments(let arguments) where arguments.asksOnlyForChoices:
                 metrics.size.dialogCompactWidth
-            case .applications, .snippetArguments, .clipboardText, .alias: metrics.size.dialogWidth
+            case .applications, .snippetArguments, .clipboardText, .clipboardName, .alias: metrics.size.dialogWidth
             }
         let content = hostingView(
             DialogView(

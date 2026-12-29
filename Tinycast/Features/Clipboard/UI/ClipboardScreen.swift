@@ -60,6 +60,10 @@ struct ClipboardScreen: PaletteScreen {
             guard let item = item(at: selection), item.kind == .text else { return false }
             Task { await core.clipboardCoordinator.editClip(item) }
             return true
+        case .rename:
+            guard let item = item(at: selection) else { return false }
+            Task { await core.clipboardCoordinator.rename.rename(item) }
+            return true
         default: return false
         }
     }
@@ -201,11 +205,11 @@ enum ClipboardActionsMenu {
                     Task { await core.clipboardCoordinator.editClip(item) }
                 })
         }
+        items.append(core.clipboardCoordinator.rename.menuItem(for: item))
         items.append(
             PopoverMenuItem(
                 title: item.isPinned ? String(localized: "Unpin Entry") : String(localized: "Pin Entry"),
-                systemImage: item.isPinned ? "pin.slash" : "pin", startsSection: item.kind != .text,
-                shortcut: "⌘."
+                systemImage: item.isPinned ? "pin.slash" : "pin", shortcut: "⌘."
             ) {
                 core.clipboardCoordinator.togglePinnedClip(item)
             })
@@ -259,7 +263,9 @@ enum ClipboardActionsMenu {
             ) {
                 Task { await core.clipboardCoordinator.deleteAllClips() }
             })
-        return PopoverMenuContent(header: headerText(item), items: items)
+        return PopoverMenuContent(
+            header: core.clipboardStore.names[item.id].map { String($0.prefix(40)) } ?? headerText(item),
+            items: items)
     }
 
     private static func icon(

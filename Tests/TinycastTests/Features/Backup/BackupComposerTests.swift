@@ -199,7 +199,7 @@ extension BackupSuite {
                     kind: .image, text: nil, imageName: "reject.png", createdAt: .now, sourceBundleID: nil,
                     pinnedAt: nil))
 
-            let count = await BackupApplier.importClipboard(bundle, into: store)
+            let count = await BackupApplier.importClipboard(bundle, into: store).inserted
             var summary = BackupApplier.Summary()
             summary.recordClipboardImport(count)
             #expect(count == nil)

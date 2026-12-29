@@ -188,6 +188,14 @@ final class ClipboardStore {
             onItemsChanged?()
         }
     }
+    /// Names the reader gave entries, by id. docs/superpowers/specs/2026-12-29-clipboard-rename.md
+    private(set) var names: [UUID: String] = [:] {
+        didSet {
+            guard names != oldValue else { return }
+            invalidateSearch(preservingMatches: true)
+            searchRevision += 1
+        }
+    }
     @ObservationIgnored var onItemsChanged: (() -> Void)?
     @ObservationIgnored var onSearchResultsChanged: ((String, [ClipboardItem], [ClipboardItem]) -> Void)?
     /// Rotated whenever the history is replaced, so a helper's late answer lands on nothing.
@@ -332,6 +340,7 @@ final class ClipboardStore {
         captureGeneration = UUID()
         closeDatabase()
         items = []
+        names = [:]
     }
 
     /// Application Support, not Caches: a history the OS may reclaim is not a history.
@@ -359,6 +368,7 @@ final class ClipboardStore {
         }
         sqlite3_reset(stmt)
         sqlite3_clear_bindings(stmt)
+        names = ClipboardNames.read(from: db) ?? names
         items = loaded
         ImageDerivative.removeOrphans(in: imagesDir)
         // Age passes while the app isn't running; insert-time pruning alone can't catch that.
@@ -480,6 +490,24 @@ final class ClipboardStore {
             searchRevision += 1
         }
         return edited
+    }
+
+    /// Nil removes the name it has; false when that could not be stored or the entry is gone.
+    func setName(_ name: String?, for item: ClipboardItem) -> Bool {
+        // A history whose file would not open lives in memory alone, and so do its names.
+        let stored =
+            isOpen
+            ? ClipboardNames.save(name, for: item.id, in: db) : items.contains { $0.id == item.id }
+        if stored { names[item.id] = name }
+        return stored
+    }
+
+    /// Lists an entry from past the window at its date, until the next trim or load drops it.
+    func keepListed(_ item: ClipboardItem) {
+        guard !items.contains(where: { $0.id == item.id }), let stored = self.item(id: item.id)
+        else { return }
+        let index = items.firstIndex { $0.createdAt < stored.createdAt } ?? items.count
+        items.insert(stored, at: index)
     }
 
     func remove(_ item: ClipboardItem) {
@@ -626,17 +654,23 @@ final class ClipboardStore {
         item.imagePath.map(owns) ?? false
     }
 
-    func item(id: UUID) -> ClipboardItem? {
-        guard
+    func item(id: UUID) -> ClipboardItem? { storedItems([id]).first }
+
+    /// One statement for all of them: a search runs this on every keystroke.
+    private func storedItems(_ ids: Set<UUID>) -> [ClipboardItem] {
+        guard !ids.isEmpty,
             let stmt = prepare(
                 """
                 SELECT id, kind, text, image_path, created_at, source_app, pinned_at
                 FROM items WHERE id = ?
                 """)
-        else { return nil }
+        else { return [] }
         defer { sqlite3_finalize(stmt) }
-        sqlite3_bind_text(stmt, 1, id.uuidString, -1, SQLITE_TRANSIENT)
-        return sqlite3_step(stmt) == SQLITE_ROW ? Self.row(stmt) : nil
+        return ids.compactMap { id in
+            defer { sqlite3_reset(stmt) }
+            sqlite3_bind_text(stmt, 1, id.uuidString, -1, SQLITE_TRANSIENT)
+            return sqlite3_step(stmt) == SQLITE_ROW ? Self.row(stmt) : nil
+        }
     }
 
     func imageURL(for item: ClipboardItem) -> URL? {
@@ -685,7 +719,10 @@ final class ClipboardStore {
     private func unfiltered(_ q: String, filter: ClipboardFilter) -> [ClipboardItem] {
         guard !q.isEmpty else { return orderedItems }
         // Pins are matched in memory: all resident, and the LIMIT would otherwise drop one.
-        let ordinary = pinnedItems.filter { $0.matches(q) } + runSearch(q).filter { !$0.isPinned }
+        let named = Set(names.filter { $0.value.localizedCaseInsensitiveContains(q) }.keys)
+        let ordinary =
+            pinnedItems.filter { $0.matches(q) || named.contains($0.id) }
+            + including(named, in: runSearch(q).filter { !$0.isPinned })
         guard !textSearchMatches.isEmpty else { return ordinary }
         let ordinaryIDs = Set(ordinary.map(\.id))
         let additional = textSearchMatches.filter { !ordinaryIDs.contains($0.id) }
@@ -697,6 +734,27 @@ final class ClipboardStore {
         // `Array(…)` spelled out: left open, `prefix` resolves as `Sequence` and the chain fails.
         let extra = Array(filter.apply(to: additional.filter { !$0.isPinned }).prefix(remaining))
         return pins + unpinned + extra
+    }
+
+    /// Adds the unpinned entries only their name matched, past the window too, each at its date.
+    private func including(_ named: Set<UUID>, in matches: [ClipboardItem]) -> [ClipboardItem] {
+        let missing = named.subtracting(matches.map(\.id))
+        guard !missing.isEmpty else { return matches }
+        let resident = items.filter { missing.contains($0.id) }
+        // A deleted entry's name can outlive it here until the next load; its row does not.
+        let older = storedItems(missing.subtracting(resident.map(\.id)))
+        let added = (resident + older).filter { !$0.isPinned }.sorted { $0.createdAt > $1.createdAt }
+        var rows: [ClipboardItem] = []
+        rows.reserveCapacity(matches.count + added.count)
+        var next = added.startIndex
+        for match in matches {
+            while next < added.endIndex, added[next].createdAt > match.createdAt {
+                rows.append(added[next])
+                next += 1
+            }
+            rows.append(match)
+        }
+        return rows + added[next...]
     }
 
     private func runSearch(_ q: String) -> [ClipboardItem] {
@@ -1239,7 +1297,7 @@ final class ClipboardStore {
     }
 
     /// Hashed, never held: a whole history's text must not sit in memory to dedupe an import.
-    nonisolated private static func importKey(_ item: ClipboardItem) -> Int {
+    nonisolated static func importKey(_ item: ClipboardItem) -> Int {
         var hasher = Hasher()
         hasher.combine(item.kind)
         // Keyed off `text` for everything but an image, or every file entry hashes alike.

@@ -38,9 +38,12 @@ enum BackupApplier {
         }
         if appliedSlice { summary.settings = settings }
         if categories.contains(.clipboard) {
-            let inserted = await importClipboard(bundle, into: core.clipboardStore)
+            let (inserted, namesRestored) = await importClipboard(bundle, into: core.clipboardStore)
             guard !Task.isCancelled else { return summary }
             summary.recordClipboardImport(inserted)
+            if !namesRestored {
+                summary.problems.append(String(localized: "Couldn’t restore the names of clipboard entries."))
+            }
             if summary.clipboard > 0, core.clipboardStore.isOpen { core.clipboardStore.load() }
         }
         if categories.contains(.snippets) {
@@ -68,10 +71,23 @@ enum BackupApplier {
     @concurrent
     static func importClipboard(
         _ bundle: BackupBundle, into store: ClipboardStore
-    ) async -> Int? {
-        ClipboardStore.importStoredItems(
+    ) async -> (inserted: Int?, namesRestored: Bool) {
+        var names: [UUID: String] = [:]
+        // Of clips with the same content the store keeps the first, so the name goes to that one.
+        var kept: [Int: UUID] = [:]
+        let inserted = ClipboardStore.importStoredItems(
             inDatabaseAt: store.dbURL, adoptingImagesInto: store.imagesDir,
-            bundle.clipboardItems().lazy.compactMap { staged($0, in: bundle) })
+            bundle.clipboardItems().lazy.compactMap { portable in
+                guard let item = staged(portable, in: bundle) else { return nil }
+                let key = ClipboardStore.importKey(item)
+                let id = kept[key] ?? item.id
+                kept[key] = id
+                if let name = portable.name.flatMap(ClipboardNames.normalized) { names[id] = name }
+                return item
+            })
+        // A clip already in history keeps its own row, so its staged id finds nothing to name.
+        let restored = inserted == nil || ClipboardNames.save(names, inDatabaseAt: store.dbURL)
+        return (inserted, restored)
     }
 
     /// The row still points into staging; the store adopts the blob once it accepts the clip.

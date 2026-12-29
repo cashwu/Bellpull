@@ -61,7 +61,7 @@ struct ClipboardList: View {
                             SectionHeader(title: title, isFirst: row.id == rows.first?.id)
                         case .item(let item, let slot):
                             ClipboardRow(
-                                item: item, selected: item.id == selectedID,
+                                item: item, name: store.names[item.id], selected: item.id == selectedID,
                                 imageURL: store.imageURL(for: item),
                                 ownsImage: store.ownsImage(of: item), slot: slot
                             )
@@ -128,6 +128,8 @@ private struct ClipboardRow: View {
 
     @Environment(\.metrics) private var metrics
     let item: ClipboardItem
+    /// Shown in place of the content once the entry is renamed.
+    let name: String?
     let selected: Bool
     let imageURL: URL?
     let ownsImage: Bool
@@ -164,6 +166,7 @@ private struct ClipboardRow: View {
     }
 
     private var previewText: String {
+        if let name { return String(name.prefix(200)) }
         switch item.kind {
         // Cap before trimming: never walk a multi-MB clipboard string per row.
         case .text:
@@ -293,7 +296,8 @@ struct ClipboardPreview: View {
             VStack(alignment: .leading, spacing: 0) {
                 content(for: item)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                ClipboardInfoSection(item: item, imageURL: store.imageURL(for: item))
+                ClipboardInfoSection(
+                    item: item, name: store.names[item.id], imageURL: store.imageURL(for: item))
             }
             .padding(.horizontal, 12)
         } else {
@@ -344,6 +348,7 @@ struct ClipboardPreview: View {
 private struct ClipboardInfoSection: View {
     @Environment(\.metrics) private var metrics
     let item: ClipboardItem
+    let name: String?
     let imageURL: URL?
 
     @State private var details = Details()
@@ -402,6 +407,7 @@ private struct ClipboardInfoSection: View {
 
     private var rows: [InfoRow] {
         var rows: [InfoRow] = []
+        if let name { rows.append(InfoRow(label: String(localized: "Name"), value: String(name.prefix(200)))) }
         if let source {
             rows.append(InfoRow(label: String(localized: "Source"), value: source.name, icon: source.icon))
         }

@@ -15,4 +15,6 @@ struct BackupClipboardItem: Codable, Sendable, Equatable {
     var createdAt: Date
     var sourceBundleID: String?
     var pinnedAt: Date?
+    /// Nil from an unnamed clip, and from every backup made before names existed.
+    var name: String?
 }

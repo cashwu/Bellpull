@@ -22,7 +22,7 @@
 | `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md) | T36 |
 | `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T8 |
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1） | T8 |
-| `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1） | T6 |
+| `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2） | T6 |
 | `FL` | 檔案搜尋 | [2026-12-29-file-open-with.md](superpowers/specs/2026-12-29-file-open-with.md) | T6 |
 | `NT` | 筆記 | 尚無 | T8 |
 | `SN` | 文字片段 | 尚無 | T5 |
@@ -110,16 +110,6 @@
 
 #### 其他功能
 
-- [ ] **CB-T2** 重新命名項目
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/clipboard-history)
-  - 目的：為常用或釘選的項目取名，之後用名稱就找得到
-  - 現況：沒有名稱欄位；動作有編輯內容，沒有重新命名
-  - 開工前要確認：
-    - 清單是否以名稱取代內容；搜尋是否同時比對兩者
-    - 新增資料庫欄位的升級方式，以及切回官方版時能否正常讀取
-    - 名稱是否進備份
-  - 依賴：無
 - [ ] **WM-T1** 切換視窗時可關閉視窗與切換全螢幕
   - 狀態：待釐清；選做
   - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/navigation)

@@ -1366,4 +1366,8 @@ final class AppCore {
     func editClipboardText(_ text: String) async -> String? {
         await dialogs.editClipboardText(text)
     }
+
+    func editClipboardName(_ current: String) async -> String? {
+        await dialogs.editClipboardName(current)
+    }
 }

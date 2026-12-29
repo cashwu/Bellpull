@@ -7792,6 +7792,16 @@
         }
       }
     },
+    "Clear the field to remove the name." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空欄位即可移除名稱。"
+          }
+        }
+      }
+    },
     "Clear…" : {
       "localizations" : {
         "zh-Hant" : {
@@ -9732,6 +9742,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法儲存剪貼簿項目"
+          }
+        }
+      }
+    },
+    "Couldn’t restore the names of clipboard entries." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法還原剪貼簿項目的名稱。"
+          }
+        }
+      }
+    },
+    "Couldn’t save the entry’s name" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存項目的名稱"
           }
         }
       }
@@ -21732,6 +21762,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新命名…"
+          }
+        }
+      }
+    },
+    "Rename Entry" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新命名項目"
           }
         }
       }

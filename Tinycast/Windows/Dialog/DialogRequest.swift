@@ -41,6 +41,7 @@ enum DialogAccessory {
     case applications(ApplicationChoice)
     case snippetArguments(SnippetArgumentsState)
     case clipboardText(ClipboardEditState)
+    case clipboardName(ClipboardNameState)
     case alias(AliasEditState)
     case hotKey(HotKeyRecordState)
 
@@ -48,7 +49,7 @@ enum DialogAccessory {
     var claimsArrowKeys: Bool {
         switch self {
         case .volume, .applications: true
-        case .snippetArguments, .clipboardText, .alias, .hotKey: false
+        case .snippetArguments, .clipboardText, .clipboardName, .alias, .hotKey: false
         }
     }
 
