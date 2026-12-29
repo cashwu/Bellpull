@@ -15511,6 +15511,16 @@
         }
       }
     },
+    "Learned privately from the menu items you run." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據你執行的選單項目在本機學習，不會外傳。"
+          }
+        }
+      }
+    },
     "Learned privately from the results you pick." : {
       "localizations" : {
         "zh-Hant" : {
@@ -22052,6 +22062,16 @@
         }
       }
     },
+    "Reset learned menu item ranking?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要重設學習到的選單項目排序嗎？"
+          }
+        }
+      }
+    },
     "Reset learned launcher ranking?" : {
       "localizations" : {
         "zh-Hant" : {
@@ -27942,6 +27962,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tinycast 在執行期間已更新。請在它重新啟動後再次打開「設定」。"
+          }
+        }
+      }
+    },
+    "Tinycast will relearn the menu items you use in each app." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinycast 會重新學習你在每個 App 中使用的選單項目。"
           }
         }
       }

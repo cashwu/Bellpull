@@ -43,6 +43,8 @@ struct NavigationSettingsView: View {
                 }
 
                 DisabledApplicationsList(bundleIDs: $settings.menuSearchDisabledApps)
+
+                MenuItemRankingRow()
             } header: {
                 SettingsSectionHeader(.navigationMenuSearch)
             }

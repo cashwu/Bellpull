@@ -29,6 +29,10 @@ enum MenuSnapshotPolicy {
     ) {
         guard depth < maxDepth else { return }
         var directLeaves = 0
+        // Before eligibility: a sibling that is disabled now must not change which item is which.
+        let owners = nodes.reduce(into: [[String]: Int]()) { owners, node in
+            if let keycaps = node.shortcut?.keycaps { owners[keycaps, default: 0] += 1 }
+        }
         for node in nodes {
             guard !isCancelled(), items.count < itemLimit else { return }
             guard !node.children.isEmpty else {
@@ -42,7 +46,8 @@ enum MenuSnapshotPolicy {
                 {
                     let item = MenuSearchItem(
                         title: node.title, parentComponents: trail,
-                        shortcut: node.shortcut)
+                        shortcut: node.shortcut,
+                        sharesShortcut: node.shortcut.map { owners[$0.keycaps, default: 0] > 1 } ?? false)
                     // Real menus repeat an exact path; the palette needs one row per id.
                     if seen.insert(item.id).inserted {
                         items.append(item)

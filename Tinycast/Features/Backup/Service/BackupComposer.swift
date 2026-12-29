@@ -67,16 +67,21 @@ enum BackupComposer {
             }
         }
         if categories.contains(.learning) {
-            // From memory, not the files: the ranking store persists asynchronously.
-            let encoder = BackupBundle.encoder
-            plan.learning[.ranking] = try encoder.encode(core.launcherRanking.visits)
-            plan.learning[.emoji] = try encoder.encode(core.frequentEmoji.records)
-            plan.learning[.calculator] = try encoder.encode(core.calcHistory.entries)
-            plan.learningRecords =
-                core.launcherRanking.visits.count + core.frequentEmoji.records.count
-                + core.calcHistory.entries.count
+            try gatherLearning(from: core, into: &plan)
         }
         return plan
+    }
+
+    static func gatherLearning(from core: some LearningStores, into plan: inout Plan) throws {
+        // From memory, not the files: the ranking store persists asynchronously.
+        let encoder = BackupBundle.encoder
+        plan.learning[.ranking] = try encoder.encode(core.launcherRanking.visits)
+        plan.learning[.emoji] = try encoder.encode(core.frequentEmoji.records)
+        plan.learning[.calculator] = try encoder.encode(core.calcHistory.entries)
+        plan.learning[.menuItems] = try encoder.encode(core.menuItemRanking.visits)
+        plan.learningRecords =
+            core.launcherRanking.visits.count + core.frequentEmoji.records.count
+            + core.calcHistory.entries.count + core.menuItemRanking.visits.count
     }
 
     /// Whether a folder that isn't there means nothing was ever kept in it, rather than that it is away.

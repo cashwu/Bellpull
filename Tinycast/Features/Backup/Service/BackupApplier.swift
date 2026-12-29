@@ -150,7 +150,7 @@ enum BackupApplier {
         }
     }
 
-    private static func applyLearning(_ bundle: BackupBundle, to core: AppCore) -> Int {
+    static func applyLearning(_ bundle: BackupBundle, to core: some LearningStores) -> Int {
         var applied = 0
         if let visits = bundle.decodeLearning(.ranking, as: [String: LauncherVisit].self) {
             core.launcherRanking.replace(visits)
@@ -163,6 +163,11 @@ enum BackupApplier {
         if let entries = bundle.decodeLearning(.calculator, as: [CalcHistoryEntry].self) {
             core.calcHistory.replace(entries)
             applied += entries.count
+        }
+        // A backup from before menu items were learned has no such part, which leaves them alone.
+        if let visits = bundle.decodeLearning(.menuItems, as: [String: LauncherVisit].self) {
+            core.menuItemRanking.replace(visits)
+            applied += visits.count
         }
         return applied
     }

@@ -4,6 +4,8 @@ struct MenuSearchList: View {
 
     @Environment(\.metrics) private var metrics
     let items: [MenuSearchItem]
+    /// How many rows lead as the most used, ahead of the menus' own sections.
+    let frequentCount: Int
     let targetName: String
     /// Ranked rows arrive in score order, so they read as one Results run instead of menus.
     let isSearching: Bool
@@ -20,6 +22,8 @@ struct MenuSearchList: View {
         let id: Int
         let title: String
         let items: ArraySlice<MenuSearchItem>
+        /// The rows come from different menus, so each one states its whole path.
+        var mixesMenus = false
 
         var label: String { String(localized: "\(title) (\(items.count) items)") }
     }
@@ -27,10 +31,17 @@ struct MenuSearchList: View {
     /// The walk emits a menu's leaves contiguously, so runs group without reordering the rows.
     private var sections: [Section] {
         guard !isSearching else {
-            return [Section(id: 0, title: String(localized: "Results"), items: items[...])]
+            return [Section(id: 0, title: String(localized: "Results"), items: items[...], mixesMenus: true)]
         }
         var sections: [Section] = []
         var start = items.startIndex
+        if frequentCount > 0 {
+            start = items.index(start, offsetBy: frequentCount)
+            sections.append(
+                Section(
+                    id: 0, title: String(localized: "Frequently Used"), items: items[..<start],
+                    mixesMenus: true))
+        }
         while start < items.endIndex {
             let menu = items[start].menu
             var end = items.index(after: start)
@@ -58,7 +69,7 @@ struct MenuSearchList: View {
                         SectionHeader(title: section.label, isFirst: section.id == 0)
                         ForEach(section.items) { item in
                             MenuSearchRow(
-                                item: item, path: isSearching ? item.menuPath : item.submenuPath,
+                                item: item, path: section.mixesMenus ? item.menuPath : item.submenuPath,
                                 icon: icon, selected: item.id == selectedID
                             )
                             .selectionFrame(item.id == selectedID)

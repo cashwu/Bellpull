@@ -5,6 +5,7 @@ final class MenuSearchCoordinator {
     private let settings: AppSettings
     private let appIndex: AppIndex
     private let session: MenuSearchSession
+    private let ranking: LauncherRankingStore
     private let palette: PaletteState
     private let paletteCoordinator: PaletteCoordinator
     private unowned let core: AppCore
@@ -13,14 +14,17 @@ final class MenuSearchCoordinator {
     /// One decode shared by every row; resolved once per show so the list never re-hits icons.
     private(set) var frozenIconURL: URL?
     private(set) var frozenIconStamp: Int = 0
+    private var returning: MenuSearchReturn?
 
     init(
         settings: AppSettings, appIndex: AppIndex, session: MenuSearchSession,
-        palette: PaletteState, paletteCoordinator: PaletteCoordinator, core: AppCore
+        ranking: LauncherRankingStore, palette: PaletteState, paletteCoordinator: PaletteCoordinator,
+        core: AppCore
     ) {
         self.settings = settings
         self.appIndex = appIndex
         self.session = session
+        self.ranking = ranking
         self.palette = palette
         self.paletteCoordinator = paletteCoordinator
         self.core = core
@@ -73,8 +77,9 @@ final class MenuSearchCoordinator {
                 }
                 session.startWalk(
                     target: target, pid: app.processIdentifier,
-                    showsAppleMenu: settings.menuSearchShowsAppleMenu
-                ) { Permissions.canControl(app) }
+                    showsAppleMenu: settings.menuSearchShowsAppleMenu, appID: app.bundleIdentifier,
+                    canRead: { Permissions.canControl(app) },
+                    onReady: { [weak self] in self?.restoreSelection() })
             } else {
                 session.present(target: .noApplication, snapshot: [])
             }
@@ -93,6 +98,9 @@ final class MenuSearchCoordinator {
             Task { await self.reportPermissionFailure() }
             return
         }
+        // Hiding drops the snapshot and the query this is read from.
+        let visit = session.visit(of: item)
+        returning = visit.map { MenuSearchReturn(key: $0.key, palette: palette) }
         paletteCoordinator.hidePalette(restoreFocus: false)
         app.activate()
         let application = AXMenuAccess.application(for: app.processIdentifier)
@@ -105,6 +113,12 @@ final class MenuSearchCoordinator {
             Task { await self.reportPressFailure(item: item) }
             return
         }
+        if let visit { ranking.visit(itemKey: visit.key, query: visit.query) }
+    }
+
+    private func restoreSelection() {
+        returning?.restoreSelection(in: session, palette: palette)
+        returning = nil
     }
 
     // MARK: - Reporting

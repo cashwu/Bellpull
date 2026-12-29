@@ -5,8 +5,14 @@ struct MenuSearchItem: Identifiable, Hashable, Sendable {
     let title: String
     let parentComponents: [String]
     let shortcut: MenuSearchShortcut?
+    /// Whether another item of the same menu, a disabled or hidden one included, has the shortcut too.
+    let sharesShortcut: Bool
 
-    init(title: String, parentComponents: [String], shortcut: MenuSearchShortcut? = nil) {
+    init(
+        title: String, parentComponents: [String], shortcut: MenuSearchShortcut? = nil,
+        sharesShortcut: Bool = false
+    ) {
+        self.sharesShortcut = sharesShortcut
         self.title = title
         self.parentComponents = parentComponents
         self.shortcut = shortcut

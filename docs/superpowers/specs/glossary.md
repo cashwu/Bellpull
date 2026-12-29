@@ -152,3 +152,12 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 關閉視窗 | `WindowSwitchActions.close(_:)`、`PaletteShortcut.closeWindow` | 在切換視窗的清單中按下該視窗的關閉按鈕。和關閉 Tinycast 自己的面板不同。介面英文為 Close Window |
 | 切換全螢幕 | `WindowSwitchActions.toggleFullScreen(_:)`、`PaletteShortcut.toggleFullScreen` | 對清單中選取的視窗切換全螢幕。和視窗管理的同名指令（`WindowCommand`，上游）不同，那個只作用在最前面的視窗。介面英文為 Toggle Fullscreen |
 | 關閉狀態 | `WindowCloseProgress` | 按下關閉按鈕後的結果：還開著、正在詢問使用者，或已關閉 |
+
+## 選單項目的使用紀錄
+
+設計見 [2026-12-29-menu-item-ranking.md](2026-12-29-menu-item-ranking.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 選單項目的使用紀錄 | `AppCore.menuItemRanking`、`MenuItemUsage` | 在「搜尋選單列項目」執行過的項目、分數與搜尋文字，依 app 分開。前者是保存的紀錄，後者是它套用到目前選單的結果。和啟動器的排序紀錄（`AppCore.launcherRanking`，上游）各自獨立。介面英文為 Learned ranking |
+| 常用 | `MenuItemUsage.frequent`、`MenuSearchSession.frequentCount` | 沒有輸入文字時，清單最上面的區段。和啟動器的「建議」（`LauncherSuggestions`，上游）不同。介面英文為 Frequently Used |

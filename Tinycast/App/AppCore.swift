@@ -63,7 +63,8 @@ final class AppCore {
     @ObservationIgnored private(set) lazy var screenshots = ScreenshotLibrary()
     @ObservationIgnored private(set) lazy var fileSearch = FileSearchSession(index: fileIndexer.index)
     let dictionary = DictionarySession()
-    let menuSearch = MenuSearchSession()
+    let menuItemRanking: LauncherRankingStore
+    let menuSearch: MenuSearchSession
     let windowSwitch = WindowSwitchSession()
     let activationPolicy = ActivationPolicy()
     let uninstall = UninstallSession()
@@ -280,8 +281,8 @@ final class AppCore {
         settings: settings, library: screenshots, appIndex: appIndex, palette: palette,
         host: ScreenshotCoordinator.Host(core: self, windowController: windowController))
     @ObservationIgnored private(set) lazy var menuSearchCoordinator = MenuSearchCoordinator(
-        settings: settings, appIndex: appIndex, session: menuSearch, palette: palette,
-        paletteCoordinator: paletteCoordinator, core: self)
+        settings: settings, appIndex: appIndex, session: menuSearch, ranking: menuItemRanking,
+        palette: palette, paletteCoordinator: paletteCoordinator, core: self)
     @ObservationIgnored private(set) lazy var windowSwitchCoordinator = WindowSwitchCoordinator(
         settings: settings, appIndex: appIndex, session: windowSwitch, palette: palette,
         paletteCoordinator: paletteCoordinator, core: self)
@@ -462,6 +463,10 @@ final class AppCore {
         let settings = AppSettings()
         let chatHistory = ChatHistoryStore(directory: AppPaths.applicationSupport())
         self.launcherRanking = launcherRanking
+        let menuItemRanking = LauncherRankingStore(
+            fileURL: AppPaths.applicationSupport().appending(path: "menu-item-ranking.json"))
+        self.menuItemRanking = menuItemRanking
+        menuSearch = MenuSearchSession(ranking: menuItemRanking)
         self.settings = settings
         calendarStore = CalendarStore(settings: settings, readsEvents: ProcessRole.current == .main)
         chatPresets = ChatPresetStore { settings.aiEnabled }

@@ -547,7 +547,10 @@ enum SettingsSearchCatalog {
             keywords: ["apple menu", "about this mac", "recent items", "sleep", "logo"]),
         .init(
             .navigationMenuSearch, "Excluded Applications",
-            keywords: ["exclude", "password manager", "ignore", "privacy", "menu bar"])
+            keywords: ["exclude", "password manager", "ignore", "privacy", "menu bar"]),
+        .init(
+            .navigationMenuSearch, "Learned ranking",
+            keywords: ["reset", "history", "order", "privacy", "frequent", "menu bar"])
     ]
 
     private static let windowManagement: [SettingsSearchEntry] = [

@@ -29,7 +29,7 @@
 | `QL` | 快速連結 | 尚無 | T2 |
 | `EM` | 表情符號 | 尚無 | T1 |
 | `WM` | 視窗管理與切換視窗 | [2026-12-29-window-switch-close.md](superpowers/specs/2026-12-29-window-switch-close.md)（T1） | T5 |
-| `MB` | 搜尋選單列項目 | 尚無 | T1 |
+| `MB` | 搜尋選單列項目 | [2026-12-29-menu-item-ranking.md](superpowers/specs/2026-12-29-menu-item-ranking.md)（T1） | T1 |
 | `SY` | 系統動作 | 尚無 | T6 |
 | `CA` | 行事曆 | 尚無 | T2 |
 | `CC` | 計算機 | [2026-12-29-calculator-dates.md](superpowers/specs/2026-12-29-calculator-dates.md) | T4 |
@@ -110,16 +110,6 @@
 
 #### 其他功能
 
-- [ ] **MB-T1** 常用的選單列項目排前面
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[更新日誌](https://www.raycast.com/changelog/macos)
-  - 目的：常用的選單指令少打幾個字就能找到
-  - 現況：[menu-search.md](features/menu-search.md) 寫明沒有 frecency，也不學習，只依這次的搜尋文字排序
-  - 開工前要確認：
-    - 依 app 分開記錄；選單標題會變動時怎麼辨識同一項
-    - 能否沿用 `LauncherRankingStore`
-    - 是否提供重設使用紀錄；是否進備份
-  - 依賴：無
 - [ ] **CA-T1** 建立行程時可填更多欄位
   - 狀態：待釐清；選做
   - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/calendar)

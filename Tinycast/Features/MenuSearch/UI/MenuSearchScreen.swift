@@ -3,12 +3,22 @@ import SwiftUI
 struct MenuSearchScreen: PaletteScreen {
     let session: MenuSearchSession
     let core: AppCore
+    let scrollToFollow: () -> Void
 
     var rows: [MenuSearchItem] { session.filtered }
 
     var primaryActionTitle: String { String(localized: "Activate Menu Item") }
 
-    func hasActions(at selection: Int) -> Bool { false }
+    func hasActions(at selection: Int) -> Bool {
+        item(at: selection).map(session.hasRanking) ?? false
+    }
+
+    func actions(at selection: Int) -> PopoverMenuContent? {
+        guard let item = item(at: selection) else { return nil }
+        return MenuItemActionsMenu.content(
+            for: item, in: session, palette: core.palette, primaryTitle: primaryActionTitle
+        ) { core.menuSearchCoordinator.activate(item) }
+    }
 
     private func item(at selection: Int) -> MenuSearchItem? {
         rows.indices.contains(selection) ? rows[selection] : nil
@@ -22,7 +32,9 @@ struct MenuSearchScreen: PaletteScreen {
     func secondary(at selection: Int) -> Bool { false }
 
     func body(selection: Int, scroll: ScrollIntent) -> AnyView {
-        AnyView(content(selection: selection, scroll: scroll))
+        AnyView(
+            content(selection: selection, scroll: scroll)
+                .onChange(of: core.palette.followToken) { scrollToFollow() })
     }
 
     @ViewBuilder
@@ -35,7 +47,8 @@ struct MenuSearchScreen: PaletteScreen {
                 EmptyResults(text: String(localized: "No menu items found in \(name)"))
             } else {
                 MenuSearchList(
-                    items: rows, targetName: name, isSearching: session.isSearching,
+                    items: rows, frequentCount: session.frequentCount, targetName: name,
+                    isSearching: session.isSearching,
                     iconURL: core.menuSearchCoordinator.frozenIconURL,
                     iconStamp: core.menuSearchCoordinator.frozenIconStamp,
                     selectedID: rows.indices.contains(selection) ? rows[selection].id : nil,

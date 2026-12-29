@@ -45,6 +45,11 @@ extension AppCore {
             .init(
                 observe: { [calcHistory] in _ = calcHistory.entries },
                 reload: { [calcHistory] in calcHistory.reload() })
+        case .menuItemRanking:
+            .init(
+                observe: { [menuItemRanking] in _ = menuItemRanking.revision },
+                reload: { [menuItemRanking] in menuItemRanking.reload() },
+                settle: { [menuItemRanking] in await menuItemRanking.flush() })
         }
     }
 

@@ -99,7 +99,9 @@ struct RootPaletteView: View {
         case .screenshots:
             return screenshotsScreen
         case .menuSearch:
-            return MenuSearchScreen(session: menuSearch, core: core)
+            return MenuSearchScreen(
+                session: menuSearch, core: core,
+                scrollToFollow: { scroll = ScrollIntent(kind: .follow) })
         case .switchWindows:
             return WindowSwitchScreen(session: windowSwitch, core: core)
         case .rooms:
