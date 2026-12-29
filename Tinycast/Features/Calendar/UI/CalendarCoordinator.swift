@@ -293,11 +293,11 @@ final class CalendarCoordinator {
             report(String(localized: "Turn Calendar on in Settings first"))
             return
         }
-        guard store.createEvent(editor.draft, now: Date()) else {
+        if let failure = store.createEvent(editor.draft, now: Date()).failureMessage {
             Task {
                 _ = await core.reportFailure(
                     title: String(localized: "Couldn't create the event"),
-                    message: String(localized: "No calendar on this Mac accepts new events."),
+                    message: failure,
                     symbol: "calendar.badge.exclamationmark", recovery: nil)
             }
             return

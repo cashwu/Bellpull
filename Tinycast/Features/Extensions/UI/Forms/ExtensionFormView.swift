@@ -347,11 +347,12 @@ struct ExtensionFormView: View {
     }
 }
 
-private struct ExtensionFormDateInput: NSViewRepresentable {
+struct ExtensionFormDateInput: NSViewRepresentable {
     @Binding var selection: Date
     @Binding var focused: Bool
     let label: String
     let elements: NSDatePicker.ElementFlags
+    var calendar = ExtensionFormSession.DateInput.calendar
     let moveFocus: (Bool) -> Void
 
     @Environment(\.metrics) private var metrics
@@ -363,8 +364,8 @@ private struct ExtensionFormDateInput: NSViewRepresentable {
         let view = InputView()
         view.datePickerStyle = .textField
         view.datePickerElements = elements
-        view.calendar = ExtensionFormSession.DateInput.calendar
-        view.timeZone = .gmt
+        view.calendar = calendar
+        view.timeZone = calendar.timeZone
         view.isBezeled = false
         view.isBordered = false
         view.drawsBackground = false

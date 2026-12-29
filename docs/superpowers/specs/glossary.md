@@ -161,3 +161,15 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 |---|---|---|
 | 選單項目的使用紀錄 | `AppCore.menuItemRanking`、`MenuItemUsage` | 在「搜尋選單列項目」執行過的項目、分數與搜尋文字，依 app 分開。前者是保存的紀錄，後者是它套用到目前選單的結果。和啟動器的排序紀錄（`AppCore.launcherRanking`，上游）各自獨立。介面英文為 Learned ranking |
 | 常用 | `MenuItemUsage.frequent`、`MenuSearchSession.frequentCount` | 沒有輸入文字時，清單最上面的區段。和啟動器的「建議」（`LauncherSuggestions`，上游）不同。介面英文為 Frequently Used |
+
+## 新增行程的表單
+
+設計見 [2026-12-29-event-editor-fields.md](2026-12-29-event-editor-fields.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 行程草稿 | `EventDraft`（上游） | 表單目前的內容，按下建立前不寫入行事曆 |
+| 選定的開始時間 | `EventDraft.chosenStart` | 使用者用「選擇日期與時間…」填的時間。沒有時用快選，從按下建立時起算 |
+| 全天日期 | `EventDays`、`EventDraft.allDay` | 全天行程的開始與結束日期，結束當天包含在內。有值就是全天行程 |
+| 可寫入的行事曆 | `EventCalendars`、`EventCalendar` | 能加入新行程的行事曆。和 `MeetingCalendar`（上游）不同，那個是設定頁用來選擇要顯示哪些行事曆的清單，包含唯讀的 |
+| 上次選的行事曆 | `CalendarStore` 的 `lastEventCalendar` | 使用者上次在表單選過且建立成功的行事曆，每台 Mac 各自記住 |

@@ -3981,6 +3981,16 @@
         }
       }
     },
+    "All-day" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全天"
+          }
+        }
+      }
+    },
     "API Connection" : {
       "localizations" : {
         "zh-Hant" : {
@@ -6440,6 +6450,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請確認資料夾存在，而且 Tinycast 有權限打開。"
+          }
+        }
+      }
+    },
+    "Choose Date & Time…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇日期與時間…"
           }
         }
       }
@@ -11008,6 +11028,16 @@
         }
       }
     },
+    "End Date" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束日期"
+          }
+        }
+      }
+    },
     "ETA %@" : {
       "localizations" : {
         "zh-Hant" : {
@@ -11929,6 +11959,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "行程標題"
+          }
+        }
+      }
+    },
+    "event-notes" : {
+      "comment" : "Notes field in the Create Event form",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備註"
           }
         }
       }
@@ -15800,6 +15847,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在載入…"
+          }
+        }
+      }
+    },
+    "Location" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地點"
           }
         }
       }
@@ -24868,6 +24925,16 @@
         }
       }
     },
+    "Start Date" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始日期"
+          }
+        }
+      }
+    },
     "Start the local service or check its socket path: %@" : {
       "localizations" : {
         "zh-Hant" : {
@@ -25868,6 +25935,16 @@
         }
       }
     },
+    "The end date is before the start date." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束日期早於開始日期。"
+          }
+        }
+      }
+    },
     "The Hyper Key can't work while Secure Input is on" : {
       "localizations" : {
         "zh-Hant" : {
@@ -26140,16 +26217,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下載的封存檔中不包含 Tinycast。"
-          }
-        }
-      }
-    },
-    "The event will be added to your default calendar." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此行程會加入你的預設行事曆。"
           }
         }
       }
@@ -26990,6 +27057,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "三等分"
+          }
+        }
+      }
+    },
+    "This isn't a valid web address." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這不是有效的網址。"
           }
         }
       }
@@ -29556,6 +29633,16 @@
         }
       }
     },
+    "Web Address" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網址"
+          }
+        }
+      }
+    },
     "Web Search" : {
       "localizations" : {
         "zh-Hant" : {
@@ -31205,6 +31292,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」需要一個物件"
+          }
+        }
+      }
+    },
+    "“%@” no longer accepts new events. Choose another calendar." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」已無法加入新行程，請選擇其他行事曆。"
           }
         }
       }

@@ -540,7 +540,7 @@ struct CalendarTests {
             editor.advanceFocus(backwards: false)
             forwards.append(editor.focusedField)
         }
-        #expect(forwards == [.start, .duration, .title])
+        #expect(forwards == [.start, .duration, .allDay])
 
         var backwards: [EventEditorSession.Field] = []
         for _ in 0..<3 {

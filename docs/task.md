@@ -31,7 +31,7 @@
 | `WM` | 視窗管理與切換視窗 | [2026-12-29-window-switch-close.md](superpowers/specs/2026-12-29-window-switch-close.md)（T1） | T5 |
 | `MB` | 搜尋選單列項目 | [2026-12-29-menu-item-ranking.md](superpowers/specs/2026-12-29-menu-item-ranking.md)（T1） | T1 |
 | `SY` | 系統動作 | 尚無 | T6 |
-| `CA` | 行事曆 | 尚無 | T2 |
+| `CA` | 行事曆 | [2026-12-29-event-editor-fields.md](superpowers/specs/2026-12-29-event-editor-fields.md)（T1） | T2 |
 | `CC` | 計算機 | [2026-12-29-calculator-dates.md](superpowers/specs/2026-12-29-calculator-dates.md) | T4 |
 | `WG` | 小工具 | 尚無 | T1 |
 
@@ -110,16 +110,6 @@
 
 #### 其他功能
 
-- [ ] **CA-T1** 建立行程時可填更多欄位
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/calendar)
-  - 目的：不用打開行事曆 app 就能選行事曆，並填地點、網址、備註與提醒
-  - 現況：`EventDraft` 只有標題、開始時間與長度
-  - 開工前要確認：
-    - 要加入哪些欄位；預設寫入哪個行事曆，是否記住上次的選擇
-    - 是否能選其他日期，以及建立全天行程
-    - 系統 API 不能新增參與者，是否接受不提供這一欄
-  - 依賴：無
 - [ ] **SN-T1** 從 macOS 文字替代匯入
   - 狀態：待釐清；選做
   - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/snippets)

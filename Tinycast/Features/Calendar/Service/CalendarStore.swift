@@ -7,6 +7,8 @@ final class CalendarStore {
     /// Flattened occurrences over `span`, newest query wins.
     private(set) var events: [MeetingEvent] = []
     private(set) var calendars: [MeetingCalendar] = []
+    /// Where a new event can go. docs/superpowers/specs/2026-12-29-event-editor-fields.md
+    private(set) var eventCalendars = EventCalendars()
     private(set) var access: CalendarAccess
     /// The details page's meeting, re-read with every reload so an edit never shows stale.
     private(set) var details: MeetingDetails?
@@ -21,7 +23,9 @@ final class CalendarStore {
     private let defaults: UserDefaults
     private let readAccess: () -> CalendarAccess
     private let read: @MainActor (CalendarStore, MeetingSpan?) -> Void
+    private let write: @MainActor (CalendarStore, EventDraft, EventCalendar, Date) -> EventCreation
     private let hiddenKey = "hiddenMeetingCalendars"
+    private let eventCalendarKey = "lastEventCalendar"
     /// Exclusions, not inclusions, so a calendar added after this was written defaults to on.
     private var hiddenCalendarIDs: Set<String>
 
@@ -39,13 +43,17 @@ final class CalendarStore {
     init(
         settings: AppSettings, readsEvents: Bool, defaults: UserDefaults = .standard,
         readAccess: @escaping () -> CalendarAccess = Permissions.calendarAccess,
-        read: @escaping @MainActor (CalendarStore, MeetingSpan?) -> Void = { $0.readCalendars(span: $1) }
+        read: @escaping @MainActor (CalendarStore, MeetingSpan?) -> Void = { $0.readCalendars(span: $1) },
+        write: @escaping @MainActor (CalendarStore, EventDraft, EventCalendar, Date) -> EventCreation = {
+            $0.writeEvent($1, to: $2, now: $3)
+        }
     ) {
         self.settings = settings
         self.readsEvents = readsEvents
         self.defaults = defaults
         self.readAccess = readAccess
         self.read = read
+        self.write = write
         access = readAccess()
         hiddenCalendarIDs = Set(defaults.stringArray(forKey: hiddenKey) ?? [])
     }
@@ -81,6 +89,7 @@ final class CalendarStore {
         lastReloadAt = nil
         publish([])
         calendars = []
+        eventCalendars = EventCalendars()
         details = nil
     }
 
@@ -160,6 +169,16 @@ final class CalendarStore {
                     id: $0.calendarIdentifier, title: $0.title, accountName: $0.source.title)
             }
             .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+
+        showEventCalendars(
+            EventCalendars(
+                sources.map {
+                    EventCalendar(
+                        id: $0.calendarIdentifier, title: $0.title,
+                        accountID: $0.source.sourceIdentifier, accountName: $0.source.title,
+                        color: Self.color(of: $0), isWritable: $0.allowsContentModifications)
+                },
+                systemDefaultID: store.defaultCalendarForNewEvents?.calendarIdentifier))
 
         guard let span else { return }
         let selected = sources.filter { !hiddenCalendarIDs.contains($0.calendarIdentifier) }
@@ -285,21 +304,51 @@ final class CalendarStore {
         }
     }
 
-    /// False means there is no such calendar, which is a report, not a silent no-op.
-    func createEvent(_ draft: EventDraft, now: Date) -> Bool {
+    // MARK: - Creating
+
+    func showEventCalendars(_ next: EventCalendars) {
+        if next != eventCalendars { eventCalendars = next }
+    }
+
+    /// The calendar the form shows, which is also the only one `createEvent` writes to.
+    func eventCalendar(for draft: EventDraft) -> EventCalendar? {
+        eventCalendars.choice(
+            selected: draft.calendarID, remembered: defaults.string(forKey: eventCalendarKey))
+    }
+
+    func createEvent(_ draft: EventDraft, now: Date) -> EventCreation {
+        guard access == .granted, let target = eventCalendar(for: draft) else { return .noCalendar }
+        let result = write(self, draft, target, now)
+        // Only a deliberate pick, so an untouched form keeps following the system's default.
+        if result == .created, draft.calendarID == target.id {
+            defaults.set(target.id, forKey: eventCalendarKey)
+        }
+        // After a failure too: the list on screen is what turned out to be out of date.
+        reload()
+        return result
+    }
+
+    /// Never a substitute: the event goes where the form said, or nowhere.
+    static func calendar(for target: EventCalendar, among calendars: [EKCalendar]) -> EKCalendar? {
+        calendars.first { $0.calendarIdentifier == target.id && $0.allowsContentModifications }
+    }
+
+    private func writeEvent(
+        _ draft: EventDraft, to target: EventCalendar, now: Date
+    ) -> EventCreation {
         let store = eventStore ?? EKEventStore()
         eventStore = store
-        guard access == .granted, let calendar = store.defaultCalendarForNewEvents else {
-            return false
-        }
+        guard let calendar = Self.calendar(for: target, among: store.calendars(for: .event))
+        else { return .calendarUnavailable(title: target.title) }
         let event = EKEvent(eventStore: store)
         event.calendar = calendar
-        event.title = draft.trimmedTitle
-        event.startDate = draft.start(from: now)
-        event.endDate = draft.end(from: now)
-        guard (try? store.save(event, span: .thisEvent, commit: true)) != nil else { return false }
-        reload()
-        return true
+        event.fill(from: draft, now: now)
+        do {
+            try store.save(event, span: .thisEvent, commit: true)
+        } catch {
+            return .rejected(reason: error.localizedDescription)
+        }
+        return .created
     }
 
     // MARK: - Per-calendar switches

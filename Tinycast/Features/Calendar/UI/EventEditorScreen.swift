@@ -27,9 +27,9 @@ struct EventEditorScreen: PaletteScreen {
         guard let editor = coordinator.editor else { return AnyView(Color.clear) }
         return AnyView(
             EventEditorView(
-                editor: editor, openMenuCorner: openMenuCorner, openInputMenu: openInputMenu
+                editor: editor, openMenuCorner: openMenuCorner, openInputMenu: openInputMenu,
+                onClose: { coordinator.editorDidClose(editor) }
             )
-            .id(ObjectIdentifier(editor))
-            .environment(coordinator))
+            .id(ObjectIdentifier(editor)))
     }
 }
