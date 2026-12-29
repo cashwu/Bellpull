@@ -28,7 +28,7 @@
 | `SN` | 文字片段 | 尚無 | T5 |
 | `QL` | 快速連結 | 尚無 | T2 |
 | `EM` | 表情符號 | 尚無 | T1 |
-| `WM` | 視窗管理與切換視窗 | [2026-12-29-window-switch-close.md](superpowers/specs/2026-12-29-window-switch-close.md)（T1） | T4 |
+| `WM` | 視窗管理與切換視窗 | [2026-12-29-window-switch-close.md](superpowers/specs/2026-12-29-window-switch-close.md)（T1） | T5 |
 | `MB` | 搜尋選單列項目 | 尚無 | T1 |
 | `SY` | 系統動作 | 尚無 | T6 |
 | `CA` | 行事曆 | 尚無 | T2 |
@@ -750,6 +750,20 @@
     - Rooms 是否已能滿足需求
     - 最小化、隱藏或關閉；是否只限同一個顯示器
     - 每個佈局各自設定，或全域設定
+  - 依賴：無
+- [ ] **WM-T5** 用 ⌘Tab 切換視窗
+  - 狀態：待釐清；選做
+  - 來源：使用者詢問能否用「切換視窗」換掉內建的 ⌘Tab（2026-12-29）
+  - 目的：按 ⌘Tab 時打開 Tinycast 的「切換視窗」，不是系統的 app 切換器
+  - 現況（來自閱讀程式碼，沒有實際試按）：
+    - ⌘Tab 由 macOS 保留，會先被系統攔下；`SpotlightShortcut` 已用非公開的介面停用 Spotlight 的快速鍵，做法可以沿用
+    - 按一次只打開清單，按第二次再放開修飾鍵才會切換（[navigation.md](features/navigation.md#stepping-with-the-shortcut)）
+    - 清單以視窗為單位，沒有視窗的 app 不會出現
+  - 開工前要確認：
+    - 先用 ⌥Tab 試用後，是否仍需要取代 ⌘Tab
+    - 按一下就放開時，是否直接切換到上一個視窗；只限 ⌘Tab，或所有快速鍵都改
+    - 沒有視窗的 app 是否列出
+    - 系統的 ⌘Tab 與 ⌘⇧Tab 何時停用與恢復；Tinycast 當掉或非公開的介面失效時怎麼補救
   - 依賴：無
 
 #### 系統動作
