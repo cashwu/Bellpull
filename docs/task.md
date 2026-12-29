@@ -22,7 +22,7 @@
 | `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md) | T36 |
 | `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T8 |
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1） | T8 |
-| `CB` | 剪貼簿 | 尚無 | T6 |
+| `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1） | T6 |
 | `FL` | 檔案搜尋 | 尚無 | T6 |
 | `NT` | 筆記 | 尚無 | T8 |
 | `SN` | 文字片段 | 尚無 | T5 |
@@ -119,16 +119,6 @@
     - app 清單只列系統建議的，或可以搜尋全部 app
     - 終端機用哪個 app、在哪裡設定；選到檔案時是否打開它所在的資料夾
     - 快捷鍵
-  - 依賴：無
-- [ ] **CB-T1** 刪除最近一段時間的項目
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/clipboard-history)
-  - 目的：剛拷貝過敏感內容時，一次清掉最近 5／15／30 分鐘或 1／24 小時的項目
-  - 現況：只能刪除單一項目或全部（`ClipboardStore.clearAll`）
-  - 開工前要確認：
-    - 要提供的時間範圍；放在動作選單、啟動器指令，或兩者都有
-    - 釘選的項目是否保留
-    - 時間以第一次拷貝或最後一次使用為準
   - 依賴：無
 - [ ] **CB-T2** 重新命名項目
   - 狀態：待釐清；選做

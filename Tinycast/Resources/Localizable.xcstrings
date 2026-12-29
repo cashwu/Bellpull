@@ -5497,6 +5497,74 @@
         }
       }
     },
+    "Are you sure you want to delete the entries from the last %lld hours? Pinned entries are kept." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Are you sure you want to delete the entries from the last hour? Pinned entries are kept."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Are you sure you want to delete the entries from the last %lld hours? Pinned entries are kept."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "確定要刪除最近 %lld 小時的項目嗎？已釘選的項目會保留。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Are you sure you want to delete the entries from the last %lld minutes? Pinned entries are kept." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Are you sure you want to delete the entries from the last minute? Pinned entries are kept."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Are you sure you want to delete the entries from the last %lld minutes? Pinned entries are kept."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "確定要刪除最近 %lld 分鐘的項目嗎？已釘選的項目會保留。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Are you sure you want to run this command?\n\n%@" : {
       "localizations" : {
         "zh-Hant" : {
@@ -10252,6 +10320,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除快速連結"
+          }
+        }
+      }
+    },
+    "Delete Recent Entries" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除最近的項目"
+          }
+        }
+      }
+    },
+    "Delete Recent Entries…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除最近的項目…"
           }
         }
       }
@@ -15120,6 +15208,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更大"
+          }
+        }
+      }
+    },
+    "Last %lld Hours" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Last Hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Last %lld Hours"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "最近 %lld 小時"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Last %lld Minutes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Last Minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Last %lld Minutes"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "最近 %lld 分鐘"
+                }
+              }
+            }
           }
         }
       }

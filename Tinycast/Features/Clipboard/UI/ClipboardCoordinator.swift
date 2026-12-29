@@ -191,6 +191,18 @@ final class ClipboardCoordinator {
         windowController.quickLook.close()
     }
 
+    var recentDeletion: ClipboardRecentDeletion {
+        ClipboardRecentDeletion(
+            store: clipboardStore,
+            recordPendingCopy: clipboardManager.prepareForTinycastPasteboardMutation,
+            confirm: { [unowned core] span in
+                await core.confirm(
+                    title: String(localized: "Delete Recent Entries"), message: span.confirmation,
+                    symbol: PaletteMode.clipboard.systemImage, confirmTitle: String(localized: "Delete"))
+            },
+            onDeleted: windowController.quickLook.close)
+    }
+
     /// Reachable with the feature off, so what was kept before can still be erased afterwards.
     func clearHistory() {
         clipboardStore.open()

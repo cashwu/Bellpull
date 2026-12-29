@@ -251,6 +251,7 @@ enum ClipboardActionsMenu {
             ) {
                 core.clipboardCoordinator.delete(item)
             })
+        items.append(core.clipboardCoordinator.recentDeletion.menuItem)
         items.append(
             PopoverMenuItem(
                 title: String(localized: "Delete All Entries"), systemImage: "trash", shortcut: "⌃⇧X",

@@ -99,6 +99,16 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 快速鍵動作 | `EntryHotKeyCoordinator` | 動作選單的「新增快速鍵…」與「編輯快速鍵…」，替選取的項目錄製全域快速鍵。介面英文為 Add Hotkey、Edit Hotkey |
 | 錄製對話框 | `HotKeyRecordState`、`HotKeyRecordField` | 啟動器中錄製快速鍵的對話框。設定頁的錄製欄位是 `ShortcutRecorder`（上游） |
 
+## 刪除最近的剪貼簿項目
+
+設計見 [2026-12-29-clipboard-delete-recent.md](2026-12-29-clipboard-delete-recent.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 刪除最近的項目 | `ClipboardRecentDeletion` | 從剪貼簿的動作選單一次刪除一段時間內的項目，釘選的除外。介面英文為 Delete Recent Entries |
+| 時間範圍 | `ClipboardRecentSpan` | 往回刪除多久，從 5 分鐘到 24 小時。和保留期限（`ClipboardRetention`，上游）不同 |
+| 最後一次使用 | `ClipboardItem.createdAt`（上游） | 清單日期分組所用的時間：拷貝時記錄，之後依設計的 R3 與 R10 更新 |
+
 ## 聊天預設組合
 
 設計見 [2026-12-28-chat-preset-launcher.md](2026-12-28-chat-preset-launcher.md)。

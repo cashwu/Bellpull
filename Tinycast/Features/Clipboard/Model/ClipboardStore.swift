@@ -381,14 +381,17 @@ final class ClipboardStore {
     }
 
     func addText(_ text: String, sourceBundleID: String?) {
-        if items.first?.kind == .text, items.first?.text == text { return }
+        // A repeat adds no row but still counts as a use, or Delete Recent Entries would miss it.
+        if let newest = items.first, newest.kind == .text, newest.text == text { return promote(newest) }
         insert(ClipboardItem(text: text, sourceBundleID: sourceBundleID))
     }
 
     /// One row per file. Batched, so a multi-file copy prunes once rather than once per file.
     func addFiles(_ paths: [String], sourceBundleID: String?) {
         // Only a single file can be a ⌘C repeat, which is the case `addText` also guards.
-        if paths.count == 1, items.first?.kind == .file, items.first?.text == paths[0] { return }
+        if paths.count == 1, let newest = items.first, newest.kind == .file, newest.text == paths[0] {
+            return promote(newest)
+        }
         for path in paths {
             let item = ClipboardItem(filePath: path, sourceBundleID: sourceBundleID)
             if let stmt = insertStmt { Self.bindAndInsert(stmt, item) }
@@ -445,7 +448,7 @@ final class ClipboardStore {
 
     func promote(_ item: ClipboardItem) {
         // A pinned row holds its place, so re-recencying it would rewrite for no change.
-        guard !item.isPinned, items.first?.id != item.id else { return }
+        guard !item.isPinned else { return }
         reinsert(item.with(createdAt: Date(), pinnedAt: nil))
     }
 
@@ -496,10 +499,28 @@ final class ClipboardStore {
         invalidateSearch()
         extractionGeneration = UUID()
         captureGeneration = UUID()
+        deleteUnpinnedRows(since: .distantPast)
+        // Every pinned row is resident however old, so the window stays whole without a reload.
+        items = items.filter(\.isPinned)
+    }
+
+    /// The unpinned rows last copied or used at or after `cutoff`, past the memory window too.
+    func deleteUnpinned(since cutoff: Date) {
+        captureGeneration = UUID()
+        deleteUnpinnedRows(since: cutoff)
+        // For a history whose file would not open; `load` answers for every other one.
+        items.removeAll { !$0.isPinned && $0.createdAt >= cutoff }
+        // Older rows from past the window move up into the space this leaves.
+        load()
+    }
+
+    private func deleteUnpinnedRows(since cutoff: Date) {
         // RETURNING hands back the deleted blobs in the same pass, so no separate SELECT is needed.
         if db != nil,
-            let stmt = prepare("DELETE FROM items WHERE pinned_at IS NULL RETURNING image_path")
+            let stmt = prepare(
+                "DELETE FROM items WHERE pinned_at IS NULL AND created_at >= ? RETURNING image_path")
         {
+            sqlite3_bind_double(stmt, 1, cutoff.timeIntervalSince1970)
             var orphaned: [String] = []
             while sqlite3_step(stmt) == SQLITE_ROW {
                 if let path = Self.columnString(stmt, 0), owns(path) { orphaned.append(path) }
@@ -511,8 +532,6 @@ final class ClipboardStore {
                 }
             }
         }
-        // Every pinned row is resident however old, so the window stays whole without a reload.
-        items = items.filter(\.isPinned)
     }
 
     @discardableResult
