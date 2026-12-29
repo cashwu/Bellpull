@@ -1,6 +1,6 @@
 # 在切換視窗清單關閉視窗與切換全螢幕：設計
 
-狀態：使用者已確認範圍，已實作，E14 尚未驗證（2026-12-29）。task 見 [2026-12-29-window-switch-close.md](../plans/2026-12-29-window-switch-close.md)，術語見 [glossary.md](glossary.md)。
+狀態：使用者已確認範圍，已實作（2026-12-29）。task 見 [2026-12-29-window-switch-close.md](../plans/archive/2026-12-29-window-switch-close.md)，術語見 [glossary.md](glossary.md)。
 
 ## 要解決的問題
 
