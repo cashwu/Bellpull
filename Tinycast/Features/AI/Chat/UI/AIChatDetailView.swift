@@ -31,6 +31,7 @@ struct AIChatDetailView: View {
         .overlay {
             if isDropTargeted { dropHint }
         }
+        .onChange(of: chat.session.id) { _, id in find.chatChanged(to: id) }
     }
 
     private func pane(composerHeight: CGFloat) -> some View {
@@ -87,11 +88,7 @@ struct AIChatDetailView: View {
                 onRegenerate: chat.canRegenerate ? { coordinator.regenerate(in: chat) } : nil,
                 onEdit: chat.canEditMessages ? { coordinator.editMessage($0, in: chat) } : nil,
                 editingID: chat.edit?.messageID,
-                find: find.isSearching
-                    ? ChatFindHighlight(
-                        query: find.needle, matches: Set(occurrences.map(\.messageID)),
-                        current: find.currentOccurrence(in: occurrences))
-                    : nil
+                find: find.highlight(in: chat.session)
             )
             .environment(\.chatExpandsReasoning, coordinator.aiSettings.expandsReasoning)
             // A switched chat is a new scroll: its own tail-following, opening at its latest line.

@@ -3,6 +3,7 @@ import SwiftUI
 /// Every saved conversation, pinned first and then by day; selecting one opens it on the right.
 struct AIChatSidebarView: View {
     @Environment(AIChatCoordinator.self) private var coordinator
+    @Environment(ChatFindState.self) private var find
     @State private var query = ""
     @State private var renaming: UUID?
     @State private var renameText = ""
@@ -66,11 +67,18 @@ struct AIChatSidebarView: View {
                         ForEach(section.conversations) { conversation in
                             ChatSidebarRow(
                                 conversation: conversation,
+                                snippet: history.snippet(of: conversation.id, matching: query),
                                 isAnswering: answering.contains(conversation.id),
                                 isSelected: conversation.id == openID
                             ) {
                                 title(of: conversation)
                             }
+                            // The list reports no selection for a click on the row it already has.
+                            .simultaneousGesture(
+                                TapGesture().onEnded { open(conversation.id) },
+                                isEnabled: conversation.id == openID && !query.isEmpty
+                                    && renaming != conversation.id
+                            )
                             .tag(conversation.id)
                         }
                     }
@@ -162,15 +170,21 @@ struct AIChatSidebarView: View {
             get: { chats.window.session.id },
             set: { id in
                 guard let id, id != chats.window.session.id else { return }
-                coordinator.openChat(id: id)
+                open(id)
             }
         )
+    }
+
+    private func open(_ id: UUID) {
+        coordinator.openChat(id: id, finding: query, in: find)
     }
 
 }
 
 private struct ChatSidebarRow<Title: View>: View {
     let conversation: ChatConversation
+    /// Where the chat holds what the list is filtered by.
+    let snippet: String?
     let isAnswering: Bool
     let isSelected: Bool
     @ViewBuilder let title: Title
@@ -178,7 +192,15 @@ private struct ChatSidebarRow<Title: View>: View {
 
     var body: some View {
         HStack(spacing: Theme.Spacing.sm) {
-            title
+            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
+                title
+                if let snippet {
+                    Text(snippet)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
             Spacer(minLength: 0)
             if isAnswering {
                 ProgressView()

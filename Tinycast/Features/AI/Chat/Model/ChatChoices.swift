@@ -8,6 +8,7 @@ enum ChatChoices {
 
     /// The prose around the fence, and its options; an unclosed fence is still hidden mid-stream.
     static func split(_ text: String) -> (text: String, choices: [String]) {
+        guard mentionsChoices(text) else { return (text, []) }
         guard let open = text.range(of: "```choices", options: .backwards),
             open.lowerBound == text.startIndex || text[text.index(before: open.lowerBound)] == "\n"
         else { return labelled(text) ?? (text, []) }
@@ -84,7 +85,7 @@ enum ChatChoices {
     }
 
     private static func mentionsChoices(_ text: String) -> Bool {
-        text.range(of: "choices", options: .caseInsensitive) != nil
+        text.rangeFoldingASCII(of: "choices") != nil
     }
 
     private static func isListItem(_ line: String) -> Bool {

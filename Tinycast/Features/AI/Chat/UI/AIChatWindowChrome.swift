@@ -68,6 +68,7 @@ final class AIChatWindowChrome: NSObject, WindowChrome, NSToolbarDelegate, NSSea
 
         installKeyMonitor()
         observeTitle()
+        observeFind()
     }
 
     // MARK: - NSToolbarDelegate
@@ -168,6 +169,18 @@ final class AIChatWindowChrome: NSObject, WindowChrome, NSToolbarDelegate, NSSea
             window?.title = coordinator.title(of: chat)
         } onChange: { [weak self] in
             Task { @MainActor in self?.observeTitle() }
+        }
+    }
+
+    /// A search carried in from the sidebar shows in the field, where it can be edited or cleared.
+    private func observeFind() {
+        withObservationTracking {
+            let query = find.query
+            if searchItem.searchField.stringValue != query {
+                searchItem.searchField.stringValue = query
+            }
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.observeFind() }
         }
     }
 

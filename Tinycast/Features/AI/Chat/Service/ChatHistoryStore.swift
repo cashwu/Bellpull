@@ -8,7 +8,10 @@ private let chatSQLiteTransient = unsafeBitCast(-1, to: sqlite3_destructor_type.
 @MainActor
 @Observable
 final class ChatHistoryStore {
-    private(set) var conversations: [ChatConversation] = []
+    /// Every write to a message replaces its summary here, so this is when a search goes stale.
+    private(set) var conversations: [ChatConversation] = [] {
+        didSet { lastSearch = nil }
+    }
     private(set) var isAvailable = true
 
     private static let schema = """
@@ -101,6 +104,8 @@ final class ChatHistoryStore {
 
     @ObservationIgnored private let databaseURL: URL
     @ObservationIgnored private var database: OpaquePointer?
+    /// Views ask again on every render, and a search reads every message.
+    @ObservationIgnored private var lastSearch: (query: String, snippets: [UUID: String])?
 
     init(directory: URL) {
         databaseURL = directory.appendingPathComponent("ai-chats.sqlite3")
@@ -147,10 +152,61 @@ final class ChatHistoryStore {
     func search(_ query: String) -> [ChatConversation] {
         let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return conversations }
+        let snippets = snippets(matching: query)
         return conversations.filter {
-            $0.displayTitle.localizedCaseInsensitiveContains(query)
-                || $0.preview.localizedCaseInsensitiveContains(query)
+            snippets[$0.id] != nil || $0.displayTitle.localizedCaseInsensitiveContains(query)
         }
+    }
+
+    /// Where a chat found by its messages holds the query; nil for one found by its title alone.
+    func snippet(of id: UUID, matching query: String) -> String? {
+        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        return query.isEmpty ? nil : snippets(matching: query)[id]
+    }
+
+    /// Compared inside SQLite: bringing every message into Swift takes seconds in a long history.
+    /// `at` is the match, `choices` where a reply's hidden options may start and `fence` where the
+    /// usual fenced ones do, all from 1. A match in a fence that ends its reply is settled here; any
+    /// other near some options comes back whole, for `ChatChoices` to say what the reply shows.
+    private static let searchSQL = """
+        SELECT conversation_id, at, substr(text, max(at - \(leadWindow), 1), min(at - 1, \(leadWindow))),
+          substr(text, at, \(ChatSearchSnippet.limit)),
+          CASE WHEN role = 'assistant' AND choices > 0 AND choices < at + \(ChatSearchSnippet.limit)
+            THEN text END
+        FROM (
+          SELECT conversation_id, position, role, text, instr(lower(text), lower(?)) AS at,
+            instr(lower(text), 'choices') AS choices, instr(text, char(10) || '```choices') AS fence
+          FROM messages)
+        WHERE at > 0 AND NOT (
+          role = 'assistant' AND fence > 0 AND at > fence AND substr(text, fence - 1, 1) <> char(13)
+          AND (instr(substr(text, fence + 11), '```') = 0
+            OR trim(substr(substr(text, fence + 11), instr(substr(text, fence + 11), '```') + 3),
+              char(9, 10, 13, 32)) = ''))
+        ORDER BY conversation_id, position;
+        """
+    private static let leadWindow = 40
+
+    /// The first match of each chat. A closed history stays closed: off means the file is untouched.
+    private func snippets(matching query: String) -> [UUID: String] {
+        if let lastSearch, lastSearch.query == query { return lastSearch.snippets }
+        guard let database, !conversations.isEmpty,
+            let statement = prepare(Self.searchSQL, in: database)
+        else { return [:] }
+        defer { sqlite3_finalize(statement) }
+        bind(query, to: statement, at: 1)
+        var found: [UUID: String] = [:]
+        while sqlite3_step(statement) == SQLITE_ROW {
+            guard let id = UUID(uuidString: text(statement, 0)), found[id] == nil else { continue }
+            if let reply = optionalText(statement, 4) {
+                found[id] = ChatSearchSnippet.make(query: query, inReply: reply)
+            } else {
+                found[id] = ChatSearchSnippet.make(
+                    lead: text(statement, 2), rest: text(statement, 3),
+                    isCut: sqlite3_column_int64(statement, 1) > Self.leadWindow + 1)
+            }
+        }
+        lastSearch = (query, found)
+        return found
     }
 
     func conversation(id: UUID) -> ChatConversation? {

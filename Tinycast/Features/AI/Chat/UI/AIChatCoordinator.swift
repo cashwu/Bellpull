@@ -88,7 +88,7 @@ final class AIChatCoordinator {
         let find = ChatFindState()
         window.show(chrome: AIChatWindowChrome(coordinator: self, chats: chats, find: find)) {
             AIChatSplitViewController(
-                sidebar: AIChatSidebarView().environment(self),
+                sidebar: AIChatSidebarView().environment(self).environment(find),
                 detail: AIChatDetailView().environment(self).environment(find))
         }
     }
@@ -140,6 +140,13 @@ final class AIChatCoordinator {
             core.showMessage(String(localized: "That chat could not be opened."), tone: .danger)
             return
         }
+    }
+
+    /// Opened from the filtered list, a chat shows where it holds the words that found it.
+    func openChat(id: UUID, finding query: String, in find: ChatFindState) {
+        openChat(id: id)
+        guard chats.window.session.id == id else { return }
+        find.carry(query, into: chats.window.session)
     }
 
     /// The sidebar's filter is the view's own state, so ⌃Tab walks every saved chat.

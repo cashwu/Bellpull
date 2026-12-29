@@ -9,7 +9,16 @@ struct ChatTextHighlight: Equatable {
     /// The id the drawn text holding the current match takes, so the transcript can scroll to it.
     static let currentAnchor = "chat-find-current"
 
+    var anchor: ChatFindAnchor? { current.map { ChatFindAnchor(query: query, match: $0) } }
+
     func isCurrent(_ leaf: [Int]) -> Bool { current?.leaf == leaf }
+
+    /// The text up to and including the current match, when this leaf holds it.
+    func leading(to leaf: [Int], in string: String) -> String? {
+        guard isCurrent(leaf), let index = current?.index else { return nil }
+        let ranges = ChatFindIndex.ranges(of: query, in: string)
+        return ranges.indices.contains(index) ? String(string[..<ranges[index].upperBound]) : nil
+    }
 
     func attributed(_ string: String, leaf: [Int]) -> AttributedString {
         var text = AttributedString(string)
@@ -20,11 +29,15 @@ struct ChatTextHighlight: Equatable {
     /// Marks every match in place, so Markdown's own runs — code, emphasis — stay as they are.
     func apply(to text: inout AttributedString, leaf: [Int]) {
         let plain = String(text.characters)
+        // Each match is measured from the last: from the start, one letter in a long text takes seconds.
+        var passed = plain.startIndex
+        var upper = text.startIndex
         for (index, range) in ChatFindIndex.ranges(of: query, in: plain).enumerated() {
-            let start = plain.distance(from: plain.startIndex, to: range.lowerBound)
+            let start = plain.distance(from: passed, to: range.lowerBound)
             let length = plain.distance(from: range.lowerBound, to: range.upperBound)
-            let lower = text.characters.index(text.startIndex, offsetBy: start)
-            let upper = text.characters.index(lower, offsetBy: length)
+            let lower = text.characters.index(upper, offsetBy: start)
+            upper = text.characters.index(lower, offsetBy: length)
+            passed = range.upperBound
             let solid = current?.leaf == leaf && current?.index == index
             text[lower..<upper].backgroundColor = solid ? Theme.Colors.findCurrent : Theme.Colors.findMatch
             if solid { text[lower..<upper].foregroundColor = Theme.Colors.findCurrentInk }
@@ -32,14 +45,48 @@ struct ChatTextHighlight: Equatable {
     }
 }
 
+/// One match of one search, so an anchor left from the last one is never taken for the next.
+struct ChatFindAnchor: Equatable {
+    let query: String
+    let match: ChatFindOccurrence
+}
+
+/// The match whose anchor is in place: a reply only learns where its text lies a turn after layout.
+struct ChatFindAnchorKey: PreferenceKey {
+    static var defaultValue: ChatFindAnchor? { nil }
+    static func reduce(value: inout ChatFindAnchor?, nextValue: () -> ChatFindAnchor?) {
+        value = value ?? nextValue()
+    }
+}
+
+/// The current match's place in the text it overlays. Scrolling to an id reads its place in the
+/// layout, which an offset does not move, so the match hangs under whatever stands above it.
+struct ChatFindAnchorMark<Above: View>: View {
+    let anchor: ChatFindAnchor
+    var height: CGFloat = 1
+    @ViewBuilder let above: Above
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            above
+            Color.clear.frame(width: 1, height: height).id(ChatTextHighlight.currentAnchor)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .preference(key: ChatFindAnchorKey.self, value: anchor)
+    }
+}
+
 extension View {
-    /// Only the view drawing the current match carries the anchor the transcript scrolls to.
-    @ViewBuilder
-    func findAnchor(_ highlight: ChatTextHighlight?, leaf: [Int]) -> some View {
-        if highlight?.isCurrent(leaf) == true {
-            id(ChatTextHighlight.currentAnchor)
-        } else {
-            self
+    /// Only the view drawing the current match carries the anchor the transcript scrolls to, on the
+    /// match's own line: the text before it, laid out unseen at the same width, ends there.
+    func findAnchor(_ highlight: ChatTextHighlight?, leaf: [Int], in string: String) -> some View {
+        overlay(alignment: .topLeading) {
+            if let anchor = highlight?.anchor, let text = highlight?.leading(to: leaf, in: string) {
+                ChatFindAnchorMark(anchor: anchor) {
+                    Text(text).fixedSize(horizontal: false, vertical: true).hidden()
+                }
+            }
         }
     }
 }

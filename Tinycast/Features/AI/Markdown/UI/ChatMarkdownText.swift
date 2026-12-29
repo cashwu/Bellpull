@@ -11,7 +11,7 @@ struct ChatMarkdownText: View {
     var failedFrom: Int?
 
     /// Where the current find match sits in this text, so the transcript can scroll to it.
-    @State private var currentMatch: CGRect?
+    @State private var currentMatch: ChatPlacedMatch?
 
     private var holdsCurrentMatch: Bool {
         guard let leaf = highlight?.current?.leaf else { return false }
@@ -23,23 +23,28 @@ struct ChatMarkdownText: View {
             source: ChatMarkdownSource(
                 blocks: blocks, highlight: highlight, citations: citations, prefix: path,
                 failedFrom: failedFrom, metrics: metrics)
-        ) { rect in
-            if rect != currentMatch { currentMatch = rect }
+        ) { match in
+            if match != currentMatch { currentMatch = match }
         }
         .overlay(alignment: .topLeading) {
-            if holdsCurrentMatch, let rect = currentMatch {
-                Color.clear
-                    .frame(width: max(rect.width, 1), height: max(rect.height, 1))
-                    .offset(x: rect.minX, y: rect.minY)
-                    .id(ChatTextHighlight.currentAnchor)
+            if holdsCurrentMatch, let currentMatch, currentMatch.anchor == highlight?.anchor {
+                ChatFindAnchorMark(anchor: currentMatch.anchor, height: max(currentMatch.rect.height, 1)) {
+                    Color.clear.frame(width: 1, height: max(currentMatch.rect.minY, 0))
+                }
             }
         }
     }
 }
 
+/// A match and where its text drew it.
+struct ChatPlacedMatch: Equatable {
+    let anchor: ChatFindAnchor
+    let rect: CGRect
+}
+
 private struct ChatTextRepresentable: NSViewRepresentable {
     let source: ChatMarkdownSource
-    let onCurrentMatch: (CGRect?) -> Void
+    let onCurrentMatch: (ChatPlacedMatch?) -> Void
 
     func makeNSView(context: Context) -> ChatSelectableTextView { ChatSelectableTextView() }
 
@@ -59,12 +64,12 @@ private struct ChatTextRepresentable: NSViewRepresentable {
 
 /// Read-only and backgroundless; it wraps to its frame and leaves scrolling to the transcript.
 final class ChatSelectableTextView: NSTextView {
-    var onCurrentMatch: ((CGRect?) -> Void)?
+    var onCurrentMatch: ((ChatPlacedMatch?) -> Void)?
     private var source: ChatMarkdownSource?
     private var rendered: ChatRenderedText?
     private var headers: [ChatCodeHeader] = []
     private var codeBoxes: [CGRect] = []
-    private var reportedMatch: CGRect?
+    private var reportedMatch: ChatPlacedMatch?
     /// A second layout of the same storage, so SwiftUI's size probes never re-wrap the drawn one.
     private let measurer = NSLayoutManager()
     private let measuringContainer = NSTextContainer(size: .zero)
@@ -224,10 +229,15 @@ final class ChatSelectableTextView: NSTextView {
             needsDisplay = true
         }
         placeHeaders()
-        let match = rendered?.current.map { range in
-            layout.boundingRect(
-                forGlyphRange: layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil),
-                in: container)
+        let match = rendered?.current.flatMap { range in
+            source?.highlight?.anchor.map { anchor in
+                ChatPlacedMatch(
+                    anchor: anchor,
+                    rect: layout.boundingRect(
+                        forGlyphRange: layout.glyphRange(
+                            forCharacterRange: range, actualCharacterRange: nil),
+                        in: container))
+            }
         }
         guard match != reportedMatch else { return }
         reportedMatch = match

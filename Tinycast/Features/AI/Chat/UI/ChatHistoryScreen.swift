@@ -72,7 +72,8 @@ struct ChatHistoryScreen: PaletteScreen {
             let selected = conversation(at: selection)
             HStack(spacing: 0) {
                 ChatHistoryList(
-                    results: rows, selectedID: selected?.id, scroll: scroll,
+                    results: rows, selectedID: selected?.id,
+                    snippet: { history.snippet(of: $0.id, matching: vm.query) }, scroll: scroll,
                     onSelect: { conversation in
                         vm.selection = rows.firstIndex(of: conversation) ?? 0
                     },
@@ -86,7 +87,7 @@ struct ChatHistoryScreen: PaletteScreen {
                 Rectangle().fill(Theme.Colors.separator).frame(width: Theme.Size.hairline)
                 ChatHistoryPreview(
                     history: history, chat: chat, settings: coordinator.aiSettings,
-                    conversationID: selected?.id)
+                    conversationID: selected?.id, query: vm.query)
             }
         }
     }

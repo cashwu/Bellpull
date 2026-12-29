@@ -203,3 +203,13 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | Claude 的網頁搜尋 | `ClaudeWebSearch` | 只開放 `claude` 內建的 `WebSearch` 工具，其他內建工具仍關閉 |
 | 搜尋列 | `ChatSearch`（上游） | 回答中的一次搜尋與搜尋的文字 |
 | 工具呼叫輪數 | `AIToolRounds`（上游） | 一則回答最多幾輪工具呼叫，Claude 的網頁搜尋也算在內。介面英文為 Tool call rounds |
+
+## 搜尋對話內文
+
+設計見 [2026-12-29-chat-content-search.md](2026-12-29-chat-content-search.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 片段 | `ChatSearchSnippet`、`ChatHistoryStore.snippet(of:matching:)` | 搜尋聊天記錄時，標題下顯示的符合處前後文字。和文字片段（`Snippet`，上游）不同 |
+| 在對話中尋找 | `ChatFindState`（上游） | AI 聊天視窗的 ⌘F，在開著的對話中標示並逐一移動到符合處。介面英文為 Find in Chat |
+| 帶入的搜尋 | `ChatFindState.carry(_:into:)` | 從側邊欄的搜尋結果打開對話時，自動放進「在對話中尋找」的文字 |

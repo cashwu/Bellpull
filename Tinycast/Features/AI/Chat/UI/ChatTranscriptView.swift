@@ -5,6 +5,19 @@ struct ChatFindHighlight: Equatable {
     let query: String
     let matches: Set<UUID>
     let current: ChatFindOccurrence?
+    /// Opened from a search: the transcript starts at the match, not at its latest message.
+    var opensAtMatch = false
+    /// Moves on each time a chat is opened from a search, so opening it again goes back to the match.
+    var opening = 0
+
+    fileprivate var goal: Goal? {
+        current.map { Goal(anchor: ChatFindAnchor(query: query, match: $0), opening: opening) }
+    }
+
+    fileprivate struct Goal: Equatable {
+        let anchor: ChatFindAnchor
+        let opening: Int
+    }
 }
 
 /// Where a transcript is drawn: the palette's scroll grammar is measured against its own bars.
@@ -31,6 +44,9 @@ struct ChatTranscriptView: View {
     var find: ChatFindHighlight?
     /// Cleared when the reader scrolls up, so a streaming reply stops dragging them back down.
     @State private var followsTail = true
+    /// The match owed a scroll, until its anchor is in place; nil once shown or nothing is asked.
+    @State private var owed: (anchor: ChatFindAnchor, animated: Bool)?
+    @State private var placed: ChatFindAnchor?
 
     /// Below this a backward move is momentum settling, not the reader asking for the wheel.
     private static let deliberateScroll: CGFloat = 2
@@ -120,13 +136,20 @@ struct ChatTranscriptView: View {
                 followsTail = true
                 follow(proxy, always: true)
             }
-            .onChange(of: find?.current) { _, current in
-                guard current != nil else { return }
-                followsTail = false
-                // Next turn: the text holding the match takes its anchor in this same update.
-                Task { @MainActor in
-                    withAnimation(.easeOut(duration: Theme.Duration.chatFooter)) {
-                        proxy.scrollTo(ChatTextHighlight.currentAnchor, anchor: .center)
+            .onAppear { if find?.opensAtMatch == true { goToMatch(proxy, animated: false) } }
+            .onPreferenceChange(ChatFindAnchorKey.self) { anchor in
+                placed = anchor
+                settle(proxy)
+            }
+            .onChange(of: find?.goal) { _, goal in
+                if goal != nil {
+                    goToMatch(proxy, animated: true)
+                } else {
+                    owed = nil
+                    // The palette only previews: with no match left it shows what it would without one.
+                    if surface == .palette {
+                        followsTail = true
+                        follow(proxy, always: true)
                     }
                 }
             }
@@ -149,6 +172,24 @@ struct ChatTranscriptView: View {
         guard let find, find.matches.contains(id) else { return nil }
         return ChatTextHighlight(
             query: find.query, current: find.current?.messageID == id ? find.current : nil)
+    }
+
+    private func goToMatch(_ proxy: ScrollViewProxy, animated: Bool) {
+        guard let anchor = find?.goal?.anchor else { return }
+        followsTail = false
+        owed = (anchor, animated)
+        settle(proxy)
+    }
+
+    private func settle(_ proxy: ScrollViewProxy) {
+        guard let owed, owed.anchor == placed else { return }
+        self.owed = nil
+        // Next turn: the anchor is laid out in this same update.
+        Task { @MainActor in
+            withAnimation(owed.animated ? .easeOut(duration: Theme.Duration.chatFooter) : nil) {
+                proxy.scrollTo(ChatTextHighlight.currentAnchor, anchor: .center)
+            }
+        }
     }
 
     /// A sent message always comes into view; a growing reply only while the reader is at the end.
@@ -353,7 +394,7 @@ private struct ChatMessageView: View, @MainActor Equatable {
             .environment(\.chatCitations, ChatReferences.numbers(for: references))
         } else {
             Text(highlight?.attributed(message.text, leaf: [0]) ?? AttributedString(message.text))
-                .findAnchor(highlight, leaf: [0])
+                .findAnchor(highlight, leaf: [0], in: message.text)
         }
     }
 }
@@ -494,7 +535,7 @@ private struct ChatReasoningBlock: View {
             if isOpen {
                 let text = block.displayText
                 Text(highlight?.attributed(text, leaf: path) ?? AttributedString(text))
-                    .findAnchor(highlight, leaf: path)
+                    .findAnchor(highlight, leaf: path, in: text)
                     .font(metrics.typography.rowTrailing)
                     .foregroundStyle(Theme.Colors.textSecondary)
                     .textSelection(.enabled)

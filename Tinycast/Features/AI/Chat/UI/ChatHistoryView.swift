@@ -5,6 +5,8 @@ struct ChatHistoryList: View {
     @Environment(\.metrics) private var metrics
     let results: [ChatConversation]
     let selectedID: ChatConversation.ID?
+    /// Where a chat holds what was searched for, shown in place of its latest message.
+    let snippet: (ChatConversation) -> String?
     let scroll: ScrollIntent
     let onSelect: (ChatConversation) -> Void
     let onActivate: () -> Void
@@ -52,6 +54,7 @@ struct ChatHistoryList: View {
                         case .conversation(let conversation):
                             ChatHistoryRow(
                                 conversation: conversation,
+                                detail: snippet(conversation) ?? conversation.preview,
                                 selected: conversation.id == selectedID
                             )
                             .selectionFrame(conversation.id == selectedID)
@@ -86,6 +89,7 @@ private struct ChatHistoryRow: View {
 
     @Environment(\.metrics) private var metrics
     let conversation: ChatConversation
+    let detail: String
     let selected: Bool
     @State private var hovered = false
 
@@ -102,8 +106,8 @@ private struct ChatHistoryRow: View {
                 Text(conversation.displayTitle)
                     .font(metrics.typography.rowTitle)
                     .lineLimit(1)
-                if !conversation.preview.isEmpty {
-                    Text(conversation.preview)
+                if !detail.isEmpty {
+                    Text(detail)
                         .font(metrics.typography.keyCap)
                         .foregroundStyle(Theme.Colors.textTertiary)
                         .lineLimit(1)
@@ -128,18 +132,26 @@ struct ChatHistoryPreview: View {
     let chat: AIChatState
     let settings: AISettingsStore
     let conversationID: UUID?
+    let query: String
     @State private var session: ChatSession?
+    @State private var find = ChatFindState()
 
     var body: some View {
         Group {
             if conversationID == chat.session.id, !chat.session.messages.isEmpty {
                 ChatTranscriptView(
                     messages: chat.session.messages, status: chat.liveStatus, usage: chat.usage,
-                    surface: .palette)
+                    surface: .palette,
+                    find: find.highlight(in: chat.session)
+                )
+                .id(chat.session.id)
             } else if let session {
                 ChatTranscriptView(
                     messages: session.messages, status: nil, usage: nil,
-                    surface: .palette)
+                    surface: .palette,
+                    find: find.highlight(in: session)
+                )
+                .id(session.id)
             } else if conversationID != nil {
                 ProgressView().controlSize(.small)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -148,11 +160,21 @@ struct ChatHistoryPreview: View {
             }
         }
         .environment(\.chatExpandsReasoning, settings.expandsReasoning)
+        .onChange(of: query) { showSearch() }
         .task(id: conversationID) {
             session = nil
             guard let conversationID else { return }
-            guard conversationID != chat.session.id || chat.session.messages.isEmpty else { return }
-            session = history.session(id: conversationID)
+            if conversationID != chat.session.id || chat.session.messages.isEmpty {
+                session = history.session(id: conversationID)
+            }
+            showSearch()
         }
+    }
+
+    private func showSearch() {
+        let isLive = conversationID == chat.session.id && !chat.session.messages.isEmpty
+        guard let shown = isLive ? chat.session : session else { return }
+        find.query = ""
+        find.carry(query, into: shown)
     }
 }
