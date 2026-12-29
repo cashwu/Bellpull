@@ -78,6 +78,7 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case fileSearchIgnorePatterns = "fileSearch.ignorePatterns"
     case fileSearchRemovedDefaultPatterns = "fileSearch.removedDefaultPatterns"
     case fileSearchShowInLauncher = "fileSearch.showInLauncher"
+    case fileSearchTerminal = "fileSearch.terminal"
     case fileSearchCommands = "fileSearch.commands"
     case screenshotFolders = "screenshots.folders"
     case screenshotDefaultAction = "screenshots.defaultAction"

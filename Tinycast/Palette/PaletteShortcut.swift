@@ -22,8 +22,10 @@ enum PaletteShortcut: Equatable {
     case pasteFile
     /// ⌘Y.
     case quickLook
-    /// ⌘O, the row handed to the app that owns it.
+    /// ⌘O, the row handed to the app that owns it; on a file, the list of apps to choose from.
     case openInApp
+    /// ⌘T, the row's folder handed to the terminal.
+    case openInTerminal
     /// ⌘I.
     case showDetails
     /// ⇧⌘F.
@@ -72,6 +74,7 @@ enum PaletteShortcut: Equatable {
         if command, shift, matches("t") { return .copyText }
         if command, matches("y") { return .quickLook }
         if command, !shift, matches("o") { return .openInApp }
+        if command, !shift, !option, !control, matches("t") { return .openInTerminal }
         if command, !shift, matches("i") { return .showDetails }
         if control, matches("x") { return shift ? .deleteAll : .delete }
         if command, matches("f") { return shift ? .toggleFavorite : .showInFinder }
@@ -92,7 +95,7 @@ enum PaletteShortcut: Equatable {
     var requiresExpanded: Bool {
         switch self {
         case .copyFile, .copyName, .copyPath, .copyText, .pasteFile, .quickLook, .openInApp,
-            .showDetails, .toggleFavorite, .hideFromSearch, .quit, .forceQuit, .minimizeWindow,
+            .openInTerminal, .showDetails, .toggleFavorite, .hideFromSearch, .quit, .forceQuit, .minimizeWindow,
             .hideApp, .restart, .edit, .duplicate, .showInFinder:
             true
         case .commandDelete, .delete, .deleteAll, .pin, .favoriteSlot, .continueInChat, .newItem,
@@ -104,8 +107,8 @@ enum PaletteShortcut: Equatable {
     var closesMenu: Bool {
         switch self {
         case .delete, .deleteAll, .copyFile, .copyName, .copyPath, .copyText, .copyCalculation,
-            .quickLook, .openInApp, .showDetails, .toggleFavorite, .hideFromSearch, .minimizeWindow,
-            .newItem, .settings, .edit, .duplicate, .showInFinder:
+            .quickLook, .openInApp, .openInTerminal, .showDetails, .toggleFavorite,
+            .hideFromSearch, .minimizeWindow, .newItem, .settings, .edit, .duplicate, .showInFinder:
             true
         case .commandDelete, .pasteFile, .quit, .forceQuit, .hideApp, .restart, .pin, .favoriteSlot,
             .continueInChat:

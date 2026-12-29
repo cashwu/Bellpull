@@ -24,6 +24,8 @@ struct FileSearchSettingsView: View {
                 .settingsEnabled(settings.fileSearchEnabled)
             FeatureCommandsSection(owner: .fileSearch, anchor: .fileSearchCommands)
                 .settingsEnabled(settings.fileSearchEnabled)
+            FileSearchActionsSection()
+                .settingsEnabled(settings.fileSearchEnabled)
             FileSearchScopesSection()
                 .settingsEnabled(settings.fileSearchEnabled)
             FileSearchIgnoreSection()
@@ -147,6 +149,46 @@ private struct FileSearchIndexSection: View {
                 .monospacedDigit()
         case .failed:
             Text("The last build failed")
+        }
+    }
+}
+
+private struct FileSearchActionsSection: View {
+    @Environment(AppSettings.self) private var settings
+    @Environment(AppIndex.self) private var appIndex
+    @State private var picking = false
+
+    private var isInstalled: Bool {
+        NSWorkspace.shared.urlForApplication(withBundleIdentifier: settings.fileSearchTerminal) != nil
+    }
+
+    var body: some View {
+        let terminal = AppPresentation.resolve(bundleID: settings.fileSearchTerminal, in: appIndex)
+        Section {
+            LabeledContent {
+                HStack(spacing: Theme.Spacing.lg) {
+                    Image(nsImage: terminal.icon)
+                        .resizable()
+                        .frame(width: SettingsListMetrics.iconSize, height: SettingsListMetrics.iconSize)
+                        .accessibilityHidden(true)
+                    Text(terminal.name).lineLimit(1)
+                    Button("Choose…") { picking = true }
+                        .popover(isPresented: $picking, arrowEdge: .bottom) {
+                            AppPickerPopover { bundleID in
+                                settings.fileSearchTerminal = bundleID
+                                picking = false
+                            }
+                        }
+                }
+            } label: {
+                SettingsRowTitle(.fileSearchActions, "Terminal")
+                Text(
+                    isInstalled
+                        ? "Opens folders with ⌘T, and the folder a file is in."
+                        : "Not installed on this Mac, so folders open in the built-in Terminal.")
+            }
+        } header: {
+            SettingsSectionHeader(.fileSearchActions)
         }
     }
 }

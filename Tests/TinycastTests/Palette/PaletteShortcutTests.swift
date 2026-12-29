@@ -71,8 +71,14 @@ extension PaletteSuite {
                 testDescription: "⇧⌘T copies an image's text", key: "t", command: true, shift: true,
                 expected: .copyText),
             Chord(
-                testDescription: "bare ⌘T stays with the search field", key: "t", command: true, expected: nil
-            ),
+                testDescription: "⌘T opens the row's folder in the terminal", key: "t", command: true,
+                expected: .openInTerminal),
+            Chord(
+                testDescription: "⌥⌘T is not the terminal chord", key: "t", command: true, option: true,
+                expected: nil),
+            Chord(
+                testDescription: "⌃⌘T is not the terminal chord", key: "t", command: true, control: true,
+                expected: nil),
             Chord(
                 testDescription: "an extra Option still reads ⇧⌘T", key: "t", command: true, shift: true,
                 option: true, expected: .copyText)
@@ -186,7 +192,7 @@ extension PaletteSuite {
 
         @Test(arguments: [
             PaletteShortcut.copyFile, .copyName, .copyPath, .copyText, .pasteFile, .quickLook, .openInApp,
-            .showDetails, .toggleFavorite, .hideFromSearch, .quit, .forceQuit, .minimizeWindow, .hideApp,
+            .openInTerminal, .showDetails, .toggleFavorite, .hideFromSearch, .quit, .forceQuit, .minimizeWindow, .hideApp,
             .restart, .edit, .duplicate, .showInFinder
         ])
         func theCompactBarSkips(_ shortcut: PaletteShortcut) {
@@ -203,8 +209,8 @@ extension PaletteSuite {
 
         @Test(arguments: [
             PaletteShortcut.delete, .deleteAll, .copyFile, .copyName, .copyPath, .copyText, .copyCalculation,
-            .quickLook, .openInApp, .showDetails, .toggleFavorite, .hideFromSearch, .minimizeWindow, .newItem,
-            .settings, .edit, .duplicate, .showInFinder
+            .quickLook, .openInApp, .openInTerminal, .showDetails, .toggleFavorite, .hideFromSearch,
+            .minimizeWindow, .newItem, .settings, .edit, .duplicate, .showInFinder
         ])
         func anOpenMenuClosesFor(_ shortcut: PaletteShortcut) {
             #expect(shortcut.closesMenu)

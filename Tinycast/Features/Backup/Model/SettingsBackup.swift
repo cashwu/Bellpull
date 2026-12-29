@@ -58,6 +58,7 @@ struct SettingsBackup: Codable {
         var fileSearchRemovedDefaultPatterns: [String]?
         var fileSearchShowInLauncher: Bool?
         var fileSearchIncludesHiddenFiles: Bool?
+        var fileSearchTerminal: String?
         var screenshotFolders: [String]?
         var screenshotDefaultAction: String?
         var notesEnabled: Bool?

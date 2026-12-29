@@ -463,6 +463,9 @@ enum SettingsSearchCatalog {
             group: .fileSearchCommands, "File search commands",
             keywords: ["shortcut", "launcher"]),
         .init(
+            .fileSearchActions, "Terminal",
+            keywords: ["console", "shell", "command line", "open folder"]),
+        .init(
             group: .fileSearchSearchScopes, "Search Scopes",
             keywords: ["folders", "locations", "home", "whole disk", "add folder"]),
         .init(

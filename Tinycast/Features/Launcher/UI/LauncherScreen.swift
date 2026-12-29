@@ -404,6 +404,10 @@ struct LauncherScreen: PaletteScreen {
         }
     }
 
+    func actionSubmenu(for shortcut: PaletteShortcut, at selection: Int) -> String? {
+        FileOpenActions.submenu(for: shortcut, on: file(at: selection))
+    }
+
     private func copyQuicklink(at selection: Int) -> Bool {
         guard let app = entry(at: selection), app.kind == .quicklink,
             let quicklink = quicklink(for: app)

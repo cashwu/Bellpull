@@ -123,3 +123,13 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | AI 聊天視窗 | `AIChatSurfacesState.window`（上游） | 獨立的對話視窗，可以拖入檔案。介面英文為 AI Chat，開啟位置的選項寫成 AI Chat Window |
 | 快速 AI | `AIChatSurfacesState.quickAI`、`PaletteMode.ai`（上游） | 啟動器面板中的對話畫面。介面英文為 Quick AI |
 | 暫時不在 | `FolderSyncOwners.Kind.switchable` | 別名所屬的項目因功能關閉或檔案無法讀取而讀不到，不是被使用者刪除。和 app 解除安裝後的「不在這台」（`.installed`）用同樣的方式恢復 |
+
+## 用其他 app 打開檔案
+
+設計見 [2026-12-29-file-open-with.md](2026-12-29-file-open-with.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 打開方式 | `FileOpenActions`、`OpenWithApps` | 動作選單中列出 app 的子選單，選擇後用該 app 打開檔案搜尋找到的檔案或資料夾。介面英文為 Open With。和快速連結儲存的 `openWithBundleID`（上游）不同，它只影響這一次 |
+| 建議的 app | `OpenWithApps.suggested` | macOS 認為能打開該檔案的 app，預設 app 排第一 |
+| 終端機 | `fileSearchTerminal`、`FileOpenCoordinator.terminal` | ⌘T 用來打開資料夾的 app。前者是使用者的選擇，後者是這台 Mac 實際使用的。介面英文為 Terminal |

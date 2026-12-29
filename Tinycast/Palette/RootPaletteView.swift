@@ -791,6 +791,7 @@ struct RootPaletteView: View {
                         matches: { ASCIIKeyboardLayout.matches(press.key, character: $0) })
                 else { return .ignored }
                 guard !shortcut.requiresExpanded || !isCollapsed else { return .ignored }
+                if openActionSubmenu(for: shortcut) { return .handled }
                 let screen = screen
                 guard screen.perform(shortcut, at: selection(in: screen)) else { return .ignored }
                 if shortcut.closesMenu, menuOpen { closeMenus() }
@@ -1157,6 +1158,14 @@ struct RootPaletteView: View {
         open(.actions, highlighting: 0)
     }
 
+    private func openActionSubmenu(for shortcut: PaletteShortcut) -> Bool {
+        let screen = screen
+        guard let id = screen.actionSubmenu(for: shortcut, at: selection(in: screen)) else { return false }
+        openActions()
+        enterSubmenu(id)
+        return true
+    }
+
     private func toggleActions() {
         if openMenu == .actions {
             closeMenus()
@@ -1443,6 +1452,7 @@ struct RootPaletteView: View {
             option: modifiers.contains(.option), control: modifiers.contains(.control),
             isDeleteKey: false, matches: { character == String($0).lowercased() })
         {
+            if openActionSubmenu(for: shortcut) { return true }
             let screen = screen
             guard screen.perform(shortcut, at: selection(in: screen)) else { return false }
             if shortcut.closesMenu { closeMenus() }

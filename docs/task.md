@@ -23,7 +23,7 @@
 | `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T8 |
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1） | T8 |
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1） | T6 |
-| `FL` | 檔案搜尋 | 尚無 | T6 |
+| `FL` | 檔案搜尋 | [2026-12-29-file-open-with.md](superpowers/specs/2026-12-29-file-open-with.md) | T6 |
 | `NT` | 筆記 | 尚無 | T8 |
 | `SN` | 文字片段 | 尚無 | T5 |
 | `QL` | 快速連結 | 尚無 | T2 |
@@ -110,16 +110,6 @@
 
 #### 其他功能
 
-- [ ] **FL-T1** 用其他 app 打開、在終端機打開資料夾
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/file-search)
-  - 目的：找到檔案後直接選擇要用的 app，或在該資料夾打開終端機
-  - 現況：動作有快速查看、在 Finder 顯示、分享、拷貝與移到垃圾桶，沒有這兩項
-  - 開工前要確認：
-    - app 清單只列系統建議的，或可以搜尋全部 app
-    - 終端機用哪個 app、在哪裡設定；選到檔案時是否打開它所在的資料夾
-    - 快捷鍵
-  - 依賴：無
 - [ ] **CB-T2** 重新命名項目
   - 狀態：待釐清；選做
   - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/clipboard-history)

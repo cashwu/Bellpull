@@ -36,6 +36,8 @@ struct PopoverMenuItem {
     var isDestructive: Bool = false
     let isCurrent: Bool
     let submenu: Submenu?
+    /// Other names a menu search finds the row by, never shown.
+    var searchTitles: [String] = []
     let action: () -> Void
 
     /// What the keyboard and pointer may land on; a loading or disabled row only states itself.

@@ -41,6 +41,7 @@ extension SettingsBackup {
             fileSearchRemovedDefaultPatterns: s.fileSearchRemovedDefaultPatterns,
             fileSearchShowInLauncher: s.fileSearchShowInLauncher,
             fileSearchIncludesHiddenFiles: s.fileSearchIncludesHiddenFiles,
+            fileSearchTerminal: s.fileSearchTerminal,
             screenshotFolders: s.screenshotFolders,
             screenshotDefaultAction: s.screenshotDefaultAction.rawValue,
             notesEnabled: s.notesEnabled,
@@ -347,6 +348,10 @@ extension SettingsBackup {
         }
         if let flag = s.fileSearchIncludesHiddenFiles {
             settings.fileSearchIncludesHiddenFiles = flag
+            count += 1
+        }
+        if let terminal = s.fileSearchTerminal {
+            settings.fileSearchTerminal = terminal
             count += 1
         }
         if let folders = s.screenshotFolders {

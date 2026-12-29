@@ -274,6 +274,8 @@ final class AppCore {
         settings: settings, appIndex: appIndex, session: fileSearch, indexer: fileIndexer,
         palette: palette, paletteCoordinator: paletteCoordinator,
         windowController: windowController, core: self)
+    @ObservationIgnored private(set) lazy var fileOpenCoordinator = FileOpenCoordinator(
+        settings: settings, host: FileOpenCoordinator.Host(core: self))
     @ObservationIgnored private(set) lazy var screenshotCoordinator = ScreenshotCoordinator(
         settings: settings, library: screenshots, appIndex: appIndex, palette: palette,
         host: ScreenshotCoordinator.Host(core: self, windowController: windowController))

@@ -379,6 +379,11 @@ final class AppSettings {
         }
     }
 
+    /// The bundle ID of the app that opens a folder as a terminal, installed here or not.
+    var fileSearchTerminal: String {
+        didSet { defaults.set(fileSearchTerminal, forKey: Key.fileSearchTerminal.rawValue) }
+    }
+
     /// Consent to read the images themselves, so it is given on each Mac.
     var screenshotsEnabled: Bool {
         didSet { defaults.set(screenshotsEnabled, forKey: Key.screenshotsEnabled.rawValue) }
@@ -834,6 +839,7 @@ final class AppSettings {
         case .fileSearchRemovedDefaultPatterns: adopt(\.fileSearchRemovedDefaultPatterns, from: stored)
         case .fileSearchShowInLauncher: adopt(\.fileSearchShowInLauncher, from: stored)
         case .fileSearchIncludesHiddenFiles: adopt(\.fileSearchIncludesHiddenFiles, from: stored)
+        case .fileSearchTerminal: adopt(\.fileSearchTerminal, from: stored)
         case .screenshotsEnabled: adopt(\.screenshotsEnabled, from: stored)
         case .screenshotFolders: adopt(\.screenshotFolders, from: stored)
         case .screenshotDefaultAction: adopt(\.screenshotDefaultAction, from: stored)
@@ -1057,6 +1063,8 @@ final class AppSettings {
         fileSearchShowInLauncher = defaults.bool(forKey: Key.fileSearchShowInLauncher.rawValue)
         fileSearchIncludesHiddenFiles = defaults.bool(
             forKey: Key.fileSearchIncludesHiddenFiles.rawValue)
+        fileSearchTerminal =
+            defaults.string(forKey: Key.fileSearchTerminal.rawValue) ?? FileOpenCoordinator.builtInTerminal
         screenshotsEnabled = defaults.bool(forKey: Key.screenshotsEnabled.rawValue)
         screenshotFolders = defaults.stringArray(forKey: Key.screenshotFolders.rawValue) ?? []
         screenshotDefaultAction =

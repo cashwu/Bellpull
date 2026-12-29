@@ -59,6 +59,10 @@ struct FileSearchScreen: PaletteScreen {
         return FileSearchActionsMenu.perform(shortcut, result: result, core: core)
     }
 
+    func actionSubmenu(for shortcut: PaletteShortcut, at selection: Int) -> String? {
+        FileOpenActions.submenu(for: shortcut, on: result(at: selection))
+    }
+
     func body(selection: Int, scroll: ScrollIntent) -> AnyView {
         AnyView(content(selection: selection, scroll: scroll))
     }
@@ -152,7 +156,7 @@ enum FileSearchActionsMenu {
                 PopoverMenuItem(
                     title: String(localized: "Show in Finder"), systemImage: "folder", shortcut: "⌘↵"
                 ) { coordinator.showInFinder(result) }
-            ] + quickLook + [
+            ] + FileOpenActions.items(for: result, coordinator: core.fileOpenCoordinator) + quickLook + [
                 PopoverMenuItem(title: String(localized: "Share…"), systemImage: "square.and.arrow.up") {
                     coordinator.share(result)
                 }
@@ -194,7 +198,8 @@ enum FileSearchActionsMenu {
         case .pasteFile: coordinator.pasteFile(result)
         // Trashing is undoable, so it asks nothing first, as the clipboard's delete does.
         case .delete: coordinator.trash(result)
-        default: return false
+        default:
+            return FileOpenActions.perform(shortcut, on: result, coordinator: core.fileOpenCoordinator)
         }
         return true
     }

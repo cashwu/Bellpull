@@ -45,6 +45,7 @@ enum AppSettingsKey: String, CaseIterable {
     case fileSearchRemovedDefaultPatterns = "fileSearchRemovedDefaultPatterns"
     case fileSearchShowInLauncher = "fileSearchShowInLauncher"
     case fileSearchIncludesHiddenFiles = "fileSearchIncludesHiddenFiles"
+    case fileSearchTerminal = "fileSearchTerminal"
     case screenshotsEnabled = "screenshotsEnabled"
     case screenshotFolders = "screenshotFolders"
     case screenshotDefaultAction = "screenshotDefaultAction"

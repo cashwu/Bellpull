@@ -101,6 +101,7 @@ enum SettingsFileSchema {
         case .fileSearchRemovedDefaultPatterns:
             return bind(settings, \.fileSearchRemovedDefaultPatterns)
         case .fileSearchShowInLauncher: return bind(settings, \.fileSearchShowInLauncher)
+        case .fileSearchTerminal: return bind(settings, \.fileSearchTerminal)
         case .fileSearchCommands: return launcher.commandsBinding(for: key, owner: .fileSearch)
         case .screenshotFolders: return bind(settings, \.screenshotFolders)
         case .screenshotDefaultAction: return bind(settings, \.screenshotDefaultAction)

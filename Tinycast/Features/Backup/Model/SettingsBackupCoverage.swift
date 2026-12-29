@@ -39,6 +39,7 @@ enum SettingsBackupCoverage {
         "fileSearchRemovedDefaultPatterns": .fileSearchRemovedDefaultPatterns,
         "fileSearchShowInLauncher": .fileSearchShowInLauncher,
         "fileSearchIncludesHiddenFiles": .fileSearchIncludesHiddenFiles,
+        "fileSearchTerminal": .fileSearchTerminal,
         "screenshotFolders": .screenshotFolders,
         "screenshotDefaultAction": .screenshotDefaultAction,
         "notesEnabled": .notesEnabled,

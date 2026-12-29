@@ -18216,6 +18216,16 @@
         }
       }
     },
+    "Not installed on this Mac, so folders open in the built-in Terminal." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這台 Mac 沒有安裝，因此改用內建的「終端機」打開資料夾。"
+          }
+        }
+      }
+    },
     "Not Now" : {
       "comment" : "Dismisses the auto-join prompt",
       "localizations" : {
@@ -19082,6 +19092,16 @@
         }
       }
     },
+    "Open Containing Folder in %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %@ 中打開所在資料夾"
+          }
+        }
+      }
+    },
     "Open File" : {
       "localizations" : {
         "zh-Hant" : {
@@ -19108,6 +19128,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打開資料夾"
+          }
+        }
+      }
+    },
+    "Open in %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %@ 中打開"
           }
         }
       }
@@ -19459,6 +19489,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenCode 已在 AI 設定中停用。"
+          }
+        }
+      }
+    },
+    "Opens folders with ⌘T, and the folder a file is in." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按 ⌘T 時用它打開資料夾；選到檔案時打開所在的資料夾。"
           }
         }
       }
@@ -25459,6 +25499,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "告訴模型這些聊天的用途。"
+          }
+        }
+      }
+    },
+    "Terminal" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終端機"
           }
         }
       }
