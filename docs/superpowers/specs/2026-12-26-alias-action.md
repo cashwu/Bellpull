@@ -28,7 +28,7 @@
 | 上游文件 | 上游的描述 | fork |
 |---|---|---|
 | [launcher.md](../../features/launcher.md#user-aliases) | 別名只能在設定中編輯，⌘K 選單不提供 | 啟動器的動作選單也能編輯 |
-| [custom-commands.md](../../features/custom-commands.md) | 自訂指令的別名與快速鍵只在設定中指定 | 別名也能從啟動器的動作選單編輯；快速鍵不變 |
+| [custom-commands.md](../../features/custom-commands.md) | 自訂指令的別名與快速鍵只在設定中指定 | 別名也能從啟動器的動作選單編輯；快速鍵見[另一份設計](2026-12-29-hotkey-action.md) |
 
 ## 行為規則
 

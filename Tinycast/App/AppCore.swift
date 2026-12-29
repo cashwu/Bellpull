@@ -249,6 +249,12 @@ final class AppCore {
     ) { [unowned self] in
         await dialogs.editAlias(name: $0, current: $1)
     }
+    @ObservationIgnored private(set) lazy var entryHotKeyCoordinator = EntryHotKeyCoordinator(
+        hotKeys: hotKeys, appIndex: appIndex,
+        record: { [unowned self] in
+            await dialogs.recordHotKey(name: $0, action: $1, hotKeys: hotKeys, isAvailable: $2)
+        },
+        warn: { [unowned self] in showMessage($0, tone: .danger) })
     @ObservationIgnored private(set) lazy var fallbackCoordinator = FallbackCoordinator(
         store: fallbacks, quicklinks: quicklinks, settings: settings, visibility: visibility,
         core: self)

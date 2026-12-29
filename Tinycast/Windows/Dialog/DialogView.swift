@@ -58,6 +58,7 @@ struct DialogView: View {
                         state: arguments, onSubmit: { onChoose(request.defaultIndex) })
                 case .clipboardText(let state): ClipboardEditField(state: state)
                 case .alias(let state): AliasEditField(state: state)
+                case .hotKey(let state): HotKeyRecordField(state: state)
                 case nil: EmptyView()
                 }
             }
@@ -125,6 +126,7 @@ struct DialogView: View {
 
     /// Only the keys the panel handles are advertised, so a tooltip can't drift.
     private func shortcut(for index: Int) -> String {
+        if case .hotKey = request.accessory { return index == request.cancelIndex ? "esc" : "⌫" }
         if index == request.defaultIndex {
             return request.accessory?.acceptsLineBreaks == true ? "⌘↵" : "↵"
         }

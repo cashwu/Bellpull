@@ -4441,6 +4441,16 @@
         }
       }
     },
+    "Add Hotkey…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增快速鍵…"
+          }
+        }
+      }
+    },
     "Add MCP Server" : {
       "localizations" : {
         "zh-Hant" : {
@@ -10950,6 +10960,16 @@
         }
       }
     },
+    "Edit Hotkey…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯快速鍵…"
+          }
+        }
+      }
+    },
     "Edit MCP Server" : {
       "localizations" : {
         "zh-Hant" : {
@@ -13519,6 +13539,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水平偏移"
+          }
+        }
+      }
+    },
+    "Hotkey for %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的快速鍵"
           }
         }
       }
@@ -20170,6 +20200,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按 ↵ 打開「隱私權與安全性」，然後在「完全取用磁碟」中選擇 Tinycast。"
+          }
+        }
+      }
+    },
+    "Press ⌫ to remove the hotkey." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按 ⌫ 移除快速鍵。"
           }
         }
       }

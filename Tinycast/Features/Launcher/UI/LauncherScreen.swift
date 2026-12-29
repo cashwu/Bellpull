@@ -304,6 +304,14 @@ struct LauncherScreen: PaletteScreen {
                         }
                     }
                 },
+                onEditHotKey: {
+                    let generation = vm.queryGeneration
+                    Task {
+                        if await core.entryHotKeyCoordinator.editHotKey(of: app) {
+                            followEdited(app, since: generation)
+                        }
+                    }
+                },
                 onHideFromSearch: { _ = hideFromSearch(at: selection) })
         case .file(let result):
             return FileSearchActionsMenu.content(

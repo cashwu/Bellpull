@@ -15,7 +15,7 @@ struct ShortcutRecorderPopover: View {
     @Environment(HotKeyManager.self) private var hotKeys
     private var capture: ShortcutCaptureSession { hotKeys.capture }
 
-    private struct State {
+    struct State {
         let caps: [String]
         let label: String
         var isExample = false
@@ -34,7 +34,7 @@ struct ShortcutRecorderPopover: View {
     }
 
     var body: some View {
-        let state = self.state
+        let state = Self.state(of: capture)
         VStack(spacing: Theme.Spacing.sm) {
             HStack(spacing: Theme.Spacing.sm) {
                 ForEach(Array(state.caps.enumerated()), id: \.offset) { _, cap in
@@ -72,7 +72,7 @@ struct ShortcutRecorderPopover: View {
             .regular, in: CalloutShape(caretEdge: placement.caretEdge, caretX: placement.caretX))
     }
 
-    private var state: State {
+    static func state(of capture: ShortcutCaptureSession) -> State {
         if let conflict = capture.conflict {
             return .binding(conflict.binding, label: conflict.owner, tint: .orange)
         }

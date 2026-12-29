@@ -176,6 +176,24 @@ final class DialogController: NSObject, NSWindowDelegate {
         return state.text
     }
 
+    /// Returns once the recording ended; whatever was pressed is already saved.
+    func recordHotKey(
+        name: String, action: HotKeyAction, hotKeys: HotKeyManager,
+        isAvailable: @escaping @MainActor () -> Bool
+    ) async {
+        let isBound = hotKeys.binding(for: action) != nil
+        var actions = [DialogAction(title: String(localized: "Cancel"), role: .cancel)]
+        if isBound { actions.append(DialogAction(title: String(localized: "Remove"))) }
+        let request = DialogRequest(
+            title: String(localized: "Hotkey for \(name)"),
+            message: isBound ? String(localized: "Press ⌫ to remove the hotkey.") : nil,
+            symbol: nil, actions: actions, defaultIndex: 0, cancelIndex: 0,
+            accessory: .hotKey(
+                HotKeyRecordState(action: action, hotKeys: hotKeys, isAvailable: isAvailable)))
+        guard await present(request) == 1 else { return }
+        hotKeys.setBinding(nil, for: action)
+    }
+
     private func present(_ request: DialogRequest) async -> Int {
         let id = UUID()
         let cancelIndex = request.cancelIndex
@@ -200,7 +218,7 @@ final class DialogController: NSObject, NSWindowDelegate {
         onPresentationChanged(true)
         let width =
             switch request.accessory {
-            case nil, .volume: metrics.size.dialogCompactWidth
+            case nil, .volume, .hotKey: metrics.size.dialogCompactWidth
             case .snippetArguments(let arguments) where arguments.asksOnlyForChoices:
                 metrics.size.dialogCompactWidth
             case .applications, .snippetArguments, .clipboardText, .alias: metrics.size.dialogWidth
@@ -255,6 +273,7 @@ final class DialogController: NSObject, NSWindowDelegate {
             return
         }
         self.presentation = nil
+        if case .hotKey(let recording) = accessory { recording.end() }
         let closing = panel
         panel = nil
         accessory = nil
@@ -282,6 +301,11 @@ final class DialogController: NSObject, NSWindowDelegate {
     /// After AppKit's own first-responder pick, which a view's focus request can't outlast.
     func windowDidBecomeKey(_ notification: Notification) {
         guard let panel, notification.object as? NSWindow === panel else { return }
+        // Not on presenting: the launcher resigning key would end the recording at once.
+        if case .hotKey(let recording) = accessory {
+            recording.begin(in: panel.contentView) { [weak panel] in panel?.onKey?(.cancel) }
+            return
+        }
         // A text field must be made first responder by AppKit; SwiftUI's request for one is lost.
         if case .snippetArguments(let arguments) = accessory,
             arguments.arguments.first?.options.isEmpty == false

@@ -21,7 +21,7 @@
 | `SS` | 搜尋截圖 | [2026-12-27-screenshots.md](superpowers/specs/2026-12-27-screenshots.md) | T7 |
 | `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md) | T36 |
 | `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T8 |
-| `LN` | 啟動器 | 尚無 | T8 |
+| `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1） | T8 |
 | `CB` | 剪貼簿 | 尚無 | T6 |
 | `FL` | 檔案搜尋 | 尚無 | T6 |
 | `NT` | 筆記 | 尚無 | T8 |
@@ -110,16 +110,6 @@
 
 #### 其他功能
 
-- [ ] **LN-T1** 在動作選單直接設定快捷鍵
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/command-aliases-and-hotkeys)
-  - 目的：在啟動器選到項目就能設定快捷鍵，不用到設定頁找
-  - 現況：動作選單已有「新增別名…」，沒有快捷鍵；上游[不做](not-planned.md)從啟動器跳到 app 的快捷鍵設定
-  - 開工前要確認：
-    - 在面板內錄製，或打開設定頁並定位到該項目
-    - 適用的項目種類；快捷鍵已被使用時怎麼提示
-    - 能否沿用[別名動作](superpowers/specs/2026-12-26-alias-action.md)的做法
-  - 依賴：無
 - [ ] **FL-T1** 用其他 app 打開、在終端機打開資料夾
   - 狀態：待釐清；選做
   - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/file-search)

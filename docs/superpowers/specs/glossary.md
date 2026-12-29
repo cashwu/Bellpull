@@ -90,6 +90,15 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 截圖的預設動作 | `ScreenshotDefaultAction`、`screenshotDefaultAction` | ↵ 與點兩下執行的動作：貼上或拷貝到剪貼簿；⌘↵ 執行另一個。介面英文為 Default action |
 | 尚未辨識 | `ScreenshotResults.pendingCount` | 還在等待辨識文字的截圖張數，不含重試後仍失敗的 |
 
+## 啟動器的快速鍵動作
+
+設計見 [2026-12-29-hotkey-action.md](2026-12-29-hotkey-action.md)。介面的繁中用「快速鍵」。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 快速鍵動作 | `EntryHotKeyCoordinator` | 動作選單的「新增快速鍵…」與「編輯快速鍵…」，替選取的項目錄製全域快速鍵。介面英文為 Add Hotkey、Edit Hotkey |
+| 錄製對話框 | `HotKeyRecordState`、`HotKeyRecordField` | 啟動器中錄製快速鍵的對話框。設定頁的錄製欄位是 `ShortcutRecorder`（上游） |
+
 ## 聊天預設組合
 
 設計見 [2026-12-28-chat-preset-launcher.md](2026-12-28-chat-preset-launcher.md)。
