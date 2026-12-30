@@ -176,9 +176,9 @@ struct AIModelCapabilities: Equatable, Sendable {
         images: false, documents: false, webSearch: false, tools: false)
     static let codex = AIModelCapabilities(
         images: true, documents: false, webSearch: true, tools: true)
-    /// Pictures ride in its stream-json input; its own client runs Tinycast's MCP servers.
+    /// Pictures ride in its stream-json input; its own client searches and runs Tinycast's servers.
     static let claudeCommand = AIModelCapabilities(
-        images: true, documents: false, webSearch: false, tools: true)
+        images: true, documents: false, webSearch: true, tools: true)
     /// The on-device model is text-only and reaches nothing, so it offers none of the three.
     static let appleIntelligence = AIModelCapabilities.none
 }

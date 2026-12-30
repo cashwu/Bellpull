@@ -7,12 +7,13 @@ struct InstalledCLIProvider: AIProvider {
     @MainActor
     init(
         kind: InstalledAIKind, executable: URL?, model: String, effort: String?, workspace: URL,
-        launch: InstalledAILaunch = InstalledAILaunch(), toolServers: AIToolServerSession? = nil,
-        toolSession: AIToolSession? = nil
+        launch: InstalledAILaunch = InstalledAILaunch(), toolRounds: AIToolRounds = .twentyFive,
+        toolServers: AIToolServerSession? = nil, toolSession: AIToolSession? = nil
     ) {
         runner = InstalledCLITurnRunner(
             kind: kind, executable: executable, model: model, effort: effort,
-            workspace: workspace, launch: launch, toolServers: toolServers, toolSession: toolSession)
+            workspace: workspace, launch: launch, toolRounds: toolRounds, toolServers: toolServers,
+            toolSession: toolSession)
     }
 
     func stream(_ request: AIRequest) -> AIProviderStream {
@@ -51,6 +52,7 @@ private final class InstalledCLITurnRunner {
     private let effort: String?
     private let workspace: URL
     private let launch: InstalledAILaunch
+    private let toolRounds: AIToolRounds
     private let toolServers: AIToolServerSession?
     private let toolSession: AIToolSession?
     private var bridge: OpenCodeMCPBridge?
@@ -66,6 +68,9 @@ private final class InstalledCLITurnRunner {
     private var activeExecutable: URL?
     /// What this turn armed, empty on every route and every turn that offers no server.
     private var activeServers: [AIToolServer] = []
+    private var searchesWeb = false
+    private var pendingSearches: Set<String> = []
+    private var chatModel: String?
     private var exitStatus: Int32?
     private var outputClosed = false
     private var input: FileHandle?
@@ -75,7 +80,7 @@ private final class InstalledCLITurnRunner {
 
     init(
         kind: InstalledAIKind, executable: URL?, model: String, effort: String?, workspace: URL,
-        launch: InstalledAILaunch, toolServers: AIToolServerSession? = nil,
+        launch: InstalledAILaunch, toolRounds: AIToolRounds, toolServers: AIToolServerSession? = nil,
         toolSession: AIToolSession? = nil
     ) {
         self.kind = kind
@@ -84,6 +89,7 @@ private final class InstalledCLITurnRunner {
         self.model = model
         self.effort = effort
         self.workspace = workspace
+        self.toolRounds = toolRounds
         self.toolServers = toolServers
         self.toolSession = kind == .openCode ? toolSession : nil
     }
@@ -162,6 +168,9 @@ private final class InstalledCLITurnRunner {
         }
 
         activeServers = await resolvedToolServers()
+        searchesWeb = kind == .claude && request.webSearch
+        pendingSearches = []
+        chatModel = nil
         let prompt = prompt(for: request)
         let images = request.messages.last { $0.role == .user }?.images ?? []
         var files: [URL] = []
@@ -365,8 +374,25 @@ private final class InstalledCLITurnRunner {
         return await toolServers.servers()
     }
 
-    /// Nothing to call is one request; an armed turn takes the reader's cap, which may be none.
-    private var roundCap: Int? { activeServers.isEmpty ? 1 : toolServers?.rounds }
+    /// Nothing to call is one request; any other turn takes the reader's cap, which may be none.
+    private var roundCap: Int? {
+        guard activeServers.isEmpty else { return toolServers?.rounds }
+        return searchesWeb ? toolRounds.limit : 1
+    }
+
+    private var safetyInstructions: String {
+        switch (activeServers.isEmpty, searchesWeb) {
+        case (true, false): return Self.safetyInstructions
+        case (false, false): return Self.toolSafetyInstructions
+        case (true, true): return ClaudeWebSearch.safetyInstructions
+        case (false, true): return ClaudeWebSearch.toolSafetyInstructions
+        }
+    }
+
+    private var claudeSystemPrompt: String {
+        guard searchesWeb else { return safetyInstructions }
+        return safetyInstructions + "\n\n" + CodexTurnRunner.webSearchInstructions
+    }
 
     private func arguments(promptFile: URL?, mcpConfig: URL?, attachments: [URL]) -> [String] {
         switch kind {
@@ -382,16 +408,19 @@ private final class InstalledCLITurnRunner {
                 "--include-partial-messages",
                 "--no-session-persistence",
                 "--disable-slash-commands",
-                "--tools", "",
+                "--tools", searchesWeb ? ClaudeWebSearch.toolName : "",
                 // `--bare` is not among these: it refuses the OAuth sign-in this whole route reuses.
                 "--no-chrome",
-                "--system-prompt",
-                mcpConfig == nil ? Self.safetyInstructions : Self.toolSafetyInstructions
+                "--system-prompt", claudeSystemPrompt
             ]
             if let mcpConfig {
                 result += ClaudeMCPLaunch.arguments(
                     configurationPath: mcpConfig.path, handles: activeServers.map(\.handle),
                     rounds: roundCap)
+                if searchesWeb { result += ClaudeWebSearch.armedArguments }
+            } else if searchesWeb {
+                result += ClaudeWebSearch.arguments(rounds: roundCap)
+                result += InstalledAIManager.claudeWithoutMCPArguments
             } else {
                 // A route with nothing to call keeps every tool off and the turn to one request.
                 result += ["--disallowedTools", "*", "--max-turns", "1"]
@@ -456,8 +485,8 @@ private final class InstalledCLITurnRunner {
 
     private func prompt(for request: AIRequest) -> String {
         var sections = [
-            activeServers.isEmpty && toolSession?.tools.isEmpty != false
-                ? Self.safetyInstructions : Self.toolSafetyInstructions
+            toolSession?.tools.isEmpty != false
+                ? safetyInstructions : Self.toolSafetyInstructions
         ]
         if let instructions = request.instructions?.trimmingCharacters(in: .whitespacesAndNewlines),
             !instructions.isEmpty
@@ -492,7 +521,9 @@ private final class InstalledCLITurnRunner {
             guard !line.isEmpty else { continue }
             apply(
                 InstalledAIStreamDecoder.decode(
-                    Data(line), kind: kind, servers: activeServers), token: token)
+                    Data(line), kind: kind, servers: activeServers, searchesWeb: searchesWeb,
+                    chatModel: chatModel),
+                token: token)
         }
         if outputBuffer.count > Self.maximumPartialLineBytes {
             fail(String(localized: "\(kind.title) returned an oversized response."))
@@ -501,6 +532,7 @@ private final class InstalledCLITurnRunner {
 
     private func apply(_ frame: InstalledAIStreamFrame, token: TurnToken) {
         if let sessionID = frame.sessionID { turnSessionID = sessionID }
+        if let model = frame.chatModel { chatModel = model }
         if let request = frame.controlRequest {
             answer(request, token: token)
             return
@@ -512,7 +544,10 @@ private final class InstalledCLITurnRunner {
             }
             return
         }
-        for event in frame.events { continuation?.yield(event) }
+        pendingSearches.formUnion(frame.searchIDs)
+        for event in frame.events {
+            if let event = settlingSearch(event) { continuation?.yield(event) }
+        }
         if frame.stoppedAtRoundCap {
             fail(
                 roundCap.map { String(localized: "Stopped after \($0) rounds of tool calls.") }
@@ -524,6 +559,14 @@ private final class InstalledCLITurnRunner {
             // A stream-json turn is answered; closing stdin is what lets the child leave.
             write(Data(), closing: true)
         }
+    }
+
+    /// `.searched` ends every open search, so of several at once only the last result sends it.
+    private func settlingSearch(_ event: AIStreamEvent) -> AIStreamEvent? {
+        guard case .toolResult(let id, _) = event, pendingSearches.remove(id) != nil else {
+            return event
+        }
+        return pendingSearches.isEmpty ? .searched(nil) : nil
     }
 
     private func finish() {

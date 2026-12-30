@@ -155,7 +155,7 @@ final class InstalledAIManager {
     }
 
     func provider(
-        kind: InstalledAIKind, model: String, effort: String?,
+        kind: InstalledAIKind, model: String, effort: String?, toolRounds: AIToolRounds = .twentyFive,
         toolServers: AIToolServerSession? = nil, toolSession: AIToolSession? = nil
     ) throws -> any AIProvider {
         guard kind != .codex else {
@@ -173,8 +173,8 @@ final class InstalledAIManager {
         }
         return InstalledCLIProvider(
             kind: kind, executable: status.executable, model: model, effort: effort,
-            workspace: workspace, launch: launchSettings(kind), toolServers: toolServers,
-            toolSession: toolSession)
+            workspace: workspace, launch: launchSettings(kind), toolRounds: toolRounds,
+            toolServers: toolServers, toolSession: toolSession)
     }
 
     private enum Command {

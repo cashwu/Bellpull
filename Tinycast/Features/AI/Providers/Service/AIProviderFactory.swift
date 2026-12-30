@@ -36,7 +36,8 @@ enum AIProviderFactory {
                 throw AIProviderError.unavailable(String(localized: "Claude is disabled in AI Settings."))
             }
             return try installedAI.provider(
-                kind: .claude, model: model, effort: effort, toolServers: toolServers)
+                kind: .claude, model: model, effort: effort, toolRounds: settings.toolRounds,
+                toolServers: toolServers)
         case .grok(let model, let effort):
             guard settings.enabledInstalledProviders.contains(.grok) else {
                 throw AIProviderError.unavailable(String(localized: "Grok is disabled in AI Settings."))

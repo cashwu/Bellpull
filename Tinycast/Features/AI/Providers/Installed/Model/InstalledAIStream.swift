@@ -10,18 +10,25 @@ struct InstalledAIStreamFrame: Equatable, Sendable {
     var unsupportedRequestID: String?
     /// The round cap ended the turn. Only the runner knows the number to say it with.
     var stoppedAtRoundCap = false
+    /// The web searches this frame starts; the runner tells their results from a server's by id.
+    var searchIDs: [String] = []
+    /// The model Claude says the chat runs on; the runner hands it back to read the result with.
+    var chatModel: String?
 }
 
 enum InstalledAIStreamDecoder {
     static func decode(
-        _ data: Data, kind: InstalledAIKind, servers: [AIToolServer] = []
+        _ data: Data, kind: InstalledAIKind, servers: [AIToolServer] = [], searchesWeb: Bool = false,
+        chatModel: String? = nil
     ) -> InstalledAIStreamFrame {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
             let type = object["type"] as? String
         else { return InstalledAIStreamFrame() }
         switch kind {
         case .openCode: return openCode(object, type: type)
-        case .claude: return claude(object, type: type, servers: servers)
+        case .claude:
+            return claude(
+                object, type: type, servers: servers, searchesWeb: searchesWeb, chatModel: chatModel)
         case .cursor: return cursor(object, type: type)
         case .grok: return grok(object, type: type)
         case .codex: return InstalledAIStreamFrame()
@@ -73,7 +80,8 @@ enum InstalledAIStreamDecoder {
     }
 
     private static func claude(
-        _ object: [String: Any], type: String, servers: [AIToolServer]
+        _ object: [String: Any], type: String, servers: [AIToolServer], searchesWeb: Bool,
+        chatModel: String?
     ) -> InstalledAIStreamFrame {
         var frame = InstalledAIStreamFrame()
         if !servers.isEmpty, type == "control_request" {
@@ -81,8 +89,10 @@ enum InstalledAIStreamDecoder {
             frame.unsupportedRequestID = ClaudeControlProtocol.unsupportedRequestID(object)
             return frame
         }
-        if !servers.isEmpty, type == "assistant" || type == "user" {
-            frame.events = toolEvents(in: object, servers: servers)
+        if !servers.isEmpty || searchesWeb, type == "assistant" || type == "user" {
+            let content = (object["message"] as? [String: Any])?["content"] as? [[String: Any]] ?? []
+            frame.events = toolEvents(in: content, servers: servers)
+            frame.searchIDs = ClaudeWebSearch.callIDs(in: content)
             return frame
         }
         // Summaries arrive as several thinking blocks; a break keeps them from running together.
@@ -109,6 +119,10 @@ enum InstalledAIStreamDecoder {
             }
             return frame
         }
+        if type == "system", object["subtype"] as? String == "init" {
+            frame.chatModel = object["model"] as? String
+            return frame
+        }
         guard type == "result" else { return frame }
         // The cap's own subtype comes with an empty `result`, so it is read before the error is.
         if object["subtype"] as? String == "error_max_turns" {
@@ -122,7 +136,7 @@ enum InstalledAIStreamDecoder {
             return frame
         }
         if let usage = object["usage"] as? [String: Any] {
-            frame.events.append(.usage(claudeUsage(usage, result: object)))
+            frame.events.append(.usage(claudeUsage(usage, result: object, chatModel: chatModel)))
         }
         frame.completed = true
         return frame
@@ -130,13 +144,12 @@ enum InstalledAIStreamDecoder {
 
     /// `tool_use` and `tool_result` blocks, as the two events a transcript row is built from.
     private static func toolEvents(
-        in object: [String: Any], servers: [AIToolServer]
+        in content: [[String: Any]], servers: [AIToolServer]
     ) -> [AIStreamEvent] {
-        guard let message = object["message"] as? [String: Any],
-            let content = message["content"] as? [[String: Any]]
-        else { return [] }
-        return content.compactMap { block in
+        content.compactMap { block in
             switch block["type"] as? String {
+            case "tool_use" where ClaudeWebSearch.isCall(block):
+                return .searching(ClaudeWebSearch.query(of: block))
             case "tool_use":
                 guard let id = block["id"] as? String, let name = block["name"] as? String,
                     let call = ClaudeMCPLaunch.route(name)
@@ -154,21 +167,35 @@ enum InstalledAIStreamDecoder {
     }
 
     /// Cached prompt tokens sit outside `input_tokens`, and only `modelUsage` names the window.
-    private static func claudeUsage(_ usage: [String: Any], result: [String: Any]) -> AIUsage {
+    private static func claudeUsage(
+        _ total: [String: Any], result: [String: Any], chatModel: String?
+    ) -> AIUsage {
+        // Each round resends the prompt, so the total counts it again; only the last fills the window.
+        let usage = (total["iterations"] as? [[String: Any]])?.last ?? total
+        let isWholeReply = integer(usage["output_tokens"]) == integer(total["output_tokens"])
         let cached = [usage["cache_read_input_tokens"], usage["cache_creation_input_tokens"]]
             .compactMap(integer)
-        let details = usage["output_tokens_details"] as? [String: Any]
-        // A side model (Haiku) may share the turn; the conversation's read the largest prompt.
-        let model = (result["modelUsage"] as? [String: Any])?.values
-            .compactMap { $0 as? [String: Any] }
-            .max { rank($0) < rank($1) }
+        let details = total["output_tokens_details"] as? [String: Any]
+        // A side model (Haiku) may share the turn, and a search reads far more than a short chat, so
+        // the largest prompt marks the conversation's only when its name is not there.
+        let models = (result["modelUsage"] as? [String: Any] ?? [:])
+            .compactMapValues { $0 as? [String: Any] }
+        let named = chatModel.flatMap { name in
+            models[name] ?? models.first { baseName($0.key) == baseName(name) }?.value
+        }
+        let model = named ?? models.values.max { rank($0) < rank($1) }
         return AIUsage(
             inputTokens: integer(usage["input_tokens"]),
             outputTokens: integer(usage["output_tokens"]),
             cachedInputTokens: cached.isEmpty ? nil : cached.reduce(0, +),
-            reasoningTokens: integer(details?["thinking_tokens"]),
+            reasoningTokens: isWholeReply ? integer(details?["thinking_tokens"]) : nil,
             contextWindow: integer(model?["contextWindow"]),
             costUSD: (result["total_cost_usd"] as? NSNumber)?.doubleValue)
+    }
+
+    /// A long window is a suffix on the name (`[1m]`), which the two places may not both carry.
+    private static func baseName(_ model: String) -> Substring {
+        model.prefix { $0 != "[" }
     }
 
     private static func rank(_ model: [String: Any]) -> (prompt: Int, window: Int) {
@@ -182,7 +209,7 @@ enum InstalledAIStreamDecoder {
         _ object: [String: Any], type: String
     ) -> InstalledAIStreamFrame {
         // Grok shares the frame shape but never the tools: `--deny *` refuses every call.
-        var frame = claude(object, type: type, servers: [])
+        var frame = claude(object, type: type, servers: [], searchesWeb: false, chatModel: nil)
         if let sessionID = object["session_id"] as? String, !sessionID.isEmpty {
             frame.sessionID = sessionID
         }

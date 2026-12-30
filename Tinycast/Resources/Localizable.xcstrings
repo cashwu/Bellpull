@@ -8084,16 +8084,6 @@
         }
       }
     },
-    "Codex and OpenRouter only. Prompts go to a search engine." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "僅限 Codex 和 OpenRouter。提示詞會傳送給搜尋引擎。"
-          }
-        }
-      }
-    },
     "Codex could not finish the response." : {
       "localizations" : {
         "zh-Hant" : {
@@ -8220,6 +8210,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Codex 已停止。"
+          }
+        }
+      }
+    },
+    "Codex, Claude, OpenRouter, OpenAI and Anthropic. Prompts go to a search engine." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適用於 Codex、Claude、OpenRouter、OpenAI 和 Anthropic。提示詞會傳送給搜尋引擎。"
           }
         }
       }

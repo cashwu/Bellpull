@@ -192,3 +192,14 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 |---|---|---|
 | 編輯訊息 | `AIChatState.edit`、`ChatEdit` | 把已送出的提問放回輸入區修改，送出後取代那則提問與之後的訊息。介面英文為 Edit Message。和重新產生回覆（`AIChatState.regenerate`，上游）不同，那個不改提問 |
 | 收起來的內容 | `ChatEdit.draft`、`ChatEdit.attachments` | 開始編輯前輸入區已有的文字與附件，取消或送出後放回 |
+
+## Claude 路線的網頁搜尋
+
+設計見 [2026-12-30-claude-web-search.md](2026-12-30-claude-web-search.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 網頁搜尋 | `aiWebSearch`、`AIRequest.webSearch`（上游） | 所有路線共用的開關，讓模型在回答前搜尋網頁。介面英文為 Web Search |
+| Claude 的網頁搜尋 | `ClaudeWebSearch` | 只開放 `claude` 內建的 `WebSearch` 工具，其他內建工具仍關閉 |
+| 搜尋列 | `ChatSearch`（上游） | 回答中的一次搜尋與搜尋的文字 |
+| 工具呼叫輪數 | `AIToolRounds`（上游） | 一則回答最多幾輪工具呼叫，Claude 的網頁搜尋也算在內。介面英文為 Tool call rounds |
