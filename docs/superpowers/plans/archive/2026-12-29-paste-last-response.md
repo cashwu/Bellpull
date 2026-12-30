@@ -1,9 +1,9 @@
 # 快速 AI 的回答貼到原本的 app：task 文件
 
-設計見[快速 AI 的回答貼到原本的 app](../specs/2026-12-29-paste-last-response.md)，術語見 [glossary.md](../specs/glossary.md)。完成時要符合[完成條件](../../tdd.md#6-完成條件)。
+設計見[快速 AI 的回答貼到原本的 app](../../specs/2026-12-29-paste-last-response.md)，術語見 [glossary.md](../../specs/glossary.md)。完成時要符合[完成條件](../../../tdd.md#6-完成條件)。
 
-- [ ] **AI-T12** 快速 AI 的回答貼到原本的 app
-  - 狀態：已實作，等使用者實機確認 E9、E10；選做
+- [x] **AI-T12** 快速 AI 的回答貼到原本的 app
+  - 狀態：已完成（2026-12-30）；選做
   - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/ai/quick-ai)；使用者確認空白時用 ↵、隨時可用 ⌘↵、貼 Markdown 原文、貼上後關閉面板、無法貼上時留在剪貼簿並提示（2026-12-29）
   - 目的：問完直接把答案放進正在編輯的地方，不用先拷貝再切換
   - 範圍：
@@ -22,4 +22,4 @@
     - 使用者實機：E9、E10，用 `Tinycast Dev`
     - 完整驗證當迴歸
   - 沒有自動化：貼入檔案時 `stagingReads` 的加減在 `AIChatCoordinator`，單元測試建立不了它，只測 ↵ 的判斷（E2）
-  - 驗證結果（2026-12-30，macOS 27.3）：E1～E8 與完整驗證通過；E9、E10 尚未執行
+  - 驗證結果（2026-12-30，macOS 27.3）：E1～E8 與完整驗證通過。E9、E10 由使用者在 `Tinycast Dev` 用文字編輯確認通過（2026-12-30）

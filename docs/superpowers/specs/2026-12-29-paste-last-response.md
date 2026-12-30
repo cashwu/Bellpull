@@ -1,6 +1,6 @@
 # 快速 AI 的回答貼到原本的 app：設計
 
-狀態：使用者已確認範圍，已實作（2026-12-30）；E9、E10 等使用者實機確認。task 見 [2026-12-29-paste-last-response.md](../plans/2026-12-29-paste-last-response.md)，術語見 [glossary.md](glossary.md)。
+狀態：使用者已確認範圍，已實作（2026-12-30）；E9、E10 已由使用者實機確認（2026-12-30）。task 見 [2026-12-29-paste-last-response.md](../plans/archive/2026-12-29-paste-last-response.md)，術語見 [glossary.md](glossary.md)。
 
 ## 要解決的問題
 
