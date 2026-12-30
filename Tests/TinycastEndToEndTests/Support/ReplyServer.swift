@@ -6,19 +6,22 @@ import Synchronization
 final class ReplyServer: Sendable {
     private let listener: NWListener
     private let reply: String
+    private let page: String
     private let bodies = Mutex<[String]>([])
 
     var port: UInt16 { listener.port?.rawValue ?? 0 }
 
-    private init(reply: String) throws {
+    private init(reply: String, page: String) throws {
         let parameters = NWParameters.tcp
         parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
         listener = try NWListener(using: parameters)
         self.reply = reply
+        self.page = page
     }
 
-    static func start(reply: String) async throws -> ReplyServer {
-        let server = try ReplyServer(reply: reply)
+    /// `page` is the HTML a browser gets, whatever address it asks for.
+    static func start(reply: String = "", page: String = "") async throws -> ReplyServer {
+        let server = try ReplyServer(reply: reply, page: page)
         let states = AsyncStream<NWListener.State> { continuation in
             server.listener.stateUpdateHandler = { continuation.yield($0) }
         }
@@ -73,6 +76,8 @@ final class ReplyServer: Sendable {
             if let body = Self.body(of: request) {
                 self.bodies.withLock { $0.append(body) }
                 self.answer(on: connection)
+            } else if request.starts(with: Data("GET ".utf8)), request.suffix(4) == Data("\r\n\r\n".utf8) {
+                self.send("text/html; charset=utf-8", self.page, on: connection)
             } else if ended || error != nil {
                 connection.cancel()
             } else {
@@ -97,10 +102,11 @@ final class ReplyServer: Sendable {
 
     private func answer(on connection: NWConnection) {
         let chunk = #"{"choices":[{"delta":{"content":"\#(reply)"}}]}"#
-        let response = """
-            HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n\
-            data: \(chunk)\n\ndata: [DONE]\n\n
-            """
+        send("text/event-stream", "data: \(chunk)\n\ndata: [DONE]\n\n", on: connection)
+    }
+
+    private func send(_ type: String, _ body: String, on connection: NWConnection) {
+        let response = "HTTP/1.1 200 OK\r\nContent-Type: \(type)\r\nConnection: close\r\n\r\n\(body)"
         connection.send(
             content: Data(response.utf8), contentContext: .finalMessage, isComplete: true,
             completion: .contentProcessed { _ in connection.cancel() })

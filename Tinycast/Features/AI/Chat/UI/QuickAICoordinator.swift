@@ -79,6 +79,22 @@ final class QuickAICoordinator {
         chatCoordinator.attachPastedFile(files: files, to: chat)
     }
 
+    /// A file panel leaves the palette up behind it, so the typed line is there afterwards.
+    func chooseFiles() {
+        chatCoordinator.chooseFiles(for: chat)
+    }
+
+    /// macOS's question closes the palette, which keeps its screen until the answer brings it back.
+    func attachSafariPage() {
+        let chat = chat
+        Task {
+            await chatCoordinator.attachSafariPage(to: chat) { [chats, settings, paletteCoordinator] in
+                guard settings.aiEnabled, chats.quickAI === chat, !paletteCoordinator.isVisible else { return }
+                paletteCoordinator.showPalette(mode: .ai)
+            }
+        }
+    }
+
     /// The one place deciding whether summoning resumes; Pop to Root only forgets the screen.
     private func applyOpenPolicy() {
         chats.dropUnusedQuickAIPreset()
@@ -89,7 +105,7 @@ final class QuickAICoordinator {
         let recent = core.chatHistory.conversations.first
         let hasTranscript = !chat.session.messages.isEmpty
         // Staged files are unsent work: neither branch may throw them away on a plain re-summon.
-        let hasStaging = !chat.pendingAttachments.isEmpty
+        let hasStaging = !chat.pendingAttachments.isEmpty || chat.stagingReads > 0
         // From history when nothing is resident, so the verdict still holds after a relaunch.
         let lastActiveAt = hasTranscript ? chat.session.updatedAt : recent?.updatedAt
         let decision = AIConversationOpenPolicy.decide(

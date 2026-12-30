@@ -134,6 +134,9 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 快速 AI | `AIChatSurfacesState.quickAI`、`PaletteMode.ai`（上游） | 啟動器面板中的對話畫面。介面英文為 Quick AI |
 | 字幕文字 | `SubtitleText` | 字幕檔移除序號與時間碼後的內容，附加到對話時保存與送出的都是它（[設計](2026-12-30-chat-subtitles.md)） |
 | 從 Finder 送出字幕 | `SubtitleService`、`ChatPresetCoordinator.startSubtitleChat(files:)` | Finder 右鍵選單的「送到 Tinycast」：呼叫設定中指定的 preset（`AISettingsStore.subtitlePresetID`）並附上字幕檔，不送出訊息。設定的介面英文為 Subtitles from Finder |
+| 附加選單 | `ChatAttachMenu`、`PaletteShortcut.attach` | 按 ⌘⇧A 打開，選擇要附加到對話的來源。介面英文為 Attach（[設計](2026-12-30-chat-safari-page.md)） |
+| Safari 目前的網頁 | `SafariPageReader`、`SafariPageCoordinator` | Safari 最前面視窗的目前分頁。介面英文為 Current Safari Page |
+| 網頁附件 | `WebPageText`、`AIAttachmentPolicy.webPageMIMEType` | 附加到對話的網頁標題、網址與文字，以文字附件保存。和模型自己搜尋的「網頁搜尋」（`aiWebSearch`，上游）不同 |
 | 暫時不在 | `FolderSyncOwners.Kind.switchable` | 別名或快速鍵所屬的項目因功能關閉或檔案無法讀取而讀不到，不是被使用者刪除。和 app 解除安裝後的「不在這台」（`.installed`）用同樣的方式恢復 |
 
 ## 用其他 app 打開檔案

@@ -111,7 +111,7 @@
 	<key>NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Tinycast uses automation for system actions you run and to show and control playback when you connect Music or Spotify.</string>
+	<string>Tinycast uses automation for system actions you run and to show and control playback when you connect Music or Spotify. It also reads the page open in Safari when you attach it to a chat.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Tinycast shows a camera preview so you can check yourself, and take a photo to the clipboard.</string>
 	<key>NSMicrophoneUsageDescription</key>

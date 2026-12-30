@@ -55,6 +55,9 @@ final class AIChatSurfacesState {
         live.first { $0.holds(id) }
     }
 
+    /// Whether either surface is on this very chat, not one that has taken its place.
+    func shows(_ chat: AIChatState) -> Bool { chat === quickAI || chat === window }
+
     // MARK: - The window
 
     /// Reuses the live state wherever it is, so a reply still arriving keeps arriving on screen.
@@ -116,7 +119,9 @@ final class AIChatSurfacesState {
     @discardableResult
     func continueQuickAIInWindow(draft: String = "") -> Bool {
         let preset = quickAIPreset
-        let hasContent = !quickAI.session.messages.isEmpty || !quickAI.pendingAttachments.isEmpty
+        let hasContent =
+            !quickAI.session.messages.isEmpty || !quickAI.pendingAttachments.isEmpty
+            || quickAI.stagingReads > 0
         guard hasContent || (preset != nil && !window.session.messages.isEmpty) else {
             if let preset {
                 window.usePreset(preset)

@@ -3991,6 +3991,16 @@
         }
       }
     },
+    "Allow Tinycast to control Safari in System Settings › Privacy & Security › Automation, then try again." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在「系統設定」›「隱私權與安全性」›「自動化」中允許 Tinycast 控制 Safari，然後再試一次。"
+          }
+        }
+      }
+    },
     "API Connection" : {
       "localizations" : {
         "zh-Hant" : {
@@ -5904,6 +5914,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "附件會保留在加入它們的 Mac 上。"
+          }
+        }
+      }
+    },
+    "Attach…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附加…"
           }
         }
       }
@@ -9995,6 +10015,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目前"
+          }
+        }
+      }
+    },
+    "Current Safari Page" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari 目前的網頁"
           }
         }
       }
@@ -22786,6 +22816,26 @@
         }
       }
     },
+    "Safari has no web page open." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari 沒有開啟網頁。"
+          }
+        }
+      }
+    },
+    "Safari's page could not be read." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取 Safari 的網頁。"
+          }
+        }
+      }
+    },
     "Same as AI Chat" : {
       "localizations" : {
         "zh-Hant" : {
@@ -25951,6 +26001,16 @@
         }
       }
     },
+    "That page was still loading and did not make it into the chat." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "那個網頁還在載入，沒有加入對話。"
+          }
+        }
+      }
+    },
     "That repository or branch wasn't found. A private repository can't be read." : {
       "localizations" : {
         "zh-Hant" : {
@@ -25987,6 +26047,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "該文字檔案太大，無法附加，上限為 %lld KB。"
+          }
+        }
+      }
+    },
+    "That web page has no text to attach." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "那個網頁沒有可附加的文字。"
+          }
+        }
+      }
+    },
+    "That web page is too long to attach — %lld KB is the limit." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "那個網頁太長，無法附加，上限是 %lld KB。"
           }
         }
       }
@@ -27829,6 +27909,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tinycast AI 已關閉"
+          }
+        }
+      }
+    },
+    "Tinycast Can't Read Safari" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinycast 無法讀取 Safari"
           }
         }
       }

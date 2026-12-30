@@ -308,6 +308,23 @@ final class AppCore {
         chats: aiChats, settings: settings, appIndex: appIndex,
         paletteCoordinator: paletteCoordinator, settingsCoordinator: settingsCoordinator,
         core: self)
+    @ObservationIgnored private(set) lazy var safariPageCoordinator = SafariPageCoordinator(
+        reader: .live, isShown: { [aiChats] in aiChats.shows($0) },
+        refuse: { [unowned self] in showMessage($0.message, tone: .neutral) },
+        denied: { [unowned self] in
+            Task { @MainActor in
+                let opensSettings = await reportFailure(
+                    title: String(localized: "Tinycast Can't Read Safari"),
+                    message: String(
+                        localized: """
+                            Allow Tinycast to control Safari in System Settings › Privacy & Security › \
+                            Automation, then try again.
+                            """),
+                    symbol: "safari", recovery: String(localized: "Open System Settings…"))
+                let pane = "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation"
+                if opensSettings, let url = URL(string: pane) { NSWorkspace.shared.open(url) }
+            }
+        })
     @ObservationIgnored private(set) lazy var chatPresetCoordinator = ChatPresetCoordinator(
         presets: chatPresets, chats: aiChats, appIndex: appIndex, aliases: aliases,
         favorites: favorites, ranking: launcherRanking, hotKeys: hotKeys, settings: aiSettings,

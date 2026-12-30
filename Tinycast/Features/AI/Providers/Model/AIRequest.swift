@@ -26,6 +26,8 @@ enum AIAttachmentBudget {
     static let maxInlinedTextBytes = 32 * 1_024
     /// Over two hours of subtitles as saved; the numbers and times that go are about half of it.
     static let maxSubtitleBytes = 256 * 1_024
+    /// A web page is all visible text, menus included, so it gets more room than a text file.
+    static let maxWebPageBytes = 256 * 1_024
 
     /// Counted jointly: two independent ceilings would let six of each through.
     static func admits(images: [AIImage], documents: [AIDocument], addingBytes bytes: Int) -> Bool {

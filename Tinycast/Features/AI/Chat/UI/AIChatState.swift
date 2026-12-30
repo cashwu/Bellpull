@@ -19,7 +19,7 @@ final class AIChatState {
     /// This chat's tools menu; a new chat starts with every connected server on.
     var toolScope = ChatToolScope()
 
-    /// Pasted or dropped files still being read, which are not in `pendingAttachments` yet.
+    /// Pasted or dropped files and web pages still being read, which are not in `pendingAttachments` yet.
     var stagingReads = 0
 
     /// Every path that consumes or drops the staged images moves this on, so a late decode knows
@@ -544,6 +544,11 @@ enum ChatAttachmentRefusal: Equatable, Sendable {
     case unsupported(String)
     case imagesUnsupported
     case documentsUnsupported
+    case noWebPage
+    case emptyWebPage
+    case webPageTooLong(limit: Int)
+    case webPageUnreadable
+    case webPageStale
 
     var message: String {
         switch self {
@@ -563,6 +568,14 @@ enum ChatAttachmentRefusal: Equatable, Sendable {
             return String(localized: "This model can't read images. Switch model to attach one.")
         case .documentsUnsupported:
             return String(localized: "This model can't read PDFs. Switch model or paste the text.")
+        case .noWebPage: return String(localized: "Safari has no web page open.")
+        case .emptyWebPage: return String(localized: "That web page has no text to attach.")
+        case .webPageTooLong(let bytes):
+            let limit = bytes / 1_024
+            return String(localized: "That web page is too long to attach — \(limit) KB is the limit.")
+        case .webPageUnreadable: return String(localized: "Safari's page could not be read.")
+        case .webPageStale:
+            return String(localized: "That page was still loading and did not make it into the chat.")
         }
     }
 }

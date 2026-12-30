@@ -561,7 +561,7 @@ private struct ChatDocumentChip: View {
 
     var body: some View {
         HStack(spacing: metrics.spacing.xs) {
-            Image(systemName: isPDF ? "doc.richtext" : "doc.plaintext")
+            Image(systemName: isPDF ? "doc.richtext" : document.textGlyph)
                 .font(metrics.typography.chip)
                 .symbolRenderingMode(.hierarchical)
             Text(document.name)
@@ -573,7 +573,8 @@ private struct ChatDocumentChip: View {
         .padding(.vertical, metrics.spacing.xxs)
         .background(Capsule().fill(Theme.Colors.controlSurface))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Attached file \(document.name)")
+        .accessibilityLabel(
+            document.isWebPage ? "Attached \(document.name)" : "Attached file \(document.name)")
     }
 }
 

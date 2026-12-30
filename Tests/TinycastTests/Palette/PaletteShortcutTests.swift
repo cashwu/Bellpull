@@ -106,6 +106,13 @@ extension PaletteSuite {
                 testDescription: "⇧⌘I is not the details chord", key: "i", command: true, shift: true,
                 expected: nil),
             Chord(
+                testDescription: "⇧⌘A lists what can be attached", key: "a", command: true, shift: true,
+                expected: .attach),
+            Chord(testDescription: "⌘A stays with the search field", key: "a", command: true, expected: nil),
+            Chord(
+                testDescription: "⌥⇧⌘A is not the attach chord", key: "a", command: true, shift: true,
+                option: true, expected: nil),
+            Chord(
                 testDescription: "⇧⌘F toggles a favorite", key: "f", command: true, shift: true,
                 expected: .toggleFavorite),
             Chord(

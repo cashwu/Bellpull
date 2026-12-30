@@ -7,13 +7,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast uses automation for system actions you run and to show and control playback when you connect Music or Spotify."
+            "value" : "Tinycast uses automation for system actions you run and to show and control playback when you connect Music or Spotify. It also reads the page open in Safari when you attach it to a chat."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 使用自動化來執行你選擇的系統動作，並在連線「音樂」或 Spotify 時顯示播放資訊並控制播放。"
+            "value" : "Tinycast 使用自動化來執行你選擇的系統動作，並在連線「音樂」或 Spotify 時顯示播放資訊並控制播放。在你把 Safari 目前的網頁附加到對話時，也用來讀取該網頁。"
           }
         }
       }

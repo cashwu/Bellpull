@@ -580,6 +580,10 @@ final class AIChatCoordinator {
         attach(files: panel.urls, to: chat)
     }
 
+    func attachSafariPage(to chat: AIChatState, afterAsking: @escaping () -> Void = {}) async {
+        await core.safariPageCoordinator.attach(to: chat, afterAsking: afterAsking)
+    }
+
     func clearAttachments(in chat: AIChatState) {
         chat.clearAttachments()
     }

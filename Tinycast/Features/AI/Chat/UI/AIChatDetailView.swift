@@ -348,6 +348,9 @@ private struct AIAddMenu: View {
         Menu {
             Button("Attach Files…", systemImage: "paperclip") { coordinator.chooseFiles(for: chat) }
                 .help(attachHelp)
+            Button(ChatAttachMenu.safariTitle, systemImage: "safari") {
+                Task { await coordinator.attachSafariPage(to: chat) }
+            }
             Divider()
             if offersSearch {
                 Toggle("Web Search", systemImage: "globe", isOn: $settings.webSearchEnabled)

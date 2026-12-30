@@ -154,11 +154,25 @@ final class AIChatWindowChrome: NSObject, WindowChrome, NSToolbarDelegate, NSSea
     @objc private func showActions() {
         let menu = AIChatActionsMenu.build(
             chat: chat, coordinator: coordinator,
+            attach: { [weak self] in self?.showAttachMenu() },
             findInChat: { [weak self] in self?.searchItem.beginSearchInteraction() })
         menu.popUp(
             positioning: nil,
             at: NSPoint(x: 0, y: actionsButton.bounds.maxY + Theme.Spacing.xs),
             in: actionsButton)
+    }
+
+    /// At the composer, where what it adds will show.
+    private func showAttachMenu() {
+        let menu = ChatAttachMenu.menu(chat: chat, coordinator: coordinator)
+        let composer = window?.contentView.flatMap { Self.composer(in: $0) }
+        let view = composer ?? actionsButton
+        // A long line scrolls, so the view's own origin may be far above what shows.
+        menu.popUp(positioning: nil, at: view.visibleRect.origin, in: view)
+    }
+
+    private static func composer(in view: NSView) -> ComposerTextView? {
+        view as? ComposerTextView ?? view.subviews.lazy.compactMap { composer(in: $0) }.first
     }
 
     // MARK: - Private
@@ -199,6 +213,8 @@ final class AIChatWindowChrome: NSObject, WindowChrome, NSToolbarDelegate, NSSea
         let key = (ASCIIKeyboardLayout.character(for: event) ?? event.charactersIgnoringModifiers)?
             .lowercased()
         switch (modifiers, key) {
+        case ([.command, .shift], "a"):
+            showAttachMenu()
         case ([.command], "b"):
             toggleSidebar()
         case ([.control], "\t"), ([.control, .shift], "\t"):
@@ -241,7 +257,8 @@ enum AIChatActionsMenu {
     }
 
     static func build(
-        chat: AIChatState, coordinator: AIChatCoordinator, findInChat: @escaping () -> Void
+        chat: AIChatState, coordinator: AIChatCoordinator, attach: @escaping () -> Void,
+        findInChat: @escaping () -> Void
     ) -> NSMenu {
         let menu = NSMenu()
         let saved = coordinator.isSaved(chat)
@@ -255,6 +272,10 @@ enum AIChatActionsMenu {
             ClosureMenuItem(String(localized: "New Chat"), symbol: "square.and.pencil", key: "n") {
                 coordinator.newChat()
             })
+        menu.addItem(
+            ClosureMenuItem(
+                String(localized: "Attach…"), symbol: "paperclip", key: "a",
+                modifiers: [.command, .shift], attach))
         if canRegenerate(chat) {
             menu.addItem(
                 ClosureMenuItem(
@@ -326,7 +347,7 @@ enum AIChatActionsMenu {
 }
 
 /// An `NSMenuItem` that runs a closure, so a menu built per open needs no selector per row.
-private final class ClosureMenuItem: NSMenuItem {
+final class ClosureMenuItem: NSMenuItem {
     private let run: () -> Void
 
     init(

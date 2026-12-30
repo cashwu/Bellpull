@@ -48,6 +48,7 @@ struct AIScreen: PaletteScreen {
             ) {
                 coordinator.startNewChat()
             })
+        items.append(ChatAttachMenu.item(coordinator: coordinator))
         if canRegenerate {
             items.append(
                 PopoverMenuItem(
@@ -145,6 +146,10 @@ struct AIScreen: PaletteScreen {
         default: return false
         }
         return true
+    }
+
+    func actionSubmenu(for shortcut: PaletteShortcut, at selection: Int) -> String? {
+        shortcut == .attach ? ChatAttachMenu.id : nil
     }
 
     private var canRegenerate: Bool { chat.canRegenerate }
@@ -294,13 +299,20 @@ extension ChatAttachment {
         switch kind {
         case .image: return "photo"
         case .pdf: return "doc.richtext"
-        case .text: return "doc.plaintext"
+        case .text: return document?.textGlyph ?? "doc.plaintext"
         }
     }
 
     var menuIcon: PopoverMenuIcon {
         guard case .image = kind, let preview else { return .symbol(glyph) }
         return .thumbnail(id: id, data: preview)
+    }
+}
+
+extension AIDocument {
+    /// What an inlined document shows beside its name: a web page is not a file.
+    var textGlyph: String {
+        isWebPage ? "safari" : "doc.plaintext"
     }
 }
 

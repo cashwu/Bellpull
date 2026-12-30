@@ -58,6 +58,8 @@ enum PaletteShortcut: Equatable {
     case showInFinder
     /// ⌥⌘,, the screen's own settings; ⌘, alone stays the app's.
     case settings
+    /// ⇧⌘A, the list of what can be attached to a chat.
+    case attach
     /// ⌘J, Quick AI handing its conversation to the AI Chat window.
     case continueInChat
     /// ⌘., which AppKit binds to `cancelOperation:`, so it arrives as a token instead of a key.
@@ -78,6 +80,7 @@ enum PaletteShortcut: Equatable {
         }
         if command, shift, matches("v") { return .pasteFile }
         if command, shift, matches("t") { return .copyText }
+        if command, shift, !option, !control, matches("a") { return .attach }
         if command, matches("y") { return .quickLook }
         if command, !shift, matches("o") { return .openInApp }
         if command, !shift, !option, !control, matches("t") { return .openInTerminal }
@@ -108,7 +111,7 @@ enum PaletteShortcut: Equatable {
             .closeWindow, .toggleFullScreen, .hideApp, .restart, .edit, .rename, .duplicate, .showInFinder:
             true
         case .commandDelete, .delete, .deleteAll, .pin, .favoriteSlot, .continueInChat, .newItem,
-            .settings, .copyCalculation:
+            .settings, .copyCalculation, .attach:
             false
         }
     }
@@ -117,7 +120,8 @@ enum PaletteShortcut: Equatable {
         switch self {
         case .delete, .deleteAll, .copyFile, .copyName, .copyPath, .copyText, .copyCalculation,
             .quickLook, .openInApp, .openInTerminal, .showDetails, .toggleFavorite,
-            .hideFromSearch, .minimizeWindow, .closeWindow, .toggleFullScreen, .newItem, .settings, .edit, .rename, .duplicate, .showInFinder:
+            .hideFromSearch, .minimizeWindow, .closeWindow, .toggleFullScreen, .newItem, .settings, .edit, .rename, .duplicate, .showInFinder,
+            .attach:
             true
         case .commandDelete, .pasteFile, .quit, .forceQuit, .hideApp, .restart, .pin, .favoriteSlot,
             .continueInChat:

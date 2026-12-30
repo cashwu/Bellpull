@@ -202,7 +202,7 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
     }
 
     private func schedulePopToRoot() {
-        guard !core.raycastExtensions.isSigningIn else { return }
+        guard !keepsHiddenScreen else { return }
         popToRootTimer?.invalidate()
         let timeout = core.settings.popToRootTimeout
         guard timeout != .immediately else {
@@ -237,9 +237,16 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
         popToRoot()
     }
 
-    /// True while a hidden palette keeps its screen: a reset is pending, or a sign-in holds it.
+    /// Something outside the palette hid it and may bring it back. A question the AI Chat window raised
+    /// does not.
+    private var keepsHiddenScreen: Bool {
+        core.raycastExtensions.isSigningIn || core.safariPageCoordinator.isAsking
+    }
+
+    /// True while a hidden palette keeps its screen: a reset is pending, or a sign-in or macOS's
+    /// question about Safari holds it.
     func consumePreservedState() -> Bool {
-        guard let timer = popToRootTimer else { return core.raycastExtensions.isSigningIn }
+        guard let timer = popToRootTimer else { return keepsHiddenScreen }
         timer.invalidate()
         popToRootTimer = nil
         queryWasPreserved = true
