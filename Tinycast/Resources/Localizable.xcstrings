@@ -11132,6 +11132,16 @@
         }
       }
     },
+    "Earlier attachments" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先前的附件"
+          }
+        }
+      }
+    },
     "Enable Screenshot Search" : {
       "localizations" : {
         "zh-Hant" : {

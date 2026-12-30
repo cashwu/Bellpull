@@ -42,13 +42,37 @@ struct ChatSession: Equatable, Sendable {
     }
 
     /// `textBudget` is the route's, not the chat's: on-device windows hold far less than a cloud.
-    func requestMessages(textBudget: Int = Self.defaultTextBudget) -> [AIMessage] {
-        Self.boundedContext(
-            historyMessages.map { message in
-                AIMessage(
-                    role: message.role == .user ? .user : .assistant,
-                    text: message.text, images: message.images, documents: message.documents)
-            }, textBudget: textBudget)
+    func requestMessages(
+        textBudget: Int = Self.defaultTextBudget, attachments: EarlierAttachments.Limits = .everything
+    ) -> [AIMessage] {
+        Self.boundedContext(historyTurns, textBudget: textBudget, attachments: attachments)
+    }
+
+    private var historyTurns: [AIMessage] {
+        historyMessages.map { message in
+            AIMessage(
+                role: message.role == .user ? .user : .assistant,
+                text: message.text, images: message.images, documents: message.documents)
+        }
+    }
+
+    /// What asking `question` next would take along, for a card shown before it is sent.
+    func earlierAttachments(
+        beside question: ChatMessage = ChatMessage(role: .user, text: ""),
+        textBudget: Int = Self.defaultTextBudget, limits: EarlierAttachments.Limits
+    ) -> EarlierAttachments.Summary {
+        var next = self
+        next.append(question)
+        let turns = next.historyTurns
+        let head = Self.head(of: turns, before: turns.count - 1, textBudget: textBudget)
+        let carried = EarlierAttachments(
+            of: head.messages,
+            beside: EarlierAttachments.Turn(asking: turns[turns.count - 1], limits: limits),
+            spareTextBytes: head.spareBytes, limits: limits)
+        return EarlierAttachments.Summary(
+            sent: carried.count,
+            total: turns.dropLast().reduce(0) { $0 + $1.images.count + $1.documents.count },
+            bytes: carried.byteCount)
     }
 
     static let defaultTextBudget = 100_000
@@ -83,34 +107,42 @@ struct ChatSession: Equatable, Sendable {
         return head.count + 1 + tail.count
     }
 
-    /// Older turns come back as text inside `textBudget`, so a request stops growing with the chat.
+    /// Older turns come back inside `textBudget`, and their files inside `EarlierAttachments`' own
+    /// ceilings, so a request stops growing with the chat.
     static func boundedContext(
-        _ messages: [AIMessage], textBudget: Int = Self.defaultTextBudget
+        _ messages: [AIMessage], textBudget: Int = Self.defaultTextBudget,
+        attachments: EarlierAttachments.Limits = .everything
     ) -> [AIMessage] {
         guard let newest = messages.lastIndex(where: { $0.role == .user }) else { return messages }
-        var remaining = textBudget
-        var tail: [AIMessage] = []
-        for message in messages[(newest + 1)...] {
-            remaining -= message.text.utf8.count
-            tail.append(AIMessage(role: message.role, text: message.text))
-        }
+        let tail = messages[(newest + 1)...].map { AIMessage(role: $0.role, text: $0.text) }
+        let head = Self.head(of: messages, before: newest, textBudget: textBudget)
+        let prompt = EarlierAttachments.Turn(asking: messages[newest], limits: attachments)
+        let earlier = EarlierAttachments(
+            of: head.messages, beside: prompt, spareTextBytes: head.spareBytes, limits: attachments)
+        let carried = zip(head.messages, earlier.turns).map { $1.message(for: $0) }
+        // Inlined here, not in `ChatMessage.text`: the transcript's title is its first user text.
+        return carried.reversed() + [prompt.message(for: messages[newest])] + tail
+    }
+
+    /// The turns before `newest` that still fit, newest first, and the room their text leaves.
+    private static func head(
+        of messages: [AIMessage], before newest: Int, textBudget: Int
+    ) -> (messages: [AIMessage], spareBytes: Int) {
+        var remaining = messages[(newest + 1)...].reduce(textBudget) { $0 - $1.text.utf8.count }
         var head: [AIMessage] = []
         for message in messages[..<newest].reversed() {
-            remaining -= message.text.utf8.count
-            guard remaining >= 0 else { break }
-            head.append(AIMessage(role: message.role, text: message.text))
+            let bytes = message.text.utf8.count
+            guard remaining >= bytes else { break }
+            remaining -= bytes
+            head.append(message)
         }
         // The slice opens with the user turn that prompted it; an orphaned reply reads as noise.
-        while head.last?.role == .assistant { head.removeLast() }
+        while head.last?.role == .assistant { remaining += head.removeLast().text.utf8.count }
+        // The newest question never waits for room, but an earlier file has to leave it some.
         let prompt = messages[newest]
-        let kept = AIAttachmentBudget.bounded(prompt.images, prompt.documents)
-        // Inlined here, not in `ChatMessage.text`: the transcript's title is its first user text.
-        let bounded = AIMessage(
-            role: prompt.role,
-            text: AIAttachmentPolicy.prompt(text: prompt.text, documents: kept.documents),
-            images: kept.images,
-            documents: kept.documents.filter { $0.mimeType == AIAttachmentPolicy.pdfMIMEType })
-        return head.reversed() + [bounded] + tail
+        let inlined = prompt.documents.filter { $0.mimeType != AIAttachmentPolicy.pdfMIMEType }
+        let spare = inlined.reduce(remaining - prompt.text.utf8.count) { $0 - $1.data.count }
+        return (head, spare)
     }
 
     mutating func append(_ message: ChatMessage) {

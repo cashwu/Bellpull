@@ -51,7 +51,8 @@ final class AIChatState {
     func send(
         _ input: String, using provider: any AIProvider, model: AIModelSelection? = nil,
         webSearch: Bool = false, instructions: String? = nil,
-        contextBudget: Int = ChatSession.defaultTextBudget, toolScope: String? = nil
+        contextBudget: Int = ChatSession.defaultTextBudget,
+        attachmentLimits: EarlierAttachments.Limits = .everything, toolScope: String? = nil
     ) -> Bool {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         // A provider was built for this, so whatever refused before no longer does.
@@ -69,7 +70,7 @@ final class AIChatState {
         if let model { session.model = model }
         startReply(
             using: provider, webSearch: webSearch, instructions: instructions,
-            contextBudget: contextBudget)
+            contextBudget: contextBudget, attachmentLimits: attachmentLimits)
         return true
     }
 
@@ -97,18 +98,19 @@ final class AIChatState {
         usePreset(preset)
     }
 
-    /// Asks again for the last reply; the question and its attachments go out as they first did.
+    /// Asks again for the last reply; the question goes out with the files the model takes.
     @discardableResult
     func regenerate(
         using provider: any AIProvider, model: AIModelSelection? = nil, webSearch: Bool = false,
-        instructions: String? = nil, contextBudget: Int = ChatSession.defaultTextBudget
+        instructions: String? = nil, contextBudget: Int = ChatSession.defaultTextBudget,
+        attachmentLimits: EarlierAttachments.Limits = .everything
     ) -> Bool {
         guard canRegenerate, session.dropTrailingReply() else { return false }
         notice = nil
         if let model { session.model = model }
         startReply(
             using: provider, webSearch: webSearch, instructions: instructions,
-            contextBudget: contextBudget)
+            contextBudget: contextBudget, attachmentLimits: attachmentLimits)
         return true
     }
 
@@ -183,12 +185,14 @@ final class AIChatState {
     }
 
     private func startReply(
-        using provider: any AIProvider, webSearch: Bool, instructions: String?, contextBudget: Int
+        using provider: any AIProvider, webSearch: Bool, instructions: String?, contextBudget: Int,
+        attachmentLimits: EarlierAttachments.Limits
     ) {
         let request = AIRequest(
             instructions: instructions,
-            messages: session.requestMessages(textBudget: contextBudget), webSearch: webSearch,
-            conversationID: session.id)
+            messages: session.requestMessages(
+                textBudget: contextBudget, attachments: attachmentLimits),
+            webSearch: webSearch, conversationID: session.id)
         session.append(ChatMessage(role: .assistant, text: "", state: .streaming))
         session.preset?.toolScope = toolScope
         isStreaming = true

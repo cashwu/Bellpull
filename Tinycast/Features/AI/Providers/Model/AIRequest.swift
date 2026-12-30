@@ -22,12 +22,14 @@ struct AIDocument: Equatable, Hashable, Sendable {
 enum AIAttachmentBudget {
     static let maxCount = 6
     static let maxBytes = 10 * 1_048_576
-    /// Inlined text rides the newest turn, which is never trimmed, so it is capped before staging.
+    /// The newest turn is never trimmed, so the text inlined into it is capped before staging.
     static let maxInlinedTextBytes = 32 * 1_024
     /// Over two hours of subtitles as saved; the numbers and times that go are about half of it.
     static let maxSubtitleBytes = 256 * 1_024
     /// A web page is all visible text, menus included, so it gets more room than a text file.
     static let maxWebPageBytes = 256 * 1_024
+    /// Earlier questions' text files together, counted apart from the chat's own text.
+    static let maxEarlierTextBytes = 256 * 1_024
 
     /// Counted jointly: two independent ceilings would let six of each through.
     static func admits(images: [AIImage], documents: [AIDocument], addingBytes bytes: Int) -> Bool {

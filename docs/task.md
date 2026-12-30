@@ -19,7 +19,7 @@
 | 前綴 | 功能 | 設計文件 | 已用到 |
 |---|---|---|---|
 | `SS` | 搜尋截圖 | [2026-12-27-screenshots.md](superpowers/specs/2026-12-27-screenshots.md) | T7 |
-| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15）、[2026-12-30-chat-preset-hotkey.md](superpowers/specs/2026-12-30-chat-preset-hotkey.md)（T5）、[2026-12-30-chat-subtitles.md](superpowers/specs/2026-12-30-chat-subtitles.md)（T7）、[2026-12-30-chat-safari-page.md](superpowers/specs/2026-12-30-chat-safari-page.md)（T37） | T37 |
+| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15）、[2026-12-30-chat-preset-hotkey.md](superpowers/specs/2026-12-30-chat-preset-hotkey.md)（T5）、[2026-12-30-chat-subtitles.md](superpowers/specs/2026-12-30-chat-subtitles.md)（T7）、[2026-12-30-chat-safari-page.md](superpowers/specs/2026-12-30-chat-safari-page.md)（T37）、[2026-12-30-chat-earlier-attachments.md](superpowers/specs/2026-12-30-chat-earlier-attachments.md)（T35） | T37 |
 | `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T8 |
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1） | T8 |
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2）、[2026-12-30-clipboard-qr-code.md](superpowers/specs/2026-12-30-clipboard-qr-code.md)（T3） | T6 |
@@ -259,17 +259,6 @@
     - 動作：拷貝、貼上、交換語言、接到 AI 聊天
     - 是否已有預設組合或其他工具能滿足需求
   - 依賴：無
-- [ ] **AI-T35** 追問時仍能讀到先前的附件
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/ai/chat)
-  - 目的：附加 PDF、圖片或文字檔後，後續提問仍能參考它
-  - 現況：`ChatSession.boundedContext` 只在最新一則提問送出附件，追問時不再附上
-  - 開工前要確認：
-    - 先實際確認各路線追問時的結果
-    - 重送完整附件的用量與大小上限；是否只重送最近一次的附件
-    - 介面是否顯示目前會送出哪些附件
-    - 上游刻意避免每次重送圖片，要先決定是否改變這個取捨
-  - 依賴：無；和 AI-T7 相關
 - [ ] **AI-T36** 讓 Claude 與 Codex 透過本機 MCP 使用 Tinycast
   - 狀態：待釐清；選做
   - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[更新日誌](https://www.raycast.com/changelog/macos)

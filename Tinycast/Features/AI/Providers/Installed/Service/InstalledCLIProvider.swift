@@ -172,7 +172,7 @@ private final class InstalledCLITurnRunner {
         pendingSearches = []
         chatModel = nil
         let prompt = prompt(for: request)
-        let images = request.messages.last { $0.role == .user }?.images ?? []
+        let images = request.messages.flatMap(\.images)
         var files: [URL] = []
         var configURL: URL?
         if !activeServers.isEmpty {
@@ -493,8 +493,18 @@ private final class InstalledCLITurnRunner {
         {
             sections.append("Instructions:\n" + instructions)
         }
+        // Every image rides beside the one prompt, so only a number says which question it is from.
+        let newest = request.messages.lastIndex { $0.role == .user } ?? 0
+        let numbersImages = request.messages[..<newest].contains { !$0.images.isEmpty }
+        var imageCount = 0
         for message in request.messages {
-            let text = message.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            var text = message.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if numbersImages, !message.images.isEmpty {
+                let names = message.images.indices.map { "image \(imageCount + $0 + 1)" }
+                imageCount += names.count
+                let label = "(Attached: \(names.joined(separator: ", ")))"
+                text = text.isEmpty ? label : label + "\n" + text
+            }
             guard !text.isEmpty else { continue }
             let role: String
             switch message.role {

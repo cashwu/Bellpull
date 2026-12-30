@@ -338,7 +338,7 @@ final class AIChatCoordinator {
                 address.rest, using: try provider(for: chat, scopedTo: address.slug),
                 model: model(for: chat), webSearch: webSearch(for: chat),
                 instructions: instructions(for: chat), contextBudget: contextBudget(for: chat),
-                toolScope: address.slug)
+                attachmentLimits: attachmentLimits(for: chat), toolScope: address.slug)
             // A title still being asked for would name the question this one replaced.
             if sent, renames { naming.removeValue(forKey: chat.session.id)?.cancel() }
             // Named while the answer streams, so the sidebar has a title before the reply ends.
@@ -384,7 +384,8 @@ final class AIChatCoordinator {
             chat.regenerate(
                 using: try provider(for: chat, scopedTo: scope),
                 model: model(for: chat), webSearch: webSearch(for: chat),
-                instructions: instructions(for: chat), contextBudget: contextBudget(for: chat))
+                instructions: instructions(for: chat), contextBudget: contextBudget(for: chat),
+                attachmentLimits: attachmentLimits(for: chat))
         } catch {
             chat.report(error.localizedDescription)
         }
@@ -512,6 +513,16 @@ final class AIChatCoordinator {
             ? AppleIntelligence.contextBudget : ChatSession.defaultTextBudget
     }
 
+    private func attachmentLimits(for chat: AIChatState) -> EarlierAttachments.Limits {
+        let model = model(for: chat)
+        if case .openCode(let id, _)? = model {
+            return EarlierAttachments.Limits(
+                openCodeModel: id, in: core.installedAI.status(for: .openCode).models)
+        }
+        return EarlierAttachments.Limits(
+            capabilities(for: chat), isOnDevice: model?.isOnDevice == true)
+    }
+
     /// The context card's facts; the gauge redraws per flush, so it skips the card's model title.
     func contextReport(for chat: AIChatState, detailed: Bool = true) -> ChatContextReport {
         let session = chat.nextSession
@@ -525,6 +536,13 @@ final class AIChatCoordinator {
             totalMessages: session.historyMessages.count,
             stagedFiles: chat.pendingAttachments.count,
             stagedBytes: chat.pendingAttachments.reduce(0) { $0 + $1.payload.byteCount },
+            earlier: detailed
+                ? session.earlierAttachments(
+                    beside: ChatMessage(
+                        role: .user, text: chat.draft,
+                        images: chat.pendingAttachments.compactMap(\.image),
+                        documents: chat.pendingAttachments.compactMap(\.document)),
+                    textBudget: budget, limits: attachmentLimits(for: chat)) : nil,
             usage: chat.usage,
             systemPrompt: session.preset != nil || core.aiSettings.systemPromptEnabled,
             webSearch: core.aiSettings.webSearchEnabled && can.webSearch,
@@ -809,6 +827,8 @@ struct ChatContextReport: Equatable {
     let totalMessages: Int
     let stagedFiles: Int
     let stagedBytes: Int
+    /// Only the card shows it, so the gauge leaves it out.
+    let earlier: EarlierAttachments.Summary?
     let usage: AIUsage?
     let systemPrompt: Bool
     let webSearch: Bool

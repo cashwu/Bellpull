@@ -27,14 +27,14 @@ extension AISuite {
             #expect(request.last?.role == .assistant)
         }
 
-        @Test func aSmallChatIsSentWholeAndOnlyTheNewestTurnKeepsItsImages() {
+        @Test func aSmallChatIsSentWholeWithItsImages() {
             var session = ChatSession(createdAt: Self.now)
             session.append(ChatMessage(role: .user, text: "First", sentAt: Self.now, images: [Self.picture]))
             session.append(ChatMessage(role: .assistant, text: "Reply", sentAt: Self.now))
             session.append(ChatMessage(role: .user, text: "Second", sentAt: Self.now, images: [Self.picture]))
             let request = session.requestMessages()
             #expect(request.count == 3)
-            #expect(request.first?.images.isEmpty == true)
+            #expect(request.first?.images == [Self.picture])
             #expect(request.last?.images == [Self.picture])
         }
 

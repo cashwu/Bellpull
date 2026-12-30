@@ -281,3 +281,12 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 |---|---|---|
 | 拷貝 QR code 內容 | `ClipboardQRCodeCopy` | 從剪貼簿的動作選單辨識圖片中的 QR code 並拷貝其內容。介面英文為 Copy Text from QR Code。和辨識圖中文字的拷貝文字（`copyImageText`，上游）不同 |
 | QR code 辨識 | `ClipboardQRCodeReader` | 在 `ClipboardTextHelper` 程序中找出一張圖片的所有 QR code |
+
+## 追問時的附件
+
+設計見 [2026-12-30-chat-earlier-attachments.md](2026-12-30-chat-earlier-attachments.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 先前的附件 | `EarlierAttachments` | 對話中較早的提問所附的檔案，追問時在上限內重送。介面英文為 Earlier attachments。和這次新加、還沒送出的附件（`AIChatState.pendingAttachments`，上游）不同 |
+| 附件註記 | `EarlierAttachments.Turn.note` | 有附件沒送出時，請求中告訴模型少了哪些檔案的一行 |

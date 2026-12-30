@@ -730,6 +730,9 @@ private struct ContextCard: View {
                 if report.stagedFiles > 0 {
                     row("Attached", "\(report.stagedFiles) · \(bytes(report.stagedBytes))")
                 }
+                if let earlier = report.earlier?.label {
+                    row("Earlier attachments", earlier)
+                }
                 row(
                     "System prompt",
                     report.systemPrompt

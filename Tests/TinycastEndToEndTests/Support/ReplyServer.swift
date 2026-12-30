@@ -55,6 +55,13 @@ final class ReplyServer: Sendable {
         }
     }
 
+    /// The images each turn carried, without the standing instructions.
+    func images(asking question: String) -> [[[String]]] {
+        requests(asking: question).map { request in
+            request.messages.filter { $0.role != "system" }.map(\.images)
+        }
+    }
+
     private func requests(asking question: String) -> [Request] {
         bodies.withLock { $0 }
             .compactMap { try? JSONDecoder().decode(Request.self, from: Data($0.utf8)) }
@@ -62,9 +69,31 @@ final class ReplyServer: Sendable {
     }
 
     private struct Request: Decodable {
+        /// A turn with images is sent as parts, any other as a plain string.
         struct Message: Decodable {
+            private struct Part: Decodable {
+                struct Image: Decodable { let url: String }
+                let text: String?
+                let image_url: Image?
+            }
+            private enum CodingKeys: String, CodingKey { case role, content }
+
             let role: String
             let content: String
+            let images: [String]
+
+            init(from decoder: any Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                role = try container.decode(String.self, forKey: .role)
+                if let text = try? container.decode(String.self, forKey: .content) {
+                    content = text
+                    images = []
+                } else {
+                    let parts = try container.decode([Part].self, forKey: .content)
+                    content = parts.compactMap(\.text).joined()
+                    images = parts.compactMap(\.image_url?.url)
+                }
+            }
         }
         let model: String
         let messages: [Message]

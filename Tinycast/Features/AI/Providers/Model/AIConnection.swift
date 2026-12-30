@@ -166,7 +166,7 @@ struct AIConnection: Codable, Equatable, Identifiable, Sendable {
 /// What the picker can offer for a model: a vendor API takes images unless its catalog said no.
 struct AIModelCapabilities: Equatable, Sendable {
     let images: Bool
-    /// A PDF as a native block; four routes have no field for one, so it is refused, never dropped.
+    /// A PDF as a native block; a route with no field for one refuses it, or names it to the model.
     let documents: Bool
     let webSearch: Bool
     /// Every route but the on-device one and the three CLIs with no MCP switch of their own.

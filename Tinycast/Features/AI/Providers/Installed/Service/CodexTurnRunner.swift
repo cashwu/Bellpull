@@ -342,7 +342,7 @@ final class CodexTurnRunner {
     ) async throws {
         let instructions = developerInstructions(for: request, hasTools: !turn.servers.isEmpty)
         let history = request.messages[..<promptIndex].filter { $0.role != .system }.map {
-            AIMessage(role: $0.role, text: $0.text)
+            AIMessage(role: $0.role, text: $0.text, images: $0.images)
         }
         let previous = request.conversationID.flatMap { conversations.removeValue(forKey: $0) }
         if let previous, previous.model == model, previous.instructions == instructions,
@@ -382,11 +382,9 @@ final class CodexTurnRunner {
             }
         }
         guard turns[key] === turn, !Task.isCancelled else { return }
-        if request.messages.contains(where: { !$0.images.isEmpty || !$0.documents.isEmpty }) {
-            turn.conversation = nil
-        }
+        let prompt = request.messages[promptIndex]
         turn.conversation?.messages.append(
-            AIMessage(role: .user, text: request.messages[promptIndex].text))
+            AIMessage(role: .user, text: prompt.text, images: prompt.images))
     }
 
     private func developerInstructions(for request: AIRequest, hasTools: Bool) -> String {

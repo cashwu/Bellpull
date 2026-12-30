@@ -29,6 +29,9 @@ function rpc(server, method, params) {
     arguments: process.argv.slice(2),
     rules: config.agents.tinycast.permissions,
     prompt: fs.readFileSync(0, 'utf8'),
+    files: process.argv.flatMap((flag, index) => (
+      flag === '--file' ? [fs.readFileSync(process.argv[index + 1]).toString('base64')] : []
+    )),
   };
   if (config.mcp) {
     const server = Object.values(config.mcp.servers)[0];
