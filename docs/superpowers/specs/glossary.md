@@ -230,3 +230,13 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 |---|---|---|
 | 可貼上的回答 | `AIChatState.pastableResponse` | 對話最後一則、已完成的回答，去掉建議選項。介面英文為 Last Response。和 `lastAssistantText`（上游）不同，那個給「拷貝上一則回覆」用，也包含失敗或產生中的回答 |
 | ↵ 的動作 | `AIChatState.ReturnAction` | 快速 AI 按 ↵ 時停止、貼上或送出 |
+
+## 快速動作的結果接到 AI 聊天
+
+設計見 [2026-12-30-quick-action-follow-up.md](2026-12-30-quick-action-follow-up.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 快速動作（Quick Action） | `QuickAction`（上游） | 處理選取文字的動作，例如摘要與改寫。介面英文為 Quick Actions |
+| 結果面板 | `QuickActionPanel`（上游） | 顯示快速動作結果的浮動面板 |
+| 追問 | `QuickActionFollowUp` | 從結果面板打開快速 AI，接著問這次的原文與結果。介面英文為 Continue in Chat。和把快速 AI 的對話移到視窗的「在 AI 聊天中繼續」（Continue in AI Chat，上游）不同 |

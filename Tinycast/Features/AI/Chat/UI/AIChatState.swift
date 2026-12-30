@@ -54,8 +54,9 @@ final class AIChatState {
         contextBudget: Int = ChatSession.defaultTextBudget, toolScope: String? = nil
     ) -> Bool {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty || !pendingAttachments.isEmpty, !isStreaming else { return false }
+        // A provider was built for this, so whatever refused before no longer does.
         notice = nil
+        guard !text.isEmpty || !pendingAttachments.isEmpty, !isStreaming else { return false }
         if isEditingFirstMessage { history.setGeneratedTitle(nil, id: session.id) }
         session = nextSession
         session.append(
@@ -274,6 +275,13 @@ final class AIChatState {
     func startNewChat() {
         cancel()
         clearSession()
+    }
+
+    /// An exchange from outside chat, ready to be asked about; nothing is saved until something is.
+    func startNewChat(question: String, answer: String) {
+        startNewChat()
+        session.append(ChatMessage(role: .user, text: question))
+        session.append(ChatMessage(role: .assistant, text: answer))
     }
 
     /// A preset's tools belong to its chat, so the plain chat after it starts with every server on.

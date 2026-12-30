@@ -362,7 +362,26 @@ final class QuickActionCoordinator {
             },
             onReplace: { [weak self] text in
                 self?.deliver(text, to: target, action: state.action)
-            })
+            },
+            onContinueInChat: settings.aiEnabled
+                ? { [weak self] in self?.continueInChat(state, target: target) } : nil)
+    }
+
+    /// Quick AI pastes back into whatever holds the keyboard as it opens, so that must be the target.
+    private func continueInChat(_ state: QuickActionPanelState, target: Target) {
+        switch target {
+        case .external:
+            // An open notes panel would otherwise inherit key from this one, over the app behind it.
+            NotesPanel.refusesInheritedKey = true
+            panels.dismiss()
+            NotesPanel.refusesInheritedKey = false
+        case .note(let note):
+            panels.dismiss()
+            if let window = note.editor.window, window.isVisible { window.makeKey() }
+        }
+        core.quickAICoordinator.show(
+            question: QuickActionFollowUp.question(for: state.action, selection: state.original),
+            answer: state.output)
     }
 
     private func rerun(_ state: QuickActionPanelState, target: Target) {

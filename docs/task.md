@@ -19,7 +19,7 @@
 | 前綴 | 功能 | 設計文件 | 已用到 |
 |---|---|---|---|
 | `SS` | 搜尋截圖 | [2026-12-27-screenshots.md](superpowers/specs/2026-12-27-screenshots.md) | T7 |
-| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14） | T36 |
+| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15） | T36 |
 | `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T8 |
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1） | T8 |
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2） | T6 |
@@ -40,20 +40,6 @@
 ### 建議先做
 
 從下面兩份 Raycast 比較中選出，改動較小或較常用到，建議先從這裡挑（2026-12-29）；比較的依據見各自的段落。
-
-#### AI 功能
-
-- [ ] **AI-T15** 快速動作的結果接到 AI 聊天
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/ai/ai-commands)
-  - 目的：看到摘要或改寫的結果後，可以直接追問
-  - 現況：結果面板只有拷貝、取代與關閉（`QuickActionResultView`）
-  - 開工前要確認：
-    - 開在 AI 聊天視窗或快速 AI
-    - 帶過去的內容：原文、結果、快速動作的指示
-    - 沿用快速動作的模型或聊天的預設模型；Apple Intelligence 與翻譯的結果怎麼處理
-    - 按鈕與快捷鍵，例如 ⌘J
-  - 依賴：無
 
 #### 其他功能
 
@@ -108,7 +94,7 @@
 
 ### AI 功能（和 Raycast 比較）
 
-以下來自使用者要求比較 Raycast 的 AI 功能，找出 Tinycast 可以調整或新增的地方，並全部列為 task（2026-12-28）。比較對象是當天的 Raycast 官方手冊與 v2.13～v2.18 更新日誌；「現況」來自閱讀 `b14007af` 的文件與程式碼，沒有實機操作。全部是選做，開工前先由使用者選定並確認問題。AI-T15 在最前面的「建議先做」。
+以下來自使用者要求比較 Raycast 的 AI 功能，找出 Tinycast 可以調整或新增的地方，並全部列為 task（2026-12-28）。比較對象是當天的 Raycast 官方手冊與 v2.13～v2.18 更新日誌；「現況」來自閱讀 `b14007af` 的文件與程式碼，沒有實機操作。全部是選做，開工前先由使用者選定並確認問題。
 
 #### 小調整
 

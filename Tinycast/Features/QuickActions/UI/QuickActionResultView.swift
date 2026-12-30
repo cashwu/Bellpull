@@ -8,6 +8,8 @@ struct QuickActionResultView: View {
     let onReplace: () -> Void
     let onCopy: () -> Void
     let onCancel: () -> Void
+    /// Nil while AI Chat is off: there is no chat to continue in.
+    let onContinueInChat: (() -> Void)?
     let onRetranslate: (Locale.Language) -> Void
     let onOpenLanguageSettings: () -> Void
     let onHeight: (CGFloat) -> Void
@@ -192,6 +194,11 @@ struct QuickActionResultView: View {
 
     private var footer: some View {
         HStack(spacing: metrics.spacing.md) {
+            if let onContinueInChat {
+                Button("Continue in Chat", action: onContinueInChat)
+                    .buttonStyle(.modalAction(.standard, fillsWidth: false))
+                    .disabled(!state.canReplace)
+            }
             Spacer(minLength: metrics.spacing.md)
             Button("Dismiss", action: onCancel)
                 .buttonStyle(.modalAction(.cancel, fillsWidth: false))

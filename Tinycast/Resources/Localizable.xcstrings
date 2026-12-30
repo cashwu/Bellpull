@@ -8766,6 +8766,16 @@
         }
       }
     },
+    "Continue in Chat" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在聊天中繼續"
+          }
+        }
+      }
+    },
     "Control characters must be escaped" : {
       "localizations" : {
         "zh-Hant" : {
@@ -19866,6 +19876,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "組織者"
+          }
+        }
+      }
+    },
+    "Original text:" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原文："
           }
         }
       }

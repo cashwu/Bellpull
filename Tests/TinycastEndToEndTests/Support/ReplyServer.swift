@@ -42,10 +42,20 @@ final class ReplyServer: Sendable {
 
     /// The standing instructions sent with a question; a title request only quotes it, so is left out.
     func instructions(asking question: String) -> [String] {
+        requests(asking: question).map { $0.messages.first { $0.role == "system" }?.content ?? "" }
+    }
+
+    /// The model and the turns sent with a question, without the standing instructions.
+    func turns(asking question: String) -> [(model: String, texts: [String])] {
+        requests(asking: question).map { request in
+            (request.model, request.messages.filter { $0.role != "system" }.map(\.content))
+        }
+    }
+
+    private func requests(asking question: String) -> [Request] {
         bodies.withLock { $0 }
             .compactMap { try? JSONDecoder().decode(Request.self, from: Data($0.utf8)) }
             .filter { $0.messages.last?.content == question }
-            .map { $0.messages.first { $0.role == "system" }?.content ?? "" }
     }
 
     private struct Request: Decodable {
@@ -53,6 +63,7 @@ final class ReplyServer: Sendable {
             let role: String
             let content: String
         }
+        let model: String
         let messages: [Message]
     }
 

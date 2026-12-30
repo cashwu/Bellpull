@@ -56,6 +56,13 @@ final class QuickAICoordinator {
         send(prompt)
     }
 
+    /// An exchange from outside chat, shown with an empty field: the follow-up is the reader's to type.
+    func show(question: String, answer: String) {
+        guard settings.aiEnabled else { return }
+        chat.startNewChat(question: question, answer: answer)
+        paletteCoordinator.showPalette(mode: .ai, seeding: "")
+    }
+
     /// Off leaves the screen too, so the palette never shows a feature that is gone.
     func leave() {
         if palette.mode == .ai || palette.mode == .aiHistory { palette.prepare(mode: .launcher) }
@@ -102,7 +109,15 @@ final class QuickAICoordinator {
 
     @discardableResult
     func send(_ input: String) -> Bool {
-        chatCoordinator.send(input, in: chat)
+        let sent = chatCoordinator.send(input, in: chat)
+        showNotice()
+        return sent
+    }
+
+    /// Only an empty chat shows its notice on the screen; over a transcript a refusal would be silent.
+    private func showNotice() {
+        guard !chat.session.messages.isEmpty, let notice = chat.notice else { return }
+        core.showMessage(notice, tone: .danger)
     }
 
     func startNewChat() {
@@ -155,6 +170,7 @@ final class QuickAICoordinator {
 
     func regenerate() {
         chatCoordinator.regenerate(in: chat)
+        showNotice()
     }
 
     @discardableResult
