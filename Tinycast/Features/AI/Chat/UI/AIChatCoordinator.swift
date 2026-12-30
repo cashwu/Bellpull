@@ -395,18 +395,19 @@ final class AIChatCoordinator {
     }
 
     private func instructions(for chat: AIChatState) -> String? {
+        let dateLine = AIDateLine.text(for: model(for: chat), at: Date(), in: .current)
         guard let preset = chat.session.preset else {
             return AIInstructions.compose(
                 userPrompt: core.aiSettings.systemPrompt,
                 isEnabled: core.aiSettings.systemPromptEnabled,
                 offersChoices: core.aiSettings.choicesEnabled,
-                model: model(for: chat))
+                model: model(for: chat), dateLine: dateLine)
         }
         return AIInstructions.compose(
             presetInstructions: preset.instructions,
             preambleEnabled: core.aiSettings.systemPromptEnabled,
             offersChoices: core.aiSettings.choicesEnabled,
-            model: model(for: chat))
+            model: model(for: chat), dateLine: dateLine)
     }
 
     private func provider(for chat: AIChatState, scopedTo slug: String?) throws -> any AIProvider {

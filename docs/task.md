@@ -19,7 +19,7 @@
 | 前綴 | 功能 | 設計文件 | 已用到 |
 |---|---|---|---|
 | `SS` | 搜尋截圖 | [2026-12-27-screenshots.md](superpowers/specs/2026-12-27-screenshots.md) | T7 |
-| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13） | T36 |
+| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14） | T36 |
 | `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T8 |
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1） | T8 |
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2） | T6 |
@@ -43,17 +43,6 @@
 
 #### AI 功能
 
-- [ ] **AI-T14** 告訴模型今天的日期
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；核對 Tinycast 程式碼時發現，不是來自 Raycast 的功能
-  - 目的：問「最近」「這週」時，模型知道今天是哪一天
-  - 現況：`AIPreamble` 與 `AIInstructions` 都沒有日期；各指令路線本身是否會提供，尚未驗證
-  - 開工前要確認：
-    - 是否也包含時區與語言
-    - 關閉系統提示、使用預設組合時是否仍加入
-    - Codex 的 instructions 改變時會開新的 thread，跨日的對話要不要沿用第一次的日期
-    - Apple Intelligence 目前不收任何 instructions，是否維持
-  - 依賴：無
 - [ ] **AI-T15** 快速動作的結果接到 AI 聊天
   - 狀態：待釐清；選做
   - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/ai/ai-commands)
@@ -119,7 +108,7 @@
 
 ### AI 功能（和 Raycast 比較）
 
-以下來自使用者要求比較 Raycast 的 AI 功能，找出 Tinycast 可以調整或新增的地方，並全部列為 task（2026-12-28）。比較對象是當天的 Raycast 官方手冊與 v2.13～v2.18 更新日誌；「現況」來自閱讀 `b14007af` 的文件與程式碼，沒有實機操作。全部是選做，開工前先由使用者選定並確認問題。AI-T14 與 T15 在最前面的「建議先做」。
+以下來自使用者要求比較 Raycast 的 AI 功能，找出 Tinycast 可以調整或新增的地方，並全部列為 task（2026-12-28）。比較對象是當天的 Raycast 官方手冊與 v2.13～v2.18 更新日誌；「現況」來自閱讀 `b14007af` 的文件與程式碼，沒有實機操作。全部是選做，開工前先由使用者選定並確認問題。AI-T15 在最前面的「建議先做」。
 
 #### 小調整
 

@@ -1,6 +1,4 @@
 import AppKit
-import Network
-import Synchronization
 import Testing
 import XCUIAutomation
 
@@ -130,83 +128,5 @@ extension DesktopTests {
                 "aiDefaultModel": Data(model.utf8)
             ]
         }
-    }
-}
-
-/// An OpenAI-compatible provider on this Mac that answers every question with the same reply.
-private final class ReplyServer: Sendable {
-    private let listener: NWListener
-    private let reply: String
-    private let bodies = Mutex<[String]>([])
-
-    var port: UInt16 { listener.port?.rawValue ?? 0 }
-
-    private init(reply: String) throws {
-        let parameters = NWParameters.tcp
-        parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
-        listener = try NWListener(using: parameters)
-        self.reply = reply
-    }
-
-    static func start(reply: String) async throws -> ReplyServer {
-        let server = try ReplyServer(reply: reply)
-        let states = AsyncStream<NWListener.State> { continuation in
-            server.listener.stateUpdateHandler = { continuation.yield($0) }
-        }
-        server.listener.newConnectionHandler = { [weak server] connection in
-            connection.start(queue: .global())
-            server?.receive(on: connection, after: Data())
-        }
-        server.listener.start(queue: .global())
-        for await state in states {
-            if case .failed(let error) = state { throw error }
-            if case .ready = state { break }
-        }
-        return server
-    }
-
-    func stop() { listener.cancel() }
-
-    func asked(_ question: String) -> Bool {
-        bodies.withLock { $0.contains { $0.contains(question) } }
-    }
-
-    private func receive(on connection: NWConnection, after earlier: Data) {
-        connection.receive(minimumIncompleteLength: 1, maximumLength: 1 << 20) { data, _, ended, error in
-            let request = earlier + (data ?? Data())
-            if let body = Self.body(of: request) {
-                self.bodies.withLock { $0.append(body) }
-                self.answer(on: connection)
-            } else if ended || error != nil {
-                connection.cancel()
-            } else {
-                self.receive(on: connection, after: request)
-            }
-        }
-    }
-
-    /// Nil until the whole request is in; only a question counts, as other tools probe open ports.
-    private static func body(of request: Data) -> String? {
-        let text = String(decoding: request, as: UTF8.self)
-        guard text.hasPrefix("POST /v1/chat/completions "), let head = text.range(of: "\r\n\r\n") else {
-            return nil
-        }
-        let length = text[..<head.lowerBound].components(separatedBy: "\r\n")
-            .first { $0.lowercased().hasPrefix("content-length:") }
-            .flatMap { Int($0.dropFirst("content-length:".count).trimmingCharacters(in: .whitespaces)) }
-        let body = text[head.upperBound...]
-        guard let length, body.utf8.count >= length else { return nil }
-        return String(body)
-    }
-
-    private func answer(on connection: NWConnection) {
-        let chunk = #"{"choices":[{"delta":{"content":"\#(reply)"}}]}"#
-        let response = """
-            HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n\
-            data: \(chunk)\n\ndata: [DONE]\n\n
-            """
-        connection.send(
-            content: Data(response.utf8), contentContext: .finalMessage, isComplete: true,
-            completion: .contentProcessed { _ in connection.cancel() })
     }
 }
