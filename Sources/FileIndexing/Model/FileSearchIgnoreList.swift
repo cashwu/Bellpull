@@ -10,7 +10,8 @@ public struct FileSearchIgnoreList: Sendable, Equatable {
         "~/Library/Caches", "~/Library/Containers", "~/Library/Developer", "~/Library/Group Containers",
         "~/Library/Mail", "/Library/Caches", "/private/var/folders", "**/.claude/worktrees",
         "**/.codex/worktrees", "**/.cursor/worktrees", "**/.gemini/worktrees", "**/.windsurf/worktrees",
-        "**/.local/share/opencode/worktree", "**/conductor/workspaces"
+        "**/.local/share/opencode/worktree", "**/conductor/workspaces",
+        "~/.cargo", "~/.rustup", "~/.orbstack", ".gradle", ".t3"
     ]
 
     /// A shipped rule is governed by `removedDefaults` alone, even when `added` repeats it.
