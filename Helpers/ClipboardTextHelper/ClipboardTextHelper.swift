@@ -8,6 +8,9 @@ nonisolated enum ClipboardTextHelper {
         if CommandLine.arguments.count == 5, CommandLine.arguments[1] == "thumbnail" {
             exit(writeThumbnail() ? 0 : 1)
         }
+        if CommandLine.arguments.count == 3, CommandLine.arguments[1] == "qr" {
+            exit(await writeQRCodes() ? 0 : 1)
+        }
         guard CommandLine.arguments.count == 3,
             ["image", "pdf"].contains(CommandLine.arguments[1])
         else { exit(2) }
@@ -19,6 +22,15 @@ nonisolated enum ClipboardTextHelper {
         } catch {
             exit(1)
         }
+    }
+
+    /// `qr <image>`: a JSON array, since what a QR code holds can span lines.
+    private static func writeQRCodes() async -> Bool {
+        let image = URL(fileURLWithPath: CommandLine.arguments[2])
+        guard let codes = try? await ClipboardQRCodeReader.read(at: image),
+            let output = try? JSONEncoder().encode(codes)
+        else { return false }
+        return (try? FileHandle.standardOutput.write(contentsOf: output)) != nil
     }
 
     /// `thumbnail <source> <copy> <edge>`: the full-size decode's memory leaves with this process.

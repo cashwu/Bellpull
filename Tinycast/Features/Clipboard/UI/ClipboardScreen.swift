@@ -222,6 +222,9 @@ enum ClipboardActionsMenu {
                     core.clipboardCoordinator.copyImageText(item)
                 })
         }
+        if let row = ClipboardQRCodeCopy.menuItem(for: item, perform: core.clipboardCoordinator.copyQRCodes) {
+            items.append(row)
+        }
         if item.kind != .text {
             items.append(
                 PopoverMenuItem(

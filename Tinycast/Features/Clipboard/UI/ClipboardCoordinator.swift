@@ -11,7 +11,8 @@ final class ClipboardCoordinator {
     private let paletteCoordinator: PaletteCoordinator
     /// Dialogs, for the one action here that can't be undone.
     private unowned let core: AppCore
-    /// One Copy Text at a time: a newer trigger cancels the helper an older one is waiting on.
+    /// One Copy Text at a time, QR codes included: a newer trigger cancels the helper an older one
+    /// is waiting on.
     private var textTask: Task<Void, Never>?
     private var pasteSequence: PasteSequence?
     private let editRunner: ClipboardEditRunner
@@ -290,6 +291,7 @@ final class ClipboardCoordinator {
                 try Task.checkCancellation()
                 guard exists else { return reportUnavailable(item) }
                 let text = try await ClipboardTextWorker.extract(item)
+                try Task.checkCancellation()
                 guard !text.isEmpty else {
                     return core.showMessage(String(localized: "No text found"), tone: .neutral)
                 }
@@ -301,9 +303,19 @@ final class ClipboardCoordinator {
                 core.showMessage(String(localized: "Copied text"))
             } catch is CancellationError {
             } catch {
+                guard !Task.isCancelled else { return }
                 core.showMessage(String(localized: "Couldn’t read the text"), tone: .danger)
             }
         }
+    }
+
+    func copyQRCodes(_ item: ClipboardItem) {
+        paletteCoordinator.hidePalette(restoreFocus: false)
+        core.showProgress(String(localized: "Reading QR code…"))
+        textTask = ClipboardQRCodeCopy(
+            pasteboard: .general, reportUnavailable: reportUnavailable,
+            showMessage: { [unowned core] in core.showMessage($0, tone: $1) }
+        ).start(item, replacing: textTask)
     }
 
     /// Nil once the file is gone, so every action reports rather than silently no-opping.

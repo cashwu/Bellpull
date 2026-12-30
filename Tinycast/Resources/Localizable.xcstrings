@@ -7963,6 +7963,16 @@
         }
       }
     },
+    "Clipboard changed, QR code not copied" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剪貼簿已變更，QR code 內容未拷貝"
+          }
+        }
+      }
+    },
     "Clipboard History" : {
       "localizations" : {
         "zh-Hant" : {
@@ -8927,6 +8937,40 @@
         }
       }
     },
+    "Copied text from %lld QR codes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Copied text from %lld QR code"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Copied text from %lld QR codes"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已拷貝 %lld 個 QR code 的內容"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Copied to Clipboard" : {
       "localizations" : {
         "zh-Hant" : {
@@ -9186,6 +9230,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拷貝文字"
+          }
+        }
+      }
+    },
+    "Copy Text from QR Code" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝 QR code 內容"
           }
         }
       }
@@ -9792,6 +9846,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法預覽此檔案。"
+          }
+        }
+      }
+    },
+    "Couldn’t read the QR code" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取 QR code"
           }
         }
       }
@@ -17502,6 +17566,16 @@
         }
       }
     },
+    "No QR code found" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到 QR code"
+          }
+        }
+      }
+    },
     "No Raycast install found in ~/.config." : {
       "localizations" : {
         "zh-Hant" : {
@@ -21240,6 +21314,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在讀取選單…"
+          }
+        }
+      }
+    },
+    "Reading QR code…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在讀取 QR code…"
           }
         }
       }

@@ -263,3 +263,12 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 術語 | 程式碼名稱 | 意思 |
 |---|---|---|
 | 每日筆記 | `DailyNote` | 檔名是當天日期的一般筆記，例如 `2026-12-30.md`。打開它的指令英文為 Open Daily Note |
+
+## 拷貝圖片中的 QR code 內容
+
+設計見 [2026-12-30-clipboard-qr-code.md](2026-12-30-clipboard-qr-code.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 拷貝 QR code 內容 | `ClipboardQRCodeCopy` | 從剪貼簿的動作選單辨識圖片中的 QR code 並拷貝其內容。介面英文為 Copy Text from QR Code。和辨識圖中文字的拷貝文字（`copyImageText`，上游）不同 |
+| QR code 辨識 | `ClipboardQRCodeReader` | 在 `ClipboardTextHelper` 程序中找出一張圖片的所有 QR code |

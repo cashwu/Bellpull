@@ -6,6 +6,8 @@ nonisolated enum ClipboardTextWorker {
 
     /// Mirrors `ClipboardTextExtractor.maximumTextBytes`: the helper is not in the app's module.
     private static let maximumOutputBytes = 32_000
+    /// The helper never cuts what QR codes hold; a single one holds a few KB at most.
+    private static let maximumQRCodeBytes = 1_000_000
     private static let readSize = 4096
     /// The read loop and the exit wait block, so they stay off the cooperative pool.
     private static let queue = DispatchQueue(
@@ -19,14 +21,29 @@ nonisolated enum ClipboardTextWorker {
             at: URL(fileURLWithPath: path), isPDF: kind == .pdf, executable: HelperExecutable.clipboard)
     }
 
+    /// What each QR code in the image holds, in reading order and without repeats.
+    static func qrCodes(in item: ClipboardItem) async throws -> [String] {
+        guard let path = item.imagePath ?? item.filePath else { return [] }
+        let output = try await run(
+            ["qr", path], executable: HelperExecutable.clipboard, maximumBytes: maximumQRCodeBytes)
+        return try JSONDecoder().decode([String].self, from: Data(output.utf8))
+    }
+
     static func extract(
         at url: URL, isPDF: Bool, executable: URL, timeout: Duration = .seconds(60)
+    ) async throws -> String {
+        try await run([isPDF ? "pdf" : "image", url.path], executable: executable, timeout: timeout)
+    }
+
+    private static func run(
+        _ arguments: [String], executable: URL, timeout: Duration = .seconds(60),
+        maximumBytes: Int = maximumOutputBytes
     ) async throws -> String {
         try Task.checkCancellation()
         let process = Process()
         let output = Pipe()
         process.executableURL = executable
-        process.arguments = [isPDF ? "pdf" : "image", url.path]
+        process.arguments = arguments
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = output
         process.standardError = FileHandle.nullDevice
@@ -41,7 +58,9 @@ nonisolated enum ClipboardTextWorker {
         let result = await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 queue.async {
-                    continuation.resume(returning: collect(from: process, awaiting: exit, reading: output))
+                    continuation.resume(
+                        returning: collect(
+                            from: process, awaiting: exit, reading: output, maximumBytes: maximumBytes))
                 }
             }
         } onCancel: {
@@ -54,7 +73,7 @@ nonisolated enum ClipboardTextWorker {
 
     /// Blocking throughout, and the only place a helper is reaped: every exit runs the `defer`.
     private static func collect(
-        from process: Process, awaiting exit: ProcessExit, reading output: Pipe
+        from process: Process, awaiting exit: ProcessExit, reading output: Pipe, maximumBytes: Int
     ) -> Result<String, Failure> {
         let reader = output.fileHandleForReading
         defer {
@@ -66,7 +85,7 @@ nonisolated enum ClipboardTextWorker {
         do {
             while let chunk = try reader.read(upToCount: readSize), !chunk.isEmpty {
                 data.append(chunk)
-                if data.count > maximumOutputBytes { return .failure(.outputLimit) }
+                if data.count > maximumBytes { return .failure(.outputLimit) }
             }
         } catch {
             return .failure(.recognition)
