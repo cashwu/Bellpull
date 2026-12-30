@@ -20,6 +20,7 @@ enum SetupFeature: Hashable, Codable, Sendable {
         case .systemAction: return .pane(.systemActions)
         case .quicklink: return .pane(.quicklinks)
         case .quickAction: return .pane(.quickActions)
+        case .chatPreset: return .pane(.ai)
         case .appleShortcut: return .pane(.appleShortcuts)
         case .snippet: return .pane(.snippets)
         case .extensionCommand: return .pane(.extensions)

@@ -185,10 +185,11 @@ struct AppEntry: Identifiable, Hashable, Sendable {
             return bundleID.map { .app(bundleID: $0) }
         case .systemSettings:
             return bundleID.map { .settingsPane(bundleID: $0) }
-        case .command, .quickAction, .customCommand, .systemAction, .windowCommand, .windowLayout,
-            .windowRoom, .quicklink, .appleShortcut, .extensionCommand, .raycastCommand, .snippet:
+        case .command, .quickAction, .chatPreset, .customCommand, .systemAction, .windowCommand,
+            .windowLayout, .windowRoom, .quicklink, .appleShortcut, .extensionCommand, .raycastCommand,
+            .snippet:
             return HotKeyAction(entryID: id)
-        case .chatPreset, .meeting:
+        case .meeting:
             return nil
         }
     }

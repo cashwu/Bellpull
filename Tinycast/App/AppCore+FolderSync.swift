@@ -36,7 +36,8 @@ extension AppCore {
         let sources: [any FolderSyncSource] = [
             RecordFolderSyncSource.quicklinks(quicklinks, aliases: aliases, hotKeys: hotKeys),
             RecordFolderSyncSource.chatPresets(
-                chatPresets, aliases: aliases, isActive: { [unowned self] in settings.aiEnabled }),
+                chatPresets, aliases: aliases, hotKeys: hotKeys,
+                isActive: { [unowned self] in settings.aiEnabled }),
             RecordFolderSyncSource.quickActions(customQuickActions, aliases: aliases, hotKeys: hotKeys),
             ListFolderSyncSource.favorites(lists), ListFolderSyncSource.fallbacks(lists),
             SettingsFolderSyncSource(bindings: settingsBindings),

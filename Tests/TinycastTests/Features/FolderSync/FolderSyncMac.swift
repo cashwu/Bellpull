@@ -329,7 +329,8 @@ final class FolderSyncMac {
             hotKeySource, AliasSyncSource(aliases: aliases, owners: owners),
             RecordFolderSyncSource.quicklinks(quicklinks, aliases: aliases, hotKeys: hotKeys),
             RecordFolderSyncSource.chatPresets(
-                presets, aliases: aliases, isActive: { [weak self] in self?.isAIEnabled ?? false }),
+                presets, aliases: aliases, hotKeys: hotKeys,
+                isActive: { [weak self] in self?.isAIEnabled ?? false }),
             RecordFolderSyncSource.quickActions(quickActions, aliases: aliases, hotKeys: hotKeys),
             ListFolderSyncSource.favorites(lists), ListFolderSyncSource.fallbacks(lists)
         ]
@@ -524,6 +525,7 @@ final class FolderSyncMac {
     func deletePreset(_ preset: ChatPreset) throws {
         try presets.remove(id: preset.id)
         aliases.removeKeys([preset.entryID])
+        hotKeys.removeChatPresetBindings(keeping: Set(presets.presets.map(\.id)))
     }
 
     static func entryID(_ id: UUID) -> String { Quicklink.entryIDPrefix + id.uuidString.lowercased() }

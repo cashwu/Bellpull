@@ -163,13 +163,6 @@ extension AISuite {
             mac.expectRefusal(of: try mac.save("html comic", model: model))
         }
 
-        @Test("A preset has no shortcut and no deep link to copy")
-        func aPresetHasNoShortcutOrDeepLink() {
-            let row = AppEntry(ChatPreset(name: "html comic", instructions: "Draw."))
-            #expect(row.hotKeyAction == nil)
-            #expect(DeepLink.url(forEntryID: row.id, scheme: "tinycast") == nil)
-        }
-
         @Test("E8: a default first found at the call is judged too")
         func aDefaultFoundAtTheCallIsJudged() throws {
             let available = Availability()
@@ -257,7 +250,7 @@ extension AISuite.ChatPresetCoordinatorTests {
         private let folder: ScratchDirectory
         private let preferences: ScratchDefaults
         private let visibility: VisibilityStore
-        private let hotKeys: HotKeyManager
+        let hotKeys: HotKeyManager
         let history: ChatHistoryStore
         let presets: ChatPresetStore
         let chats: AIChatSurfacesState
@@ -269,6 +262,11 @@ extension AISuite.ChatPresetCoordinatorTests {
         private(set) var coordinator: ChatPresetCoordinator!
         var isEnabled = true
         private(set) var shown: [ChatPreset.Surface] = []
+        /// For each surface shown, whether it went on with the chat it had.
+        private(set) var keptChats: [Bool] = []
+        /// The surface in front, as the last one shown is until something covers it.
+        var front: ChatPreset.Surface?
+        private(set) var closed: [ChatPreset.Surface] = []
         private(set) var reports: [String] = []
         /// Presets the reader was asked to give another model.
         private(set) var needingModel: [ChatPreset] = []
@@ -293,8 +291,18 @@ extension AISuite.ChatPresetCoordinatorTests {
             isEnabled = { [unowned self] in self.isEnabled }
             coordinator = ChatPresetCoordinator(
                 presets: presets, chats: chats, appIndex: index, aliases: aliases, favorites: favorites,
-                ranking: ranking, settings: settings, isEnabled: { isEnabled() },
-                show: { [unowned self] in shown.append($0) },
+                ranking: ranking, hotKeys: hotKeys, settings: settings, isEnabled: { isEnabled() },
+                show: { [unowned self] surface, keepsChat in
+                    shown.append(surface)
+                    keptChats.append(keepsChat)
+                    front = surface
+                },
+                closeIfInFront: { [unowned self] surface in
+                    guard front == surface else { return false }
+                    front = nil
+                    closed.append(surface)
+                    return true
+                },
                 needsAnotherModel: { [unowned self] in needingModel.append($0) },
                 report: { [unowned self] in reports.append($0) })
             presets.onChange = { [unowned self] _ in coordinator.applyPresence() }
@@ -308,6 +316,13 @@ extension AISuite.ChatPresetCoordinatorTests {
 
         /// What Settings' own process holds: another store over the same preferences.
         func settingsAliases() -> AliasStore { AliasStore(defaults: preferences.defaults) }
+
+        /// The hotkeys a new launch would read.
+        func relaunchedHotKeys() -> (HotKeyManager, FakeHotKeyCenter) {
+            let (manager, center) = HotKeysSuite.HotKeyDispatchTests.manager(on: preferences.defaults)
+            HotKeysSuite.HotKeyDispatchTests.loadWithNoAuthoredItems(manager)
+            return (manager, center)
+        }
 
         var file: URL { folder.url.appending(path: "presets/chat-presets.json") }
         var rows: [AppEntry] { index.apps.filter { $0.kind == .chatPreset } }

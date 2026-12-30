@@ -17,7 +17,7 @@
 - 這次只做從啟動器呼叫。Sift 的其他功能寫成待討論的 task（[docs/task.md](../../task.md)）。
 - 呼叫後打開空白對話，不先詢問問題。原因：可能要先把檔案拖進對話；Raycast 也是這樣。
 - 每個 preset 可以選擇開在 AI 聊天視窗或快速 AI，預設是 AI 聊天視窗。原因：只有視窗可以拖入檔案與貼上多行內容。
-- 全域快捷鍵這次不做。
+- 全域快捷鍵這次不做（之後以 [AI-T5](2026-12-30-chat-preset-hotkey.md) 加入）。
 - 別名除了啟動器的動作選單，也能在設定的「聊天預設組合」頁編輯。
 - 設定把聊天預設組合從 AI 頁獨立成一頁。原因：使用者會經常用到它，放在 AI 頁要往下捲才找得到。
 
@@ -26,7 +26,7 @@
 - **重做 preset 的儲存、編輯與模型選擇**：上游已有。
 - **匯入 Raycast 的 preset**：使用者不需要。
 - **在啟動器先填問題、以「別名 空格 問題」直接送出**：使用者選擇打開空白對話。後者還要改上游的搜尋排序。
-- **全域快捷鍵與深層連結**：見 AI-T5。兩者都以 `HotKeyAction` 為基礎，會改到較多上游檔案。因此 preset 的動作選單沒有「拷貝深層連結」。
+- **全域快速鍵與深層連結**：另見[設計](2026-12-30-chat-preset-hotkey.md)。
 - **在動作選單編輯 preset、從啟動器隱藏單一 preset**：不影響呼叫；不想要的 preset 可以刪除。
 - **`{selection}`、`{clipboard}` 等變數**：處理選取的文字已有快速動作，剪貼簿可以在對話中貼上。
 - **快速 AI 支援拖入檔案，或在其中挑選 preset**：需要拖檔案時選擇開在視窗。
@@ -72,7 +72,7 @@
 ### 開啟位置
 
 - **R15 設定**：preset 編輯畫面有「開啟位置」，選項是「AI 聊天視窗」（預設）與「快速 AI」。既有的 preset 沒有這個欄位，視為 AI 聊天視窗。
-- **R16 適用範圍**：只影響從啟動器呼叫。在視窗輸入區的選單挑選時，仍套用在該視窗的對話。
+- **R16 適用範圍**：影響從啟動器、[全域快速鍵與深層連結](2026-12-30-chat-preset-hotkey.md)呼叫。在視窗輸入區的選單挑選時，仍套用在該視窗的對話。
 
 ### 設定頁面
 
@@ -171,7 +171,7 @@ case .deleteChatPreset(let id): core.chatPresetCoordinator.remove(id: id)
 | `ChatPreset.Stamp`、`ai-chats.sqlite3` | 不受影響：開啟位置不進對話 | 無 |
 | 設定備份 | 不受影響：備份本來就包含所有別名、不含 preset | 無 |
 | `settings.json` | preset 的別名不寫入，和自訂快速動作的 prompt 一樣屬於使用者內容 | 無 |
-| `HiddenItemsSyncSource`、`HotKeySyncSource` | 行為不受影響：preset 不能隱藏，也沒有快捷鍵。`syncsVisibility(ofEntry:)` 的 switch 要加上新的 `Kind`，回傳 `false` | AI-T3 |
+| `HiddenItemsSyncSource`、`HotKeySyncSource` | 行為不受影響：preset 不能隱藏；快速鍵由[後來的設計](2026-12-30-chat-preset-hotkey.md)加入。`syncsVisibility(ofEntry:)` 的 switch 要加上新的 `Kind`，回傳 `false` | AI-T3 |
 | 喜好項目的同步 | 不受影響：和快速連結一樣同步 ID，對方沒有這個 preset 時不顯示 | 無 |
 | `SyncEntryKey` | 不修改：資料夾同步喜好項目時也用它，但不認得的前綴會原樣保留；iCloud 同步在 fork 已停用 | 無 |
 

@@ -120,15 +120,12 @@ struct FolderSyncOwners {
             return settingsItems == nil || command.isQueryDriven ? nil : .builtIn
         }
         if let action = HotKeyAction(entryID: key) { return kind(of: action) }
-        // Has an alias, but can't have a hotkey.
-        if ChatPreset.id(fromEntryID: key) != nil { return settingsItems == nil ? nil : .switchable }
         return settingsItems != nil && Self.isBundleID(key) ? .installed : nil
     }
 
     func contains(entry key: String) -> Bool {
         guard let kind = kind(ofEntry: key) else { return false }
         if kind == .installed { return hasApp(key) || hasPane(key) }
-        if let id = ChatPreset.id(fromEntryID: key) { return chatPresets.preset(id: id) != nil }
         return HotKeyAction(entryID: key).map(contains) ?? true
     }
 
@@ -151,6 +148,7 @@ struct FolderSyncOwners {
     func kind(of action: HotKeyAction) -> Kind? {
         switch action {
         case .quicklink, .quickAction: .library
+        case .chatPreset: settingsItems == nil ? nil : .switchable
         case .app, .settingsPane: settingsItems == nil ? nil : .installed
         case .togglePalette, .dictation, .command, .systemAction, .windowCommand, .windowLayout, .windowRoom,
             .customWindowSize:
@@ -164,6 +162,7 @@ struct FolderSyncOwners {
         return switch action {
         case .quicklink(let id): quicklinks.quicklink(id: id) != nil
         case .quickAction(let id): quickActions.action(id: id) != nil
+        case .chatPreset(let id): chatPresets.preset(id: id) != nil
         case .app(let bundleID): hasApp(bundleID)
         case .settingsPane(let bundleID): hasPane(bundleID)
         case .windowLayout(let id): settingsItems?.layouts.layout(id: id) != nil
@@ -302,13 +301,16 @@ extension RecordFolderSyncSource where Record == CustomQuickAction {
 
 extension RecordFolderSyncSource where Record == ChatPreset {
     static func chatPresets(
-        _ store: ChatPresetStore, aliases: AliasStore, isActive: @escaping () -> Bool
+        _ store: ChatPresetStore, aliases: AliasStore, hotKeys: HotKeyManager,
+        isActive: @escaping () -> Bool
     ) -> Self {
         Self(
             .chatPresets, source: RecordSyncSource.chatPresets(store, isActive: isActive),
             canonical: sortingExcludedServers,
             isCopy: { $0.name == $1.name && $0.instructions == $1.instructions },
-            didDelete: { aliases.setAlias("", for: ChatPreset.entryIDPrefix + $0) })
+            didDelete: {
+                clearShortcuts(of: ChatPreset.entryIDPrefix + $0, aliases: aliases, hotKeys: hotKeys)
+            })
     }
 
     /// The servers a preset leaves out are a set, which encodes in a new order on every launch.

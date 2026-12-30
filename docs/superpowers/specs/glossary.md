@@ -120,18 +120,19 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 
 ## 聊天預設組合
 
-設計見 [2026-12-28-chat-preset-launcher.md](2026-12-28-chat-preset-launcher.md)。
+設計見 [2026-12-28-chat-preset-launcher.md](2026-12-28-chat-preset-launcher.md)，快速鍵與深層連結見 [2026-12-30-chat-preset-hotkey.md](2026-12-30-chat-preset-hotkey.md)。
 
 | 術語 | 程式碼名稱 | 意思 |
 |---|---|---|
 | 聊天預設組合（preset） | `ChatPreset`（上游） | 存好的 instructions、模型、effort 與工具，用來開始一個對話。介面英文為 Chat Presets。和處理選取文字的快速動作（`QuickAction`，上游）、視窗管理的快捷鍵預設組合（`WindowShortcutPreset`，上游）不同 |
 | 聊天預設組合頁 | `SettingsTab.chatPresets` | 設定中管理 preset 的獨立頁面，由 AI 的開關控制是否可用。介面英文為 Chat Presets |
-| 呼叫 | `ChatPresetCoordinator.startChat(presetID:)` | 從啟動器執行 preset，打開套用它的空白對話，不送出訊息 |
+| 呼叫 | `ChatPresetCoordinator.startChat(presetID:)` | 從啟動器、快速鍵或深層連結執行 preset，打開套用它的空白對話，不送出訊息 |
+| 再按一次 | `ChatPresetCoordinator.toggleChat(presetID:)` | 按下 preset 的快速鍵：呼叫它；最前面已是套用它、還沒有訊息的對話時改為關閉 |
 | 套用 | `AIChatState.usePreset(_:)`（上游） | 把 preset 的內容複製到還沒有訊息的對話 |
 | 開啟位置 | `ChatPreset.Surface`、`opensIn` | 呼叫後開在 AI 聊天視窗或快速 AI。介面英文為 Opens In。和決定對話要接續或重新開始的「Opens to」（`AIOpensTo`，上游）不同 |
 | AI 聊天視窗 | `AIChatSurfacesState.window`（上游） | 獨立的對話視窗，可以拖入檔案。介面英文為 AI Chat，開啟位置的選項寫成 AI Chat Window |
 | 快速 AI | `AIChatSurfacesState.quickAI`、`PaletteMode.ai`（上游） | 啟動器面板中的對話畫面。介面英文為 Quick AI |
-| 暫時不在 | `FolderSyncOwners.Kind.switchable` | 別名所屬的項目因功能關閉或檔案無法讀取而讀不到，不是被使用者刪除。和 app 解除安裝後的「不在這台」（`.installed`）用同樣的方式恢復 |
+| 暫時不在 | `FolderSyncOwners.Kind.switchable` | 別名或快速鍵所屬的項目因功能關閉或檔案無法讀取而讀不到，不是被使用者刪除。和 app 解除安裝後的「不在這台」（`.installed`）用同樣的方式恢復 |
 
 ## 用其他 app 打開檔案
 

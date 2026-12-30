@@ -27,7 +27,8 @@ enum DeepLinkConsentPolicy {
         return (entryID, input)
     }
 
-    /// Opening a Tinycast screen is harmless; acting outside Tinycast is not.
+    /// Opening a Tinycast screen is harmless; acting outside Tinycast is not. A preset is no plain
+    /// screen: it can end a reply under way, or replace a chat with unsent text.
     static func requiresConsent(_ action: HotKeyAction) -> Bool {
         switch action {
         case .command(let id):
@@ -35,7 +36,7 @@ enum DeepLinkConsentPolicy {
         case .togglePalette, .settingsPane:
             false
         case .dictation, .app, .customCommand, .systemAction, .windowCommand, .windowLayout,
-            .windowRoom, .customWindowSize, .quicklink, .quickAction, .appleShortcut,
+            .windowRoom, .customWindowSize, .quicklink, .quickAction, .chatPreset, .appleShortcut,
             .extensionCommand, .raycastCommand, .snippet:
             true
         }

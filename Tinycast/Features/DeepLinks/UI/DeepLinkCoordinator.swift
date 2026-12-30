@@ -286,6 +286,9 @@ final class DeepLinkCoordinator {
     /// Input reaches the targets that take it; everything else runs as its hotkey would.
     private func dispatch(_ action: HotKeyAction, input: DeepLinkInput) {
         if !input.isEmpty, run(action, with: input) { return }
+        // Not the hotkey's toggle: opening a link brings Tinycast forward, so it would close the very
+        // chat it asks for.
+        if case .chatPreset(let id) = action { return core.chatPresetCoordinator.startChat(presetID: id) }
         hotKeys.perform(action)
     }
 

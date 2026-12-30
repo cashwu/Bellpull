@@ -18,6 +18,7 @@ struct ChatPresetsSection: View {
                 } trailing: {
                     editButton(for: preset)
                     AliasField(key: preset.entryID, name: preset.name)
+                    ShortcutRecorder(action: .chatPreset(id: preset.id), isQuiet: true)
                     deleteButton(for: preset)
                 }
             }

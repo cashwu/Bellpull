@@ -32,6 +32,7 @@ final class HotKeyManager {
     var onRunCustomWindowSize: ((UUID) -> Void)?
     var onOpenQuicklink: ((UUID) -> Void)?
     var onRunQuickAction: ((UUID) -> Void)?
+    var onToggleChatPreset: ((UUID) -> Void)?
     var onRunAppleShortcut: ((UUID) -> Void)?
     var onRunExtensionCommand: ((ExtensionCommandID) -> Void)?
     var onRunRaycastCommand: ((String) -> Void)?
@@ -104,6 +105,7 @@ final class HotKeyManager {
     private let boundCustomCommandKey = "boundCustomCommandIDs"
     private let boundQuicklinkKey = "boundQuicklinkIDs"
     private let boundQuickActionKey = "boundQuickActionIDs"
+    private let boundChatPresetKey = "boundChatPresetIDs"
     private let boundWindowLayoutKey = "boundWindowLayoutIDs"
     private let boundWindowRoomKey = "boundWindowRoomIDs"
     private let boundCustomWindowSizeKey = "boundCustomWindowSizeIDs"
@@ -178,6 +180,9 @@ final class HotKeyManager {
 
     var boundQuickActionIDs: [UUID] { boundIDs(key: boundQuickActionKey) }
 
+    /// Swept by `removeChatPresetBindings` once the presets are read, not by `load`, which comes first.
+    var boundChatPresetIDs: [UUID] { boundIDs(key: boundChatPresetKey) }
+
     /// Pruned by `AppleShortcutCoordinator` after a successful read, never here at launch.
     var boundAppleShortcutIDs: [UUID] { boundIDs(key: boundAppleShortcutKey) }
 
@@ -213,6 +218,15 @@ final class HotKeyManager {
     func removeSnippetBindings(keeping liveIDs: Set<StoredSnippet.ID>) {
         for id in boundSnippetIDs where !liveIDs.contains(id) {
             let action = HotKeyAction.snippet(id: id)
+            if recordingAction == action { recordingAction = nil }
+            setBinding(nil, for: action)
+        }
+    }
+
+    /// Covers every way a preset goes: Settings, folder sync, or its file changed outside Tinycast.
+    func removeChatPresetBindings(keeping liveIDs: Set<UUID>) {
+        for id in boundChatPresetIDs where !liveIDs.contains(id) {
+            let action = HotKeyAction.chatPreset(id: id)
             if recordingAction == action { recordingAction = nil }
             setBinding(nil, for: action)
         }
@@ -292,6 +306,8 @@ final class HotKeyManager {
             index(id, bound: binding != nil, key: boundQuicklinkKey)
         case .quickAction(let id):
             index(id, bound: binding != nil, key: boundQuickActionKey)
+        case .chatPreset(let id):
+            index(id, bound: binding != nil, key: boundChatPresetKey)
         case .windowLayout(let id):
             index(id, bound: binding != nil, key: boundWindowLayoutKey)
         case .windowRoom(let id):
@@ -460,6 +476,7 @@ final class HotKeyManager {
         actions += boundCustomCommandIDs.map { .customCommand(id: $0) }
         actions += boundQuicklinkIDs.map { .quicklink(id: $0) }
         actions += boundQuickActionIDs.map { .quickAction(id: $0) }
+        actions += boundChatPresetIDs.map { .chatPreset(id: $0) }
         actions += boundWindowLayoutIDs.map { .windowLayout(id: $0) }
         actions += boundWindowRoomIDs.map { .windowRoom(id: $0) }
         actions += boundCustomWindowSizeIDs.map { .customWindowSize(id: $0) }
@@ -499,6 +516,8 @@ final class HotKeyManager {
             return displayName?(action) ?? String(localized: "Quicklink")
         case .quickAction:
             return displayName?(action) ?? String(localized: "Quick Action")
+        case .chatPreset:
+            return displayName?(action) ?? String(localized: "Chat Preset")
         case .appleShortcut:
             return displayName?(action) ?? String(localized: "Apple Shortcut")
         case .extensionCommand:
@@ -562,6 +581,7 @@ final class HotKeyManager {
         case .customWindowSize(let id): onRunCustomWindowSize?(id)
         case .quicklink(let id): onOpenQuicklink?(id)
         case .quickAction(let id): onRunQuickAction?(id)
+        case .chatPreset(let id): onToggleChatPreset?(id)
         case .appleShortcut(let id): onRunAppleShortcut?(id)
         case .extensionCommand(let id): onRunExtensionCommand?(id)
         case .raycastCommand(let entryID): onRunRaycastCommand?(entryID)

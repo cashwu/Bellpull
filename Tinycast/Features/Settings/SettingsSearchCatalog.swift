@@ -353,7 +353,9 @@ enum SettingsSearchCatalog {
         .init(pane: .chatPresets, keywords: ["persona", "instructions", "system prompt"]),
         .init(
             .chatPresets, "Add Chat Preset",
-            keywords: ["new", "persona", "instructions", "system prompt", "alias", "opens in", "quick ai"])
+            keywords: [
+                "new", "persona", "instructions", "system prompt", "alias", "shortcut", "opens in", "quick ai"
+            ])
     ]
 
     private static let extensions: [SettingsSearchEntry] =

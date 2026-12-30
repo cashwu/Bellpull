@@ -74,7 +74,8 @@ extension LauncherSuite {
                 entry(SystemActionCatalog.action(id: .lockScreen).entryID, .systemAction),
                 entry(window.entryID, .windowCommand), AppEntry(link),
                 entry(StoredSnippet.entryIDPrefix + "/tmp/greeting.md", .snippet),
-                entry("raycast-extension:hello/greet", .raycastCommand)
+                entry("raycast-extension:hello/greet", .raycastCommand),
+                AppEntry(ChatPreset(name: "html comic", instructions: "Draw."))
             ]
             for entry in entries {
                 #expect(coordinator().actionTitle(for: entry) == "Add Hotkey…", "\(entry.kind)")
@@ -84,7 +85,7 @@ extension LauncherSuite {
         @Test("E8: rows no hotkey can run have no action")
         func rowsWithoutAHotKeyHaveNoAction() async {
             let entries = [
-                entry("meeting", .meeting), entry("preset", .chatPreset),
+                entry("meeting", .meeting),
                 entry("/Applications/Unnamed.app", .application), CommandCatalog.makeEntry(.quit),
                 CommandCatalog.makeEntry(.openInBrowser)
             ]

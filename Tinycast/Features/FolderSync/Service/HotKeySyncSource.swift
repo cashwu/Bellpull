@@ -42,10 +42,17 @@ final class HotKeySyncSource: FolderSyncSource {
     func snapshot() async -> [String: Data]? {
         guard owners.isAvailable else { return nil }
         var payloads: [String: Data] = [:]
-        for action in hotKeys.boundActions where owners.contains(action) {
+        // Those of presets that can't be found are still here, and the session has to know them as old.
+        for action in hotKeys.boundActions where owners.contains(action) || isWaiting(action) {
             payloads[Self.key(for: action)] = hotKeys.binding(for: action).flatMap(SyncPayload.encode)
         }
         return payloads
+    }
+
+    /// A preset's that can't be found, as AI was off at launch or its file won't read: the hotkey does
+    /// nothing, and Settings has no row to change it.
+    private func isWaiting(_ action: HotKeyAction) -> Bool {
+        owners.kind(of: action) == .switchable && !owners.contains(action)
     }
 
     func canHold(_ key: String) -> Bool { Self.action(for: key).map(owners.contains) ?? false }
@@ -97,7 +104,8 @@ final class HotKeySyncSource: FolderSyncSource {
                 targets[item.action] = .some(nil)
                 refuse(item, for: rival.action)
             } else if let owner = hotKeys.conflictingAction(
-                with: item.binding, for: item.action, excluding: owners.contains)
+                with: item.binding, for: item.action,
+                excluding: { owners.contains($0) || isWaiting($0) })
             {
                 blocked.append(item)
                 refuse(item, for: owner)
@@ -114,6 +122,15 @@ final class HotKeySyncSource: FolderSyncSource {
                 })
             else { continue }
             targets[item.action] = .some(nil)
+        }
+        // So does a waiting one. The folder has it, to be weighed again once its preset is back.
+        for action in hotKeys.boundActions where isWaiting(action) {
+            guard let current = hotKeys.binding(for: action),
+                granted.contains(where: {
+                    hotKeys.conflicts(current, for: action, with: $0.binding, for: $0.action)
+                })
+            else { continue }
+            targets[action] = .some(nil)
         }
 
         let changes = targets.filter { hotKeys.binding(for: $0.key) != $0.value }

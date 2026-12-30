@@ -310,15 +310,26 @@ final class AppCore {
         core: self)
     @ObservationIgnored private(set) lazy var chatPresetCoordinator = ChatPresetCoordinator(
         presets: chatPresets, chats: aiChats, appIndex: appIndex, aliases: aliases,
-        favorites: favorites, ranking: launcherRanking, settings: aiSettings,
+        favorites: favorites, ranking: launcherRanking, hotKeys: hotKeys, settings: aiSettings,
         isEnabled: { [settings] in settings.aiEnabled },
-        show: { [unowned self] surface in
+        show: { [unowned self] surface, keepsChat in
             switch surface {
             case .window:
                 paletteCoordinator.hidePalette(restoreFocus: false)
                 aiChatCoordinator.showWindow(focusingComposer: true)
             case .quickAI:
-                paletteCoordinator.showPalette(mode: .ai)
+                // Quick AI may be up already, and only a chat that stays keeps the line typed into it.
+                let typed = keepsChat && palette.mode == .ai ? palette.query : ""
+                paletteCoordinator.showPalette(mode: .ai, seeding: typed)
+            }
+        },
+        closeIfInFront: { [unowned self] surface in
+            switch surface {
+            case .window: return aiChatCoordinator.closeWindowIfKey()
+            case .quickAI:
+                guard paletteCoordinator.isShowing(.ai) else { return false }
+                paletteCoordinator.hidePalette()
+                return true
             }
         },
         needsAnotherModel: { [unowned self] preset in
@@ -598,6 +609,9 @@ final class AppCore {
             hotKeys.onRunQuickAction = { [weak self] id in
                 self?.quickActionCoordinator.run(id: id)
             }
+            hotKeys.onToggleChatPreset = { [weak self] id in
+                self?.chatPresetCoordinator.toggleChat(presetID: id)
+            }
             hotKeys.onRunAppleShortcut = { [weak self] id in
                 self?.appleShortcutCoordinator.run(id: id)
             }
@@ -776,6 +790,7 @@ final class AppCore {
         case .quickAction: return settings.quickActionsEnabled && customQuickActions.isAvailable
         case .quicklink(let id):
             return settings.quicklinksEnabled && quicklinks.quicklink(id: id)?.isEnabled == true
+        case .chatPreset(let id): return settings.aiEnabled && chatPresets.preset(id: id) != nil
         case .appleShortcut: return settings.appleShortcutsEnabled
         case .extensionCommand: return settings.extensionsEnabled
         case .raycastCommand: return settings.raycastExtensionsEnabled
@@ -803,6 +818,10 @@ final class AppCore {
             return rooms.room(id: id)?.name
         case .customWindowSize(let id):
             return customWindowSizes.size(id: id)?.name
+        case .chatPreset(let id):
+            // Off since launch, none is loaded to name, and its link should still say AI is off.
+            return chatPresets.preset(id: id)?.name
+                ?? (settings.aiEnabled ? nil : String(localized: "Chat Preset"))
         case .appleShortcut(let id):
             return appleShortcutCoordinator.name(of: id)
         case .extensionCommand(let id):
