@@ -1,6 +1,6 @@
 # 用其他 app 打開檔案、在終端機打開資料夾：設計
 
-狀態：使用者已確認範圍（2026-12-29），已實作；還沒實機確認的項目列在 task 文件。task 見 [2026-12-29-file-open-with.md](../plans/archive/2026-12-29-file-open-with.md)，術語見 [glossary.md](glossary.md)。
+狀態：使用者已確認範圍（2026-12-29），已實作並實機確認。task 見 [2026-12-29-file-open-with.md](../plans/archive/2026-12-29-file-open-with.md)，術語見 [glossary.md](glossary.md)。
 
 ## 要解決的問題
 
