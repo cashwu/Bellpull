@@ -1,6 +1,6 @@
 # 從 macOS 文字替代匯入：設計
 
-狀態：使用者已確認範圍，已實作（2026-12-29），E12 尚未實機驗證。task 見 [2026-12-29-text-replacement-import.md](../plans/2026-12-29-text-replacement-import.md)，術語見 [glossary.md](glossary.md)。
+狀態：使用者已確認範圍，已實作（2026-12-29）；E12 已由使用者實機確認（2026-12-30）。task 見 [2026-12-29-text-replacement-import.md](../plans/archive/2026-12-29-text-replacement-import.md)，術語見 [glossary.md](glossary.md)。
 
 ## 要解決的問題
 

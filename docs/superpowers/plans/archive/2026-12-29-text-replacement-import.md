@@ -1,9 +1,9 @@
 # 從 macOS 文字替代匯入：task 文件
 
-設計見[從 macOS 文字替代匯入](../specs/2026-12-29-text-replacement-import.md)，術語見 [glossary.md](../specs/glossary.md)。完成時要符合[完成條件](../../tdd.md#6-完成條件)。
+設計見[從 macOS 文字替代匯入](../../specs/2026-12-29-text-replacement-import.md)，術語見 [glossary.md](../../specs/glossary.md)。完成時要符合[完成條件](../../../tdd.md#6-完成條件)。
 
-- [ ] **SN-T1** 從 macOS 文字替代匯入
-  - 狀態：實作完成，等 E12 驗證；選做
+- [x] **SN-T1** 從 macOS 文字替代匯入
+  - 狀態：已完成（2026-12-30）；選做
   - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/snippets)；使用者確認帶入關鍵字並啟用、用內容的第一行當名稱、關鍵字重複時略過並顯示筆數、不支援 Alfred（2026-12-29）
   - 目的：原本在系統設定建立的文字替代可以直接變成文字片段
   - 範圍：
@@ -21,4 +21,4 @@
     - 完整驗證當迴歸
   - 驗證結果（2026-12-29，macOS 27.3）：
     - E1～E11 與完整驗證通過
-    - E12 還沒執行，使用者之後在 M5 測試
+    - E12 由使用者在 M5 的 `Tinycast Dev` 確認通過（2026-12-30），包含取消、重複匯入，以及確認畫面開著時關鍵字被用掉
