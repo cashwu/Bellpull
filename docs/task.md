@@ -32,7 +32,7 @@
 | `MB` | 搜尋選單列項目 | [2026-12-29-menu-item-ranking.md](superpowers/specs/2026-12-29-menu-item-ranking.md)（T1） | T1 |
 | `SY` | 系統動作 | 尚無 | T6 |
 | `CA` | 行事曆 | [2026-12-29-event-editor-fields.md](superpowers/specs/2026-12-29-event-editor-fields.md)（T1） | T2 |
-| `CC` | 計算機 | [2026-12-29-calculator-dates.md](superpowers/specs/2026-12-29-calculator-dates.md) | T4 |
+| `CC` | 計算機 | [2026-12-29-calculator-dates.md](superpowers/specs/2026-12-29-calculator-dates.md)（T1、T4）、[2026-12-30-calculator-unix-dbm.md](superpowers/specs/2026-12-30-calculator-unix-dbm.md)（T3） | T4 |
 | `WG` | 小工具 | 尚無 | T1 |
 
 ## 待辦
@@ -707,15 +707,6 @@
   - 開工前要確認：
     - 要支援哪幾種運算與寫法
     - 對比度是否標示 WCAG 等級
-  - 依賴：無
-- [ ] **CC-T3** Unix 時間差與 dBm 換算
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/calculator)
-  - 目的：查看記錄檔或訊號數值時不用另外換算
-  - 現況：單一 Unix 時間可以換算；`from 1700000000 to 1700003600` 與 `30 dBm in watts` 沒有結果
-  - 開工前要確認：
-    - 時間差是否也支援毫秒
-    - dBm 是否值得加入
   - 依賴：無
 - [ ] **WG-T1** 用指令顯示或隱藏小工具
   - 狀態：待釐清；選做

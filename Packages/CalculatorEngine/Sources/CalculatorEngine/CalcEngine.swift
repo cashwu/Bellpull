@@ -54,6 +54,10 @@ public enum CalcEngine {
             return calendarResult(sightingNoted(fact, query: query))
         }
 
+        if let span = CalcUnixSpan.evaluate(query, now: now, calendar: calendar) {
+            return calendarResult(span)
+        }
+
         if let dateTime = CalcDateTime.evaluate(query, now: now, calendar: calendar) {
             return calendarResult(sightingNoted(dateTime, query: query))
         }
@@ -169,6 +173,8 @@ public enum CalcEngine {
                 targetBadge: bare.to.name,
                 payload: payload)
         }
+
+        if let level = CalcSignalPower.evaluate(tokens, query: query) { return level }
 
         return CalcPercent.evaluate(tokens, query: query) ?? CalcRounding.evaluate(tokens, query: query)
             ?? CalcFinance.evaluate(tokens, query: query) ?? CalcGrowth.evaluate(tokens, query: query)

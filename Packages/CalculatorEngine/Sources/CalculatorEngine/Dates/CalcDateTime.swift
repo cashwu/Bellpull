@@ -622,7 +622,10 @@ enum CalcDateTime {
     private static func measure(
         from start: Date, to end: Date, in unit: DurUnit, calendar: Calendar
     ) -> Double {
-        guard !unit.subDay else { return end.timeIntervalSince(start) / unit.seconds }
+        guard !unit.subDay else {
+            // A `Date` near today is only exact to 1e-7 s, which would show 1.234 s as 1.233999968.
+            return (end.timeIntervalSince(start) * 1e6).rounded() / 1e6 / unit.seconds
+        }
         let days =
             calendar.dateComponents(
                 [.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: end)

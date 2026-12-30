@@ -256,6 +256,15 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 日期順序 | `CalcDateOrder` | 把上游寫好的英文日期格式轉成中文順序，用在顯示 |
 | 日期改寫 | `CalcDateInput` | 計算前把中文日期與英文年份前的逗號改寫成上游讀得懂的寫法，並還原算式中的中文日期 |
 
+## 計算機的換算
+
+設計見 [2026-12-30-calculator-unix-dbm.md](2026-12-30-calculator-unix-dbm.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| Unix 時間差 | `CalcUnixSpan` | 兩個沒有加上 `unix` 的 Unix 時間相差多久。10 位數是秒，13 位數是毫秒 |
+| 訊號強度換算 | `CalcSignalPower` | dBm 與功率單位互相換算，0 dBm 是 1 mW |
+
 ## 每日筆記
 
 設計見 [2026-12-30-daily-note.md](2026-12-30-daily-note.md)。
