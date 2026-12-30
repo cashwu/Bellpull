@@ -19,7 +19,7 @@
 | 前綴 | 功能 | 設計文件 | 已用到 |
 |---|---|---|---|
 | `SS` | 搜尋截圖 | [2026-12-27-screenshots.md](superpowers/specs/2026-12-27-screenshots.md) | T7 |
-| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15）、[2026-12-30-chat-preset-hotkey.md](superpowers/specs/2026-12-30-chat-preset-hotkey.md)（T5）、[2026-12-30-chat-subtitles.md](superpowers/specs/2026-12-30-chat-subtitles.md)（T7） | T36 |
+| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15）、[2026-12-30-chat-preset-hotkey.md](superpowers/specs/2026-12-30-chat-preset-hotkey.md)（T5）、[2026-12-30-chat-subtitles.md](superpowers/specs/2026-12-30-chat-subtitles.md)（T7） | T37 |
 | `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T8 |
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1） | T8 |
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2） | T6 |
@@ -280,6 +280,20 @@
     - 剪貼簿等私人內容會送到模型，預設開放到什麼程度；是否逐項詢問
     - 只允許本機連線，以及怎麼驗證連線的程式
   - 依賴：無
+- [ ] **AI-T37** 用 ⌘⇧A 附加 Safari 目前的網頁
+  - 狀態：待釐清；選做
+  - 來源：使用者想要 Raycast 按 ⌘⇧A 附加目前網頁等內容的功能，並說明主要使用 Safari（2026-12-30）；Raycast 的[說明](https://manual.raycast.com/ai/chat)（Add Context，手冊沒有寫快捷鍵）
+  - 目的：看網頁時打開 AI，按 ⌘⇧A 選擇目前的網頁，就能針對內容提問，不用拷貝網址或內文
+  - 現況：聊天視窗的「+」選單只能附加檔案、開關網頁搜尋與選擇工具；快速 AI 只能以 ⌘V 附加。沒有讀取瀏覽器分頁的功能
+  - 範圍方向：⌘⇧A 打開附加選單，第一個來源是 Safari 目前的分頁；先只支援 Safari。AI-T26～T28 的來源之後可以放進同一個選單
+  - 開工前要確認：
+    - 取得內文的方式：Safari 的 AppleScript 字典提供分頁的 `name`、`URL`、`text` 與 `source`，可能不需要擴充功能或另外下載；要實測 `text` 是否夠乾淨、需要登入的頁面是否讀得到
+    - 控制 Safari 需要「自動化」權限；何時要求，拒絕時怎麼處理
+    - 長網頁會超過文字附件的 32 KB 上限（`AIAttachmentBudget.maxInlinedTextBytes`）；要截斷、放寬或拒絕
+    - 「目前的網頁」是 Safari 最前面視窗的分頁，或只在 Safari 是前一個 app 時才提供；是否也能選其他分頁
+    - 快速 AI 與聊天視窗是否都要；選單除了網頁，第一版是否也放「附加檔案」
+    - 私密瀏覽的視窗是否排除
+  - 依賴：無；和 AI-T6（網頁內容的處理）、AI-T26～T28（附加選單）、QL-T1（讀取目前分頁）相關
 
 ### 其他功能（和 Raycast 比較）
 
