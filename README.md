@@ -1,64 +1,77 @@
 <h1 align="center">
-  <a href="https://tinycast.dev"><img src="docs/images/icon.png" alt="Tinycast app icon" width="128" height="128"></a><br>
-  Tinycast
+  <img src="docs/images/icon.png" alt="Tinycast app 圖示" width="128" height="128"><br>
+  Tinycast（個人 fork）
 </h1>
 
 <p align="center">
-  A native macOS launcher built for productivity. Fast, lightweight, and open source.
+  原生 macOS 啟動器 <a href="https://github.com/abue-ammar/tinycast">abue-ammar/tinycast</a> 的個人 fork，加上自己要用的功能與繁體中文介面。
 </p>
 
 <p align="center">
-  <a href="https://tinycast.dev"><strong>Website</strong></a> ·
-  <a href="#install"><strong>Install</strong></a> ·
-  <a href="https://tinycast.dev/docs/"><strong>Docs</strong></a> ·
-  <a href="https://tinycast.dev/support"><strong>Support</strong></a>
+  <img src="docs/screenshot.jpg" alt="上游版本的 Tinycast 啟動器面板">
 </p>
 
-<p align="center">
-  <a href="https://github.com/abue-ammar/tinycast/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/release/abue-ammar/tinycast.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;label=RELEASE&amp;logo=lu:Tag&amp;valueColor=60A5FA" /><img alt="Latest release" src="https://shieldcn.dev/github/release/abue-ammar/tinycast.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;label=RELEASE&amp;logo=lu:Tag&amp;valueColor=2563EB" /></picture></a>
-  <a href="https://github.com/abue-ammar/tinycast/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/downloads/abue-ammar/tinycast.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;label=DOWNLOADS&amp;logo=lu:CloudDownload&amp;valueColor=A78BFA" /><img alt="Total downloads" src="https://shieldcn.dev/github/downloads/abue-ammar/tinycast.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;label=DOWNLOADS&amp;logo=lu:CloudDownload&amp;valueColor=7C3AED" /></picture></a>
-  <a href="https://github.com/abue-ammar/tinycast/actions/workflows/release.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/abue-ammar/tinycast.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;workflow=release.yml&amp;label=BUILD&amp;logo=lu:Hammer&amp;valueColor=4ADE80" /><img alt="Release build status" src="https://shieldcn.dev/github/ci/abue-ammar/tinycast.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;workflow=release.yml&amp;label=BUILD&amp;logo=lu:Hammer&amp;valueColor=16A34A" /></picture></a>
-  <a href="https://discord.gg/v2Eeb4QQy3"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/DISCORD-JOIN.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;logo=discord&amp;valueColor=A5B4FC" /><img alt="Join the Tinycast Discord" src="https://shieldcn.dev/badge/DISCORD-JOIN.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;logo=discord&amp;valueColor=5865F2" /></picture></a>
-  <br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/MACOS-26%2B.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;logo=apple" /><img alt="macOS 26 or later" src="https://shieldcn.dev/badge/MACOS-26%2B.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;logo=apple" /></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/SWIFT-6.4.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;logo=swift&amp;valueColor=FB923C" /><img alt="Swift 6.4" src="https://shieldcn.dev/badge/SWIFT-6.4.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;logo=swift&amp;valueColor=EA580C" /></picture>
-  <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/LICENSE-AGPL--3.0.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;logo=lu:Scale" /><img alt="License: AGPL-3.0" src="https://shieldcn.dev/badge/LICENSE-AGPL--3.0.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;logo=lu:Scale" /></picture></a>
-</p>
+使用 SwiftUI 與 AppKit 開發，支援 Apple 晶片、macOS 26 以上的 Mac。
 
-<p align="center">
-  <img src="docs/screenshot.jpg" alt="Tinycast command palette">
-</p>
+> [!NOTE]
+> 這個 fork 只依個人需求修改，不送 PR 回上游，會定期合併上游的正式版。它不提供下載檔，要自行建置。
+> 想安裝官方版、回報官方版的問題或支持原作者，請到[上游的 repository](https://github.com/abue-ammar/tinycast) 或[官網](https://tinycast.dev)。
 
-Built with SwiftUI and AppKit. No dependencies, no Electron, no telemetry.
+## 新增的功能
 
-[Explore all features →](https://tinycast.dev/#features)
+以下是和上游的主要差異，各功能的規則見[設計文件](docs/superpowers/specs/)。
 
-For anything private, feel free to email [hello@tinycast.dev](mailto:hello@tinycast.dev).
+### 同步、延伸功能與介面
 
-## Install
+- **資料夾同步**：透過 Synology Drive 之類的同步資料夾，在多台 Mac 之間同步偏好設定、快速連結、AI 指令、別名、快速鍵、筆記與文字片段等內容。
+- **Raycast 延伸功能**：可以安裝並執行 Raycast 延伸功能，和上游的原生延伸功能並存，預設關閉。內建 Safari、Speedtest、Image Modification 與 UUID Generator。
+- **搜尋截圖**：選定資料夾後，用圖片中的文字尋找截圖，並預覽、貼上或拷貝。
+- **介面語言**：只有英文與繁體中文（台灣用語）。使用繁中介面時，動作選單與設定也能用英文搜尋。
 
-On an Apple silicon Mac with macOS 26 or newer:
+### AI
 
-```sh
-brew install --cask tinycast
-brew install --cask tinycast@beta
-```
+- 聊天預設組合可以用名稱、別名、全域快速鍵或深層連結呼叫。
+- 編輯已送出的提問並重問，也能搜尋聊天記錄的對話內文。
+- 附加 `.srt` 與 `.vtt` 字幕檔，也能從 Finder 送出。
+- 把快速 AI 的回答貼回原本的 app，或接著追問快速動作的結果。
+- Claude 指令的模型可以搜尋網頁；API 連線、OpenCode、Grok 與 Cursor 的模型會知道今天的日期。
 
-Or download the notarized DMG from [Releases](https://github.com/abue-ammar/tinycast/releases)
-and drag `Tinycast.app` to `/Applications`.
+### 其他功能
 
-**Intel Mac?** [View release](https://github.com/abue-ammar/tinycast/releases/tag/v0.19.1)
+| 功能 | 新增內容 |
+|---|---|
+| 啟動器 | 在動作選單設定別名與全域快速鍵 |
+| 剪貼簿 | 刪除最近的項目、重新命名、拷貝圖片中的 QR code 內容、貼到密碼欄位 |
+| 檔案搜尋 | 選擇其他 app 打開檔案、在終端機打開資料夾、更多預設忽略規則 |
+| 切換視窗 | 在清單中關閉視窗、切換全螢幕 |
+| 選單列項目 | 常用的項目排在前面 |
+| 行事曆 | 新增行程時可選日期、全天與行事曆，並填寫地點、網址與備註 |
+| 筆記 | 用一個指令打開今天的每日筆記 |
+| 文字片段 | 從 macOS 的文字替代匯入、在設定中搜尋片段 |
+| 計算機 | 中文日期、Unix 時間差、dBm 換算 |
 
-## Support
+## 停用或隱藏的上游功能
 
-Tinycast is free and stays free. If it earns a place on your Mac, consider supporting its
-development. Thank you!
+- **自動更新**：停用，避免官方版蓋掉這個 fork。要更新時，合併上游後重新建置。
+- **iCloud 同步**：停用，因為本機憑證無法取得需要的權限。跨機同步改用資料夾同步。
+- **部分入口**：隱藏 Raycast 匯出檔的匯入，以及上游的聯絡、支持與更新日誌等入口。
 
-<p align="center">
-  <a href="https://tinycast.dev/support"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/SUPPORT-CARD.svg?variant=outline&amp;size=lg&amp;font=geist-mono&amp;mode=dark&amp;logo=lu:CircleDollarSign&amp;logoColor=A78BFA&amp;valueColor=A78BFA" /><img alt="Support by card payment" src="https://shieldcn.dev/badge/SUPPORT-CARD.svg?variant=outline&amp;size=lg&amp;font=geist-mono&amp;mode=light&amp;logo=lu:CircleDollarSign&amp;logoColor=7C3AED&amp;valueColor=7C3AED" /></picture></a>
-  <a href="https://tinycast.dev/support?method=crypto"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/SUPPORT-CRYPTO.svg?variant=outline&amp;size=lg&amp;font=geist-mono&amp;mode=dark&amp;logo=lu:Bitcoin&amp;logoColor=FBBF24&amp;valueColor=FBBF24" /><img alt="Support with crypto" src="https://shieldcn.dev/badge/SUPPORT-CRYPTO.svg?variant=outline&amp;size=lg&amp;font=geist-mono&amp;mode=light&amp;logo=lu:Bitcoin&amp;logoColor=B45309&amp;valueColor=B45309" /></picture></a>
-</p>
+## 建置與安裝
 
-## License
+1. 依[簽章設定](docs/tdd.md#簽章設定)準備本機的 `Config/Local.xcconfig`。
+2. 依[建置與安裝日常版本](docs/tdd.md#7-建置與安裝日常版本)建置、備份並安裝。
 
-Tinycast is licensed under the [AGPL-3.0 license](LICENSE).
+> [!WARNING]
+> 這個 fork 和官方版共用 bundle ID、設定與資料，安裝前先備份。
+> 用 Homebrew 安裝過官方版時，`brew upgrade` 可能會用官方版蓋掉這個 fork。
+
+## 開發文件
+
+- [AGENTS.md](AGENTS.md)：開發規則、設計約束，以及和上游同步的方式
+- [docs/tdd.md](docs/tdd.md)：測試、驗證與安裝
+- [docs/task.md](docs/task.md)：還沒開始的 task
+- [docs/README.md](docs/README.md)：上游的參考文件
+
+## 授權
+
+Tinycast 由 [abue-ammar](https://github.com/abue-ammar) 開發。這個 fork 沿用 [AGPL-3.0](LICENSE) 授權。內建的 Raycast 延伸功能各有自己的授權，見 [RaycastExtensions/](RaycastExtensions/) 中各延伸功能的 `LICENSE` 與[作者標示](RaycastExtensions/README.md)。

@@ -46,9 +46,10 @@ tinycast/
 ## 與上游同步
 
 - 新功能優先放在新檔案，對上游既有檔案只做必要的最小修改。不順手重構、改名、搬移檔案或重新排版，也不執行會改寫整個專案的 `Scripts/format.sh`。原因：和上游的差異越大，每次合併的衝突越多。
-- 除了本文件，不修改也不刪除上游既有的文件與 `.github/`。fork 改變了上游文件描述的行為時，把差異寫在該功能的設計文件。原因：這些檔案上游常更新，改了每次同步都要解衝突。
+- 除了本文件與根目錄的 `README.md`，不修改也不刪除上游既有的文件與 `.github/`。fork 改變了上游文件描述的行為時，把差異寫在該功能的設計文件。原因：這些檔案上游常更新，改了每次同步都要解衝突。
 - 只在使用者要求時同步，對象是上游最新的正式版 tag（`vX.Y.Z`），不是上游的 `main` 或 beta。原因：正式版比較穩定，合併次數也比較少。上游的 remote 名稱是 `upstream`（`https://github.com/abue-ammar/tinycast.git`），不存在時先取得使用者同意再加入。
 - 以 `git merge --no-ff --no-commit <tag>` 合併，執行 tdd.md 的完整驗證並回報後，再取得同意 commit。合併獨立成一個 commit，不和功能修改混在一起，也不改寫已 push 的歷史，這樣出問題時能分清是上游還是自己的修改。
+- `README.md` 介紹這個 fork，和上游衝突時保留 fork 的版本。
 - 本文件和上游衝突時保留 fork 的版本，再看上游這次改了什麼；影響程式正確性的新規則補進「不可違反的設計約束」。
 - 保持自動更新停用（`AppCore` 建立 `UpdateCheckStore` 時指定 `.development`），不改更新功能的其他程式碼；介面上的更新入口依 `updatesItself` 隱藏，並從設定搜尋移除。原因：更新來源是上游的正式版，安裝後會蓋掉這個 fork 的功能；要更新就合併上游後重新建置。
 - 保持 iCloud 同步停用：沒有 iCloud 權限的建置會在啟動時關閉開關（`CloudSyncAvailability.keepsSyncOn`），`SettingsSection.tabs` 與設定搜尋的 `entries` 不列出 iCloud Sync 頁。`Features/CloudSync/` 與各功能的 `SyncSource` 保留不刪。原因：本機憑證拿不到 iCloud 權限；這些程式碼上游常改，刪掉後每次合併都會衝突。
@@ -93,6 +94,7 @@ tinycast/
 - 規則、介面或驗收範例改變 → 更新該功能的設計文件。
 - task 範圍、依賴或狀態改變 → 更新該功能的 task 文件。
 - 功能的必要 task 都完成 → 在同一次修改中把 task 文件移到 `archive/`，沒做的選做項目移到 `docs/task.md`，並更新相關連結。原因：`plans/` 只留開發中的功能，才看得出還有什麼沒做完。
+- 新增、移除或隱藏使用者看得到的功能 → 更新 `README.md` 的功能清單。
 - 新增或改名的概念 → 更新 glossary.md。
 - 驗證指令、測試規則或安裝方式改變 → 更新 tdd.md。
 - 頂層目錄改變 → 更新本文件的「Repository 結構」。
