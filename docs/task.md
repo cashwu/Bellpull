@@ -19,7 +19,7 @@
 | 前綴 | 功能 | 設計文件 | 已用到 |
 |---|---|---|---|
 | `SS` | 搜尋截圖 | [2026-12-27-screenshots.md](superpowers/specs/2026-12-27-screenshots.md) | T7 |
-| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15）、[2026-12-30-chat-preset-hotkey.md](superpowers/specs/2026-12-30-chat-preset-hotkey.md)（T5） | T36 |
+| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15）、[2026-12-30-chat-preset-hotkey.md](superpowers/specs/2026-12-30-chat-preset-hotkey.md)（T5）、[2026-12-30-chat-subtitles.md](superpowers/specs/2026-12-30-chat-subtitles.md)（T7） | T36 |
 | `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T8 |
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1） | T8 |
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2） | T6 |
@@ -39,7 +39,7 @@
 
 ### 從 Sift 移入的 AI 功能
 
-以下都來自使用者要把 Sift 的主要功能逐步移入 Tinycast（2026-12-28），使用者決定先討論再做。AI-T1～T4 與 AI-T9 見[從啟動器呼叫聊天預設組合](superpowers/plans/archive/2026-12-28-chat-preset-launcher.md)。
+以下都來自使用者要把 Sift 的主要功能逐步移入 Tinycast（2026-12-28），使用者決定先討論再做。AI-T1～T4 與 AI-T9 見[從啟動器呼叫聊天預設組合](superpowers/plans/archive/2026-12-28-chat-preset-launcher.md)，AI-T7 見[在對話附加字幕檔](superpowers/plans/archive/2026-12-30-chat-subtitles.md)。
 
 - [ ] **AI-T6** 貼上網址，摘要網頁內容
   - 狀態：待釐清；選做
@@ -50,16 +50,6 @@
     - 何時擷取：訊息只有一個網址時自動擷取，或由 preset 決定
     - 失敗時的行為；Sift 的規則是不依網址猜內容
     - 是否需要 Safari 的分享選單與背景摘要
-  - 依賴：AI-T1
-- [ ] **AI-T7** 摘要 SRT 字幕
-  - 狀態：待釐清；選做
-  - 來源：使用者在 Sift 的主要用途之一
-  - 目的：把 `.srt` 拖進套用 preset 的對話，就能摘要
-  - 開工前要確認：
-    - 要支援的格式；`AIAttachmentPolicy` 目前不接受 `.srt` 與 `.vtt`
-    - 文字附件的上限，目前是 32 KB（`AIAttachmentBudget.maxInlinedTextBytes`），較長的影片字幕會超過；放寬是否只限字幕
-    - 是否先移除時間碼與序號來縮短內容
-    - 是否需要 Finder 的右鍵選單與背景摘要
   - 依賴：AI-T1
 - [ ] **AI-T8** preset 的 prompt 讀取 skill 資料夾
   - 狀態：待釐清；選做
@@ -130,8 +120,7 @@
   - 現況：`AIAttachmentPolicy` 不接受 `.fish`、`.vue`、`.tex`、`.rst` 等副檔名
   - 開工前要確認：
     - 要加入哪些副檔名；沒有副檔名的檔案（例如 `Dockerfile`）是否支援
-    - `.srt` 與 `.vtt` 在這裡先加入，或留給 AI-T7
-  - 依賴：無；和 AI-T7 重疊
+  - 依賴：無
 - [ ] **AI-T22** 刪除對話後可以復原
   - 狀態：待釐清；選做
   - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/ai/chat)

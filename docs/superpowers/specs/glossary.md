@@ -132,6 +132,8 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 開啟位置 | `ChatPreset.Surface`、`opensIn` | 呼叫後開在 AI 聊天視窗或快速 AI。介面英文為 Opens In。和決定對話要接續或重新開始的「Opens to」（`AIOpensTo`，上游）不同 |
 | AI 聊天視窗 | `AIChatSurfacesState.window`（上游） | 獨立的對話視窗，可以拖入檔案。介面英文為 AI Chat，開啟位置的選項寫成 AI Chat Window |
 | 快速 AI | `AIChatSurfacesState.quickAI`、`PaletteMode.ai`（上游） | 啟動器面板中的對話畫面。介面英文為 Quick AI |
+| 字幕文字 | `SubtitleText` | 字幕檔移除序號與時間碼後的內容，附加到對話時保存與送出的都是它（[設計](2026-12-30-chat-subtitles.md)） |
+| 從 Finder 送出字幕 | `SubtitleService`、`ChatPresetCoordinator.startSubtitleChat(files:)` | Finder 右鍵選單的「送到 Tinycast」：呼叫設定中指定的 preset（`AISettingsStore.subtitlePresetID`）並附上字幕檔，不送出訊息。設定的介面英文為 Subtitles from Finder |
 | 暫時不在 | `FolderSyncOwners.Kind.switchable` | 別名或快速鍵所屬的項目因功能關閉或檔案無法讀取而讀不到，不是被使用者刪除。和 app 解除安裝後的「不在這台」（`.installed`）用同樣的方式恢復 |
 
 ## 用其他 app 打開檔案

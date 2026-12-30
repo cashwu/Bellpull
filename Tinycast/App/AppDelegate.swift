@@ -2,14 +2,18 @@ import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var terminationRequestInFlight = false
+    private let subtitleService = SubtitleService()
 
     /// Must land before the first scroll view exists, or the scroller switch shows as a flash.
     func applicationWillFinishLaunching(_ notification: Notification) {
         UserDefaults.standard.set("WhenScrolling", forKey: "AppleShowScrollBars")
+        // A request that launched the app can arrive before it has finished launching.
+        NSApp.servicesProvider = subtitleService
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppCore.shared.start(launchedByUser: isUserLaunch)
+        subtitleService.start { AppCore.shared.chatPresetCoordinator.startSubtitleChat(files: $0) }
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {

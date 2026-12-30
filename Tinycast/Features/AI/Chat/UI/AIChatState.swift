@@ -537,8 +537,9 @@ extension AIChatState {
 enum ChatAttachmentRefusal: Equatable, Sendable {
     case count
     case size
-    case textTooLong
+    case textTooLong(limit: Int)
     case undecodable
+    case emptySubtitle
     case unreadable
     case unsupported(String)
     case imagesUnsupported
@@ -550,10 +551,11 @@ enum ChatAttachmentRefusal: Equatable, Sendable {
             return String(
                 localized: "\(AIAttachmentBudget.maxCount) attachments is all one message can carry.")
         case .size: return String(localized: "This file is too large to attach.")
-        case .textTooLong:
-            let limit = AIAttachmentBudget.maxInlinedTextBytes / 1_024
+        case .textTooLong(let bytes):
+            let limit = bytes / 1_024
             return String(localized: "That text file is too big to attach — \(limit) KB is the limit.")
         case .undecodable: return String(localized: "That file isn't text Tinycast can read.")
+        case .emptySubtitle: return String(localized: "That subtitle file has no text in it.")
         case .unreadable: return String(localized: "That file could not be read.")
         case .unsupported(let ext):
             return String(localized: "Can't attach .\(ext) files — only images, PDFs and text.")

@@ -62,6 +62,15 @@ extension String: SettingsFileValue {
     var settingsJSON: SettingsFileJSON { .string(self) }
 }
 
+extension UUID: SettingsFileValue {
+    init?(settingsJSON: SettingsFileJSON) {
+        guard let value = settingsJSON.string.flatMap(UUID.init(uuidString:)) else { return nil }
+        self = value
+    }
+
+    var settingsJSON: SettingsFileJSON { .string(uuidString.lowercased()) }
+}
+
 /// All or nothing: one bad element rejects the list, so a typo never silently shortens it.
 extension Array: SettingsFileValue where Element: SettingsFileValue {
     init?(settingsJSON: SettingsFileJSON) {

@@ -56,6 +56,13 @@ final class AISettingsStore {
     var toolRounds: AIToolRounds {
         didSet { defaults.set(toolRounds.rawValue, forKey: AppSettingsKey.aiToolRounds.rawValue) }
     }
+    /// The preset subtitle files sent from Finder start with; one that is gone counts as none.
+    var subtitlePresetID: UUID? {
+        didSet {
+            defaults.set(
+                subtitlePresetID?.uuidString, forKey: AppSettingsKey.aiSubtitlePreset.rawValue)
+        }
+    }
     /// Per route, the models its picker lists; no entry lists all it offers, later ones too.
     private(set) var shownModels: [String: [String]] {
         didSet { defaults.set(shownModels, forKey: AppSettingsKey.aiShownModels.rawValue) }
@@ -128,6 +135,8 @@ final class AISettingsStore {
         toolRounds =
             AIToolRounds(rawValue: defaults.integer(forKey: AppSettingsKey.aiToolRounds.rawValue))
             ?? .twentyFive
+        subtitlePresetID = defaults.string(forKey: AppSettingsKey.aiSubtitlePreset.rawValue)
+            .flatMap(UUID.init(uuidString:))
         shownModels =
             defaults.dictionary(forKey: AppSettingsKey.aiShownModels.rawValue) as? [String: [String]]
             ?? [:]
@@ -170,6 +179,7 @@ final class AISettingsStore {
         adopt(\.opensTo, from: stored)
         adopt(\.newChatAfter, from: stored)
         adopt(\.toolRounds, from: stored)
+        adopt(\.subtitlePresetID, from: stored)
         adopt(\.shownModels, from: stored)
         adopt(\.disabledRoutes, from: stored)
         adopt(\.enabledInstalledProviders, from: stored)

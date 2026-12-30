@@ -1,0 +1,28 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Send to Tinycast" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送到 Tinycast"
+          }
+        }
+      }
+    },
+    "Send to Tinycast Dev" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送到 Tinycast Dev"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

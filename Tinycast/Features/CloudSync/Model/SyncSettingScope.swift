@@ -48,7 +48,7 @@ enum SyncSettingScope {
             .customCommandsShowInLauncher, .quicklinksShowInLauncher, .quicklinkOpensNewWindow,
             .quicklinkPassesSelectedText, .quicklinkConfirmsBeforeDelete, .aiWebSearch,
             .aiChoices, .aiExpandsReasoning, .aiUsageMenuBar, .aiUsageAlerts, .aiOpensTo, .aiNewChatAfter,
-            .aiToolRounds,
+            .aiToolRounds, .aiSubtitlePreset,
             .quickActionLanguage, .fileSearchIncludesHiddenFiles, .fileSearchIgnorePatterns,
             .fileSearchRemovedDefaultPatterns, .fileSearchShowInLauncher, .fileSearchTerminal,
             .notesRendersMarkdown,

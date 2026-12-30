@@ -332,6 +332,7 @@ final class AppCore {
                 return true
             }
         },
+        attach: { [unowned self] files, chat in aiChatCoordinator.attach(files: files, to: chat) },
         needsAnotherModel: { [unowned self] preset in
             if paletteCoordinator.isVisible { paletteCoordinator.hidePalette() }
             Task { @MainActor in

@@ -20,6 +20,8 @@ struct ChatPresetsSettingsView: View {
             }
             ChatPresetsSection()
                 .settingsEnabled(appSettings.aiEnabled)
+            SubtitlePresetSection()
+                .settingsEnabled(appSettings.aiEnabled)
         }
         .formStyle(.grouped)
         .settingsScrollTarget(.chatPresets)

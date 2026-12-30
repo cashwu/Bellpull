@@ -15,6 +15,7 @@ const ROOT = path.join(__dirname, "..");
 const CATALOGS = [
   "Tinycast/Resources/Localizable.xcstrings",
   "Tinycast/Resources/InfoPlist.xcstrings",
+  "Tinycast/Resources/ServicesMenu.xcstrings",
   "Packages/CalculatorEngine/Sources/CalculatorEngine/Resources/Localizable.xcstrings",
 ];
 

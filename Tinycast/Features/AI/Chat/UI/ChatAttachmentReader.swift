@@ -34,8 +34,11 @@ nonisolated enum ChatAttachmentReader {
         }
         let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
         let ceiling =
-            kind == .text ? AIAttachmentBudget.maxInlinedTextBytes : AIAttachmentBudget.maxBytes
-        guard size <= ceiling else { return .failed(kind == .text ? .textTooLong : .size) }
+            kind == .text
+            ? AIAttachmentPolicy.maxTextBytes(forFileName: name) : AIAttachmentBudget.maxBytes
+        guard size <= ceiling else {
+            return .failed(kind == .text ? .textTooLong(limit: ceiling) : .size)
+        }
         guard let bytes = try? Data(contentsOf: file) else { return .failed(.unreadable) }
         let mimeType = AIAttachmentPolicy.mimeType(forFileName: name)
         switch kind {
@@ -55,10 +58,13 @@ nonisolated enum ChatAttachmentReader {
             guard let decoded = String(data: bytes, encoding: .utf8) else {
                 return .failed(.undecodable)
             }
+            let isSubtitle = AIAttachmentPolicy.isSubtitle(fileName: name)
+            let text = isSubtitle ? SubtitleText.text(from: decoded, fileName: name) : decoded
+            guard !isSubtitle || !text.isEmpty else { return .failed(.emptySubtitle) }
             return .staged(
                 Staged(
                     payload: .document(
-                        AIDocument(data: Data(decoded.utf8), mimeType: mimeType, name: name)),
+                        AIDocument(data: Data(text.utf8), mimeType: mimeType, name: name)),
                     name: name, preview: nil))
         }
     }

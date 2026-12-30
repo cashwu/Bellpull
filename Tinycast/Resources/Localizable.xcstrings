@@ -22522,6 +22522,16 @@
         }
       }
     },
+    "Right-click .srt or .vtt files in Finder and choose Send to Tinycast to start a chat with this preset." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Finder 對 .srt 或 .vtt 檔案按右鍵，選擇「送到 Tinycast」，即可開始套用這個預設組合的對話。"
+          }
+        }
+      }
+    },
     "Right-click the icon to create or search notes." : {
       "localizations" : {
         "zh-Hant" : {
@@ -25267,6 +25277,16 @@
         }
       }
     },
+    "Subtitles from Finder" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從 Finder 送出字幕"
+          }
+        }
+      }
+    },
     "Suggested" : {
       "localizations" : {
         "zh-Hant" : {
@@ -25947,6 +25967,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "所選內容太長，無法處理。"
+          }
+        }
+      }
+    },
+    "That subtitle file has no text in it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該字幕檔沒有任何文字。"
           }
         }
       }

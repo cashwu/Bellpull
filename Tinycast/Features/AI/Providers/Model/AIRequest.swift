@@ -24,6 +24,8 @@ enum AIAttachmentBudget {
     static let maxBytes = 10 * 1_048_576
     /// Inlined text rides the newest turn, which is never trimmed, so it is capped before staging.
     static let maxInlinedTextBytes = 32 * 1_024
+    /// Over two hours of subtitles as saved; the numbers and times that go are about half of it.
+    static let maxSubtitleBytes = 256 * 1_024
 
     /// Counted jointly: two independent ceilings would let six of each through.
     static func admits(images: [AIImage], documents: [AIDocument], addingBytes bytes: Int) -> Bool {

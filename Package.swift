@@ -31,6 +31,7 @@ let package = Package(
             ],
             resources: [
                 .process("Resources/Localizable.xcstrings"), .process("Resources/InfoPlist.xcstrings"),
+                .process("Resources/ServicesMenu.xcstrings"),
                 .copy("Resources/EmojiKeywords"), .copy("Resources/RaycastExtensions"),
                 .copy("Resources/NowPlaying.js"), .copy("Resources/RaycastRuntime.generated.js")
             ]),

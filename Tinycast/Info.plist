@@ -59,6 +59,51 @@
 			</dict>
 		</dict>
 	</array>
+	<!-- macOS declares no type for .srt. Where another app's type wins, only that type matches, so
+	     Sift's is accepted beside this one. -->
+	<key>UTImportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.tinycast.subrip</string>
+			<key>UTTypeDescription</key>
+			<string>SubRip Subtitles</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>srt</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+	<!-- The empty context lists it in Finder's own menu rather than under Services. -->
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMessage</key>
+			<string>sendSubtitles</string>
+			<key>NSPortName</key>
+			<string>$(PRODUCT_NAME)</string>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Send to $(PRODUCT_NAME)</string>
+			</dict>
+			<key>NSSendFileTypes</key>
+			<array>
+				<string>com.tinycast.subrip</string>
+				<string>com.cash.sift.subrip</string>
+				<string>org.w3.webvtt</string>
+			</array>
+			<key>NSRequiredContext</key>
+			<dict/>
+		</dict>
+	</array>
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>LSUIElement</key>

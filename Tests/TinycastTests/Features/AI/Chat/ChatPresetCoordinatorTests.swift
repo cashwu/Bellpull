@@ -268,6 +268,7 @@ extension AISuite.ChatPresetCoordinatorTests {
         var front: ChatPreset.Surface?
         private(set) var closed: [ChatPreset.Surface] = []
         private(set) var reports: [String] = []
+        private(set) var attached: [(files: [URL], chat: AIChatState)] = []
         /// Presets the reader was asked to give another model.
         private(set) var needingModel: [ChatPreset] = []
 
@@ -303,6 +304,7 @@ extension AISuite.ChatPresetCoordinatorTests {
                     closed.append(surface)
                     return true
                 },
+                attach: { [unowned self] files, chat in attached.append((files, chat)) },
                 needsAnotherModel: { [unowned self] in needingModel.append($0) },
                 report: { [unowned self] in reports.append($0) })
             presets.onChange = { [unowned self] _ in coordinator.applyPresence() }

@@ -26,13 +26,25 @@ enum AIAttachmentPolicy {
         "log", "conf", "plist", "patch", "diff"
     ]
 
+    private static let subtitleExtensions: Set<String> = ["srt", "vtt"]
+
     /// Nil for anything Tinycast will not attach, which the composer refuses by name.
     static func kind(forFileName name: String) -> Kind? {
         let ext = (name as NSString).pathExtension.lowercased()
         if imageExtensions.contains(ext) { return .image }
         if ext == "pdf" { return .pdf }
-        if textExtensions.contains(ext) { return .text }
+        if textExtensions.contains(ext) || subtitleExtensions.contains(ext) { return .text }
         return nil
+    }
+
+    static func isSubtitle(fileName name: String) -> Bool {
+        subtitleExtensions.contains((name as NSString).pathExtension.lowercased())
+    }
+
+    /// The most an inlined file may hold as it is on disk.
+    static func maxTextBytes(forFileName name: String) -> Int {
+        isSubtitle(fileName: name)
+            ? AIAttachmentBudget.maxSubtitleBytes : AIAttachmentBudget.maxInlinedTextBytes
     }
 
     /// Only the PDF spelling reaches a transport; an inlined file's fence hint is its extension.

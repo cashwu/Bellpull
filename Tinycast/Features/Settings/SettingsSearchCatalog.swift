@@ -355,7 +355,8 @@ enum SettingsSearchCatalog {
             .chatPresets, "Add Chat Preset",
             keywords: [
                 "new", "persona", "instructions", "system prompt", "alias", "shortcut", "opens in", "quick ai"
-            ])
+            ]),
+        .init(.chatPresets, "Subtitles from Finder", keywords: ["srt", "vtt", "services", "summarize"])
     ]
 
     private static let extensions: [SettingsSearchEntry] =
