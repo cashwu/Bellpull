@@ -40,4 +40,37 @@ struct CalculatorDateAnswerTests {
         #expect(entry.result == expected)
         #expect(entry.copyText == expected)
     }
+    /// E11, E12, E14 and E16: a typed date reaches the card, and its history row keeps what was typed.
+    @Test(arguments: [
+        ("zh-Hant_TW@hours=h23", "2024年3月15日 + 3 days", "2024年3月15日 + 3 days", "2024年3月18日"),
+        ("en_TW@hours=h23", "2024年3月15日 + 3 days", "2024年3月15日 + 3 days", "18 March, 2024"),
+        ("zh-Hant_TW@hours=h23", "明天", "明天", "7月12日"),
+        ("en_TW@hours=h23", "18 March, 2024 + 3 days", "18 March 2024 + 3 days", "21 March, 2024")
+    ])
+    func aDateReadsBackFromItsOwnSpelling(
+        _ locale: String, _ query: String, _ expression: String, _ expected: String
+    ) throws {
+        let directory = try ScratchDirectory()
+        let history = CalculatorHistoryStore(fileURL: directory.url.appending(path: "history.json"))
+
+        let answer = try #require(evaluate(query, locale: locale))
+        let entry = try #require(history.record(answer))
+
+        #expect(entry.expression == expression)
+        #expect(entry.copyText == expected)
+        #expect(evaluate(entry.copyText, locale: locale)?.payload == answer.payload)
+    }
+
+    /// E15: text that only mentions a day stays a launcher search.
+    @Test(arguments: ["今天天氣", "3月15日 09", "113年3月15日"])
+    func otherChineseTextHasNoCard(_ query: String) {
+        #expect(evaluate(query, locale: "zh-Hant_TW@hours=h23") == nil)
+    }
+
+    private func evaluate(_ query: String, locale: String) -> CalcResult? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        calendar.locale = Locale(identifier: locale)
+        return CalcMemo.evaluate(query, rates: .init(), format: .english, now: now, calendar: calendar)
+    }
 }

@@ -11,6 +11,11 @@ public enum CalcEngine {
         if trimmed.utf8.contains(where: { $0 == 0x22 || $0 == 0xE2 }), let text = CalcText.evaluate(trimmed) {
             return text
         }
+        if let input = CalcDateInput(trimmed) {
+            return evaluate(
+                input.query, now: now, calendar: calendar, rates: rates, region: region, format: format
+            ).map { replacingExpression($0, with: input.echo($0.expression)) }
+        }
         guard let query = format.canonical(trimmed) else { return nil }
         if let answer = solve(query, now: now, calendar: calendar, rates: rates, region: region) {
             return answer

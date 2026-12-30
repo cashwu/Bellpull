@@ -242,6 +242,15 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 結果面板 | `QuickActionPanel`（上游） | 顯示快速動作結果的浮動面板 |
 | 追問 | `QuickActionFollowUp` | 從結果面板打開快速 AI，接著問這次的原文與結果。介面英文為 Continue in Chat。和把快速 AI 的對話移到視窗的「在 AI 聊天中繼續」（Continue in AI Chat，上游）不同 |
 
+## 計算機的日期
+
+設計見 [2026-12-29-calculator-dates.md](2026-12-29-calculator-dates.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 日期順序 | `CalcDateOrder` | 把上游寫好的英文日期格式轉成中文順序，用在顯示 |
+| 日期改寫 | `CalcDateInput` | 計算前把中文日期與英文年份前的逗號改寫成上游讀得懂的寫法，並還原算式中的中文日期 |
+
 ## 每日筆記
 
 設計見 [2026-12-30-daily-note.md](2026-12-30-daily-note.md)。
