@@ -1,6 +1,6 @@
 # 常用的選單列項目排前面：設計
 
-狀態：使用者已確認範圍，已實作，等 E18 驗證（2026-12-29）。task 見 [2026-12-29-menu-item-ranking.md](../plans/2026-12-29-menu-item-ranking.md)，術語見 [glossary.md](glossary.md)。
+狀態：使用者已確認範圍，已實作（2026-12-29）；E18 已由使用者手動確認（2026-12-30），end-to-end 測試沒有通過過。task 見 [2026-12-29-menu-item-ranking.md](../plans/archive/2026-12-29-menu-item-ranking.md)，術語見 [glossary.md](glossary.md)。
 
 ## 要解決的問題
 
