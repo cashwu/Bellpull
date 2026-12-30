@@ -24,7 +24,7 @@
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1） | T8 |
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2） | T6 |
 | `FL` | 檔案搜尋 | [2026-12-29-file-open-with.md](superpowers/specs/2026-12-29-file-open-with.md) | T6 |
-| `NT` | 筆記 | 尚無 | T8 |
+| `NT` | 筆記 | [2026-12-30-daily-note.md](superpowers/specs/2026-12-30-daily-note.md)（T1） | T8 |
 | `SN` | 文字片段 | [2026-12-29-text-replacement-import.md](superpowers/specs/2026-12-29-text-replacement-import.md)（T1） | T5 |
 | `QL` | 快速連結 | 尚無 | T2 |
 | `EM` | 表情符號 | 尚無 | T1 |
@@ -36,24 +36,6 @@
 | `WG` | 小工具 | 尚無 | T1 |
 
 ## 待辦
-
-### 建議先做
-
-從下面兩份 Raycast 比較中選出，改動較小或較常用到，建議先從這裡挑（2026-12-29）；比較的依據見各自的段落。
-
-#### 其他功能
-
-- [ ] **NT-T1** 每日筆記
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/notes)
-  - 目的：一個指令就打開今天的筆記，沒有時自動建立
-  - 現況：沒有；可用指令建立一般筆記
-  - 開工前要確認：
-    - 標題與檔名的日期格式
-    - 如何辨識今天的筆記，尤其是使用者改過標題時
-    - 兩台 Mac 同一天各自建立時怎麼處理
-    - 是否支援範本
-  - 依賴：無
 
 ### 從 Sift 移入的 AI 功能
 
@@ -318,7 +300,7 @@
 
 ### 其他功能（和 Raycast 比較）
 
-以下來自使用者要求比較 Raycast 的非 AI 功能，並全部列為 task（2026-12-28）。比較對象是當天的 Raycast 官方手冊與 v2.9～v2.18 更新日誌；「現況」來自閱讀 `b14007af` 的文件與程式碼，沒有實機操作，只有計算機以引擎的複本實際試算。全部是選做，開工前先由使用者選定並確認問題。編號不連續的部分在最前面的「建議先做」。
+以下來自使用者要求比較 Raycast 的非 AI 功能，並全部列為 task（2026-12-28）。比較對象是當天的 Raycast 官方手冊與 v2.9～v2.18 更新日誌；「現況」來自閱讀 `b14007af` 的文件與程式碼，沒有實機操作，只有計算機以引擎的複本實際試算。全部是選做，開工前先由使用者選定並確認問題。編號不連續的部分已移到 `plans/`。
 
 #### 啟動器
 

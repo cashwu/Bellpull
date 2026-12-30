@@ -102,6 +102,28 @@ struct NotesRepository: Sendable {
         }
     }
 
+    /// The note with this exact title; never a suffixed one, so asking again finds the same file.
+    func openOrCreate(title: String) throws(Failure) -> NoteDocument {
+        try mappedError(at: notesDirectory) {
+            let id = NoteID(rawValue: try validatedTitle(title) + ".md")
+            func existing() throws -> NoteID? {
+                try list().first { folded($0.id.rawValue) == folded(id.rawValue) }?.id
+            }
+            if let found = try existing() { return try load(found) }
+            do {
+                try writeNewFileAtomically(Data(), to: fileURL(for: id))
+            } catch {
+                // Synced in since the listing. Anything else holding the name is no note to open.
+                if let found = try existing() { return try load(found) }
+                let path = fileURL(for: id).path
+                guard (try? FileManager.default.attributesOfItem(atPath: path)) != nil else { throw error }
+                // The write's own error names its temporary file, not the one in the way.
+                throw CocoaError(.fileWriteFileExists, userInfo: [NSFilePathErrorKey: path])
+            }
+            return try load(id)
+        }
+    }
+
     /// One note as a backup carries it, before it has a file to live in.
     struct Incoming: Sendable, Equatable {
         let title: String

@@ -243,6 +243,9 @@ final class LauncherCoordinator {
         case .searchNotes:
             dismissPalette()
             notesCoordinator.searchNotes()
+        case .openDailyNote:
+            dismissPalette()
+            notesCoordinator.openDailyNote()
         case .searchQuicklinks:
             paletteCoordinator.togglePalette(mode: .quicklinks)
         case .searchSnippets:

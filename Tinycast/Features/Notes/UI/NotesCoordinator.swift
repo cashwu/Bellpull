@@ -8,6 +8,7 @@ final class NotesCoordinator {
         case editor
         case create(source: String)
         case search
+        case titled(String)
         case note(NoteID)
     }
 
@@ -110,7 +111,7 @@ final class NotesCoordinator {
     func applyEnabled() {
         enablementGeneration &+= 1
         let generation = enablementGeneration
-        appIndex.setCommandsVisible([.showNotes, .createNote, .searchNotes], settings.notesEnabled)
+        appIndex.setCommandsVisible(Set(SettingsTab.notes.ownedCommands), settings.notesEnabled)
         applyMenuBarItem()
         guard !settings.notesEnabled else { return }
         presentationGeneration &+= 1
@@ -155,6 +156,10 @@ final class NotesCoordinator {
 
     func createNote(text: String) {
         request(.create(source: text))
+    }
+
+    func openDailyNote() {
+        request(.titled(DailyNote.title(on: Date(), in: .current)))
     }
 
     func searchNotes() {
@@ -454,10 +459,10 @@ final class NotesCoordinator {
             guard let self else { return }
             // Create is its own load: the collection it would wait for is the one it adds to.
             let loaded =
-                if case .create(let source) = presentation {
-                    await store.create(source: source)
-                } else {
-                    await store.start()
+                switch presentation {
+                case .create(let source): await store.create(source: source)
+                case .titled(let title): await store.openNote(titled: title)
+                default: await store.start()
                 }
             guard generation == enablementGeneration else {
                 if !settings.notesEnabled { store.stop() }
@@ -469,6 +474,9 @@ final class NotesCoordinator {
             if case .create = presentation,
                 pendingPresentation == presentation || pendingPresentation == .create(source: "")
             {
+                pendingPresentation = .editor
+            }
+            if case .titled = presentation, pendingPresentation == presentation {
                 pendingPresentation = .editor
             }
             guard let next = pendingPresentation else { return }
@@ -486,6 +494,8 @@ final class NotesCoordinator {
             await showEditor { await store.create(source: source) }
         case .note(let id):
             await showEditor { await store.select(id) }
+        case .titled(let title):
+            await showEditor { await store.openNote(titled: title) }
         case .search:
             // The switcher hangs off the note window, so that window has to exist first.
             windowController.show(focusEditor: false)
@@ -536,6 +546,13 @@ final class NotesCoordinator {
                     symbol: "text.page",
                     recovery: String(localized: "Retry"))
                 if retry { _ = await store.reload() }
+            case .open(let title, let failure):
+                let retry = await core.reportFailure(
+                    title: String(localized: "Couldn't Open Note"),
+                    message: failure.localizedDescription,
+                    symbol: "text.page",
+                    recovery: String(localized: "Retry"))
+                if retry { request(.titled(title)) }
             case .save(let failure):
                 let retry = await core.reportFailure(
                     title: String(localized: "Couldn't Save Note"),

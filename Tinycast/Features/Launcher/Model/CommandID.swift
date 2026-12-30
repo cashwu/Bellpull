@@ -31,6 +31,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case showNotes = "command:show-notes"
     case createNote = "command:create-note"
     case searchNotes = "command:search-notes"
+    case openDailyNote = "command:open-daily-note"
     case createWindowLayout = "command:create-window-layout"
     case captureWindowLayout = "command:capture-window-layout"
     case switchRoom = "command:switch-room"
@@ -110,6 +111,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .showNotes: return "Show Notes"
         case .createNote: return "Create Note"
         case .searchNotes: return "Search Notes"
+        case .openDailyNote: return "Open Daily Note"
         case .createWindowLayout: return "Create Window Layout"
         case .captureWindowLayout: return "Create Layout from Current Windows"
         case .switchRoom: return "Switch Room"
@@ -162,6 +164,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .showNotes: return "text.page.fill"
         case .createNote: return "note.text.badge.plus"
         case .searchNotes: return "text.magnifyingglass"
+        case .openDailyNote: return "note.text"
         case .createWindowLayout: return "plus.rectangle.on.rectangle.fill"
         case .captureWindowLayout: return "macwindow.badge.plus"
         case .switchRoom: return "door.left.hand.open"
@@ -205,7 +208,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .define, .searchSnippets, .createSnippet: return .brown
         case .joinNextMeeting, .mySchedule, .createEvent, .copyMeetingLink, .openInCalendar, .quit:
             return .red
-        case .showNotes, .createNote, .searchNotes: return .yellow
+        case .showNotes, .createNote, .searchNotes, .openDailyNote: return .yellow
         case .createWindowLayout, .captureWindowLayout, .switchRoom, .createRoom,
             .switchToPreviousRoom, .tidyCurrentRoom:
             return .mint

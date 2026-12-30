@@ -58,7 +58,7 @@ extension SettingsTab {
         case .quickActions: [.fixGrammar, .rewrite, .translate, .summarize]
         case .fileSearch: [.searchFiles]
         case .screenshots: [.searchScreenshots]
-        case .notes: [.showNotes, .createNote, .searchNotes]
+        case .notes: [.showNotes, .createNote, .searchNotes, .openDailyNote]
         case .snippets: [.searchSnippets, .createSnippet]
         case .navigation: [.switchWindows, .switchWindowsBackwards, .searchMenuItems]
         case .windowManagement:

@@ -7,6 +7,7 @@ final class NotesStore {
         case load(NotesRepository.Failure)
         case save(NotesRepository.Failure)
         case operation(NotesRepository.Failure)
+        case open(title: String, NotesRepository.Failure)
     }
 
     private(set) var summaries: [NoteSummary] = []
@@ -197,6 +198,42 @@ final class NotesStore {
             return true
         case .failure(let failure):
             publish(.operation(failure))
+            return false
+        }
+    }
+
+    /// Opens the note with this title, created empty when there is none.
+    @discardableResult
+    func openNote(titled title: String) async -> Bool {
+        let original = selection
+        let saved = await flush()
+        guard original == selection, !Task.isCancelled else { return false }
+        // A draft that can't be saved holds back any other note, but not the one it belongs to.
+        guard saved else { return activeID == NoteID(rawValue: title + ".md") }
+        cancelSearch()
+        let repository = repository
+        let revision = sourceRevision
+        let result = await detached {
+            let document = try repository.openOrCreate(title: title)
+            return (document, try repository.list())
+        } recover: {
+            repository.notesDirectory
+        }
+        guard original == selection, !Task.isCancelled else { return false }
+        switch result {
+        case .success(let (document, listing)):
+            summaries = listing
+            // Already open: what was typed since the read, or the caret and history, must stay.
+            if document.id == activeID, revision != sourceRevision || document.source == source {
+                return true
+            }
+            if revision != sourceRevision {
+                guard await flush(), original == selection, !Task.isCancelled else { return false }
+            }
+            apply(document, summaries: summaries)
+            return true
+        case .failure(let failure):
+            publish(.open(title: title, failure))
             return false
         }
     }

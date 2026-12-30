@@ -19269,6 +19269,16 @@
         }
       }
     },
+    "Open Daily Note" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開每日筆記"
+          }
+        }
+      }
+    },
     "Open File" : {
       "localizations" : {
         "zh-Hant" : {
