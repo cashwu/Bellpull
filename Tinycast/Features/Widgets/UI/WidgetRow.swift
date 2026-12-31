@@ -4,7 +4,6 @@ extension LauncherWidget {
     var symbol: String {
         switch self {
         case .weather: "cloud.sun.fill"
-        case .flightTracker: "airplane"
         case .agenda: "calendar"
         case .worldClocks: "globe"
         case .notes: "text.page.fill"
@@ -24,7 +23,7 @@ extension LauncherWidget {
         case .notes: .yellow
         case .aiUsage, .chatSessions: .indigo
         case .nowPlaying: .pink
-        case .flightTracker, .network: .blue
+        case .network: .blue
         case .memory: .purple
         case .cpu: .mint
         }
@@ -79,7 +78,6 @@ struct WidgetRow: View {
         let media = kinds.contains(.nowPlaying)
         let notes = kinds.contains(.notes) ? widgets.notesSource : nil
         let place = kinds.contains(.weather) ? widgets.settings.weatherPlace : nil
-        let flight = kinds.contains(.flightTracker) ? widgets.flightNumber : nil
         let center = NSWorkspace.shared.notificationCenter
         WidgetStrip(slots: slots) { slot in
             WidgetCard(
@@ -97,9 +95,6 @@ struct WidgetRow: View {
         }
         .task(id: Load(source: place, revision: widgets.weatherRetry)) {
             if let place { await widgets.observeWeather(place) }
-        }
-        .task(id: Load(source: flight, revision: widgets.flightTracker.revision)) {
-            if let flight { await widgets.observeFlight(flight, in: .launcher) }
         }
         .task(id: media ? widgets.playerRefresh : nil) {
             if media { await widgets.observePlayer() }
@@ -178,7 +173,6 @@ private struct WidgetCard: View {
         } else {
             switch kind {
             case .weather: WeatherCard(active: active)
-            case .flightTracker: FlightCard(span: slot.span)
             case .agenda: AgendaCard()
             case .worldClocks: ClockCard(active: active)
             case .chatSessions, .notes: RecentItemsCard(kind: kind, span: slot.span)

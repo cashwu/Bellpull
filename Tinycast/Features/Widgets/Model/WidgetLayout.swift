@@ -1,8 +1,7 @@
 import Foundation
 
 enum LauncherWidget: String, CaseIterable, Identifiable, Codable, Sendable {
-    case weather, flightTracker, agenda, worldClocks, notes, aiUsage, chatSessions, nowPlaying, network,
-        memory, cpu
+    case weather, agenda, worldClocks, notes, aiUsage, chatSessions, nowPlaying, network, memory, cpu
 
     var id: Self { self }
 
@@ -16,7 +15,6 @@ enum LauncherWidget: String, CaseIterable, Identifiable, Codable, Sendable {
     var title: String {
         switch self {
         case .weather: String(localized: "Weather")
-        case .flightTracker: String(localized: "Flight Tracker")
         case .agenda: String(localized: "Agenda")
         case .worldClocks: String(localized: "World Clocks")
         case .notes: String(localized: "Notes")
@@ -141,6 +139,11 @@ extension WidgetLayout {
         }
     }
 
+    /// Cards an earlier version could save: the flight tracker, and those of the native extensions.
+    private static func isRetired(_ card: String) -> Bool {
+        card == "flightTracker" || card.hasPrefix(RetiredEntry.extensionCommandPrefix)
+    }
+
     /// Fills an empty layout with saved cards. One that can no longer be drawn leaves its room to the
     /// others; false for any other unknown card, which no version of the app has written.
     private mutating func restore(_ saved: [(kind: String, span: Int)]) -> Bool {
@@ -148,7 +151,7 @@ extension WidgetLayout {
         for (name, span) in saved {
             if let kind = LauncherWidget(rawValue: name) {
                 slots.append(Slot(kind: kind, span: span))
-            } else if name.hasPrefix(RetiredEntry.extensionCommandPrefix) {
+            } else if Self.isRetired(name) {
                 isMissingCards = true
             } else {
                 return false

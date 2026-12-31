@@ -305,6 +305,41 @@ extension FolderSyncSuite {
             #expect(try macs.shared.contents() == files)
         }
 
+        @Test("R26: a row with the removed flight card arrives without it, and the flight number is kept")
+        func theRemovedFlightWidgetLeavesTheOtherCards() async throws {
+            let macs = try await ThreeMacs.joined(syncsSettings: true)
+            macs.a.at(10)
+            macs.a.settings.widgetLayout.add(.agenda)
+            await macs.a.sync()
+            // As a version that still has the widget would have written them.
+            var document = try macs.shared.document(of: macs.a)
+            let stamp = FolderSyncStamp.edit(at: macs.a.time, after: nil, by: document.deviceID)
+            let layout = FolderSyncItem(
+                source: .settings, key: "appearance.widgets", stamp: stamp,
+                payload: Data(
+                    #"""
+                    {"appearance":{"widgets":{"cards":[{"id":"cpu","span":3},{"id":"flightTracker","span":6},
+                      {"id":"agenda","span":3}],"hidden":false,"hideTitles":true,"zones":["Asia/Taipei"]}}}
+                    """#.utf8))
+            let number = FolderSyncItem(
+                source: .settings, key: "appearance.widgetFlight", stamp: stamp,
+                payload: Data(#"{"appearance":{"widgetFlight":"BA282"}}"#.utf8))
+            document.items.removeAll { $0.key == layout.key || $0.key == number.key }
+            document.items += [layout, number]
+            try document.encoded().write(to: macs.shared.file(of: macs.a))
+            macs.b.at(11)
+            await macs.b.sync()
+            let arrived = macs.b.settings.widgetLayout
+            #expect(arrived.slots == [.init(kind: .cpu, span: 6), .init(kind: .agenda, span: 6)])
+            #expect(arrived.zones == ["Asia/Taipei"] && arrived.hideTitles)
+            #expect(try macs.shared.document(of: macs.b).items.contains(number))
+            let files = try macs.shared.contents()
+            await macs.b.relaunch()
+            await macs.b.sync()
+            #expect(macs.b.settings.widgetLayout == arrived)
+            #expect(try macs.shared.contents() == files)
+        }
+
         @Test("E67: AI switched on elsewhere comes with its commands, and none is deleted")
         func aiSwitchedOnElsewhereComesWithItsCommands() async throws {
             let macs = try await ThreeMacs.joined(syncsSettings: true) { macs in

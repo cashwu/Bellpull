@@ -129,3 +129,20 @@
   - 驗收：
     - 單元測試：解析新格式；主要網址失敗時改用備用網址；兩者都失敗時顯示上次存下的匯率與日期；升級後讀到舊版快取不會出錯
     - 台幣、日圓、比特幣與黃金都能換算；程式碼中不再有 `tinycast.dev/api/v1/currencies`
+
+- [x] **BP-T13** 移除航班小工具
+  - 狀態：完成；必要
+  - 來源：資料來自上游作者的 `tinycast.dev`；使用者決定不自己實作（2026-12-31）
+  - 目的：不再把航班編號送到上游的伺服器，也不留一個隨時可能失效的小工具
+  - 範圍：
+    - [x] `Flight*` 的 model、service、設定、畫面與測試；`PaletteMode.flightDetails`、小工具動作選單、設定頁的 Flight Tracker 區段與設定搜尋項目
+    - [x] 設定鍵 `widgetFlight`，包括資料夾同步與備份的對應
+    - [x] 只有航班使用的 39 個字串與翻譯；`docs/features/widgets.md`
+  - 依賴：BP-T2
+  - 舊資料（移除條件見 [migrations.md](../../../migrations.md#flight-tracker-leftovers)）：
+    - 小工具版面讀取時去掉 `flightTracker`，寬度平均分給其餘卡片；其他未知的卡片仍會讓整份版面被拒絕，和 BP-T8 相同
+    - 舊的 `widgetFlight` 偏好值留在磁碟上，不再讀取；同步資料夾中的 `appearance.widgetFlight` 原樣保留，不套用
+  - 驗收：
+    - 單元測試：含航班的舊版面讀取後，其他小工具、順序與世界時鐘的時區都還在；舊的備份與同步資料含航班設定時不會出錯
+    - 程式碼中不再有 `tinycast.dev/api/v1/flights`
+  - end-to-end 測試：`compactWidgetsKeepSearchAnchoredThroughActionsAndResults` 的第二張卡片由航班改為網路

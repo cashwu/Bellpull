@@ -53,13 +53,11 @@ city locally in Settings.
 }
 ```
 
-The other identifiers are `flightTracker`, `notes`, `aiUsage`, `chatSessions`, `nowPlaying`, `network`, `memory` and
+The other identifiers are `notes`, `aiUsage`, `chatSessions`, `nowPlaying`, `network`, `memory` and
 `cpu`. Invalid or incomplete arrangements leave the existing layout intact. A card from the removed
-native extensions (`extension-command:…`) is dropped and the others share its room; see
-[migrations.md](../migrations.md#native-extension-leftovers).
-
-`appearance.widgetFlight` holds a flight number such as `"BA282"`. Use `null` to clear it.
-The number stays out of backups and iCloud Sync. Only a visible Flight Tracker requests data.
+native extensions (`extension-command:…`) or the removed Flight Tracker (`flightTracker`) is dropped
+and the others share its room; see [native extensions](../migrations.md#native-extension-leftovers)
+and [Flight Tracker](../migrations.md#flight-tracker-leftovers).
 
 `appearance.compactBarCommands` is an ordered array of zero to four unique command identifiers.
 For example, `["command:clipboard-history", "command:search-emoji", "command:ai-chat"]` shows
@@ -194,8 +192,8 @@ in `commands.builtIn`) by their ID after `command:`. App Launcher and Dictation 
 
 First decide whether the setting should sync. Keep consent flags, content and
 machine-specific state out. For a new `AppSettingsKey`, record the separate
-[backup decision](backup.md#invariants) in `SettingsBackupCoverage`. For instance, the flight
-number syncs through the folder but stays out of backups.
+[backup decision](backup.md#invariants) in `SettingsBackupCoverage`. For instance, the
+Quick Actions target language syncs through the folder but stays out of backups.
 
 For a setting that should sync, follow these steps.
 

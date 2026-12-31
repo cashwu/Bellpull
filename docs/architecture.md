@@ -108,8 +108,8 @@ discovery. Selecting a UI test runs it in Xcode’s [isolated app](testing.md#en
 
 `AppCore.shared` is the main-actor composition root in the main app and Settings process. It wires
 shared stores, coordinators, managers and window controllers. Give each resource one owner that
-can start and stop it. For example, `AppCore` creates `WidgetCoordinator`, which owns its flight
-tracker and cancels its playback task on teardown. Keep feature-specific state with that owner
+can start and stop it. For example, `AppCore` creates `WidgetCoordinator`, which owns the
+widget row's live state and cancels its playback task on teardown. Keep feature-specific state with that owner
 even when it lasts for the whole app session.
 
 Views can read stores to render state. Route feature actions through the coordinator so all callers

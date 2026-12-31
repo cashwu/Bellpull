@@ -16,7 +16,6 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case compactMode = "appearance.compactMode"
     case showWidgetsInCompactMode = "appearance.showWidgetsInCompactMode"
     case widgetLayout = "appearance.widgets"
-    case widgetFlight = "appearance.widgetFlight"
     case compactBarCommands = "appearance.compactBarCommands"
     case openOnCursorScreen = "appearance.followCursorAcrossDisplays"
     case paletteDraggable = "appearance.dragToReposition"
@@ -145,6 +144,6 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     static let removedPaths: Set<String> = [
         "general.automaticallyCheckForUpdates", "commands.builtIn.check-for-updates",
         "general.supportReminders", "commands.builtIn.support",
-        "commands.builtIn.import-from-raycast"
+        "commands.builtIn.import-from-raycast", "appearance.widgetFlight"
     ]
 }

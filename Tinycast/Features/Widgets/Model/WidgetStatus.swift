@@ -18,9 +18,6 @@ struct WidgetStatus: Sendable {
     static let chooseCity = Self(
         title: String(localized: "Weather unavailable"), detail: String(localized: "Choose City"))
 
-    static let addFlight = Self(
-        title: String(localized: "No flight added"), detail: String(localized: "Add a Flight"))
-
     static let calendarAccess = Self(
         title: String(localized: "Calendar access needed"),
         detail: String(localized: "Allow access to see your schedule"))

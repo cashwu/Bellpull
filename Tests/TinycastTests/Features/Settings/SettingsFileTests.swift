@@ -120,9 +120,12 @@ extension SettingsSuite {
             #expect(rendered == expected)
         }
 
-        @Test(arguments: ["automaticallyCheckForUpdates", "supportReminders"])
-        func aRemovedKeyIsPassedOverWithoutAnIssue(_ removed: String) throws {
-            let old = #"{"general":{"\#(removed)":true,"showInMenuBar":false}}"#
+        @Test(arguments: [
+            #"{"general":{"automaticallyCheckForUpdates":true,"showInMenuBar":false}}"#,
+            #"{"general":{"supportReminders":true,"showInMenuBar":false}}"#,
+            #"{"appearance":{"widgetFlight":"BA282"},"general":{"showInMenuBar":false}}"#
+        ])
+        func aRemovedKeyIsPassedOverWithoutAnIssue(_ old: String) throws {
             let parsed = try SettingsFileFormat.parse(Data(old.utf8))
             #expect(parsed.values == [.showInMenuBar: false])
             #expect(parsed.issues.isEmpty)

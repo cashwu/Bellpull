@@ -262,10 +262,6 @@ final class AppSettings {
         }
     }
 
-    var widgetFlight: FlightNumber? {
-        didSet { defaults.set(widgetFlight?.rawValue, forKey: Key.widgetFlight.rawValue) }
-    }
-
     var compactBarCommands: [CommandID] {
         didSet { defaults.set(compactBarCommands.map(\.rawValue), forKey: Key.compactBarCommands.rawValue) }
     }
@@ -791,7 +787,6 @@ final class AppSettings {
         case .showWidgetsInCompactMode: adopt(\.showWidgetsInCompactMode, from: stored)
         case .widgetLayout: adopt(\.widgetLayout, from: stored)
         case .weatherPlace: adopt(\.weatherPlace, from: stored)
-        case .widgetFlight: adopt(\.widgetFlight, from: stored)
         case .compactBarCommands: adopt(\.compactBarCommands, from: stored)
         case .searchScopes: adopt(\.searchScopes, from: stored)
         case .launcherShowsSuggestions: adopt(\.launcherShowsSuggestions, from: stored)
@@ -984,8 +979,6 @@ final class AppSettings {
             else { return nil }
             return place
         }
-        widgetFlight = defaults.string(forKey: Key.widgetFlight.rawValue).flatMap(
-            FlightNumber.init(rawValue:))
         compactBarCommands =
             defaults.stringArray(forKey: Key.compactBarCommands.rawValue)
             .flatMap(CommandID.compactBarCommands(from:)) ?? CommandID.defaultCompactBarCommands

@@ -26,7 +26,7 @@ extension DesktopTests {
         }
 
         @Test func compactWidgetsKeepSearchAnchoredThroughActionsAndResults() async throws {
-            let slots = #"{"kind":"weather","span":6},{"kind":"flightTracker","span":6}"#
+            let slots = #"{"kind":"weather","span":6},{"kind":"network","span":6}"#
             let preferences = widgetPreferences(slots, compact: true)
             try await EndToEnd.run(.compact, preferences: preferences) { desktop in
                 let search = desktop.search()
@@ -48,7 +48,7 @@ extension DesktopTests {
                 desktop.key(.escape)
                 desktop.key(.rightArrow)
                 desktop.command("k")
-                try desktop.button(startingWith: "Add a Flight").requireVisible()
+                try desktop.button(startingWith: "Open Activity Monitor").requireVisible()
                 desktop.key(.escape)
                 try menu.requireGone()
                 desktop.key(.downArrow)

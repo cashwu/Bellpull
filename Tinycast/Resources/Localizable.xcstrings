@@ -4365,16 +4365,6 @@
         }
       }
     },
-    "Add a Flight" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新增航班"
-          }
-        }
-      }
-    },
     "Add a folder or application to search." : {
       "localizations" : {
         "zh-Hant" : {
@@ -4590,16 +4580,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "行程"
-          }
-        }
-      }
-    },
-    "Aircraft" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "飛機"
           }
         }
       }
@@ -5440,16 +5420,6 @@
         }
       }
     },
-    "Arr %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 抵達"
-          }
-        }
-      }
-    },
     "Arrange Windows" : {
       "localizations" : {
         "zh-Hant" : {
@@ -5466,16 +5436,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "排列視窗使用與貼上相同的權限。"
-          }
-        }
-      }
-    },
-    "Arrival" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "抵達"
           }
         }
       }
@@ -6023,16 +5983,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "藍牙狀態未改變。請檢查 Tinycast 的藍牙權限。"
-          }
-        }
-      }
-    },
-    "Boarding" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在登機"
           }
         }
       }
@@ -6894,16 +6844,6 @@
         }
       }
     },
-    "Check airline" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請聯絡航空公司"
-          }
-        }
-      }
-    },
     "Check failed" : {
       "comment" : "A provider status check failed",
       "localizations" : {
@@ -6921,16 +6861,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "查看方案額度及重設時間。"
-          }
-        }
-      }
-    },
-    "Check the flight number" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請檢查航班編號"
           }
         }
       }
@@ -8617,16 +8547,6 @@
         }
       }
     },
-    "Copy Arrival Time" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "拷貝抵達時間"
-          }
-        }
-      }
-    },
     "Copy Calculation" : {
       "localizations" : {
         "zh-Hant" : {
@@ -8713,16 +8633,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拷貝檔案"
-          }
-        }
-      }
-    },
-    "Copy Flight Code" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "拷貝航班編號"
           }
         }
       }
@@ -9911,16 +9821,6 @@
         }
       }
     },
-    "Delayed" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "延誤"
-          }
-        }
-      }
-    },
     "Delete" : {
       "comment" : "Destructive confirm button",
       "localizations" : {
@@ -10138,46 +10038,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除…"
-          }
-        }
-      }
-    },
-    "Dep %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 出發"
-          }
-        }
-      }
-    },
-    "Departs %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 出發"
-          }
-        }
-      }
-    },
-    "Departure" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "出發"
-          }
-        }
-      }
-    },
-    "Departure %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "出發 %@"
           }
         }
       }
@@ -10474,16 +10334,6 @@
         }
       }
     },
-    "Distance" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "距離"
-          }
-        }
-      }
-    },
     "Do math, convert units, or search your past calculations…" : {
       "localizations" : {
         "zh-Hant" : {
@@ -10722,16 +10572,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "結束日期"
-          }
-        }
-      }
-    },
-    "ETA %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "預計 %@ 抵達"
           }
         }
       }
@@ -11360,16 +11200,6 @@
         }
       }
     },
-    "Enter a flight number, such as BA282." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請輸入航班編號，例如 BA282。"
-          }
-        }
-      }
-    },
     "Enter a link to open." : {
       "localizations" : {
         "zh-Hant" : {
@@ -11577,16 +11407,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esc 鍵行為"
-          }
-        }
-      }
-    },
-    "Estimated position" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "估計位置"
           }
         }
       }
@@ -12368,56 +12188,6 @@
         }
       }
     },
-    "Flight Number" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "航班編號"
-          }
-        }
-      }
-    },
-    "Flight Settings" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "航班設定"
-          }
-        }
-      }
-    },
-    "Flight Tracker" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "航班追蹤"
-          }
-        }
-      }
-    },
-    "Flight not found" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "找不到航班"
-          }
-        }
-      }
-    },
-    "Flight updates unavailable" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法更新航班資訊"
-          }
-        }
-      }
-    },
     "Focus" : {
       "comment" : "Room layout name",
       "localizations" : {
@@ -12673,36 +12443,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "視窗間距"
-          }
-        }
-      }
-    },
-    "Gate %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "登機口 %@"
-          }
-        }
-      }
-    },
-    "Gate %@ closed" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 登機口已關閉"
-          }
-        }
-      }
-    },
-    "Gate Closed" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "登機口已關閉"
           }
         }
       }
@@ -13957,16 +13697,6 @@
         }
       }
     },
-    "In Flight" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "飛行中"
-          }
-        }
-      }
-    },
     "In context" : {
       "localizations" : {
         "zh-Hant" : {
@@ -14775,26 +14505,6 @@
         }
       }
     },
-    "Landed" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已降落"
-          }
-        }
-      }
-    },
-    "Landed %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 已降落"
-          }
-        }
-      }
-    },
     "Language" : {
       "localizations" : {
         "zh-Hant" : {
@@ -15423,16 +15133,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在查詢延伸功能…"
-          }
-        }
-      }
-    },
-    "Looking up flight…" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在查詢航班…"
           }
         }
       }
@@ -17197,16 +16897,6 @@
         }
       }
     },
-    "No flight added" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "尚未新增航班"
-          }
-        }
-      }
-    },
     "No folders found" : {
       "localizations" : {
         "zh-Hant" : {
@@ -18650,16 +18340,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打開檔案"
-          }
-        }
-      }
-    },
-    "Open Flight Tracker" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打開航班追蹤"
           }
         }
       }
@@ -22080,16 +21760,6 @@
         }
       }
     },
-    "Scheduled" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已排程"
-          }
-        }
-      }
-    },
     "Screen locking is unavailable on this Mac." : {
       "localizations" : {
         "zh-Hant" : {
@@ -24209,16 +23879,6 @@
         }
       }
     },
-    "Status unavailable" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法取得狀態"
-          }
-        }
-      }
-    },
     "Stop" : {
       "comment" : "Quick AI primary action: stop generating",
       "localizations" : {
@@ -24830,16 +24490,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "終端機"
-          }
-        }
-      }
-    },
-    "Terminal %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 航廈"
           }
         }
       }
@@ -27041,16 +26691,6 @@
         }
       }
     },
-    "Tinycast sends the flight number to tinycast.dev when the widget is visible." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "小工具顯示時，Tinycast 會將航班編號傳送至 tinycast.dev。"
-          }
-        }
-      }
-    },
     "Tinycast sends your selected text to the model with these instructions." : {
       "localizations" : {
         "zh-Hant" : {
@@ -27391,32 +27031,12 @@
         }
       }
     },
-    "Track a flight’s status, gate and arrival time." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "追蹤航班狀態、登機口與抵達時間。"
-          }
-        }
-      }
-    },
     "Track download and upload speeds." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "追蹤下載與上傳速度。"
-          }
-        }
-      }
-    },
-    "Tracks the nearest flight with this number." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "追蹤使用此航班編號的最近一班航班。"
           }
         }
       }
@@ -27587,16 +27207,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "試用你的快速鍵"
-          }
-        }
-      }
-    },
-    "Try again later" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請稍後再試"
           }
         }
       }

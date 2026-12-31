@@ -2,9 +2,9 @@ import CalculatorEngine
 import AppKit
 
 extension WidgetCoordinator {
-    func showSettings(_ tab: SettingsTab = .widgets, revealing target: SettingsTarget? = nil) {
+    func showSettings(_ tab: SettingsTab = .widgets) {
         core.paletteCoordinator.hidePalette(restoreFocus: false)
-        core.settingsCoordinator.showSettings(tab: tab, revealing: target)
+        core.settingsCoordinator.showSettings(tab: tab)
     }
 
     func openURL(_ value: String) {
@@ -62,7 +62,6 @@ extension WidgetCoordinator {
         case .weather:
             if weatherFailed { return String(localized: "Retry") }
             return capacity(kind) == 1 ? String(localized: "Next Hour") : String(localized: "Next Page")
-        case .flightTracker: return flightAction.title
         case .agenda:
             return capacity(kind) == 1 && !agenda.isEmpty
                 ? String(localized: "Show Details") : CommandID.mySchedule.name
@@ -91,14 +90,10 @@ extension WidgetCoordinator {
 
     func activate(_ kind: LauncherWidget) {
         guard layout.visible.contains(where: { $0.kind == kind }) else { return }
-        if let setup = setup(for: kind) {
-            return showSettings(
-                setup.tab, revealing: kind == .flightTracker ? .section(.widgetsFlightTracker) : nil)
-        }
+        if let setup = setup(for: kind) { return showSettings(setup.tab) }
         switch kind {
         case .weather:
             if weatherFailed { retryLoad(kind) } else { page(kind, by: 1) }
-        case .flightTracker: performFlightAction(flightAction)
         case .agenda:
             if capacity(kind) == 1, let meeting = visible(agenda, for: kind).first {
                 showMeeting(meeting)
@@ -123,39 +118,6 @@ extension WidgetCoordinator {
         }
     }
 
-    private enum FlightAction {
-        case open, retry, settings
-
-        var title: String {
-            switch self {
-            case .open: String(localized: "Open Flight Tracker")
-            case .retry: String(localized: "Retry")
-            case .settings: String(localized: "Flight Settings")
-            }
-        }
-    }
-
-    private var flightAction: FlightAction {
-        switch flight?.result {
-        case .found: .open
-        case .unavailable: .retry
-        default: .settings
-        }
-    }
-
-    private func performFlightAction(_ action: FlightAction) {
-        switch action {
-        case .open:
-            if flight?.result.route != nil { core.paletteCoordinator.navigate(to: .flightDetails) }
-        case .retry: refreshFlight()
-        case .settings: showSettings(revealing: .section(.widgetsFlightTracker))
-        }
-    }
-
-    func refreshFlight() {
-        if let flightNumber { flightTracker.refresh(flightNumber) }
-    }
-
     func resizeSelected(by step: Int) -> Bool {
         let palette = core.palette
         let layout = self.layout
@@ -175,7 +137,6 @@ extension WidgetCoordinator {
         let setup: SettingsTab?
         let folder: URL?
         let place: WeatherPlace?
-        let flight: FlightNumber?
         let player: PlayerService.Target?
     }
 
@@ -184,7 +145,6 @@ extension WidgetCoordinator {
             kind: kind, layout: layout, setup: setup(for: kind)?.tab,
             folder: kind == .notes ? notesFolder : nil,
             place: kind == .weather ? settings.weatherPlace : nil,
-            flight: kind == .flightTracker ? flightNumber : nil,
             player: kind == .nowPlaying ? player.target : nil)
     }
 
@@ -192,7 +152,6 @@ extension WidgetCoordinator {
         let source = menuSource(kind)
         let layout = source.layout
         let snapshot = kind == .nowPlaying ? player : .idle
-        let flightTarget = kind == .flightTracker ? flightAction : nil
         var items: [PopoverMenuItem] = []
         func add(
             _ title: String, _ symbol: String, section: Bool = false, shortcut: String? = nil,
@@ -211,8 +170,6 @@ extension WidgetCoordinator {
         add(primaryTitle(kind), kind.symbol, shortcut: "↵") {
             if kind == .nowPlaying {
                 self.performPlayerAction(snapshot, .toggle)
-            } else if let flightTarget {
-                self.performFlightAction(flightTarget)
             } else if let target, self.capacity(kind) == 1 {
                 self.showMeeting(target)
             } else {
@@ -221,13 +178,6 @@ extension WidgetCoordinator {
         }
         if source.setup == nil {
             switch kind {
-            case .flightTracker:
-                if flightTarget != .retry {
-                    add(String(localized: "Refresh"), "arrow.clockwise") { self.refreshFlight() }
-                }
-                if flightTarget != .settings {
-                    add(FlightAction.settings.title, "gearshape") { self.performFlightAction(.settings) }
-                }
             case .agenda where capacity(kind) > 1:
                 for meeting in visible(agenda, for: kind) {
                     add(meeting.title, "calendar") { self.showMeeting(meeting) }

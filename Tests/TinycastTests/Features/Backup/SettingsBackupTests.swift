@@ -64,16 +64,17 @@ extension BackupSuite {
             #expect(preferences.defaults.object(forKey: removed) == nil)
         }
 
-        @Test @MainActor func aBackupWithARemovedExtensionCardRestoresItsOtherCards() throws {
+        @Test(arguments: ["extension-command:hello/tasks", "flightTracker"])
+        @MainActor func aBackupWithARemovedCardRestoresItsOtherCards(_ removed: String) throws {
             let old = Data(
                 #"""
                 {"settings":{"showInMenuBar":false,"widgetLayout":{"slots":[
-                  {"kind":"extension-command:hello/tasks","span":6},{"kind":"agenda","span":6}],
+                  {"kind":"\#(removed)","span":6},{"kind":"agenda","span":6}],
                   "hidden":false,"hideTitles":true,"zones":["Asia/Taipei"]}},
                  "favoriteApps":["extension-command:hello/greet","com.apple.Safari"]}
                 """#.utf8)
             let backup = try JSONDecoder().decode(SettingsBackup.self, from: old)
-            let preferences = try ScratchDefaults("removed-extension-card")
+            let preferences = try ScratchDefaults("removed-card")
             let settings = AppSettings(defaults: preferences.defaults, domain: preferences.name)
             #expect(SettingsBackup().applySettings(try #require(backup.settings), to: settings) == 2)
             #expect(settings.widgetLayout.slots == [.init(kind: .agenda, span: 12)])

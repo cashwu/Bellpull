@@ -13,7 +13,7 @@ extension WidgetsSuite {
             #expect(WidgetStatus.loading("Weather").icon == .none)
             #expect(WidgetStatus.loading("AI Usage", detail: "Checking usage…").icon == .none)
             let messages: [WidgetStatus] = [
-                .chooseCity, .addFlight, .calendarAccess, .calendarOff, .notesOff, .aiOff,
+                .chooseCity, .calendarAccess, .calendarOff, .notesOff, .aiOff,
                 .noEvents, .noNotes, .noChats, .noUsage, .retry("Weather unavailable")
             ]
             for message in messages {
@@ -109,7 +109,7 @@ extension WidgetsSuite {
         @Test func allElevenOrderedWidthsRoundTrip() throws {
             var layout = WidgetLayout()
             #expect(layout.visible.isEmpty)
-            #expect(LauncherWidget.allCases.count == 11)
+            #expect(LauncherWidget.allCases.count == 10)
             var shapes = Set<[Int]>()
             for kind in LauncherWidget.allCases.prefix(4) {
                 layout.add(kind)
@@ -191,6 +191,44 @@ extension WidgetsSuite {
                 let layout = try #require(layout)
                 #expect(layout.slots.isEmpty && !layout.hidden && layout.hideTitles)
             }
+        }
+
+        @Test func aLayoutWithTheRemovedFlightCardKeepsEveryOtherCard() throws {
+            let cards = [("cpu", 3), ("flightTracker", 3), ("worldClocks", 3), ("notes", 3)]
+            for layout in try Self.restored(cards, hidden: true) {
+                let layout = try #require(layout)
+                #expect(
+                    layout.slots == [
+                        .init(kind: .cpu, span: 4), .init(kind: .worldClocks, span: 4),
+                        .init(kind: .notes, span: 4)
+                    ])
+                #expect(layout.hidden && layout.hideTitles)
+                #expect(layout.zones == ["Asia/Taipei"])
+                #expect(WidgetLayout.valid(layout))
+            }
+            for layout in try Self.restored([("flightTracker", 12)], hidden: true) {
+                let layout = try #require(layout)
+                #expect(layout.slots.isEmpty && !layout.hidden && layout.zones == ["Asia/Taipei"])
+            }
+        }
+
+        @MainActor @Test func aPreferenceWithTheRemovedFlightCardOpensAndCanBeEdited() throws {
+            let scratch = try ScratchDefaults("removed-flight-card")
+            let key = AppSettingsKey.widgetLayout.rawValue
+            let saved = #"""
+                {"slots":[{"kind":"flightTracker","span":8},{"kind":"worldClocks","span":4}],
+                 "hidden":false,"hideTitles":false,"zones":["Asia/Taipei","Europe/London"]}
+                """#
+            scratch.defaults.set(Data(saved.utf8), forKey: key)
+            scratch.defaults.set("BA282", forKey: "widgetFlight")
+            let settings = AppSettings(defaults: scratch.defaults, domain: scratch.name)
+            #expect(settings.widgetLayout.visible == [.init(kind: .worldClocks, span: 12)])
+            #expect(settings.widgetLayout.zones == ["Asia/Taipei", "Europe/London"])
+            settings.widgetLayout.add(.weather)
+            let reopened = AppSettings(defaults: scratch.defaults, domain: scratch.name)
+            #expect(reopened.widgetLayout.slots.map(\.kind) == [.worldClocks, .weather])
+            let data = try #require(scratch.defaults.data(forKey: key))
+            #expect(!String(decoding: data, as: UTF8.self).contains("flightTracker"))
         }
 
         @Test func aLayoutOfBuiltInCardsKeepsItsWidthsAndAnUnknownCardIsStillRefused() throws {
