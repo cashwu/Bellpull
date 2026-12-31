@@ -20,7 +20,7 @@
 |---|---|---|---|
 | `SS` | 搜尋截圖 | [2026-12-27-screenshots.md](superpowers/specs/2026-12-27-screenshots.md) | T7 |
 | `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15）、[2026-12-30-chat-preset-hotkey.md](superpowers/specs/2026-12-30-chat-preset-hotkey.md)（T5）、[2026-12-30-chat-subtitles.md](superpowers/specs/2026-12-30-chat-subtitles.md)（T7）、[2026-12-30-chat-safari-page.md](superpowers/specs/2026-12-30-chat-safari-page.md)（T37）、[2026-12-30-chat-earlier-attachments.md](superpowers/specs/2026-12-30-chat-earlier-attachments.md)（T35） | T38 |
-| `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T8 |
+| `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T9 |
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1） | T8 |
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2）、[2026-12-30-clipboard-qr-code.md](superpowers/specs/2026-12-30-clipboard-qr-code.md)（T3） | T6 |
 | `FL` | 檔案搜尋 | [2026-12-29-file-open-with.md](superpowers/specs/2026-12-29-file-open-with.md) | T6 |
@@ -732,3 +732,25 @@
     - 快捷鍵與隱藏狀態是否有同樣的問題，要不要一起修
     - 比照 AI-T3 的做法時，已解除安裝的 app 留下的別名也會寫進資料夾，是否可以接受
   - 依賴：無
+- [ ] **FS-T9** 移除 iCloud 同步
+  - 狀態：待釐清；選做
+  - 來源：使用者決定之後不再合併上游，停用的 iCloud 同步不需要再留（2026-12-31）；起因是它的測試在完整驗證時偶發失敗
+  - 目的：刪掉用不到的程式碼與測試，減少維護與偶發失敗；看得到的功能與資料夾同步的行為都不變
+  - 現況：
+    - `Features/CloudSync/` 約 2,500 行。app 沒有 iCloud 權限，設定頁已隱藏，開關會在啟動時關閉
+    - 資料夾同步共用其中的 `SyncSource`、`SyncChanges`、`SyncPayload`、`RecordSyncSource`、`SyncVersion`、`SyncSettingScope` 與 `SyncEntryKey`；筆記與文字片段共用 `SyncFileName`，不能整個資料夾直接刪除
+    - 測試 `queuedSavesCannotReadFromAReplacementFolder` 更換資料夾的步驟，和已刪除的偶發失敗測試相同，會隨這個 task 移除
+  - 範圍：
+    - 把上述共用型別移出 `Features/CloudSync/`，只保留還有人使用的部分
+    - 移除 CloudKit 的連線、狀態、設定頁與 `AppCore` 的組裝，以及只供 iCloud 使用的同步來源與測試；資料夾同步仍在用的來源保留
+    - 移除 `TinycastCloud.entitlements`、`Config/CloudKit/` 與 CloudKit 腳本，以及只供它使用的翻譯與設定搜尋項目
+    - 同步 `AGENTS.md`、`README.md`、`tdd.md` 與術語表
+  - 開工前要確認：
+    - `AGENTS.md` 目前規定 iCloud 同步的程式碼「保留不刪」；只改這一條，或連同整段「與上游同步」一起改寫
+    - 舊的偏好設定（`iCloudSyncEnabled` 等三個鍵）與本機的同步狀態檔：留著不管，或在升級時清掉；要先確認讀取含這些鍵的舊備份不會失敗
+    - `.github/workflows/release.yml` 引用了 CloudKit 腳本與 entitlements：一起修改，或移除這個 fork 不使用的發版流程
+  - 依賴：無
+  - 驗收：
+    - `Tinycast/`、`Sources/` 與 `Tests/` 沒有 `import CloudKit`，也沒有 iCloud 同步的設定與介面文字
+    - 資料夾同步、筆記、文字片段、備份與設定的測試全部通過，完整驗證通過
+    - 用移除前的設定、備份與同步資料夾啟動，資料不遺失，兩台 Mac 之間仍能同步
