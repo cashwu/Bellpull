@@ -1,9 +1,9 @@
 # app 名稱、介面文字與品牌色改為 Bellpull：task 文件
 
-共同背景與後續的 task 見 [docs/task.md](../../task.md#改名為-bellpull)。完成時要符合[完成條件](../../tdd.md#6-完成條件)。
+共同背景與後續的 task 見 [docs/task.md](../../../task.md#改名為-bellpull)。完成時要符合[完成條件](../../../tdd.md#6-完成條件)。
 
-- [ ] **BP-T10** app 名稱、介面文字與品牌色改為 Bellpull
-  - 狀態：程式完成，等實機驗收；必要
+- [x] **BP-T10** app 名稱、介面文字與品牌色改為 Bellpull
+  - 狀態：完成；必要
   - 來源：使用者決定改名為 Bellpull，不再合併上游（2026-12-31）
   - 目的：使用者看到的名稱與顏色都是 Bellpull
   - 範圍：
@@ -18,4 +18,4 @@
     - [x] 完整驗證通過，翻譯檢查沒有缺漏；介面、權限詢問與「服務」選單的文字由 `ProductNameTests` 檢查
     - [x] 按鈕的白字、品牌色文字與背景的對比在淺色與深色都至少 4.5:1，圖形至少 3:1（`AppearanceTests`）
     - [x] end-to-end：`OnboardingTests`、`PaletteTests`、`ChatPresetsPaneTests`、`ChatSubtitleTests`、`ChatPresetHotKeyTests` 通過
-    - [ ] 實機，用 `Bellpull Dev`：歡迎頁與行事曆進行中的標記在淺色與深色都清楚；Finder 對 `.srt` 按右鍵出現「送到 Bellpull Dev」；匯出備份的預設檔名是 `Bellpull`
+    - [x] 實機，用 `Bellpull Dev`：歡迎頁與行事曆進行中的標記在淺色與深色都清楚；Finder 對 `.srt` 按右鍵出現「送到 Bellpull Dev」；匯出備份的預設檔名是 `Bellpull`
