@@ -1,10 +1,10 @@
 <h1 align="center">
-  <img src="docs/images/icon.png" alt="Tinycast app 圖示" width="128" height="128"><br>
-  Tinycast（個人 fork）
+  <img src="docs/images/icon.png" alt="Bellpull 目前沿用的 Tinycast 圖示" width="128" height="128"><br>
+  Bellpull（喚鈴）
 </h1>
 
 <p align="center">
-  原生 macOS 啟動器 <a href="https://github.com/abue-ammar/tinycast">abue-ammar/tinycast</a> 的個人 fork，加上自己要用的功能與繁體中文介面。
+  個人使用的原生 macOS 啟動器，以 <a href="https://github.com/abue-ammar/tinycast">abue-ammar/tinycast</a> 為基礎修改，加上自己要用的功能與繁體中文介面。
 </p>
 
 <p align="center">
@@ -14,12 +14,13 @@
 使用 SwiftUI 與 AppKit 開發，支援 Apple 晶片、macOS 26 以上的 Mac。
 
 > [!NOTE]
-> 這個 fork 只依個人需求修改，不送 PR 回上游，會定期合併上游的正式版。它不提供下載檔，要自行建置。
-> 想安裝官方版、回報官方版的問題或支持原作者，請到[上游的 repository](https://github.com/abue-ammar/tinycast) 或[官網](https://tinycast.dev)。
+> Bellpull 是 Tinycast 的修改版，自 2026 年起獨立開發，不再合併上游的更新，也不是官方版本。它只依個人需求修改，不提供下載檔，要自行建置。
+> 改名還在進行中：目前只改了 repository 名稱與這份說明，建置出來的 app、圖示和程式碼仍使用 Tinycast 的名稱。
+> 想安裝官方版、回報官方版的問題或支持原作者，請到 [Tinycast 的 repository](https://github.com/abue-ammar/tinycast) 或[官網](https://tinycast.dev)。
 
 ## 新增的功能
 
-以下是和上游的主要差異，各功能的規則見[設計文件](docs/superpowers/specs/)。
+以下是和上游（Tinycast）的主要差異，各功能的規則見[設計文件](docs/superpowers/specs/)。
 
 ### 同步、延伸功能與介面
 
@@ -54,7 +55,7 @@
 
 ## 停用或隱藏的上游功能
 
-- **自動更新**：停用，避免官方版蓋掉這個 fork。要更新時，合併上游後重新建置。
+- **自動更新**：停用，避免官方版蓋掉 Bellpull。要更新時，取得最新的原始碼後重新建置。
 - **iCloud 同步**：停用，因為本機憑證無法取得需要的權限。跨機同步改用資料夾同步。
 - **部分入口**：隱藏 Raycast 匯出檔的匯入，以及上游的聯絡、支持與更新日誌等入口。
 
@@ -64,16 +65,16 @@
 2. 依[建置與安裝日常版本](docs/tdd.md#7-建置與安裝日常版本)建置、備份並安裝。
 
 > [!WARNING]
-> 這個 fork 和官方版共用 bundle ID、設定與資料，安裝前先備份。
-> 用 Homebrew 安裝過官方版時，`brew upgrade` 可能會用官方版蓋掉這個 fork。
+> Bellpull 目前仍和 Tinycast 官方版共用 bundle ID、設定與資料，安裝前先備份。
+> 用 Homebrew 安裝過官方版時，`brew upgrade` 可能會用官方版蓋掉 Bellpull。
 
 ## 開發文件
 
-- [AGENTS.md](AGENTS.md)：開發規則、設計約束，以及和上游同步的方式
+- [AGENTS.md](AGENTS.md)：開發規則與設計約束
 - [docs/tdd.md](docs/tdd.md)：測試、驗證與安裝
 - [docs/task.md](docs/task.md)：還沒開始的 task
 - [docs/README.md](docs/README.md)：上游的參考文件
 
 ## 授權
 
-Tinycast 由 [abue-ammar](https://github.com/abue-ammar) 開發。這個 fork 沿用 [AGPL-3.0](LICENSE) 授權。內建的 Raycast 延伸功能各有自己的授權，見 [RaycastExtensions/](RaycastExtensions/) 中各延伸功能的 `LICENSE` 與[作者標示](RaycastExtensions/README.md)。
+Bellpull 修改自 [abue-ammar](https://github.com/abue-ammar) 開發的 Tinycast（© 2026 Abue Ammar），沿用 [AGPL-3.0](LICENSE) 授權。第三方素材與程式碼的授權見 [NOTICE.md](NOTICE.md)。內建的 Raycast 延伸功能各有自己的授權，見 [RaycastExtensions/](RaycastExtensions/) 中各延伸功能的 `LICENSE` 與[作者標示](RaycastExtensions/README.md)。
