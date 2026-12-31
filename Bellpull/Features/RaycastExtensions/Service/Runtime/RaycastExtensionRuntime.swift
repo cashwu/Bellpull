@@ -35,7 +35,7 @@ final class RaycastExtensionRuntime: @unchecked Sendable {
 
     init(hostAPI: RaycastExtensionHostAPI, priority: DispatchQoS = .userInitiated) {
         queue = DispatchQueue(
-            label: "com.tinycast.raycast-extensions.js", qos: priority, autoreleaseFrequency: .workItem)
+            label: "com.bellpull.raycast-extensions.js", qos: priority, autoreleaseFrequency: .workItem)
         self.hostAPI = hostAPI
     }
 
@@ -77,7 +77,7 @@ final class RaycastExtensionRuntime: @unchecked Sendable {
     private func bootOnQueue(config: RaycastExtensionBootConfig) throws {
         guard context == nil else { return }
         guard
-            let url = Bundle.tinycast.url(forResource: "RaycastRuntime.generated", withExtension: "js"),
+            let url = Bundle.bellpull.url(forResource: "RaycastRuntime.generated", withExtension: "js"),
             let source = try? String(contentsOf: url, encoding: .utf8)
         else { throw RuntimeError.runtimeResourceMissing }
 
@@ -99,7 +99,7 @@ final class RaycastExtensionRuntime: @unchecked Sendable {
         }
 
         let payload = config.jsonString()
-        _ = context.objectForKeyedSubscript("__tinycast")?
+        _ = context.objectForKeyedSubscript("__bellpull")?
             .invokeMethod("boot", withArguments: [payload])
     }
 
@@ -110,7 +110,7 @@ final class RaycastExtensionRuntime: @unchecked Sendable {
     ) async {
         let payload = launchContext.jsonString()
         await onQueue { context in
-            let compiled = context.objectForKeyedSubscript("__tinycast")
+            let compiled = context.objectForKeyedSubscript("__bellpull")
             _ = compiled?.invokeMethod(
                 "start",
                 withArguments: [
@@ -123,7 +123,7 @@ final class RaycastExtensionRuntime: @unchecked Sendable {
     /// Pre-encoded: `[Any]` isn't Sendable, so only the JSON string crosses onto the queue.
     func dispatch(session: String, handler: String, payload: String, completesSession: Bool = false) async {
         await onQueue { context in
-            _ = context.objectForKeyedSubscript("__tinycast")?
+            _ = context.objectForKeyedSubscript("__bellpull")?
                 .invokeMethod("dispatch", withArguments: [session, handler, payload, completesSession])
         }
     }
@@ -133,7 +133,7 @@ final class RaycastExtensionRuntime: @unchecked Sendable {
         await withCheckedContinuation { continuation in
             queue.async {
                 guard let context = self.context else { return continuation.resume(returning: false) }
-                let result = context.objectForKeyedSubscript("__tinycast")?
+                let result = context.objectForKeyedSubscript("__bellpull")?
                     .invokeMethod("popNavigation", withArguments: [session])
                 continuation.resume(returning: result?.toString() == "1")
             }
@@ -142,14 +142,14 @@ final class RaycastExtensionRuntime: @unchecked Sendable {
 
     func runToastAction(token: String) async {
         await onQueue { context in
-            _ = context.objectForKeyedSubscript("__tinycast")?
+            _ = context.objectForKeyedSubscript("__bellpull")?
                 .invokeMethod("runToastAction", withArguments: [token])
         }
     }
 
     nonisolated(nonsending) func stop(session: String) async {
         await onQueue { context in
-            _ = context.objectForKeyedSubscript("__tinycast")?
+            _ = context.objectForKeyedSubscript("__bellpull")?
                 .invokeMethod("stop", withArguments: [session])
         }
         queue.async { self.nodeShims.closeFiles() }
@@ -170,7 +170,7 @@ final class RaycastExtensionRuntime: @unchecked Sendable {
 
     // MARK: - Host object
 
-    /// Installs `__tinycastHost` (the JS→Swift seam) and `__tinycastCompile`.
+    /// Installs `__bellpullHost` (the JS→Swift seam) and `__bellpullCompile`.
     private func installHost(in context: JSContext) {
         let host = JSValue(newObjectIn: context)
 
@@ -226,7 +226,7 @@ final class RaycastExtensionRuntime: @unchecked Sendable {
         host?.setObject(invokeSync, forKeyedSubscript: "invokeSync" as NSString)
         host?.setObject(startTimer, forKeyedSubscript: "startTimer" as NSString)
         host?.setObject(clearTimer, forKeyedSubscript: "clearTimer" as NSString)
-        context.setObject(host, forKeyedSubscript: "__tinycastHost" as NSString)
+        context.setObject(host, forKeyedSubscript: "__bellpullHost" as NSString)
 
         // Global scope is the point: the extension body must not see the runtime's own locals.
         let compile: @convention(block) (String, String) -> JSValue? = { [weak self] code, filename in
@@ -234,7 +234,7 @@ final class RaycastExtensionRuntime: @unchecked Sendable {
             let wrapped = "(function (exports, require, module, __filename, __dirname) {\n\(code)\n})"
             return context.evaluateScript(wrapped, withSourceURL: URL(fileURLWithPath: filename))
         }
-        context.setObject(compile, forKeyedSubscript: "__tinycastCompile" as NSString)
+        context.setObject(compile, forKeyedSubscript: "__bellpullCompile" as NSString)
     }
 
     // MARK: - Host call plumbing
@@ -264,7 +264,7 @@ final class RaycastExtensionRuntime: @unchecked Sendable {
                 defer { continuation.resume() }
                 guard generation == self.generation else { return }
                 self.hostTasks[callId] = nil
-                _ = self.context?.objectForKeyedSubscript("__tinycast")?
+                _ = self.context?.objectForKeyedSubscript("__bellpull")?
                     .invokeMethod("settle", withArguments: [callId, ok, payload])
                 if self.hostTasks.isEmpty { self.resumeIdleWaiters() }
             }
@@ -317,7 +317,7 @@ final class RaycastExtensionRuntime: @unchecked Sendable {
         timer.setEventHandler { [weak self] in
             guard let self else { return }
             if !repeats { self.timers[id] = nil }
-            _ = self.context?.objectForKeyedSubscript("__tinycast")?
+            _ = self.context?.objectForKeyedSubscript("__bellpull")?
                 .invokeMethod("fireTimer", withArguments: [id])
         }
         timers[id]?.cancel()

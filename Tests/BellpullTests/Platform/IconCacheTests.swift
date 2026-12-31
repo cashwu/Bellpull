@@ -3,7 +3,7 @@ import Foundation
 import Observation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension PlatformSuite {
     /// Serialized because `IconCache`'s caches, generation and surface are the process's own.

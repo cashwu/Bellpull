@@ -2,7 +2,7 @@ import Foundation
 
 /// How the last sync ended.
 enum FolderSyncStatus: Codable, Equatable, Sendable {
-    /// `newerMacs` names the Macs whose files need a newer Tinycast to read.
+    /// `newerMacs` names the Macs whose files need a newer Bellpull to read.
     case synced(at: Date, newerMacs: [String])
     /// The synced folder isn't there. Changes are still recorded, and published once it is back.
     case paused

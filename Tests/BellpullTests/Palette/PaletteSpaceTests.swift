@@ -3,7 +3,7 @@ import Carbon.HIToolbox
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension PaletteSuite {
     @MainActor

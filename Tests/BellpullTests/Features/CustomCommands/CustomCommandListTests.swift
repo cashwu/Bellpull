@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension CustomCommandsSuite {
     @MainActor

@@ -4,7 +4,7 @@ import SwiftUI
     @main
 #endif
 @MainActor
-enum TinycastLaunch {
+enum BellpullLaunch {
     static func main() {
         // A test host starts no app, so no suite ever runs under its hotkeys, monitors or prefs.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else {
@@ -15,12 +15,12 @@ enum TinycastLaunch {
         if ProcessRole.current == .settings {
             SettingsApp.main()
         } else {
-            TinycastApp.main()
+            BellpullApp.main()
         }
     }
 }
 
-struct TinycastApp: App {
+struct BellpullApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     private let appName = Bundle.main.appDisplayName

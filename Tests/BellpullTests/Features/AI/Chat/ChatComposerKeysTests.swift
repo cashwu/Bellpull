@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite {
     /// The composer's own keys around an edit. The example numbers are the design's.

@@ -85,7 +85,7 @@ final class FolderSyncCoordinator {
         run()
     }
 
-    /// Tinycast itself cleared what these sources had of an app that is gone; other Macs keep theirs.
+    /// Bellpull itself cleared what these sources had of an app that is gone; other Macs keep theirs.
     func appWasRemoved(_ bundleID: String, clearing sources: Set<FolderSyncSourceID>) {
         let items = Self.items(of: bundleID, in: sources)
         if let session {

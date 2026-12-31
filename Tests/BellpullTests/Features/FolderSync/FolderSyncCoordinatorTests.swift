@@ -1,7 +1,7 @@
 import AppKit
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension FolderSyncSuite {
     /// Syncing by itself, over a real folder that is really watched. B runs a coordinator; A and C sync
@@ -503,7 +503,7 @@ extension FolderSyncSuite {
         }
 
         @Test(
-            "E80: a hotkey Tinycast clears while its app is briefly gone comes back, and stays elsewhere",
+            "E80: a hotkey Bellpull clears while its app is briefly gone comes back, and stays elsewhere",
             arguments: ["before the state opens", "between syncs", "during a sync"])
         func aHotkeyClearedWhileItsAppIsGoneComesBack(moment: String) async throws {
             let app = "com.example.app"

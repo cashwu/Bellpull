@@ -20,7 +20,7 @@ struct RaycastBundledExtensions: Sendable {
     static let app = Self(root: Bundle.main.resourceURL?.appendingPathComponent("RaycastExtensions"))
     static let none = Self(root: nil)
 
-    /// Travels inside the folder it describes: an older Tinycast that reinstalls over it drops it too.
+    /// Travels inside the folder it describes: an older Bellpull that reinstalls over it drops it too.
     private static let versionFile = ".tinycast-bundled"
 
     /// By name key. Nil when the app has no such folder, which must not read as "ships none".

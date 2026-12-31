@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension CustomCommandsSuite.CustomCommandTests {
     // MARK: - One-shot runs
@@ -14,8 +14,12 @@ extension CustomCommandsSuite.CustomCommandTests {
         #expect(await ShellCommandRunner.run(#"test "$PWD" = "$HOME""#).succeeded)
     }
 
-    @Test func theTinycastMarkerIsExportedSoAShellConfigCanDetectUs() async {
-        #expect(await ShellCommandRunner.run(#"test "$TINYCAST" = 1"#).succeeded)
+    /// A shell config written before the rename still looks for `TINYCAST`.
+    @Test(arguments: ["BELLPULL", "TINYCAST"])
+    func theMarkerIsExportedSoAShellConfigCanDetectUs(_ marker: String) async throws {
+        #expect(await ShellCommandRunner.run("test \"$\(marker)\" = 1").succeeded)
+        let streamed = await Self.collect(ShellCommandRunner.stream("test \"$\(marker)\" = 1"))
+        #expect(try #require(streamed.result).succeeded)
     }
 
     @Test func aNonZeroExitReportsItsStatusAndStandardError() async {
@@ -271,7 +275,7 @@ extension CustomCommandsSuite.CustomCommandTests {
 
     /// The reported symptom: without the shell environment, an alias only in `.zshrc` is unknown.
     @Test func anUnknownCommandExits127WithoutTheShellEnvironment() async {
-        #expect(await ShellCommandRunner.run("tinycast_probe").termination == .exited(status: 127))
+        #expect(await ShellCommandRunner.run("bellpull_probe").termination == .exited(status: 127))
     }
 
     // MARK: - Helpers

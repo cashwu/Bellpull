@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 @MainActor
 struct RaycastExtensionAccessoryTests {
@@ -124,7 +124,7 @@ struct RaycastExtensionAccessoryTests {
 
     @Test static func storageIsolation() {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("tinycast-ext-accessory-\(UUID().uuidString)")
+            .appendingPathComponent("bellpull-ext-accessory-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: directory) }
         let storage = RaycastExtensionStorage(directory: directory)
         storage.setLocalStorage(extension: "sample", key: "filter", value: .string("extension-data"))
@@ -172,7 +172,7 @@ struct RaycastExtensionAccessoryTests {
 
     @Test static func formValueStorage() {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("tinycast-ext-form-\(UUID().uuidString)")
+            .appendingPathComponent("bellpull-ext-form-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: directory) }
         let storage = RaycastExtensionStorage(directory: directory)
         storage.setFormValues(extension: "sample", command: "generate", values: ["a": "1", "b": "2"])

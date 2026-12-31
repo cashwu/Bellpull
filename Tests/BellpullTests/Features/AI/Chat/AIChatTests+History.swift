@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite.AIChatTests {
     private static let png = AIImage(data: Data([0x89, 0x50, 0x4E, 0x47]), mimeType: "image/png")

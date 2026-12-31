@@ -224,7 +224,7 @@ struct RaycastExtensionCommandScreen: PaletteScreen {
                     openActions()
                 },
                 onFieldChange: { field, value in
-                    guard let handler = field.handler("onTinycastChange") else { return }
+                    guard let handler = field.handler("onBellpullChange") else { return }
                     extensions.dispatch(handler: handler, arguments: [value])
                 }
             )

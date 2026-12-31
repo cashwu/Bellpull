@@ -65,7 +65,7 @@ enum ShellCommandRunner {
     private static let stopGrace: DispatchTimeInterval = .seconds(2)
     /// The exit wait blocks, so it stays off the cooperative pool; concurrent, not serial.
     private static let queue = DispatchQueue(
-        label: "com.tinycast.shell-command", qos: .userInitiated, attributes: .concurrent)
+        label: "com.bellpull.shell-command", qos: .userInitiated, attributes: .concurrent)
 
     /// Fire-and-forget, keeping only the error tail; shown output goes through `stream`.
     nonisolated static func run(
@@ -101,10 +101,8 @@ enum ShellCommandRunner {
         process.executableURL = URL(fileURLWithPath: shell)
         process.arguments = launch.arguments
         process.currentDirectoryURL = URL(fileURLWithPath: launch.directory)
-        // Lets a shell config skip slow sections when Tinycast is the caller.
-        process.environment = ProcessInfo.processInfo.environment.merging(["TINYCAST": "1"]) { _, new in
-            new
-        }
+        process.environment = ProcessInfo.processInfo.environment
+            .merging(ShellMarker.environment) { _, new in new }
         // Load-bearing: a config that prompts reads EOF and moves on, never hanging.
         process.standardInput = FileHandle.nullDevice
 
@@ -146,7 +144,7 @@ enum ShellCommandRunner {
         }
 
         var environment = ProcessInfo.processInfo.environment
-        environment["TINYCAST"] = "1"
+        environment.merge(ShellMarker.environment) { _, new in new }
         // A terminal makes tools colour output, so ask for colour the window can draw.
         environment["TERM"] = "xterm-256color"
 
@@ -352,12 +350,12 @@ enum ShellCommandRunner {
         let flag = loadingShellEnvironment ? "-ilc" : "-lc"
         guard command.hasPrefix("#!") else {
             return Launch(
-                arguments: [flag, command, "tinycast"] + arguments, directory: directory,
+                arguments: [flag, command, "bellpull"] + arguments, directory: directory,
                 script: nil)
         }
         // The kernel reads the `#!` line, so the text reaches its interpreter unparsed by zsh.
         let script = FileManager.default.temporaryDirectory
-            .appending(path: "tinycast-command-script-\(UUID().uuidString)")
+            .appending(path: "bellpull-command-script-\(UUID().uuidString)")
         guard
             FileManager.default.createFile(
                 atPath: script.path, contents: Data(command.utf8),
@@ -398,7 +396,7 @@ enum ShellCommandRunner {
 
         static func make() -> StreamCapture? {
             let template = FileManager.default.temporaryDirectory
-                .appendingPathComponent("tinycast-command-stream.XXXXXX").path
+                .appendingPathComponent("bellpull-command-stream.XXXXXX").path
             var bytes = Array(template.utf8CString)
             let descriptor = bytes.withUnsafeMutableBufferPointer { buffer in
                 mkstemp(buffer.baseAddress!)

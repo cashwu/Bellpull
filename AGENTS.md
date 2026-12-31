@@ -2,7 +2,7 @@
 
 本文件提供 AI coding agent 在 Bellpull（喚鈴）repository 工作時共用的背景與規則。
 
-Bellpull 修改自 [abue-ammar/tinycast](https://github.com/abue-ammar/tinycast)（以下稱「上游」），現在獨立開發：只加使用者自己要的功能，不合併上游的更新，也不送 PR 回上游。使用者日常使用的就是這個 repo 建置的版本。改名還沒完成：app 名稱與介面已改為 Bellpull，程式碼與 bundle ID 仍使用 Tinycast 的名稱，文件提到程式碼時照目前的名稱寫。
+Bellpull 修改自 [abue-ammar/tinycast](https://github.com/abue-ammar/tinycast)（以下稱「上游」），現在獨立開發：只加使用者自己要的功能，不合併上游的更新，也不送 PR 回上游。使用者日常使用的就是這個 repo 建置的版本。改名還沒完成：bundle ID、網址 scheme（`tinycast://`）、備份副檔名（`.tinycast`）與少數會影響已存資料的識別碼仍使用 Tinycast 的名稱，由 [BP-T12](docs/task.md#改名為-bellpull) 處理；在那之前不要順手改掉。
 
 文件：
 
@@ -16,7 +16,7 @@ Bellpull 修改自 [abue-ammar/tinycast](https://github.com/abue-ammar/tinycast)
 
 ## 專案概觀
 
-Bellpull 是原生 macOS 選單列啟動器（SwiftUI + AppKit，Swift 6，最低支援 macOS 26），沒有 Dock 圖示，也沒有第三方依賴。用 `Tinycast.xcodeproj` 建置 app；`Package.swift` 定義 `Sources/` 的共用 module，也供編輯器索引與測試使用。
+Bellpull 是原生 macOS 選單列啟動器（SwiftUI + AppKit，Swift 6，最低支援 macOS 26），沒有 Dock 圖示，也沒有第三方依賴。用 `Bellpull.xcodeproj` 建置 app；`Package.swift` 定義 `Sources/` 的共用 module，也供編輯器索引與測試使用。
 
 設計文件描述的是目標，不是現況；進度以 task 文件的勾選狀態為準。不要假設還沒實作的元件已經存在，也不要在沒被要求時做超出目前 task 範圍的功能。
 
@@ -24,7 +24,7 @@ Bellpull 是原生 macOS 選單列啟動器（SwiftUI + AppKit，Swift 6，最�
 
 ```text
 tinycast/
-├── Tinycast/              # app 本體
+├── Bellpull/              # app 本體
 │   ├── App/               # 啟動流程與 AppCore（組裝共用服務）
 │   ├── Features/<功能>/   # 各功能的 model、service、設定與畫面
 │   ├── Palette/           # 啟動器面板
@@ -35,8 +35,8 @@ tinycast/
 ├── Sources/               # app 與 helper 共用的 module
 ├── Packages/              # 計算機與語法上色，各自有測試
 ├── Helpers/               # OCR、聽寫與檔案索引的獨立程序
-├── RaycastExtensions/     # 內建 Raycast 延伸功能的原始碼、來源與授權；建置結果在 Tinycast/Resources/RaycastExtensions/
-├── Tests/                 # TinycastTests（單元）與 TinycastEndToEndTests（操作桌面）
+├── RaycastExtensions/     # 內建 Raycast 延伸功能的原始碼、來源與授權；建置結果在 Bellpull/Resources/RaycastExtensions/
+├── Tests/                 # BellpullTests（單元）與 BellpullEndToEndTests（操作桌面）
 ├── Config/                # xcconfig；Local.xcconfig 是本機簽章設定，不進版控
 ├── Scripts/               # 產生資料、同步翻譯、檢查與格式化的腳本
 └── docs/                  # 參考文件與開發文件
@@ -61,7 +61,7 @@ tinycast/
 ## 不可違反的設計約束
 
 - **狀態有唯一的擁有者**：`AppCore` 組裝共用服務，功能的狀態由該功能的 coordinator、store 或 session 持有，操作經由 coordinator。不另建 singleton。
-- **程序權限**：只有 Tinycast 自己的程式碼能以 `ProcessRole` 執行，因為它持有隱私授權、鑰匙圈與偏好設定；其他程序只和主程式溝通。
+- **程序權限**：只有 Bellpull 自己的程式碼能以 `ProcessRole` 執行，因為它持有隱私授權、鑰匙圈與偏好設定；其他程序只和主程式溝通。
 - **設定視窗是另一個程序**：設定視窗在 `UserDefaults` 以外寫入的 store 需要 `SharedDomain`，否則主程式會用舊資料蓋掉新資料（architecture.md 的 Processes）。
 - **Model 保持純粹**：`Model/`、`Sources/`、package，以及 `.swiftlint.yml` 的 `model_purity` 列出的檔案不 import AppKit、SwiftUI、Cocoa；時鐘、匯率等環境輸入用注入的，這樣才能獨立測試。
 - **嚴格並行檢查**：遵守 Swift 6 strict concurrency，不為了通過編譯關閉檢查。耗時工作離開 main actor；每個 task 要有擁有者並處理取消，`await` 之後重新確認狀態是否還有效。
@@ -71,8 +71,8 @@ tinycast/
 - **介面**：設計數值用 `Theme.swift`。詢問用 `DialogController`，回報用 `HUDPresenter`，設定頁用 SwiftUI 的 `confirmationDialog` 或 `alert`；不用 `NSAlert`。不修改 `DesignSystem/Scrolling/` 的 `EdgeDissolve.swift` 與 `ThinScrollbar.swift`。
 - **啟動器分類**：區段與顯示分類依 `AppEntry.Kind`，不從 entry ID 推斷。
 - **介面文字要有翻譯**：介面只有英文與繁體中文，新增的文字兩種都要有，用詞依[設計](docs/superpowers/specs/2026-12-26-languages.md)。原因：使用者只需要這兩種語言，漏翻會讓繁中介面夾雜英文。
-- **兩份建置設定保持同步**：修改 target、resource 或依賴時，`Tinycast.xcodeproj` 與 `Package.swift` 一起改，否則 app 建置或 SwiftPM 測試會壞掉。
-- **內建 Raycast 延伸功能的打包設定**（[設計](docs/superpowers/specs/2026-12-27-bundled-raycast-extensions.md)）：`Tinycast.xcodeproj` 的 `explicitFolders` 與 `Package.swift` 的 `resources` 都列出 `Resources/RaycastExtensions`，`.gitignore` 最後保留它的例外，`AppCore` 建立 `RaycastExtensionManager` 時傳入 `.app`。原因：弄錯時內建的 extension 可能不會打包、部署或進版控，而且不一定有編譯錯誤。
+- **兩份建置設定保持同步**：修改 target、resource 或依賴時，`Bellpull.xcodeproj` 與 `Package.swift` 一起改，否則 app 建置或 SwiftPM 測試會壞掉。
+- **內建 Raycast 延伸功能的打包設定**（[設計](docs/superpowers/specs/2026-12-27-bundled-raycast-extensions.md)）：`Bellpull.xcodeproj` 的 `explicitFolders` 與 `Package.swift` 的 `resources` 都列出 `Resources/RaycastExtensions`，`.gitignore` 最後保留它的例外，`AppCore` 建立 `RaycastExtensionManager` 時傳入 `.app`。原因：弄錯時內建的 extension 可能不會打包、部署或進版控，而且不一定有編譯錯誤。
 - **產生的檔案不手改**：`*.generated.swift` 與 `Resources/EmojiKeywords/` 由 `Scripts/` 的腳本產生（[development.md](docs/development.md#generated-data)）。
 
 需求和上述約束衝突時，先停下來問使用者，不要自行放寬。

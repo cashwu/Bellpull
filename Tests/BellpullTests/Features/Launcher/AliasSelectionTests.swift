@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 @testable import FileIndexing
-@testable import Tinycast
+@testable import Bellpull
 
 extension LauncherSuite {
     /// Where the highlight lands after an alias edit. The example numbers are the design's.

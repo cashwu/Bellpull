@@ -46,7 +46,7 @@ process.stdin.on('end', () => {
   report('stopped');
   process.exit(0);
 });
-// Tinycast closes stdin and then terminates, so either can arrive first.
+// Bellpull closes stdin and then terminates, so either can arrive first.
 process.on('SIGTERM', () => {});
 server.listen(0, '127.0.0.1', () => {
   console.log(JSON.stringify({ url: `http://127.0.0.1:${server.address().port}` }));

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite.AIChatTests {
     nonisolated private static let small = AIImage(

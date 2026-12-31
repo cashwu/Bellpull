@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 @testable import FileIndexing
-@testable import Tinycast
+@testable import Bellpull
 
 extension PaletteSuite {
     @MainActor

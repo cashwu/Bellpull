@@ -41,7 +41,7 @@
 
 ### 從 Sift 移入的 AI 功能
 
-以下都來自使用者要把 Sift 的主要功能逐步移入 Tinycast（2026-12-28），使用者決定先討論再做。AI-T1～T4 與 AI-T9 見[從啟動器呼叫聊天預設組合](superpowers/plans/archive/2026-12-28-chat-preset-launcher.md)，AI-T7 見[在對話附加字幕檔](superpowers/plans/archive/2026-12-30-chat-subtitles.md)。
+以下都來自使用者要把 Sift 的主要功能逐步移入 Bellpull（2026-12-28），使用者決定先討論再做。AI-T1～T4 與 AI-T9 見[從啟動器呼叫聊天預設組合](superpowers/plans/archive/2026-12-28-chat-preset-launcher.md)，AI-T7 見[在對話附加字幕檔](superpowers/plans/archive/2026-12-30-chat-subtitles.md)。
 
 - [ ] **AI-T6** 貼上網址，摘要網頁內容
   - 狀態：待釐清；選做
@@ -62,7 +62,7 @@
 
 ### AI 功能（和 Raycast 比較）
 
-以下來自使用者要求比較 Raycast 的 AI 功能，找出 Tinycast 可以調整或新增的地方，並全部列為 task（2026-12-28）。比較對象是當天的 Raycast 官方手冊與 v2.13～v2.18 更新日誌；「現況」來自閱讀 `b14007af` 的文件與程式碼，沒有實機操作。全部是選做，開工前先由使用者選定並確認問題。
+以下來自使用者要求比較 Raycast 的 AI 功能，找出 Bellpull 可以調整或新增的地方，並全部列為 task（2026-12-28）。比較對象是當天的 Raycast 官方手冊與 v2.13～v2.18 更新日誌；「現況」來自閱讀 `b14007af` 的文件與程式碼，沒有實機操作。全部是選做，開工前先由使用者選定並確認問題。
 
 #### 小調整
 
@@ -117,7 +117,7 @@
   - 依賴：無
 - [ ] **AI-T21** 附件支援更多文字檔
   - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；核對 Tinycast 程式碼時發現，不是來自 Raycast 的功能
+  - 來源：和 Raycast 比較（2026-12-28）；核對 Bellpull 程式碼時發現，不是來自 Raycast 的功能
   - 目的：常用的文字檔可以直接拖進對話
   - 現況：`AIAttachmentPolicy` 不接受 `.fish`、`.vue`、`.tex`、`.rst` 等副檔名
   - 開工前要確認：
@@ -250,11 +250,11 @@
     - 動作：拷貝、貼上、交換語言、接到 AI 聊天
     - 是否已有預設組合或其他工具能滿足需求
   - 依賴：無
-- [ ] **AI-T36** 讓 Claude 與 Codex 透過本機 MCP 使用 Tinycast
+- [ ] **AI-T36** 讓 Claude 與 Codex 透過本機 MCP 使用 Bellpull
   - 狀態：待釐清；選做
   - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[更新日誌](https://www.raycast.com/changelog/macos)
-  - 目的：在 Claude Code 或 Codex 裡使用 Tinycast 的資料與動作
-  - 現況：Tinycast 可以連到其他 MCP 伺服器，沒有把自己提供成伺服器
+  - 目的：在 Claude Code 或 Codex 裡使用 Bellpull 的資料與動作
+  - 現況：Bellpull 可以連到其他 MCP 伺服器，沒有把自己提供成伺服器
   - 開工前要確認：
     - 要開放哪些資料與操作，例如筆記、文字片段、剪貼簿或執行指令
     - 剪貼簿等私人內容會送到模型，預設開放到什麼程度；是否逐項詢問
@@ -266,7 +266,7 @@
   - 目的：⌘⇧A 附加的網頁只有正文，並保留標題、連結與表格，不夾雜選單與頁尾
   - 現況：[AI-T37](superpowers/specs/2026-12-30-chat-safari-page.md) 用 AppleScript 讀取整頁的純文字。Raycast Companion 在網頁內執行 JavaScript，用 Defuddle 取正文並轉成 Markdown，透過本機 WebSocket 傳給主程式（看 Chrome 版 2.0.3 的程式碼，沒有拆開 Safari 版）
   - 開工前要確認：
-    - 先用不併入 Tinycast 的小測試確認以下兩項，任一項不通過就重新討論：
+    - 先用不併入 Bellpull 的小測試確認以下兩項，任一項不通過就重新討論：
       - 以 Apple Development 憑證簽章、不開啟「允許未簽章的擴充功能」時，Safari 能否載入，重開 Safari 後是否仍啟用。社群的說法互相矛盾，Apple 的文件沒有寫明
       - 主程式能否隨時取得目前分頁的內容，包含擴充功能的背景程式休眠時。先試 Apple 的 [native messaging](https://developer.apple.com/documentation/safariservices/messaging-between-the-app-and-javascript-in-a-safari-web-extension)，不行再考慮本機 WebSocket
     - 是否同意引入 Defuddle（第三方套件），或用其他方式取正文
@@ -625,7 +625,7 @@
 - [ ] **WM-T5** 用 ⌘Tab 切換視窗
   - 狀態：待釐清；選做
   - 來源：使用者詢問能否用「切換視窗」換掉內建的 ⌘Tab（2026-12-29）
-  - 目的：按 ⌘Tab 時打開 Tinycast 的「切換視窗」，不是系統的 app 切換器
+  - 目的：按 ⌘Tab 時打開 Bellpull 的「切換視窗」，不是系統的 app 切換器
   - 現況（來自閱讀程式碼，沒有實際試按）：
     - ⌘Tab 由 macOS 保留，會先被系統攔下；`SpotlightShortcut` 已用非公開的介面停用 Spotlight 的快速鍵，做法可以沿用
     - 按一次只打開清單，按第二次再放開修飾鍵才會切換（[navigation.md](features/navigation.md#stepping-with-the-shortcut)）
@@ -633,7 +633,7 @@
   - 開工前要確認：
     - 先用 ⌥Tab 試用後，是否仍需要取代 ⌘Tab
     - 按一下就放開時，是否直接切換到上一個視窗；只限 ⌘Tab，或所有快速鍵都改
-    - 系統的 ⌘Tab 與 ⌘⇧Tab 何時停用與恢復；Tinycast 當掉或非公開的介面失效時怎麼補救
+    - 系統的 ⌘Tab 與 ⌘⇧Tab 何時停用與恢復；Bellpull 當掉或非公開的介面失效時怎麼補救
   - 依賴：無
 
 #### 系統動作
@@ -642,7 +642,7 @@
   - 狀態：待釐清；選做
   - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/system-commands)
   - 目的：一次結束其他 app，保留正在用的或指定的 app
-  - 現況：只固定排除 Finder 與 Tinycast（`AppLauncher.quitAllExclusions`）；上游[不做](not-planned.md)「結束其他所有 app」
+  - 現況：只固定排除 Finder 與 Bellpull（`AppLauncher.quitAllExclusions`）；上游[不做](not-planned.md)「結束其他所有 app」
   - 開工前要確認：
     - 保留最前面的 app、使用自訂清單，或兩者都要
     - 清單是否同步到其他 Mac
@@ -765,21 +765,7 @@
 
 ### 改名為 Bellpull
 
-共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）、T7（移除 `settings.json` 鏡像與其他隱藏的入口）、T8（移除原生延伸功能）、T9（更換匯率來源）與 T13（移除航班小工具）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)；T10（app 名稱、介面文字與品牌色）見 [plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md)。建議順序是 T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
-
-- [ ] **BP-T11** 程式碼、target 與檔名改為 Bellpull
-  - 狀態：可開工；必要
-  - 來源：共同背景
-  - 目的：程式碼與專案檔使用同一個名稱；看得到的行為不變
-  - 範圍：
-    - 目錄與專案：`Tinycast/`、`Tests/TinycastTests/`、`Tests/TinycastEndToEndTests/`、`Tinycast.xcodeproj`、scheme、target、`tinycast.icon`、`Tinycast.xcconfig`、entitlements、`Package.swift`、`.swiftlint.yml`、`.gitignore`、`.vscode/`；`Tinycast.xcodeproj` 與 `Package.swift` 同時改
-    - 型別、函式、建置設定（`TINYCAST_*`）、佇列與記錄的識別碼，以及 Raycast 執行環境的 `__tinycast…` 與 `onTinycast…`；最後這組要連同 `Scripts/raycast-runtime/` 一起改並重新產生
-    - 送給其他程式的識別碼：MCP 與 Codex 的 `clientInfo.name`、送給 Google 的 `tinycast-oai` 直接改名；環境變數改為 `BELLPULL=1`，並保留 `TINYCAST=1`，`custom-commands.md` 改用新名稱。原因：使用者的 shell 設定檔可能已用 `TINYCAST` 判斷，拿掉後判斷會無聲失效（使用者決定，2026-12-31）
-    - 仍有效的文件、`AGENTS.md`、`tdd.md` 的指令與連結
-    - 目錄搬移用 `git mv`，和內容修改分開 commit。原因：git 才能追蹤檔案的歷史
-  - 不含：會影響已存資料的識別碼，由 BP-T12 處理；`plans/archive/` 的歷史文件不改
-  - 依賴：BP-T3～BP-T9、BP-T13、[`FS-T9`](superpowers/plans/2026-12-31-remove-icloud-sync.md)；BP-T10
-  - 驗收：完整驗證與 `Scripts/raycast-runtime/` 的測試通過；`git grep -i tinycast` 剩下的每一處都有保留的理由（授權、來源、相容舊資料、歷史文件）
+共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）、T7（移除 `settings.json` 鏡像與其他隱藏的入口）、T8（移除原生延伸功能）、T9（更換匯率來源）與 T13（移除航班小工具）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)；T10（app 名稱、介面文字與品牌色）見 [plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md)。T11（程式碼、target 與檔名）見 [plans/archive/2026-12-31-rename-to-bellpull-bp-t11.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull-bp-t11.md)。建議順序是 T12 → T1；T14（本機資料夾）找時間做。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
 
 - [ ] **BP-T12** 換成新的 bundle ID 並遷移資料
   - 狀態：待釐清；必要
@@ -792,6 +778,11 @@
     - 同步資料夾中的 `<bundle ID>/`：名稱不同的 Mac 彼此看不到；`Notes` 與 `Snippets` 不受影響
     - 隱私權限、登入時打開：macOS 依 bundle ID 記錄，要重新授予與開啟
     - `~/.config/tinycast/`、快取可以不搬
+  - 現況（BP-T11 刻意保留的舊名稱，換 ID 時逐項決定）：
+    - 會存進資料：聊天附件的 `text/x-tinycast-web-page` 與 `text/x-tinycast-selected-text`、內建 extension 的 `.tinycast-bundled`、備份檔的類型 `com.tinycast.backup`
+    - 和仍安裝的舊版 Tinycast 互相辨識：剪貼簿標記 `com.tinycast.internal`、Hyper Key 的鎖定檔 `com.tinycast.hyper-key.lock`
+    - 字幕檔的類型 `com.tinycast.subrip`：同時安裝舊版時，macOS 可能採用舊版的宣告；只改一邊會讓右鍵選單找不到 Bellpull
+    - 環境變數 `TINYCAST=1`：和 `BELLPULL=1` 並存，不需要處理
   - 範圍：
     - 改為 `com.cash.bellpull`，開發版為 `com.cash.bellpull.dev`、`.dev.e2e`；helper 跟著改
     - 第一次啟動時遷移：只複製，不移動也不刪除舊資料；舊 app 執行中不遷移；中途失敗可以重來，已有新資料時不覆蓋

@@ -116,7 +116,7 @@ struct BackupSettingsView: View {
 
     private func runExport() {
         guard !exporting,
-            let destination = BackupActions.chooseSaveLocation(named: "Bellpull", type: .tinycastBackup)
+            let destination = BackupActions.chooseSaveLocation(named: "Bellpull", type: .bellpullBackup)
         else { return }
         exporting = true
         exportStatus = nil

@@ -50,7 +50,7 @@ struct InstalledAILaunch: Equatable, Sendable {
         return .executable(URL(fileURLWithPath: expanded))
     }
 
-    /// What a launch inherits: the app's variables under the reader's, minus those Tinycast sets.
+    /// What a launch inherits: the app's variables under the reader's, minus those Bellpull sets.
     func inherited(
         for kind: InstalledAIKind,
         base: [String: String] = ProcessInfo.processInfo.environment
@@ -88,12 +88,12 @@ extension InstalledAIKind {
         }
     }
 
-    /// `NO_COLOR` keeps output parseable; `TC_MCP_` names carry Tinycast's MCP secrets to Codex.
+    /// `NO_COLOR` keeps output parseable; `TC_MCP_` names carry Bellpull's MCP secrets to Codex.
     func isManagedVariable(_ name: String) -> Bool {
         name == "NO_COLOR" || name.hasPrefix("TC_MCP_") || managedEnvironment[name] != nil
     }
 
-    static let openCodeAgent = "tinycast"
+    static let openCodeAgent = "bellpull"
 
     /// A trailing `*` deny drops every tool from the request, not just refuses the call.
     private static let openCodeConfiguration = """

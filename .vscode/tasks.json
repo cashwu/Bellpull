@@ -6,8 +6,8 @@
       "type": "process",
       "command": "xcodebuild",
       "args": [
-        "-project", "Tinycast.xcodeproj",
-        "-scheme", "Tinycast",
+        "-project", "Bellpull.xcodeproj",
+        "-scheme", "Bellpull",
         "-configuration", "Debug",
         "-destination", "platform=macOS,arch=arm64",
         "-derivedDataPath", "build/DerivedData",

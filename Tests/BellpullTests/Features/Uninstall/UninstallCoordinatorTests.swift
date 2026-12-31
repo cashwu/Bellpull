@@ -1,14 +1,14 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension UninstallSuite {
     @MainActor
     @Suite("Coordinator")
     struct UninstallCoordinatorTests {
         private let installation = URL(filePath: "/Applications/Fixture.app", directoryHint: .isDirectory)
-        private let bundleID = "com.tinycast.uninstall-fixture"
+        private let bundleID = "com.bellpull.uninstall-fixture"
         private let session = UninstallSession()
 
         @Test(arguments: [false, true], [false, true])

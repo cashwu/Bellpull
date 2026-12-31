@@ -4,7 +4,7 @@ import Foundation
 struct EnglishInterfaceText: Sendable {
     /// Built once from the interface language's own table; empty when that is English.
     static let current: EnglishInterfaceText = {
-        guard let language = Bundle.tinycast.preferredLocalizations.first, language != "en" else {
+        guard let language = Bundle.bellpull.preferredLocalizations.first, language != "en" else {
             return EnglishInterfaceText(localized: [:], english: [:])
         }
         return EnglishInterfaceText(localized: table(language), english: table("en"))
@@ -82,7 +82,7 @@ struct EnglishInterfaceText: Sendable {
 
     private static func table(_ language: String) -> [String: String] {
         guard
-            let url = Bundle.tinycast.url(
+            let url = Bundle.bellpull.url(
                 forResource: "Localizable", withExtension: "strings", subdirectory: nil,
                 localization: language),
             let data = try? Data(contentsOf: url),

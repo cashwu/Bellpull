@@ -48,10 +48,10 @@ final class MCPCoordinator {
         manager.reconcile(ownServers)
     }
 
-    /// What Tinycast runs itself; Codex and Claude start their own copy of every local server.
+    /// What Bellpull runs itself; Codex and Claude start their own copy of every local server.
     private var ownServers: [MCPServer] {
         let cliRoute = core.aiChatCoordinator.everyChatRunsItsOwnTools
-        return store.enabledServers.filter { $0.runsInTinycast(whileCLIRouteSelected: cliRoute) }
+        return store.enabledServers.filter { $0.runsInBellpull(whileCLIRouteSelected: cliRoute) }
     }
 
     var slugs: Set<String> {
@@ -81,7 +81,7 @@ final class MCPCoordinator {
             .map(\.aiTool)
     }
 
-    /// The same list for a CLI route; it starts its own copies, so Tinycast's need not be ready.
+    /// The same list for a CLI route; it starts its own copies, so Bellpull's need not be ready.
     func toolServers(scopedTo slug: String?) async -> [AIToolServer] {
         guard isActive else { return [] }
         let secrets = MCPSecretStore()

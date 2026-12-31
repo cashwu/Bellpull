@@ -1,6 +1,6 @@
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension PaletteSuite {
     /// Searches menus as the Traditional Chinese interface shows them, with the shipped tables.

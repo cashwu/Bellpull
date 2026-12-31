@@ -4,7 +4,7 @@ import SQLite3
 import Synchronization
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite {
     @MainActor

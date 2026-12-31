@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// E1–E17 and E19 of the design, over a store in a scratch folder and menus made up here.
 @MainActor

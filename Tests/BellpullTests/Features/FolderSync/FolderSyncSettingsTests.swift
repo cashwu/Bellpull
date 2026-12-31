@@ -2,7 +2,7 @@ import Carbon.HIToolbox
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension FolderSyncSuite {
     /// Preferences and the hotkeys, aliases and hidden items settings.json names, over the real stores.

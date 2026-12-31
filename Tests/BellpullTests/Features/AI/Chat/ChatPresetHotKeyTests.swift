@@ -2,7 +2,7 @@ import Carbon.HIToolbox
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite {
     /// A preset's own hotkey and deep link. The example numbers are that design's.

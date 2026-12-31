@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension FolderSyncSuite {
     /// Editing, deleting and merging, on three Macs with real libraries and files.

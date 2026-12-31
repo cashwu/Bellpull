@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension SettingsSuite {
     @Suite("Language")
@@ -247,7 +247,7 @@ extension SettingsSuite {
 
         private static func strings(for language: AppLanguage) throws -> Bundle {
             let table = try #require(
-                Bundle.tinycast.url(forResource: language.rawValue, withExtension: "lproj"))
+                Bundle.bellpull.url(forResource: language.rawValue, withExtension: "lproj"))
             return try #require(Bundle(url: table))
         }
     }

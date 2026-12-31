@@ -8,7 +8,7 @@
 
 例子：記得某張截圖裡有「發票」和 `8080`，目前只能在 Finder 逐張看。
 
-成功條件：在設定選好資料夾後，從 Tinycast 打開「搜尋截圖」，看得到這些資料夾裡的圖片，新的在前；輸入圖中的文字就能找到，並直接貼上或拷貝。
+成功條件：在設定選好資料夾後，從 Bellpull 打開「搜尋截圖」，看得到這些資料夾裡的圖片，新的在前；輸入圖中的文字就能找到，並直接貼上或拷貝。
 
 ## 使用者的決定（2026-12-27）
 
@@ -22,7 +22,7 @@
 
 - **判斷圖片是不是截圖**：所選資料夾裡的圖片全部列出。原因：範圍已由使用者選的資料夾決定，各截圖工具的命名也不同。
 - **影片、螢幕錄影與 PDF**：需求是圖片。
-- **自動刪除舊截圖、釘選**：不影響找圖；Tinycast 不應該刪除使用者的檔案。
+- **自動刪除舊截圖、釘選**：不影響找圖；Bellpull 不應該刪除使用者的檔案。
 - **`name:`、`text:`、`date:` 篩選語法**：檔名和圖中文字一起比對就能找到。
 - **「貼上最新截圖」指令**：打開後第一張就是最新的，按 ↵ 即可貼上（R10）。
 - **欄數、辨識模式的設定**：固定 4 欄；辨識方式和剪貼簿相同。
@@ -91,7 +91,7 @@
 
 ## 做法
 
-新功能放在 `Tinycast/Features/Screenshots/`，上游的檔案只加接線。重用以下既有元件，不修改它們：
+新功能放在 `Bellpull/Features/Screenshots/`，上游的檔案只加接線。重用以下既有元件，不修改它們：
 
 | 元件 | 用途 |
 |---|---|
@@ -237,7 +237,7 @@ func activate(at selection: Int) {
   - `AppCore` 的 `paletteCoordinator.onScreenOpening`：每次顯示時重新讀取。不能放在 `ScreenshotCoordinator.show()`，因為 `showPalette` 恢復原本的畫面時不會經過它
   - `AppCore` 的啟動、設定追蹤與結束
 - 資料夾同步：`screenshots.folders` 與 `screenshots.defaultAction` 是 `SettingsFileKey`，依既有規則同步，不修改 `SettingsFolderSyncSource`。
-- 已儲存的資料：只新增設定 key，舊備份沒有新欄位時不改變設定；不需要遷移。舊版 Tinycast 收到不認得的設定時，依資料夾同步的 R26 原樣保留。
+- 已儲存的資料：只新增設定 key，舊備份沒有新欄位時不改變設定；不需要遷移。舊版 Bellpull 收到不認得的設定時，依資料夾同步的 R26 原樣保留。
 - 既有測試：
   - 不改就會失敗：`SettingsBackupTests.everyPreferenceIsClassifiedExactlyOnce`（T2；由 `SettingsBackupCoverage` 滿足）。
   - 加入新案例：`SettingsBackupTests` 的欄位清單與 `capabilityGrantsStayOutOfBackups`、`SettingsFileTests.capabilityGrantsHaveNoFileKey`（都在 T2）。
@@ -265,7 +265,7 @@ func activate(at selection: Int) {
 | E12 | R5、R18 | 畫面開著時 `a3.png` 被同名的新內容取代 | 縮圖換成新內容；搜尋 `invoice` 找不到，辨識後可用新文字找到 |
 | E13 | R18 | 辨識 `a3` 的途中檔案被改寫 | 不存這次的文字，之後重新辨識 |
 | E14 | R19 | 某張圖片每次辨識都失敗 | 連同第一次共試 3 次；其他圖片照常完成；尚未辨識的張數不含它 |
-| E15 | R12、R14 | 選 `a3` 按 ↵ | 面板關閉；剪貼簿有 PNG 內容與檔案位置，沒有 Tinycast 的內部標記 |
+| E15 | R12、R14 | 選 `a3` 按 ↵ | 面板關閉；剪貼簿有 PNG 內容與檔案位置，沒有 Bellpull 的內部標記 |
 | E16 | R12 | 選一張 HEIC 按 ↵；另一張副檔名是 `.heic` 但內容損壞 | 前者有 PNG 內容與檔案位置；後者只有檔案位置 |
 | E17 | R16 | 畫面開著時 `a3` 被刪除，立刻按 ↵ | 顯示提示，剪貼簿不變 |
 | E18 | R21 | 辨識完成後關閉功能 | 正停在搜尋截圖時回到啟動器；找不到「搜尋截圖」指令，辨識出的文字已刪除；再開啟時資料夾清單還在 |

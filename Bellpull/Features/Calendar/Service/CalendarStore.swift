@@ -93,7 +93,7 @@ final class CalendarStore {
         details = nil
     }
 
-    /// Tinycast's own consent dialog has already been accepted by the time this runs.
+    /// Bellpull's own consent dialog has already been accepted by the time this runs.
     func requestAccess() async -> Bool {
         let granted = await Permissions.requestCalendarAccess()
         refreshAccess()

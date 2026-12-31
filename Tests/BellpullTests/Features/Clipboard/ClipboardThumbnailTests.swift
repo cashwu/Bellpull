@@ -3,7 +3,7 @@ import ImageIO
 import Testing
 import UniformTypeIdentifiers
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension ClipboardSuite {
     // A paused helper holds the shared derivative queue while the test changes the history.

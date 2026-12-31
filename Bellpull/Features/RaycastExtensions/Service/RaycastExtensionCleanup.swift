@@ -69,7 +69,7 @@ enum RaycastExtensionCleanup {
 
     /// The temporary folder is shared, so one channel's launch must not sweep another's running build.
     static let workspacePrefix =
-        "tinycast-raycast-install-\(Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast")-"
+        "bellpull-raycast-install-\(Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast")-"
 
     /// Narrow by construction: three roots, and inside them only what names itself ours or nothing.
     private nonisolated static func strays(installed: Set<String>, in roots: Roots) -> [URL] {

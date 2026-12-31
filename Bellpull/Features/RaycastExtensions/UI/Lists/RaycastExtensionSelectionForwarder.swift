@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-/// Keeps the extension's item-id selection in sync with Tinycast's flat palette index.
+/// Keeps the extension's item-id selection in sync with Bellpull's flat palette index.
 struct RaycastExtensionSelectionForwarder: ViewModifier {
     let screen: RaycastExtensionScreen
     let selection: Int

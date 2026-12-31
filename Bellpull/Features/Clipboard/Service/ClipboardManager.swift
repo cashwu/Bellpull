@@ -3,6 +3,7 @@ import AppKit
 @MainActor
 final class ClipboardManager: PasteboardCaptureControlling {
     /// Marker we attach to the pasteboard when *we* write to it, so polling ignores our own pastes.
+    /// It keeps the old name so that an installed Tinycast ignores them too.
     static let internalType = NSPasteboard.PasteboardType("com.tinycast.internal")
 
     /// Markers put on secret copies by password managers, browsers and the OS.
@@ -83,14 +84,14 @@ final class ClipboardManager: PasteboardCaptureControlling {
     }
 
     // Drain first: the real copy must reach history before we overwrite the pasteboard.
-    func prepareForTinycastPasteboardMutation() {
+    func prepareForBellpullPasteboardMutation() {
         guard isCapturing else { return }
         poll()
     }
 
-    /// For a ⌘C Tinycast sends itself, whose copy is read and restored but never recorded.
+    /// For a ⌘C Bellpull sends itself, whose copy is read and restored but never recorded.
     func pauseCapture() {
-        prepareForTinycastPasteboardMutation()
+        prepareForBellpullPasteboardMutation()
         isCapturePaused = true
     }
 
@@ -99,7 +100,7 @@ final class ClipboardManager: PasteboardCaptureControlling {
     }
 
     // Load-bearing: a mismatched count means a foreign write the next poll must still see.
-    func synchronizeAfterTinycastPasteboardMutation(changeCount: Int) {
+    func synchronizeAfterBellpullPasteboardMutation(changeCount: Int) {
         guard NSPasteboard.general.changeCount == changeCount else { return }
         lastChangeCount = changeCount
     }

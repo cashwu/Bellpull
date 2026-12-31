@@ -90,7 +90,7 @@ final class RoomCoordinator {
         inTurn { [ledger] in RoomRunner.returnParkedWindows(ledger: ledger) }
     }
 
-    /// Synchronous, so no window is left off-screen once Tinycast is gone.
+    /// Synchronous, so no window is left off-screen once Bellpull is gone.
     func prepareForTermination() {
         work?.cancel()
         work = nil

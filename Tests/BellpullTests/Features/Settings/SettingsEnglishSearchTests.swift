@@ -1,6 +1,6 @@
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension SettingsSuite {
     /// The host runs in English, so a table gives an on-screen name a stand-in "English original".

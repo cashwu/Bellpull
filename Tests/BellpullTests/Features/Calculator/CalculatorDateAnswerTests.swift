@@ -2,7 +2,7 @@ import CalculatorEngine
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// E numbers refer to docs/superpowers/specs/2026-12-29-calculator-dates.md.
 @MainActor

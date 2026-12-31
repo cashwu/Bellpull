@@ -2,7 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension ClipboardSuite {
     @MainActor

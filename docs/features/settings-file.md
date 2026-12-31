@@ -19,7 +19,7 @@ there stays as it is.
   Raycast Extensions.
 - **`SettingsFileSchema`'s switch is exhaustive.** A new `SettingsFileKey` case fails to build until it
   is bound to a property.
-- **A bad value never costs a setting.** A key left out keeps its value; a value Tinycast can't use
+- **A bad value never costs a setting.** A key left out keeps its value; a value Bellpull can't use
   keeps the current one and is logged; an unknown key is ignored; invalid JSON applies nothing. An
   invalid record in a list is skipped and logged, and the rest still apply. An optional
   field of a record that is left out or unusable takes its default.

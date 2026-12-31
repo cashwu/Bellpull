@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 struct NodeScript {
     // The login shell only needs to resolve Node once per test process.

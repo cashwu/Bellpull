@@ -3,14 +3,14 @@ import SQLite3
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension QuicklinksSuite {
     @MainActor
     @Suite("Links")
     struct QuicklinkTests {
         /// Injected everywhere a path is resolved, so no expectation depends on the machine.
-        nonisolated static let home = "/Users/tinycast-tests"
+        nonisolated static let home = "/Users/bellpull-tests"
 
         let scratch: ScratchDirectory
 
@@ -49,7 +49,7 @@ extension QuicklinksSuite {
             ("/tmp", .path("/tmp")),
             ("~/Downloads", .path(home + "/Downloads")),
             ("~", .path(home)),
-            ("  ~/Projects/Tinycast  ", .path(home + "/Projects/Tinycast")),
+            ("  ~/Projects/Bellpull  ", .path(home + "/Projects/Bellpull")),
             ("file:///Users/x/notes.md", .path("/Users/x/notes.md"))
         ])
         func aLinkResolvesToItsDestination(_ link: String, _ expected: Destination) throws {

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension SnippetsTests {
     @Test("E12: one save writes once and reports the form it started from", .timeLimit(.minutes(1)))

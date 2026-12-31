@@ -17,7 +17,7 @@ struct FormRow<Content: View>: View {
             verbatim: title?.resolved() ?? "", alignment: alignment, labelInset: labelInset, content: content)
     }
 
-    /// For a title Tinycast didn't write.
+    /// For a title Bellpull didn't write.
     init(
         verbatim title: String, alignment: VerticalAlignment = .center, labelInset: CGFloat? = nil,
         @ViewBuilder content: () -> Content

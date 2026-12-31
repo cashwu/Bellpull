@@ -3,13 +3,13 @@ import Foundation
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension RaycastExtensionTests {
     @MainActor
     @Test static func nodeContractChecks() async {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("tinycast-archive-\(UUID().uuidString)")
+            .appendingPathComponent("bellpull-archive-\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let (runtime, host, recorder) = makeRuntime()
@@ -282,7 +282,7 @@ extension RaycastExtensionTests {
     @MainActor
     @Test static func swiftHelperChecks() async {
         let helper = FileManager.default.temporaryDirectory
-            .appendingPathComponent("tinycast-helper-\(UUID().uuidString)")
+            .appendingPathComponent("bellpull-helper-\(UUID().uuidString)")
         try? Data("#!/bin/sh\necho '{\"hex\":\"#FF0000\"}'\n".utf8).write(to: helper)
         defer { try? FileManager.default.removeItem(at: helper) }
 
@@ -328,7 +328,7 @@ extension RaycastExtensionTests {
     @MainActor
     @Test static func processKillChecks() async {
         let marker = FileManager.default.temporaryDirectory
-            .appendingPathComponent("tinycast-rang-\(UUID().uuidString)")
+            .appendingPathComponent("bellpull-rang-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: marker) }
 
         let (runtime, _, recorder) = makeRuntime()
@@ -363,7 +363,7 @@ extension RaycastExtensionTests {
             "a killed exec child never runs the rest of its script",
             !FileManager.default.fileExists(atPath: marker.path))
         check(
-            "exec returns a live pid and process.kill guards Tinycast itself",
+            "exec returns a live pid and process.kill guards Bellpull itself",
             recorder.trees.last?.activeRoot?.string("markdown")
                 == "true,failed,false,EPERM,ESRCH,ERR_UNKNOWN_SIGNAL",
             recorder.trees.last?.activeRoot?.string("markdown") ?? "no tree")
@@ -373,7 +373,7 @@ extension RaycastExtensionTests {
     @MainActor
     @Test static func stdioDescriptorChecks() async {
         let file = FileManager.default.temporaryDirectory
-            .appendingPathComponent("tinycast-stdio-\(UUID().uuidString)")
+            .appendingPathComponent("bellpull-stdio-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: file) }
 
         let (runtime, _, recorder) = makeRuntime()

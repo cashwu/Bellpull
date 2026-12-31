@@ -3,7 +3,7 @@ import Carbon.HIToolbox
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// The manager over a scratch library: its own folders, preferences and launcher index.
 @MainActor

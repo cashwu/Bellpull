@@ -14,7 +14,7 @@
 
 ## 使用者的決定（2026-12-30）
 
-- Tinycast 只提供讀取字幕的能力，摘要的 prompt 由使用者自己的 preset 決定，不內建 preset。
+- Bellpull 只提供讀取字幕的能力，摘要的 prompt 由使用者自己的 preset 決定，不內建 preset。
 - 支援 `.srt` 與 `.vtt`。
 - 送出前移除序號與時間碼。
 - 字幕的上限是 256 KB，以原始檔案大小計算；其他文字檔維持 32 KB。
@@ -51,7 +51,7 @@
   - 指定「無」、preset 已刪除或讀不到時，在 AI 聊天視窗打開沒有套用 preset 的空白對話並附上檔案。
   - preset 只能用裝置端模型時，照呼叫的規則提示改用其他模型，不附加檔案。
   - AI 關閉時只顯示「Bellpull AI 已關閉」。
-  - Tinycast 沒有執行時由 macOS 啟動它，啟動完成後才處理。
+  - Bellpull 沒有執行時由 macOS 啟動它，啟動完成後才處理。
 - **R7 保存的位置**：指定的 preset 寫進 `settings.json`，因此也透過資料夾同步到其他 Mac；不放進備份。原因：preset 本身會同步而且 ID 相同，各台不用重新指定；備份不含 preset，單獨還原沒有對象。刪除 preset 不清除這個值，它會當成「無」。
 
 ## 介面變更
@@ -70,7 +70,7 @@
 
 受影響的消費者：`ChatAttachmentReader`、`SettingsBackupCoverage`、`SettingsFileSchema`、`AppSettings` 的 exhaustive switch、`Package.swift` 的資源清單、`Scripts/check-localizations.js` 的 catalog 清單。`settings.json` 的舊檔沒有新的鍵，舊版會忽略它，不需要遷移。
 
-`.srt` 的類型：macOS 沒有內建，由已安裝的 app 宣告。同一個副檔名有多個宣告時，系統只採用其中一個，所以 `NSSendFileTypes` 除了 Tinycast 的 `com.tinycast.subrip`，也列出 Sift 的 `com.cash.sift.subrip`。其他 app 宣告的類型被採用時，右鍵選單可能不會出現，這時仍可拖入對話。`.vtt` 用系統的 `org.w3.webvtt`。
+`.srt` 的類型：macOS 沒有內建，由已安裝的 app 宣告。同一個副檔名有多個宣告時，系統只採用其中一個，所以 `NSSendFileTypes` 除了 Bellpull 的 `com.tinycast.subrip`，也列出 Sift 的 `com.cash.sift.subrip`。其他 app 宣告的類型被採用時，右鍵選單可能不會出現，這時仍可拖入對話。`.vtt` 用系統的 `org.w3.webvtt`。
 
 ## 驗收範例
 

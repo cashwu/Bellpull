@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 @testable import FileIndexing
-@testable import Tinycast
+@testable import Bellpull
 
 extension FileSearchSuite {
     @Suite("Session", .timeLimit(.minutes(1)))

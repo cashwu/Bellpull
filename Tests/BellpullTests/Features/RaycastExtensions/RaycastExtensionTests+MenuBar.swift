@@ -2,13 +2,13 @@ import AppKit
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension RaycastExtensionTests {
     @MainActor
     @Test static func menuBarRenderingChecks() async {
         let controller = RaycastExtensionMenuBarController(
-            entryID: "tinycast-fixture-rendering", assetsPath: "/tmp", isVisible: false, statusBar: NSStatusBar())
+            entryID: "bellpull-fixture-rendering", assetsPath: "/tmp", isVisible: false, statusBar: NSStatusBar())
         defer { controller.remove() }
         controller.menuWillOpen(controller.menu)
         check("opening callback does not change menu structure", controller.menu.items.isEmpty)
@@ -102,7 +102,7 @@ extension RaycastExtensionTests {
     @MainActor
     @Test static func menuBarPendingActionChecks() {
         let controller = RaycastExtensionMenuBarController(
-            entryID: "tinycast-fixture-pending-action", assetsPath: "/tmp",
+            entryID: "bellpull-fixture-pending-action", assetsPath: "/tmp",
             isVisible: false, statusBar: NSStatusBar())
         defer { controller.remove() }
         var dispatched: [String] = []
@@ -232,7 +232,7 @@ extension RaycastExtensionTests {
     @Test static func menuBarImageChecks() async {
         var pending: [CheckedContinuation<NSImage?, Never>] = []
         let controller = RaycastExtensionMenuBarController(
-            entryID: "tinycast-fixture-slow-image", assetsPath: "/tmp",
+            entryID: "bellpull-fixture-slow-image", assetsPath: "/tmp",
             isVisible: false, statusBar: NSStatusBar(),
             loadImage: { _, _, _ in
                 await withCheckedContinuation { pending.append($0) }
@@ -285,7 +285,7 @@ extension RaycastExtensionTests {
 
         var attempts: [CGFloat: Int] = [:]
         let retry = RaycastExtensionMenuBarController(
-            entryID: "tinycast-fixture-retry-image", assetsPath: "/tmp",
+            entryID: "bellpull-fixture-retry-image", assetsPath: "/tmp",
             isVisible: false, statusBar: NSStatusBar(),
             loadImage: { _, _, size in
                 attempts[size, default: 0] += 1
@@ -405,7 +405,7 @@ extension RaycastExtensionTests {
     @MainActor
     @Test static func menuBarHostChecks() async {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
-            "tinycast-menu-\(UUID())")
+            "bellpull-menu-\(UUID())")
         defer { try? FileManager.default.removeItem(at: directory) }
         let storage = RaycastExtensionStorage(directory: directory.appendingPathComponent("storage"))
         let source = #"""

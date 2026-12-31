@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 @Suite("Text replacement import", .timeLimit(.minutes(1)))
 @MainActor

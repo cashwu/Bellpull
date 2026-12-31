@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension HotKeysSuite {
     /// Drives `CalloutPlacement` against the real `Theme`, so a retuned token fails here.
@@ -151,7 +151,7 @@ extension HotKeysSuite {
         @Test(arguments: instructions, AppLanguage.allCases)
         func anInstructionFitsTwoLines(_ key: String, _ language: AppLanguage) throws {
             let table = try #require(
-                Bundle.tinycast.url(forResource: language.rawValue, withExtension: "lproj"))
+                Bundle.bellpull.url(forResource: language.rawValue, withExtension: "lproj"))
             let label = try #require(Bundle(url: table)).localizedString(forKey: key, value: nil, table: nil)
             let text = Text(verbatim: label)
                 .font(Theme.Typography.compactKeyCap)

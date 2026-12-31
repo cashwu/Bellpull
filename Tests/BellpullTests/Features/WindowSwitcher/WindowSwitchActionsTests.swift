@@ -1,7 +1,7 @@
 import AppKit
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// Closing and fullscreening a listed window. The example numbers are the design's.
 @MainActor

@@ -38,7 +38,7 @@ LN-T9（表單草稿）已完成，見 [archive/2026-12-31-form-drafts-ln-t9.md]
 完成前，LN-T10 新增的 suite（`ClipboardFormPasteTests`）的案例都要實際跑過，不能是略過。會操作桌面並搶走焦點，每次執行前 Claude 先說明範圍與時間，取得使用者同意。E17 與「E20、E22、R15」會寫入系統剪貼簿，只在剪貼簿是空的時候執行，而且沒有設定下面的環境變數時會被略過、整體仍顯示通過：使用者先清空剪貼簿並告訴 Claude，Claude 再執行。
 
 ```sh
-env TEST_RUNNER_TINYCAST_TEST_CLIPBOARD=1 xcodebuild test -project Tinycast.xcodeproj -scheme TinycastEndToEnd -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet -only-testing:TinycastEndToEndTests/DesktopTests/<suite>
+env TEST_RUNNER_BELLPULL_TEST_CLIPBOARD=1 xcodebuild test -project Bellpull.xcodeproj -scheme BellpullEndToEnd -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet -only-testing:BellpullEndToEndTests/DesktopTests/<suite>
 ```
 
 `<suite>` 換成 `ClipboardFormPasteTests`。名稱沒有符合任何測試時指令可能仍顯示成功，所以要確認實際執行的案例數。在驗證結果記下各案例通過，以及上述兩個案例沒有被略過。

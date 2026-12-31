@@ -33,8 +33,8 @@
 			isa = PBXContainerItemProxy;
 			containerPortal = ADDC0DAB183B80B8B278C7BA /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 51DBA6947AFD8275A0DF8DA0 /* Tinycast */;
-			remoteInfo = Tinycast;
+			remoteGlobalIDString = 51DBA6947AFD8275A0DF8DA0 /* Bellpull */;
+			remoteInfo = Bellpull;
 		};
 		D8D2878E41110CAB71C371B6 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -54,8 +54,8 @@
 			isa = PBXContainerItemProxy;
 			containerPortal = ADDC0DAB183B80B8B278C7BA /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 51DBA6947AFD8275A0DF8DA0 /* Tinycast */;
-			remoteInfo = Tinycast;
+			remoteGlobalIDString = 51DBA6947AFD8275A0DF8DA0 /* Bellpull */;
+			remoteInfo = Bellpull;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -79,10 +79,10 @@
 		42BF5FF516A29ABBECBF576D /* DictationHelper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DictationHelper.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		49189B798CFFB81477BF04CB /* FileIndexHelper */ = {isa = PBXFileReference; includeInIndex = 0; path = FileIndexHelper; sourceTree = BUILT_PRODUCTS_DIR; };
 		5392500F86E23C099D33561D /* Bellpull.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bellpull.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		580CE2499048F25F113212EA /* TinycastTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TinycastTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		E969504624DEF792767A201C /* TinycastEndToEndTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TinycastEndToEndTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		580CE2499048F25F113212EA /* BellpullTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BellpullTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E969504624DEF792767A201C /* BellpullEndToEndTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BellpullEndToEndTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5DFCB83AE3F94B2A763E407C /* SyntaxHighlighting */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SyntaxHighlighting; path = Packages/SyntaxHighlighting; sourceTree = SOURCE_ROOT; };
-		816B7042740F0446E4EF3FD7 /* Tinycast.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Tinycast.xcconfig; sourceTree = "<group>"; };
+		816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Bellpull.xcconfig; sourceTree = "<group>"; };
 		B36FACE26406FD2205FEF03E /* NOTICE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = NOTICE.md; sourceTree = "<group>"; };
 		C2133DE3A989008016DB2793 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
 		CEE5FA2E56073002C2DA6D6A /* ClipboardTextHelper */ = {isa = PBXFileReference; includeInIndex = 0; path = ClipboardTextHelper; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -91,37 +91,37 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		335B93B35A744C7399316D73 /* Exceptions for "TinycastEndToEndTests" folder in "TinycastEndToEndTests" target */ = {
+		335B93B35A744C7399316D73 /* Exceptions for "BellpullEndToEndTests" folder in "BellpullEndToEndTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Fixtures/cursor-agent-stub.sh,
-				TinycastEndToEndTests.entitlements,
+				BellpullEndToEndTests.entitlements,
 			);
-			target = 305D13FF966B2AD3AF293B50 /* TinycastEndToEndTests */;
+			target = 305D13FF966B2AD3AF293B50 /* BellpullEndToEndTests */;
 		};
-		4687DBEC47AE7DF728C39DE3 /* Exceptions for "ClipboardTextHelper" folder in "TinycastTests" target */ = {
+		4687DBEC47AE7DF728C39DE3 /* Exceptions for "ClipboardTextHelper" folder in "BellpullTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				ClipboardTextExtractor.swift,
 			);
-			target = 8E74A379509CDD4697C5C993 /* TinycastTests */;
+			target = 8E74A379509CDD4697C5C993 /* BellpullTests */;
 		};
-		6431446969E4846C144A295A /* Exceptions for "DictationHelper" folder in "TinycastTests" target */ = {
+		6431446969E4846C144A295A /* Exceptions for "DictationHelper" folder in "BellpullTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				DictationMel.swift,
 				DictationTensor.swift,
 				DictationTokenizer.swift,
 			);
-			target = 8E74A379509CDD4697C5C993 /* TinycastTests */;
+			target = 8E74A379509CDD4697C5C993 /* BellpullTests */;
 		};
-		88F1C31094299F4FBB0D3932 /* Exceptions for "Tinycast" folder in "Tinycast" target */ = {
+		88F1C31094299F4FBB0D3932 /* Exceptions for "Bellpull" folder in "Bellpull" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
-				Tinycast.entitlements,
+				Bellpull.entitlements,
 			);
-			target = 51DBA6947AFD8275A0DF8DA0 /* Tinycast */;
+			target = 51DBA6947AFD8275A0DF8DA0 /* Bellpull */;
 		};
 		CB1B5C3932D30A5CBD01CBBB /* Exceptions for "DictationHelper" folder in "DictationHelper" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
@@ -133,10 +133,10 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		470C8F058DC009FB63CFD440 /* Tinycast */ = {
+		470C8F058DC009FB63CFD440 /* Bellpull */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				88F1C31094299F4FBB0D3932 /* Exceptions for "Tinycast" folder in "Tinycast" target */,
+				88F1C31094299F4FBB0D3932 /* Exceptions for "Bellpull" folder in "Bellpull" target */,
 			);
 			explicitFileTypes = {
 			};
@@ -144,13 +144,13 @@
 				Resources/EmojiKeywords,
 				Resources/RaycastExtensions,
 			);
-			path = Tinycast;
+			path = Bellpull;
 			sourceTree = "<group>";
 		};
 		57147E4A010B4F6367C6F39F /* ClipboardTextHelper */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				4687DBEC47AE7DF728C39DE3 /* Exceptions for "ClipboardTextHelper" folder in "TinycastTests" target */,
+				4687DBEC47AE7DF728C39DE3 /* Exceptions for "ClipboardTextHelper" folder in "BellpullTests" target */,
 			);
 			explicitFileTypes = {
 			};
@@ -163,7 +163,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				CB1B5C3932D30A5CBD01CBBB /* Exceptions for "DictationHelper" folder in "DictationHelper" target */,
-				6431446969E4846C144A295A /* Exceptions for "DictationHelper" folder in "TinycastTests" target */,
+				6431446969E4846C144A295A /* Exceptions for "DictationHelper" folder in "BellpullTests" target */,
 			);
 			explicitFileTypes = {
 			};
@@ -190,26 +190,26 @@
 			path = FileIndexHelper;
 			sourceTree = "<group>";
 		};
-		D8DC475B77006B8DF956D08C /* TinycastTests */ = {
+		D8DC475B77006B8DF956D08C /* BellpullTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			explicitFileTypes = {
 			};
 			explicitFolders = (
 				Fixtures,
 			);
-			path = TinycastTests;
+			path = BellpullTests;
 			sourceTree = "<group>";
 		};
-		B8755381794EEEF097A83D55 /* TinycastEndToEndTests */ = {
+		B8755381794EEEF097A83D55 /* BellpullEndToEndTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				335B93B35A744C7399316D73 /* Exceptions for "TinycastEndToEndTests" folder in "TinycastEndToEndTests" target */,
+				335B93B35A744C7399316D73 /* Exceptions for "BellpullEndToEndTests" folder in "BellpullEndToEndTests" target */,
 			);
 			explicitFileTypes = {
 			};
 			explicitFolders = (
 			);
-			path = TinycastEndToEndTests;
+			path = BellpullEndToEndTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -254,8 +254,8 @@
 				42BF5FF516A29ABBECBF576D /* DictationHelper.app */,
 				49189B798CFFB81477BF04CB /* FileIndexHelper */,
 				5392500F86E23C099D33561D /* Bellpull.app */,
-				580CE2499048F25F113212EA /* TinycastTests.xctest */,
-				E969504624DEF792767A201C /* TinycastEndToEndTests.xctest */,
+				580CE2499048F25F113212EA /* BellpullTests.xctest */,
+				E969504624DEF792767A201C /* BellpullEndToEndTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -272,8 +272,8 @@
 		513191F3E4775F428DD30296 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
-				D8DC475B77006B8DF956D08C /* TinycastTests */,
-				B8755381794EEEF097A83D55 /* TinycastEndToEndTests */,
+				D8DC475B77006B8DF956D08C /* BellpullTests */,
+				B8755381794EEEF097A83D55 /* BellpullEndToEndTests */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -291,7 +291,7 @@
 		D4050214C269198F10F1203A /* Config */ = {
 			isa = PBXGroup;
 			children = (
-				816B7042740F0446E4EF3FD7 /* Tinycast.xcconfig */,
+				816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -308,7 +308,7 @@
 			isa = PBXGroup;
 			children = (
 				C2133DE3A989008016DB2793 /* Package.swift */,
-				470C8F058DC009FB63CFD440 /* Tinycast */,
+				470C8F058DC009FB63CFD440 /* Bellpull */,
 				62F13549F0DCDBA9EB9378EE /* Helpers */,
 				8D1C6C7EE56D7E864EE38CD0 /* Sources */,
 				513191F3E4775F428DD30296 /* Tests */,
@@ -388,9 +388,9 @@
 			productReference = 42BF5FF516A29ABBECBF576D /* DictationHelper.app */;
 			productType = "com.apple.product-type.application";
 		};
-		51DBA6947AFD8275A0DF8DA0 /* Tinycast */ = {
+		51DBA6947AFD8275A0DF8DA0 /* Bellpull */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 46034AD14BC918424C2FADC2 /* Build configuration list for PBXNativeTarget "Tinycast" */;
+			buildConfigurationList = 46034AD14BC918424C2FADC2 /* Build configuration list for PBXNativeTarget "Bellpull" */;
 			buildPhases = (
 				6E13E657DC484EA7935E1C3A /* Sources */,
 				0E8F5C3C217EFF5576B2CB4F /* Resources */,
@@ -405,9 +405,9 @@
 				F1EAA96DFF627FB76D3550DB /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				470C8F058DC009FB63CFD440 /* Tinycast */,
+				470C8F058DC009FB63CFD440 /* Bellpull */,
 			);
-			name = Tinycast;
+			name = Bellpull;
 			packageProductDependencies = (
 				9D2EE012483F8D40618B1A07 /* CalculatorEngine */,
 				50EFFD859DA1440BBFA4D233 /* SyntaxHighlighting */,
@@ -415,13 +415,13 @@
 				309DF20801974EB74FA13860 /* FileIndexing */,
 				178CFDEB3EBDCC23A9A89D7F /* ProcessIO */,
 			);
-			productName = Tinycast;
+			productName = Bellpull;
 			productReference = 5392500F86E23C099D33561D /* Bellpull.app */;
 			productType = "com.apple.product-type.application";
 		};
-		8E74A379509CDD4697C5C993 /* TinycastTests */ = {
+		8E74A379509CDD4697C5C993 /* BellpullTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 93ADAE0A8887A30D36E73EC0 /* Build configuration list for PBXNativeTarget "TinycastTests" */;
+			buildConfigurationList = 93ADAE0A8887A30D36E73EC0 /* Build configuration list for PBXNativeTarget "BellpullTests" */;
 			buildPhases = (
 				949716B0ABC6C846FAE4B580 /* Sources */,
 				7DA6A1CFD85E15326E686719 /* Resources */,
@@ -432,18 +432,18 @@
 				FFC044F0E150CFF225A1BA46 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				D8DC475B77006B8DF956D08C /* TinycastTests */,
+				D8DC475B77006B8DF956D08C /* BellpullTests */,
 			);
-			name = TinycastTests;
+			name = BellpullTests;
 			packageProductDependencies = (
 			);
-			productName = TinycastTests;
-			productReference = 580CE2499048F25F113212EA /* TinycastTests.xctest */;
+			productName = BellpullTests;
+			productReference = 580CE2499048F25F113212EA /* BellpullTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		305D13FF966B2AD3AF293B50 /* TinycastEndToEndTests */ = {
+		305D13FF966B2AD3AF293B50 /* BellpullEndToEndTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = E643A7E6EA23FF1F67BC98FF /* Build configuration list for PBXNativeTarget "TinycastEndToEndTests" */;
+			buildConfigurationList = E643A7E6EA23FF1F67BC98FF /* Build configuration list for PBXNativeTarget "BellpullEndToEndTests" */;
 			buildPhases = (
 				481CBE820C329DA96F69E802 /* Sources */,
 				2CD03A396158495554BD2629 /* Resources */,
@@ -454,13 +454,13 @@
 				6575F6272BB218E79F0C4FD4 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				B8755381794EEEF097A83D55 /* TinycastEndToEndTests */,
+				B8755381794EEEF097A83D55 /* BellpullEndToEndTests */,
 			);
-			name = TinycastEndToEndTests;
+			name = BellpullEndToEndTests;
 			packageProductDependencies = (
 			);
-			productName = TinycastEndToEndTests;
-			productReference = E969504624DEF792767A201C /* TinycastEndToEndTests.xctest */;
+			productName = BellpullEndToEndTests;
+			productReference = E969504624DEF792767A201C /* BellpullEndToEndTests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
@@ -484,22 +484,22 @@
 						DevelopmentTeam = "";
 						ProvisioningStyle = Manual;
 					};
-					51DBA6947AFD8275A0DF8DA0 /* Tinycast */ = {
+					51DBA6947AFD8275A0DF8DA0 /* Bellpull */ = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Manual;
 					};
-					8E74A379509CDD4697C5C993 /* TinycastTests */ = {
+					8E74A379509CDD4697C5C993 /* BellpullTests */ = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Manual;
 					};
-					305D13FF966B2AD3AF293B50 /* TinycastEndToEndTests */ = {
+					305D13FF966B2AD3AF293B50 /* BellpullEndToEndTests */ = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Manual;
 						TestTargetID = 51DBA6947AFD8275A0DF8DA0;
 					};
 				};
 			};
-			buildConfigurationList = 30A6EA6EDF1D9E18B33C229C /* Build configuration list for PBXProject "Tinycast" */;
+			buildConfigurationList = 30A6EA6EDF1D9E18B33C229C /* Build configuration list for PBXProject "Bellpull" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -519,9 +519,9 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				51DBA6947AFD8275A0DF8DA0 /* Tinycast */,
-				8E74A379509CDD4697C5C993 /* TinycastTests */,
-				305D13FF966B2AD3AF293B50 /* TinycastEndToEndTests */,
+				51DBA6947AFD8275A0DF8DA0 /* Bellpull */,
+				8E74A379509CDD4697C5C993 /* BellpullTests */,
+				305D13FF966B2AD3AF293B50 /* BellpullEndToEndTests */,
 				0832DCD58DEA01602328CCE7 /* ClipboardTextHelper */,
 				39C44220D93869F0130226A2 /* FileIndexHelper */,
 				3B118E1B50944BA60113B8CF /* DictationHelper */,
@@ -617,12 +617,12 @@
 		};
 		FFC044F0E150CFF225A1BA46 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 51DBA6947AFD8275A0DF8DA0 /* Tinycast */;
+			target = 51DBA6947AFD8275A0DF8DA0 /* Bellpull */;
 			targetProxy = 73ED1A73BED17D0D0FA8ABEB /* PBXContainerItemProxy */;
 		};
 		6575F6272BB218E79F0C4FD4 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 51DBA6947AFD8275A0DF8DA0 /* Tinycast */;
+			target = 51DBA6947AFD8275A0DF8DA0 /* Bellpull */;
 			targetProxy = 4D127D881C90852F9D78CEF5 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -630,7 +630,7 @@
 /* Begin XCBuildConfiguration section */
 		074E5735010D17E06BEE051D /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Tinycast.xcconfig */;
+			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COMBINE_HIDPI_IMAGES = YES;
@@ -640,7 +640,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(TINYCAST_BUNDLE_IDENTIFIER).tests";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BELLPULL_BUNDLE_IDENTIFIER).tests";
 				SDKROOT = macosx;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Bellpull Dev.app/Contents/MacOS/Bellpull Dev";
 			};
@@ -648,23 +648,23 @@
 		};
 		0BDFADB1EE48BA5F7B103F30 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Tinycast.xcconfig */;
+			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = tinycast;
-				CODE_SIGN_ENTITLEMENTS = Tinycast/Tinycast.entitlements;
+				ASSETCATALOG_COMPILER_APPICON_NAME = bellpull;
+				CODE_SIGN_ENTITLEMENTS = Bellpull/Bellpull.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"$(BUILT_PRODUCTS_DIR)\"",
 				);
-				INFOPLIST_FILE = Tinycast/Info.plist;
+				INFOPLIST_FILE = Bellpull/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "$(TINYCAST_BUNDLE_IDENTIFIER)";
-				PRODUCT_MODULE_NAME = Tinycast;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BELLPULL_BUNDLE_IDENTIFIER)";
+				PRODUCT_MODULE_NAME = Bellpull;
 				PRODUCT_NAME = "Bellpull Dev";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
@@ -683,7 +683,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(TINYCAST_BUNDLE_IDENTIFIER).dictation";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BELLPULL_BUNDLE_IDENTIFIER).dictation";
 				PRODUCT_MODULE_NAME = DictationHelper;
 				PRODUCT_NAME = "$(DICTATION_EXECUTABLE_NAME)";
 				SDKROOT = macosx;
@@ -695,7 +695,7 @@
 		};
 		50A07E6A96CF005EEB6CB82E /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Tinycast.xcconfig */;
+			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -705,7 +705,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(TINYCAST_BUNDLE_IDENTIFIER).dictation";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BELLPULL_BUNDLE_IDENTIFIER).dictation";
 				PRODUCT_MODULE_NAME = DictationHelper;
 				PRODUCT_NAME = "$(DICTATION_EXECUTABLE_NAME)";
 				SDKROOT = macosx;
@@ -718,26 +718,26 @@
 		58A6CE2BBFD809933397AE23 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = tinycast;
-				CODE_SIGN_ENTITLEMENTS = Tinycast/Tinycast.entitlements;
+				ASSETCATALOG_COMPILER_APPICON_NAME = bellpull;
+				CODE_SIGN_ENTITLEMENTS = Bellpull/Bellpull.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"$(BUILT_PRODUCTS_DIR)\"",
 				);
-				INFOPLIST_FILE = Tinycast/Info.plist;
+				INFOPLIST_FILE = Bellpull/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "$(TINYCAST_BUNDLE_IDENTIFIER)";
-				PRODUCT_MODULE_NAME = Tinycast;
-				PRODUCT_NAME = "$(TINYCAST_PRODUCT_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BELLPULL_BUNDLE_IDENTIFIER)";
+				PRODUCT_MODULE_NAME = Bellpull;
+				PRODUCT_NAME = "$(BELLPULL_PRODUCT_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				TINYCAST_PRODUCT_NAME = Bellpull;
+				BELLPULL_PRODUCT_NAME = Bellpull;
 			};
 			name = Release;
 		};
@@ -775,7 +775,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "Tinycast Self-Signed";
+				CODE_SIGN_IDENTITY = "Bellpull Self-Signed";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
@@ -809,8 +809,8 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
-				TINYCAST_BUNDLE_IDENTIFIER = com.abueammar.tinycast.dev;
-				TINYCAST_URL_SCHEME = "tinycast-dev";
+				BELLPULL_BUNDLE_IDENTIFIER = com.abueammar.tinycast.dev;
+				BELLPULL_URL_SCHEME = "tinycast-dev";
 			};
 			name = Debug;
 		};
@@ -832,7 +832,7 @@
 		};
 		91216A76BF7794320C5D1B8C /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Tinycast.xcconfig */;
+			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */;
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
 				EXECUTABLE_NAME = FileIndexHelper;
@@ -859,7 +859,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(TINYCAST_BUNDLE_IDENTIFIER).tests";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BELLPULL_BUNDLE_IDENTIFIER).tests";
 				SDKROOT = macosx;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Bellpull Dev.app/Contents/MacOS/Bellpull Dev";
 			};
@@ -916,7 +916,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "Tinycast Self-Signed";
+				CODE_SIGN_IDENTITY = "Bellpull Self-Signed";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
@@ -948,14 +948,14 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
-				TINYCAST_BUNDLE_IDENTIFIER = com.abueammar.tinycast;
-				TINYCAST_URL_SCHEME = tinycast;
+				BELLPULL_BUNDLE_IDENTIFIER = com.abueammar.tinycast;
+				BELLPULL_URL_SCHEME = tinycast;
 			};
 			name = Release;
 		};
 		D8C6CAC15EBCF3A29913F5C8 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Tinycast.xcconfig */;
+			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */;
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
 				EXECUTABLE_NAME = ClipboardTextHelper;
@@ -977,7 +977,7 @@
 				ARCHS = arm64;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
-				CODE_SIGN_IDENTITY = "Tinycast Self-Signed";
+				CODE_SIGN_IDENTITY = "Bellpull Self-Signed";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
@@ -1003,30 +1003,30 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
-				TINYCAST_BUNDLE_IDENTIFIER = com.abueammar.tinycast.dev.e2e;
-				TINYCAST_URL_SCHEME = "tinycast-dev-e2e";
+				BELLPULL_BUNDLE_IDENTIFIER = com.abueammar.tinycast.dev.e2e;
+				BELLPULL_URL_SCHEME = "tinycast-dev-e2e";
 			};
 			name = EndToEnd;
 		};
 		5F30070A35489E422A737BDE /* EndToEnd */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Tinycast.xcconfig */;
+			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = tinycast;
-				CODE_SIGN_ENTITLEMENTS = Tinycast/Tinycast.entitlements;
+				ASSETCATALOG_COMPILER_APPICON_NAME = bellpull;
+				CODE_SIGN_ENTITLEMENTS = Bellpull/Bellpull.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"$(BUILT_PRODUCTS_DIR)\"",
 				);
-				INFOPLIST_FILE = Tinycast/Info.plist;
+				INFOPLIST_FILE = Bellpull/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "$(TINYCAST_BUNDLE_IDENTIFIER)";
-				PRODUCT_MODULE_NAME = Tinycast;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BELLPULL_BUNDLE_IDENTIFIER)";
+				PRODUCT_MODULE_NAME = Bellpull;
 				PRODUCT_NAME = "Bellpull Dev E2E";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
@@ -1036,7 +1036,7 @@
 		};
 		6D97AB2A67F9A4362481F07C /* EndToEnd */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Tinycast.xcconfig */;
+			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -1046,7 +1046,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(TINYCAST_BUNDLE_IDENTIFIER).dictation";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BELLPULL_BUNDLE_IDENTIFIER).dictation";
 				PRODUCT_MODULE_NAME = DictationHelper;
 				PRODUCT_NAME = "$(DICTATION_EXECUTABLE_NAME)";
 				SDKROOT = macosx;
@@ -1058,7 +1058,7 @@
 		};
 		3FA9E4D1AE641C3FAB4F2EF3 /* EndToEnd */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Tinycast.xcconfig */;
+			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */;
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
 				EXECUTABLE_NAME = FileIndexHelper;
@@ -1066,7 +1066,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(TINYCAST_BUNDLE_IDENTIFIER).FileIndexHelper";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BELLPULL_BUNDLE_IDENTIFIER).FileIndexHelper";
 				PRODUCT_MODULE_NAME = FileIndexHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1076,7 +1076,7 @@
 		};
 		3079DF305D0BD7603A276165 /* EndToEnd */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Tinycast.xcconfig */;
+			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */;
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
 				EXECUTABLE_NAME = ClipboardTextHelper;
@@ -1084,7 +1084,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(TINYCAST_BUNDLE_IDENTIFIER).ClipboardTextHelper";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BELLPULL_BUNDLE_IDENTIFIER).ClipboardTextHelper";
 				PRODUCT_MODULE_NAME = ClipboardTextHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1093,7 +1093,7 @@
 		};
 		B75E7F9864CE493D466DC02F /* EndToEnd */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Tinycast.xcconfig */;
+			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COMBINE_HIDPI_IMAGES = YES;
@@ -1103,7 +1103,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(TINYCAST_BUNDLE_IDENTIFIER).tests";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BELLPULL_BUNDLE_IDENTIFIER).tests";
 				SDKROOT = macosx;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Bellpull Dev E2E.app/Contents/MacOS/Bellpull Dev E2E";
 			};
@@ -1111,9 +1111,9 @@
 		};
 		60604608BEA0AB11687B307B /* EndToEnd */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Tinycast.xcconfig */;
+			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = Tests/TinycastEndToEndTests/TinycastEndToEndTests.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Tests/BellpullEndToEndTests/BellpullEndToEndTests.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1121,16 +1121,16 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(TINYCAST_BUNDLE_IDENTIFIER).uitests";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BELLPULL_BUNDLE_IDENTIFIER).uitests";
 				SDKROOT = macosx;
-				TEST_TARGET_NAME = Tinycast;
+				TEST_TARGET_NAME = Bellpull;
 			};
 			name = EndToEnd;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		30A6EA6EDF1D9E18B33C229C /* Build configuration list for PBXProject "Tinycast" */ = {
+		30A6EA6EDF1D9E18B33C229C /* Build configuration list for PBXProject "Bellpull" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				5DD32DD22FF4D687291A2701 /* Debug */,
@@ -1150,7 +1150,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		46034AD14BC918424C2FADC2 /* Build configuration list for PBXNativeTarget "Tinycast" */ = {
+		46034AD14BC918424C2FADC2 /* Build configuration list for PBXNativeTarget "Bellpull" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				0BDFADB1EE48BA5F7B103F30 /* Debug */,
@@ -1180,7 +1180,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		93ADAE0A8887A30D36E73EC0 /* Build configuration list for PBXNativeTarget "TinycastTests" */ = {
+		93ADAE0A8887A30D36E73EC0 /* Build configuration list for PBXNativeTarget "BellpullTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				074E5735010D17E06BEE051D /* Debug */,
@@ -1190,7 +1190,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		E643A7E6EA23FF1F67BC98FF /* Build configuration list for PBXNativeTarget "TinycastEndToEndTests" */ = {
+		E643A7E6EA23FF1F67BC98FF /* Build configuration list for PBXNativeTarget "BellpullEndToEndTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				60604608BEA0AB11687B307B /* EndToEnd */,

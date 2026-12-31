@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension FolderSyncSuite {
     /// Aliases, hotkeys and lists: what depends on items, or on what else this Mac has.

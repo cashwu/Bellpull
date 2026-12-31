@@ -40,7 +40,7 @@ final class FolderSyncSession {
         for source in sources { source.observe() }
     }
 
-    /// Tinycast cleared these because their app is gone. Recorded at once: by the next sync the app may be
+    /// Bellpull cleared these because their app is gone. Recorded at once: by the next sync the app may be
     /// back, and what is missing would look like the user's doing.
     func markAbsent(_ ids: [FolderSyncItem.ID]) {
         guard !ids.isEmpty else { return }
@@ -224,7 +224,7 @@ final class FolderSyncSession {
             isFromJoin: false)
     }
 
-    /// False too for the rest of a sync in which Tinycast cleared it, even if its app is back: what is
+    /// False too for the rest of a sync in which Bellpull cleared it, even if its app is back: what is
     /// missing then isn't the user's doing.
     private func isHeld(_ id: FolderSyncItem.ID, by source: any FolderSyncSource) -> Bool {
         !clearedDuringSync.contains(id) && source.canHold(id.key)

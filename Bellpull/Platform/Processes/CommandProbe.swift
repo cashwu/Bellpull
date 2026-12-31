@@ -140,7 +140,7 @@ enum CommandProbe {
             })
     }
 
-    /// A child that exits before reading must fail the write, not SIGPIPE Tinycast.
+    /// A child that exits before reading must fail the write, not SIGPIPE Bellpull.
     nonisolated private static func write(_ data: Data, to pipe: Pipe, closing: Bool) {
         _ = fcntl(pipe.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
         try? pipe.fileHandleForWriting.write(contentsOf: data)

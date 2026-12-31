@@ -18,8 +18,8 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "51DBA6947AFD8275A0DF8DA0"
                BuildableName = "Bellpull Dev E2E.app"
-               BlueprintName = "Tinycast"
-               ReferencedContainer = "container:Tinycast.xcodeproj">
+               BlueprintName = "Bellpull"
+               ReferencedContainer = "container:Bellpull.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -36,8 +36,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "51DBA6947AFD8275A0DF8DA0"
             BuildableName = "Bellpull Dev E2E.app"
-            BlueprintName = "Tinycast"
-            ReferencedContainer = "container:Tinycast.xcodeproj">
+            BlueprintName = "Bellpull"
+            ReferencedContainer = "container:Bellpull.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -47,9 +47,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "305D13FF966B2AD3AF293B50"
-               BuildableName = "TinycastEndToEndTests.xctest"
-               BlueprintName = "TinycastEndToEndTests"
-               ReferencedContainer = "container:Tinycast.xcodeproj">
+               BuildableName = "BellpullEndToEndTests.xctest"
+               BlueprintName = "BellpullEndToEndTests"
+               ReferencedContainer = "container:Bellpull.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>

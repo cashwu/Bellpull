@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Tinycast
+@testable import Bellpull
 
 extension NotesSuite.NotesTests {
     // A literal paragraph separator in a test name splits VS Code’s test event stream.

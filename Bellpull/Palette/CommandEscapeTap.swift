@@ -63,7 +63,7 @@ final class CommandEscapeTap {
         let session = Session(installer: installer, onChord: onChord)
         self.session = session
         let thread = Thread { session.run() }
-        thread.name = "com.tinycast.command-escape"
+        thread.name = "com.bellpull.command-escape"
         thread.qualityOfService = .userInteractive
         thread.start()
     }

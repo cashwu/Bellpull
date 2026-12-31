@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite {
     /// Text selected elsewhere, attached to a Quick AI chat. The example numbers are the design's.

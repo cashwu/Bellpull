@@ -10,7 +10,8 @@ enum AIAttachmentPolicy {
     }
 
     static let pdfMIMEType = "application/pdf"
-    /// Tinycast's own, never on the wire: these tell an inlined web page or selection from an inlined file.
+    /// Bellpull's own, never on the wire: these tell an inlined web page or selection from an inlined file.
+    /// Saved with each chat, so they keep the old name.
     static let webPageMIMEType = "text/x-tinycast-web-page"
     static let selectedTextMIMEType = "text/x-tinycast-selected-text"
 
@@ -31,7 +32,7 @@ enum AIAttachmentPolicy {
 
     private static let subtitleExtensions: Set<String> = ["srt", "vtt"]
 
-    /// Nil for anything Tinycast will not attach, which the composer refuses by name.
+    /// Nil for anything Bellpull will not attach, which the composer refuses by name.
     static func kind(forFileName name: String) -> Kind? {
         let ext = (name as NSString).pathExtension.lowercased()
         if imageExtensions.contains(ext) { return .image }

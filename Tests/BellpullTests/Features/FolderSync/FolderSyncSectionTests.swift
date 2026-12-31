@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension FolderSyncSuite {
     /// What the Backup page says about the synced folder, and what choosing one does.

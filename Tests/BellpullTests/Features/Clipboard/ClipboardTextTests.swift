@@ -4,7 +4,7 @@ import ImageIO
 import Testing
 import UniformTypeIdentifiers
 
-@testable import Tinycast
+@testable import Bellpull
 
 #if SWIFT_PACKAGE
     @testable import ClipboardTextHelper

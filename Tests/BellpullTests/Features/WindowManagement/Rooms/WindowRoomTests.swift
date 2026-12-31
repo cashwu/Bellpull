@@ -3,7 +3,7 @@ import CoreGraphics
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension WindowManagementSuite {
     @Suite("Rooms")

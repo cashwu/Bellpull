@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension CustomCommandsSuite {
     /// Runs real `/bin/zsh`, so every check on its output is relative to the shell it finds.

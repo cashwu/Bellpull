@@ -2,7 +2,7 @@ import Carbon.HIToolbox
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension LauncherSuite {
     /// Setting a hotkey from the actions menu. The example numbers are the design's.

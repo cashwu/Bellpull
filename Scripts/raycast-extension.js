@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Bring a Raycast extension into the repo: its source under RaycastExtensions/<name>/, and the
-// build the app ships under Tinycast/Resources/RaycastExtensions/<name>/.
+// build the app ships under Bellpull/Resources/RaycastExtensions/<name>/.
 //
 // Usage: node Scripts/raycast-extension.js add <GitHub URL> [--replace]
 //        node Scripts/raycast-extension.js build <name>
@@ -15,7 +15,7 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const SOURCES = "RaycastExtensions";
-const BUILDS = "Tinycast/Resources/RaycastExtensions";
+const BUILDS = "Bellpull/Resources/RaycastExtensions";
 
 const USAGE = `Usage: node Scripts/raycast-extension.js add <GitHub URL> [--replace]
        node Scripts/raycast-extension.js build <name>`;

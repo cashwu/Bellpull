@@ -25,6 +25,7 @@ final class HyperKeyManager: HealthCheckable {
     @ObservationIgnored private lazy var remapper = KeyboardRemapper<HIDEventSystem>(
         instanceLock: instanceLock)
     @ObservationIgnored private let secureInput = SecureInputMonitor()
+    /// The file keeps its old name so that an installed Tinycast honors the lock too.
     @ObservationIgnored private let instanceLock = RemapInstanceLock(
         url: .temporaryDirectory.appending(path: "com.tinycast.hyper-key.lock"))
     @ObservationIgnored private var observers: [NotificationToken] = []
@@ -93,7 +94,7 @@ final class HyperKeyManager: HealthCheckable {
             secureInput: secureInput.report())
     }
 
-    /// Read on demand: another app taking the key over leaves nothing for Tinycast to observe.
+    /// Read on demand: another app taking the key over leaves nothing for Bellpull to observe.
     func takeover() -> HyperKeyDiagnostics.Takeover? {
         guard status == .active else { return nil }
         let keyboards = remapper.overriddenKeyboardNames

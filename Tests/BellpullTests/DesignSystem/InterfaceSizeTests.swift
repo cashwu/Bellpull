@@ -1,7 +1,7 @@
 import AppKit
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension DesignSystemSuite {
     /// Against the real `Theme`, so `.standard` can never drift from what the app ships today.

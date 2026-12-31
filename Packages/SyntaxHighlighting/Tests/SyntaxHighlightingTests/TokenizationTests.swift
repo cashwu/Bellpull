@@ -88,7 +88,7 @@ struct TokenizationTests {
         Example(
             "yaml",
             """
-            name: tinycast  # the app
+            name: bellpull  # the app
             list:
               - a: 1
               - "quoted": yes

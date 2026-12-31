@@ -28,7 +28,7 @@
 
 ## 做法
 
-把舊版的程式碼移植到獨立的目錄 `Tinycast/Features/RaycastExtensions/`，型別加上 `Raycast` 前綴，並使用自己的識別碼與資料位置。上游既有的檔案只加接線。
+把舊版的程式碼移植到獨立的目錄 `Bellpull/Features/RaycastExtensions/`，型別加上 `Raycast` 前綴，並使用自己的識別碼與資料位置。上游既有的檔案只加接線。
 
 落選的做法：
 
@@ -90,13 +90,13 @@
 - **R6 安裝失敗或取消**：不留下安裝到一半的 extension；重新安裝失敗時，原本的版本保留。
 - **R7 執行位置**：只在主程式執行。設定視窗的程序只讀取清單與狀態，修改都交給主程式。
 - **R8 連結**：
-  - `raycast://extensions/<owner>/<extension>/<command>`、`com.raycast://` 與 `tinycast://extensions/…` 執行已安裝的指令。連結來自 Tinycast 以外時，先詢問使用者，可以選擇一律允許；和其他 `tinycast://` 連結的規則相同。原因：上游後來規定所有會執行指令的外部連結都要詢問，這裡沒有理由例外。舊版不會詢問。
+  - `raycast://extensions/<owner>/<extension>/<command>`、`com.raycast://` 與 `tinycast://extensions/…` 執行已安裝的指令。連結來自 Bellpull 以外時，先詢問使用者，可以選擇一律允許；和其他 `tinycast://` 連結的規則相同。原因：上游後來規定所有會執行指令的外部連結都要詢問，這裡沒有理由例外。舊版不會詢問。
   - `raycast://extensions/<owner>/<extension>?source=webstore` 只開啟設定頁並找到該 extension，不會自動安裝；內建的標示「內建」，沒有安裝按鈕。
   - 功能關閉時不執行，提示到設定開啟。
   - 同時安裝 Raycast 時，由 macOS 決定 `raycast://` 由哪個 app 開啟。
-  - extension 自己呼叫 `open("raycast://…")` 時留在 Tinycast 內處理，不詢問。
+  - extension 自己呼叫 `open("raycast://…")` 時留在 Bellpull 內處理，不詢問。
 - **R9 關閉期間的快速鍵與別名**：保留，不清除，重新開啟後恢復作用。
-- **R10 退出**：結束 Tinycast 時停止所有執行中的指令。
+- **R10 退出**：結束 Bellpull 時停止所有執行中的指令。
 - **R11 翻譯**：新增的介面文字都有英文與繁中。介面稱為「Raycast 延伸功能」。extension 自己提供的文字不翻譯。
 
 ### 和舊版說明的其他差異
@@ -111,9 +111,9 @@
 
 ## 權限與系統設定
 
-- `Tinycast.entitlements` 加回 `com.apple.security.cs.allow-jit`。原因：沒有它，正式版（hardened runtime）的 JavaScriptCore 只能用較慢的直譯模式。它適用整個主程式。
+- `Bellpull.entitlements` 加回 `com.apple.security.cs.allow-jit`。原因：沒有它，正式版（hardened runtime）的 JavaScriptCore 只能用較慢的直譯模式。它適用整個主程式。
 - `Info.plist` 加回 `raycast` 與 `com.raycast` 兩個 URL scheme。
-- extension 以 Tinycast 的身分執行，能使用 Tinycast 已取得的檔案、輔助使用等權限，沒有逐項授權。這和舊版相同，所以需要 R2 的確認。
+- extension 以 Bellpull 的身分執行，能使用 Bellpull 已取得的檔案、輔助使用等權限，沒有逐項授權。這和舊版相同，所以需要 R2 的確認。
 
 ## 對上游檔案的修改
 

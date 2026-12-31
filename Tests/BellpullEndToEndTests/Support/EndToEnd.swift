@@ -11,7 +11,7 @@ enum Launch: String, Sendable {
 
     static var palettes: [Self] {
         // The editor forwards one Swift Testing case to Xcode at a time.
-        if let value = ProcessInfo.processInfo.environment["TINYCAST_UI_LAYOUT"],
+        if let value = ProcessInfo.processInfo.environment["BELLPULL_UI_LAYOUT"],
             let layout = Self(rawValue: value)
         {
             return [layout]
@@ -22,9 +22,9 @@ enum Launch: String, Sendable {
 
 enum EndToEnd {
     static let bundleID = "com.abueammar.tinycast.dev.e2e"
-    static let testCommandEscape = ProcessInfo.processInfo.environment["TINYCAST_TEST_COMMAND_ESCAPE"] == "1"
-    static let testClipboard = ProcessInfo.processInfo.environment["TINYCAST_TEST_CLIPBOARD"] == "1"
-    static let testSafari = ProcessInfo.processInfo.environment["TINYCAST_TEST_SAFARI"] == "1"
+    static let testCommandEscape = ProcessInfo.processInfo.environment["BELLPULL_TEST_COMMAND_ESCAPE"] == "1"
+    static let testClipboard = ProcessInfo.processInfo.environment["BELLPULL_TEST_CLIPBOARD"] == "1"
+    static let testSafari = ProcessInfo.processInfo.environment["BELLPULL_TEST_SAFARI"] == "1"
 
     static var isSelected: Bool {
         #if SWIFT_PACKAGE
@@ -33,7 +33,7 @@ enum EndToEnd {
             let filters = zip(arguments, arguments.dropFirst()).compactMap { option, value in
                 option == "--filter" ? value : nil
             }
-            return !filters.isEmpty && filters.allSatisfy { $0.hasPrefix("TinycastEndToEnd") }
+            return !filters.isEmpty && filters.allSatisfy { $0.hasPrefix("BellpullEndToEnd") }
         #else
             true
         #endif
@@ -131,7 +131,7 @@ enum EndToEnd {
             try await execute(
                 "/usr/bin/xcodebuild",
                 [
-                    "test", "-project", "Tinycast.xcodeproj", "-scheme", "TinycastEndToEnd",
+                    "test", "-project", "Bellpull.xcodeproj", "-scheme", "BellpullEndToEnd",
                     "-destination", "platform=macOS,arch=arm64", "-derivedDataPath", "build/DerivedData",
                     "-parallel-testing-enabled", "NO", "-only-testing:\(path)", "-resultBundlePath",
                     bundle.path,
@@ -185,10 +185,10 @@ enum EndToEnd {
             process.arguments = arguments
             if let launch {
                 var environment = ProcessInfo.processInfo.environment
-                environment["TEST_RUNNER_TINYCAST_UI_LAYOUT"] = launch.rawValue
-                if testCommandEscape { environment["TEST_RUNNER_TINYCAST_TEST_COMMAND_ESCAPE"] = "1" }
-                if testClipboard { environment["TEST_RUNNER_TINYCAST_TEST_CLIPBOARD"] = "1" }
-                if testSafari { environment["TEST_RUNNER_TINYCAST_TEST_SAFARI"] = "1" }
+                environment["TEST_RUNNER_BELLPULL_UI_LAYOUT"] = launch.rawValue
+                if testCommandEscape { environment["TEST_RUNNER_BELLPULL_TEST_COMMAND_ESCAPE"] = "1" }
+                if testClipboard { environment["TEST_RUNNER_BELLPULL_TEST_CLIPBOARD"] = "1" }
+                if testSafari { environment["TEST_RUNNER_BELLPULL_TEST_SAFARI"] = "1" }
                 process.environment = environment
             }
             process.standardOutput = output

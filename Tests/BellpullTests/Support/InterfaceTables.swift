@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// The compiled Traditional Chinese and English tables, read without changing the host's language.
 struct InterfaceTables {
@@ -30,7 +30,7 @@ struct InterfaceTables {
 
     private static func table(_ language: String) throws -> [String: String] {
         let url = try #require(
-            Bundle.tinycast.url(
+            Bundle.bellpull.url(
                 forResource: "Localizable", withExtension: "strings", subdirectory: nil,
                 localization: language))
         let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)

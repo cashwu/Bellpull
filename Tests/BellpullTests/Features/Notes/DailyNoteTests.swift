@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Tinycast
+@testable import Bellpull
 
 extension NotesSuite {
     /// Today's note, opened or created by one command. The example numbers are the design's.

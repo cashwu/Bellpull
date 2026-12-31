@@ -4,7 +4,7 @@ import CoreGraphics
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension HotKeysSuite {
     @MainActor
@@ -485,7 +485,7 @@ extension HotKeysSuite {
 
         nonisolated static let space = KeyShortcut(carbonKeyCode: kVK_Space, carbonModifiers: cmdKey)
 
-        @Test func aCombinationReservedOutsideTinycastConflictsOnlyWhenExternalOwnersCount() throws {
+        @Test func aCombinationReservedOutsideBellpullConflictsOnlyWhenExternalOwnersCount() throws {
             let scratch = try ScratchDefaults("hotkey-conflicts")
             let (manager, center) = Self.manager(on: scratch.defaults)
             center.reserved = [Self.space]
@@ -495,7 +495,7 @@ extension HotKeysSuite {
             #expect(manager.conflictOwner(of: binding, excluding: .togglePalette) == nil)
         }
 
-        @Test func aKnownTinycastOwnerTakesPrecedenceOverAReservation() throws {
+        @Test func aKnownBellpullOwnerTakesPrecedenceOverAReservation() throws {
             let scratch = try ScratchDefaults("hotkey-conflicts")
             let (manager, center) = Self.manager(on: scratch.defaults)
             center.reserved = [Self.space]

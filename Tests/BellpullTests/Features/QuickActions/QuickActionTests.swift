@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension QuickActionsSuite {
     @MainActor
@@ -336,7 +336,7 @@ extension QuickActionsSuite {
             #expect(CustomQuickAction.id(fromEntryID: "quicklink:nope") == nil)
         }
 
-        /// Preview is the default, because Tinycast cannot know what an arbitrary prompt returns.
+        /// Preview is the default, because Bellpull cannot know what an arbitrary prompt returns.
         @Test func aCustomActionPreviewsUntilItsRecordSaysOtherwise() {
             #expect(QuickActionSettings().previewsResult(.custom(Self.snarky)))
             var replacing = Self.snarky

@@ -194,7 +194,7 @@ final class SnippetKeywordListener: HealthCheckable {
         policy.reset()
     }
 
-    /// A keystroke Tinycast did not synthesize means the caret is the reader's again, not ours.
+    /// A keystroke Bellpull did not synthesize means the caret is the reader's again, not ours.
     func userActivity() {
         guard !isPromptingForArguments else { return }
         matchTask?.cancel()
@@ -209,7 +209,7 @@ final class SnippetKeywordListener: HealthCheckable {
 
     private var isRequested: Bool { onMatch != nil }
 
-    /// A keyword is useful only if Tinycast can also deliver the expansion.
+    /// A keyword is useful only if Bellpull can also deliver the expansion.
     private var hasAccessibility: Bool { accessibilityTrusted() }
 
     private func installObserversIfNeeded() {
@@ -274,7 +274,7 @@ final class SnippetKeywordListener: HealthCheckable {
         guard tapController.install(listener: self) else {
             if !loggedTapFailure {
                 if logsTapFailures {
-                    NSLog("Tinycast: Failed to create snippet keyword event tap")
+                    NSLog("Bellpull: Failed to create snippet keyword event tap")
                 }
                 loggedTapFailure = true
             }

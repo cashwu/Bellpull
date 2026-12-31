@@ -5,7 +5,7 @@ import Foundation
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 struct RaycastExtensionTests {
     static func expect(

@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite {
     /// R8: a preset can land in the chat already on screen, whose unchanged ID pulls no focus.

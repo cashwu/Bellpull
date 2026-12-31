@@ -3,7 +3,7 @@ import Foundation
 import Observation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 @Suite("Exchange rates")
 @MainActor

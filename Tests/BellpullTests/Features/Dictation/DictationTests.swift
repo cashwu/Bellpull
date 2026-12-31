@@ -2,7 +2,7 @@ import DictationCore
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension DictationSuite {
     @Suite("Transcription")
@@ -27,7 +27,7 @@ extension DictationSuite {
         }
 
         @Test(arguments: [
-            ("Tinycast", "Use", "again", " Tinycast "), ("world", "Hello.", "", " world"),
+            ("Bellpull", "Use", "again", " Bellpull "), ("world", "Hello.", "", " world"),
             ("hello", "", "", "hello"), ("World.", "Hello ", ")", "World.")
         ])
         func withoutAdaptingCapitalizationOnlySpacingChanges(

@@ -35,7 +35,7 @@ final class FolderSyncStateStore {
         var entries: [FolderSyncItem.ID: Entry] = [:]
     }
 
-    private nonisolated static let logger = Logger(subsystem: "com.tinycast", category: "FolderSync")
+    private nonisolated static let logger = Logger(subsystem: "com.bellpull", category: "FolderSync")
 
     var state: State
     private var savedState: State?
@@ -45,7 +45,7 @@ final class FolderSyncStateStore {
     private var writeCount = 0
     private let directory: URL
     /// Keeps writes in order, so the one made at quit is the last.
-    private let writes = DispatchQueue(label: "com.tinycast.foldersync.state")
+    private let writes = DispatchQueue(label: "com.bellpull.foldersync.state")
 
     /// Reads the state off the main actor, as it holds every synced item.
     static func open(

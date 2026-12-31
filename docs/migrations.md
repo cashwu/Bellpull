@@ -26,7 +26,7 @@ Replace the active entry with a single history row below.
 | Added | 2026-12-31, with the change of rate source. |
 | Purpose | An older `currency-rates.json` in the bundle cache holds either one flat table or separate `fiat` and `crypto` entries. `CurrencyRateStore` reads both as one table without a download time, so the first conversion downloads a new one. The old rates and their oldest date only answer when both hosts fail. That date is the old download time shown as a UTC day, so it can be a day off the local one. The next download or failed attempt saves the new format. |
 | Safe to remove when | Every Mac in use has converted a currency once since the update. A Mac that hasn't only needs to be online for its next conversion. |
-| Remove | `OldFile` and its use in `read(_:)` in `Tinycast/Features/Calculator/CurrencyRateStore.swift`. `CurrencyRates.init(perDollar:date:)` can then be internal. Remove `anOldFileIsReplacedByTheFirstDownload`, `anOldFileAnswersWithItsDateWhileBothHostsFail` and `oldFiles` from `CurrencyRateStoreTests`. |
+| Remove | `OldFile` and its use in `read(_:)` in `Bellpull/Features/Calculator/CurrencyRateStore.swift`. `CurrencyRates.init(perDollar:date:)` can then be internal. Remove `anOldFileIsReplacedByTheFirstDownload`, `anOldFileAnswersWithItsDateWhileBothHostsFail` and `oldFiles` from `CurrencyRateStoreTests`. |
 | Keep | The file path, the current format, the retry time and `anUnreadableFileStartsOver`. |
 | Verify | Search for `OldFile` and `oldFiles`. Run `CurrencyRateStoreTests`. |
 
@@ -48,7 +48,7 @@ Replace the active entry with a single history row below.
 | Added | 2026-12-31, with the removal of iCloud Sync. |
 | Purpose | At each launch the main app removes three preferences (`iCloudSyncEnabled`, `iCloudSyncDisabledCategories`, `iCloudSyncOptedInCategories`) and the `CloudSync` folder in the bundle's Application Support folder, which held the sync state. Nothing reads them, so a Mac that skips this only keeps unused data. `launcherWaitingRecords`, the shortcuts and aliases waiting for a missing app, is not removed: it stays unread. |
 | Safe to remove when | Every Mac in use has launched a version with this once. |
-| Remove | `Tinycast/App/CloudSyncLeftovers.swift`, its call in `AppCore.start(launchedByUser:)`, and `Tests/TinycastTests/App/CloudSyncLeftoversTests.swift`. |
+| Remove | `Bellpull/App/CloudSyncLeftovers.swift`, its call in `AppCore.start(launchedByUser:)`, and `Tests/BellpullTests/App/CloudSyncLeftoversTests.swift`. |
 | Keep | The `FolderSync` folder beside it, and `SyncSource`, `RecordSyncSource` and `SyncEntryKey` in `Features/FolderSync/`, which folder sync uses. |
 | Verify | Search for `CloudSync`. Run `AppSuite` and `FolderSyncSuite`. |
 
@@ -59,9 +59,20 @@ Replace the active entry with a single history row below.
 | Added | 2026-12-31, with the removal of native extensions. |
 | Purpose | Native extensions wrote `extension-command:<id>/<command>` IDs into the widget layout and the favorites. `WidgetLayout` drops such a card whenever it reads a saved layout, a backup or a synced folder, and shares its room among the others. Without this a saved or synced layout is refused whole, and a backup loses its whole Settings & Shortcuts part. `ListFolderSyncSource` keeps such a favorite on this Mac without publishing it. The saved copy changes only when the layout is next saved. With folder sync on, the first sync after the update publishes the reduced layout as this Mac's edit, dated like any change found at launch, so it can replace an older edit from another Mac. Old aliases, hidden marks, ranking records and allowed links with these IDs do nothing and also stay. Old shortcuts, preferences, `extensions.json` and Keychain items stay where they are, unread. |
 | Safe to remove when | Every Mac, backup and synced folder in use has saved its widget layout once without such a card, and no Mac's `favoriteApps` still holds an `extension-command:` key. Nothing clears those keys, so strip them first: without the prefix check they would be published to other Macs. After that, importing an old backup that still has one skips everything in its Settings & Shortcuts part, such as preferences, shortcuts, favorites and aliases. |
-| Remove | `Tinycast/Features/Launcher/Model/RetiredEntry.swift`, its use in `ListFolderSyncSource.isLocalOnly` and in `WidgetLayout.isRetired(_:)`. Once the [Flight Tracker entry](#flight-tracker-leftovers) is gone too, `isRetired(_:)`, `restore(_:)` and `init(from:)` can go back to synthesized decoding. Remove the tests listed under Verify, and the note in `docs/features/settings-file.md`. |
+| Remove | `Bellpull/Features/Launcher/Model/RetiredEntry.swift`, its use in `ListFolderSyncSource.isLocalOnly` and in `WidgetLayout.isRetired(_:)`. Once the [Flight Tracker entry](#flight-tracker-leftovers) is gone too, `isRetired(_:)`, `restore(_:)` and `init(from:)` can go back to synthesized decoding. Remove the tests listed under Verify, and the note in `docs/features/settings-file.md`. |
 | Keep | Any other unknown card still refuses the whole layout. Apple Shortcuts and snippets stay local-only favorites. |
 | Verify | Search for `RetiredEntry` and `extension-command:`. Run `WidgetTests`, `SettingsBackupTests`, `HotKeyDispatchTests`, `DeepLinkTests` and `FolderSyncShortcutTests`. |
+
+### Turn files from before the rename
+
+| Field | Details |
+| --- | --- |
+| Added | 2026-12-31, with the rename of the code to Bellpull. |
+| Purpose | A crash during an AI turn leaves `tinycast-mcp-*.json` or `tinycast-prompt-*.txt` in `InstalledAI/Workspace` when an older version was running. The first can hold an MCP server's secrets. `InstalledAIManager` deletes both at launch, like the `bellpull-` files that replaced them. |
+| Safe to remove when | Every Mac in use has launched a version with this once. |
+| Remove | The `tinycast-` prefix in `InstalledAIManager.removeStaleTurnFiles(in:olderThan:)`, and the `tinycast-` names in `aLaunchDeletesTheTurnFilesACrashLeft`. |
+| Keep | The cleanup of `bellpull-mcp-*` and `bellpull-prompt-*`. |
+| Verify | Search for `tinycast-mcp` and `tinycast-prompt`. Run `AIProviderTests`. |
 
 ## Removed migrations
 

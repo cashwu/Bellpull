@@ -23,13 +23,13 @@ the section below is a note for anyone who wants it, not a step.
 ## Build & run
 
 ```sh
-open Tinycast.xcodeproj    # then ⌘R
+open Bellpull.xcodeproj    # then ⌘R
 ```
 
 Or from the command line:
 
 ```sh
-xcodebuild -project Tinycast.xcodeproj -scheme Tinycast -configuration Debug \
+xcodebuild -project Bellpull.xcodeproj -scheme Bellpull -configuration Debug \
     -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath build/DerivedData build
 ```
 
@@ -42,7 +42,7 @@ The native Xcode project owns the app bundle, entitlements, signing and helper e
 Launch the app through Xcode or VS Code's F5 so it has a bundle identity. Xcode uses the package's
 `FileIndexing`, `DictationCore` and `ProcessIO` libraries and the two packages under `Packages/`.
 Both Xcode and SwiftPM discover files in their target folders automatically. Add new app sources in
-`Tinycast/`, helper code in `Helpers/<target>/` and shared library code in `Sources/<module>/`.
+`Bellpull/`, helper code in `Helpers/<target>/` and shared library code in `Sources/<module>/`.
 
 The app target builds and embeds `ClipboardTextHelper` under `Contents/Helpers`, signing it on copy.
 Build the app scheme to include it; copying only the main executable omits OCR support. The helper's
@@ -88,7 +88,7 @@ role). See [architecture.md](architecture.md#the-settings-process).
 ## Hardened runtime
 
 Release builds enable the hardened runtime; Debug builds do not. Under it, Apple events, the camera,
-the microphone, calendars and reminders need an entitlement in `Tinycast/Tinycast.entitlements` as
+the microphone, calendars and reminders need an entitlement in `Bellpull/Bellpull.entitlements` as
 well as a usage string in `Info.plist`; without it macOS denies access with no prompt or error.
 Reminders use the calendars entitlement, and Bluetooth needs only its usage string. A missing
 entitlement does not show up in Debug, so check the prompt in a Release build. A Mac that already
@@ -110,10 +110,10 @@ and run **Developer: Reload Window** once. An old build server can take preceden
 ### Tests in the editor
 
 Open **Testing** in the activity bar. **Run All Tests** runs the app and both packages together.
-Expand **TinycastTests → Clipboard → Search** to run just the clipboard search tests.
+Expand **BellpullTests → Clipboard → Search** to run just the clipboard search tests.
 
-To run a [desktop test](testing.md#end-to-end-ui-tests), expand **TinycastEndToEndTests →
-DesktopTests** and choose a feature or a single test. Xcode’s `TinycastEndToEnd` scheme runs the
+To run a [desktop test](testing.md#end-to-end-ui-tests), expand **BellpullEndToEndTests →
+DesktopTests** and choose a feature or a single test. Xcode’s `BellpullEndToEnd` scheme runs the
 selection. Each palette flow runs in compact and expanded mode. Run All skips UI automation so
 it won’t take focus.
 
@@ -173,8 +173,8 @@ Three Swift files are emitted by scripts and must never be hand-edited.
 Each downloads its source, so run them online, then commit the result:
 
 ```sh
-node Scripts/gen-emoji.js            # -> Tinycast/Features/Emoji/Model/EmojiData.generated.swift
-                                     #    + Tinycast/Resources/EmojiKeywords/<language>.txt
+node Scripts/gen-emoji.js            # -> Bellpull/Features/Emoji/Model/EmojiData.generated.swift
+                                     #    + Bellpull/Resources/EmojiKeywords/<language>.txt
 node Scripts/gen-currencies.js       # -> Packages/CalculatorEngine/Sources/CalculatorEngine/Currency/CurrencyData.generated.swift
 node Scripts/gen-countries.js        # -> Packages/CalculatorEngine/Sources/CalculatorEngine/Dates/CountryZoneData.generated.swift
 ```

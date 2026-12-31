@@ -2,7 +2,7 @@ import AppKit
 import Observation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension ClipboardSuite {
     /// Records from `NSPasteboard.withUniqueName()` boards into a scratch history.

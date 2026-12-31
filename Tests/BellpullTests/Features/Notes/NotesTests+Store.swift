@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import Synchronization
 import Testing
-@testable import Tinycast
+@testable import Bellpull
 
 extension NotesSuite.NotesTests {
     @Test func firstCreationPersistsSelectionSeparatelyFromTheNote() async throws {

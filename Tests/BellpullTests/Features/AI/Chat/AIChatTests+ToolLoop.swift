@@ -2,7 +2,7 @@ import Foundation
 import Synchronization
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite.AIChatTests {
     private static let turn = AIRequest(messages: [AIMessage(role: .user, text: "go")])

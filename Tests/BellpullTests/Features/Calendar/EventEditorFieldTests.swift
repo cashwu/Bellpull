@@ -2,7 +2,7 @@ import EventKit
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// Example numbers refer to docs/superpowers/specs/2026-12-29-event-editor-fields.md.
 @MainActor
@@ -233,7 +233,7 @@ struct EventEditorFieldTests {
         let store = CalendarStore(
             settings: settings, readsEvents: true, defaults: scratch.defaults,
             readAccess: { .granted }, read: { _, _ in })
-        let gone = EventCalendar(id: "tinycast-missing-calendar", title: "Gone", accountID: "1", accountName: "iCloud")
+        let gone = EventCalendar(id: "bellpull-missing-calendar", title: "Gone", accountID: "1", accountName: "iCloud")
         store.showEventCalendars(EventCalendars([gone], systemDefaultID: gone.id))
         #expect(
             store.createEvent(draft { $0.calendarID = gone.id }, now: Self.now)

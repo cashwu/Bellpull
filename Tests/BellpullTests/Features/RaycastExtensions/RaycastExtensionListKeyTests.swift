@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// The rules a control that drops a list applies to a key press. Split from the view so the case
 /// that broke in the app — ⌫ never reaching the query — is checked here rather than by hand.

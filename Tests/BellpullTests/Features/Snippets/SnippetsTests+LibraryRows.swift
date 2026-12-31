@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension SnippetsTests {
     /// E1 and E6: a pinned snippet keeps its place by name.

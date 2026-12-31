@@ -1,6 +1,6 @@
 import Foundation
 
-@testable import Tinycast
+@testable import Bellpull
 
 func derivativeQueueDrained() async {
     await withCheckedContinuation { continuation in

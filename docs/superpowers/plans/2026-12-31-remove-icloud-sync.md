@@ -18,7 +18,7 @@
     - 備份從來不包含這三個鍵，舊備份照常匯入
   - 依賴：BP-T2、BP-T3
   - 驗收：
-    - [x] `Tinycast/`、`Sources/` 與 `Tests/` 沒有 `import CloudKit`，也沒有 iCloud 同步的設定與介面文字
+    - [x] `Bellpull/`、`Sources/` 與 `Tests/` 沒有 `import CloudKit`，也沒有 iCloud 同步的設定與介面文字
     - [x] 資料夾同步、筆記、文字片段、備份與設定的測試全部通過，完整驗證通過
     - [x] end-to-end 測試 E65（精簡與展開面板）通過
     - [ ] 實機：用移除前的設定、備份與同步資料夾啟動，資料不遺失，兩台 Mac 之間仍能同步

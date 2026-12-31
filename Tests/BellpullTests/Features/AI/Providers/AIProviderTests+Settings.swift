@@ -2,7 +2,7 @@ import Foundation
 import Synchronization
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite.AIProviderTests {
     // MARK: Conversations
@@ -340,7 +340,7 @@ extension AISuite.AIProviderTests {
         #expect(inherited["HOME"] == "/Users/reader")
     }
 
-    @Test func aLaunchNeverTakesAVariableTinycastSetsOrOneThatIsNoName() {
+    @Test func aLaunchNeverTakesAVariableBellpullSetsOrOneThatIsNoName() {
         let inherited = SettingsFixtures.readerLaunch.inherited(
             for: .openCode, base: SettingsFixtures.appEnvironment)
         #expect(inherited["OPENCODE_CONFIG_CONTENT"] == nil)

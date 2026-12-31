@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite.AIProviderTests {
     // MARK: A gateway's thinking switch

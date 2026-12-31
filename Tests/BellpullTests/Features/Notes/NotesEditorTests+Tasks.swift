@@ -1,6 +1,6 @@
 import AppKit
 import Testing
-@testable import Tinycast
+@testable import Bellpull
 
 extension NotesSuite.NotesEditorTests {
     private static let fencedTasks = "- [ ] 🧑🏽‍💻 first\n* [X] done\n```md\n- [ ] code\n```\n~~~\n- [x] code\n~~~"

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// R2, R3: consent to run extensions is given on this Mac, and nothing imported can give it.
 @MainActor

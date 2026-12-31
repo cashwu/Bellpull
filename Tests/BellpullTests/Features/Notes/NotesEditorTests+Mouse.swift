@@ -1,6 +1,6 @@
 import AppKit
 import Testing
-@testable import Tinycast
+@testable import Bellpull
 
 extension NotesSuite.NotesEditorTests {
     @Test(arguments: [

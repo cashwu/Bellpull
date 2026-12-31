@@ -40,7 +40,7 @@ struct ContentFolderMove: Sendable {
         var names: [String: String] { copies.filter(\.value.isDone).mapValues(\.name) }
     }
 
-    private static let logger = Logger(subsystem: "com.tinycast", category: "FolderSync")
+    private static let logger = Logger(subsystem: "com.bellpull", category: "FolderSync")
     /// Stands for content that is the same whatever it is, where the source couldn't be read.
     private static let unknownVersion = ""
 

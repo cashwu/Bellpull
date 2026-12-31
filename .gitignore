@@ -60,5 +60,5 @@ node_modules/
 Config/Local.xcconfig
 
 # Built extensions ship as they are, `node_modules` included.
-!/Tinycast/Resources/RaycastExtensions/**
+!/Bellpull/Resources/RaycastExtensions/**
 .DS_Store

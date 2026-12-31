@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// R8: which links are Raycast's, what they open, and what a person is asked before one runs.
 struct RaycastExtensionLinkTests {
@@ -12,7 +12,7 @@ struct RaycastExtensionLinkTests {
     }
 
     @Test(
-        "the extension links are taken, and Tinycast's own are left alone",
+        "the extension links are taken, and Bellpull's own are left alone",
         arguments: [
             ("raycast://extensions/a/hello/greet", true),
             ("com.raycast:/extensions/a/hello/greet", true),

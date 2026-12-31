@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension MCPSuite {
     @MainActor
@@ -243,7 +243,7 @@ extension MCPSuite {
 
         // MARK: What a CLI is handed
 
-        @Test func anOAuthServerLendsItsTokenAsTheHeaderTinycastWouldSend() {
+        @Test func anOAuthServerLendsItsTokenAsTheHeaderBellpullWouldSend() {
             var remote = MCPServer(
                 name: "Linear", slug: "linear",
                 transport: .http(url: "https://mcp.linear.app/mcp", headerName: "Authorization"))
@@ -328,12 +328,12 @@ extension MCPSuite {
             (.http(url: "https://mcp.linear.app/mcp", headerName: "Authorization"), true, true)
         ]
 
-        /// Codex and Claude start their own copy of a local server; Tinycast's would be the second.
+        /// Codex and Claude start their own copy of a local server; Bellpull's would be the second.
         @Test(arguments: copies)
         func onlyOneCopyOfALocalServerRuns(_ transport: MCPTransportKind, _ cliRoute: Bool, _ runsHere: Bool)
         {
             let server = MCPServer(name: "Server", slug: "server", transport: transport)
-            #expect(server.runsInTinycast(whileCLIRouteSelected: cliRoute) == runsHere)
+            #expect(server.runsInBellpull(whileCLIRouteSelected: cliRoute) == runsHere)
         }
     }
 }

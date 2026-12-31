@@ -3,7 +3,7 @@ import DictationCore
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension DictationSuite {
     @MainActor
@@ -433,8 +433,8 @@ extension DictationSuite {
             func restoreImmediately() { audio.append(.restore) }
             func pauseCapture() {}
             func resumeCapture() {}
-            func prepareForTinycastPasteboardMutation() {}
-            func synchronizeAfterTinycastPasteboardMutation(changeCount: Int) {}
+            func prepareForBellpullPasteboardMutation() {}
+            func synchronizeAfterBellpullPasteboardMutation(changeCount: Int) {}
         }
 
         private struct Sound: DictationCueRunner.Sound {

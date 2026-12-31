@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// Editing a sent question and asking again. The example numbers are the design's.
 extension AISuite.AIChatTests {

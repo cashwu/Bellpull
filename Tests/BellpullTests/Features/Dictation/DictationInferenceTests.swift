@@ -3,7 +3,7 @@ import DictationCore
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 #if SWIFT_PACKAGE
     @testable import DictationHelper
@@ -60,7 +60,7 @@ extension DictationSuite {
 
         // MARK: Tokenizer
 
-        private static let prompts = ["ab", "Tinycast", "é 新 🍋", "two\nlines", "1, 2, 300"]
+        private static let prompts = ["ab", "Bellpull", "é 新 🍋", "two\nlines", "1, 2, 300"]
 
         @Test func aMergedPairIsOneToken() throws {
             #expect(try Self.tokenizer().tokens(for: "ab") == [256])

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension MCPSuite {
     /// Every test binds the fixed callback port, so each closes its listeners before the next.

@@ -81,9 +81,9 @@
 
 ### 資料夾同步
 
-- **R17 開啟位置**：跟著 preset 同步。沒有設定過的 preset，內容位元組和更新前相同，更新 Tinycast 不會被當成修改。還沒更新的 Mac 會忽略這個欄位：在那台修改 preset 後，開啟位置會回到預設；那台之後更新，也不會自動補上先前收到的開啟位置，要在那台重新選擇開啟位置並儲存。所以先更新所有 Mac，再設定開啟位置。原因：資料夾同步不重試已接受的版本（[R5](2026-12-24-folder-sync.md)），為這個一次性的情況改同步規則不划算。
+- **R17 開啟位置**：跟著 preset 同步。沒有設定過的 preset，內容位元組和更新前相同，更新 Bellpull 不會被當成修改。還沒更新的 Mac 會忽略這個欄位：在那台修改 preset 後，開啟位置會回到預設；那台之後更新，也不會自動補上先前收到的開啟位置，要在那台重新選擇開啟位置並儲存。所以先更新所有 Mac，再設定開啟位置。原因：資料夾同步不重試已接受的版本（[R5](2026-12-24-folder-sync.md)），為這個一次性的情況改同步規則不划算。
 - **R18 別名**：preset 的別名透過資料夾同步。因同步而刪除 preset 時，那台也清除它的別名。
-- **R19 讀不到 preset 的期間**：Tinycast 在 AI 關閉時啟動，或 preset 檔案無法讀取時，這台的 preset 別名不算被修改或刪除；恢復後第一次讀到的別名不算操作，採用資料夾中的版本。
+- **R19 讀不到 preset 的期間**：Bellpull 在 AI 關閉時啟動，或 preset 檔案無法讀取時，這台的 preset 別名不算被修改或刪除；恢復後第一次讀到的別名不算操作，採用資料夾中的版本。
 - **R20 安裝時機**：AI-T1 到 AI-T3 都完成後才安裝到日常版本。原因：只有 AI-T1 的版本會留下沒有同步紀錄的別名，之後更新時會被當成新的修改，蓋掉其他 Mac 的別名。
 
 已知限制：preset 在另一台 Mac 被修改或刪除時，這台已經打開、還沒送出訊息的對話不會跟著改變。這是現有的行為，這次不改。
@@ -212,7 +212,7 @@ case .deleteChatPreset(let id): core.chatPresetCoordinator.remove(id: id)
 - E16 的錯誤結果已由 AI-T3 先寫的失敗測試確認：照快速連結的規則處理時，兩台的別名都變回 `comic`。
 - `ChatComposerTextView` 只在對話 ID 改變時取得焦點；沿用空白對話時 ID 不變，所以 R8 需要另外要求焦點，在 AI-T1 處理。
 - 視窗在另一個桌面空間時，呼叫後會切換過去，焦點回到輸入區（AI-T4 實機確認）。
-- 啟動器是不會讓 Tinycast 變成前景 app 的面板，所以按 ↵ 時前景仍是其他 app，而 `NSApp.activate()` 只是請求切換，macOS 可以拒絕。同一個探針版各呼叫 7 次：`activate()` 都沒有移到最前面，`activate(ignoringOtherApps: true)` 都有。因此 `AppWindowController` 改用後者。Apple 註明它將來會淘汰，macOS 移除它時要另找做法。
+- 啟動器是不會讓 Bellpull 變成前景 app 的面板，所以按 ↵ 時前景仍是其他 app，而 `NSApp.activate()` 只是請求切換，macOS 可以拒絕。同一個探針版各呼叫 7 次：`activate()` 都沒有移到最前面，`activate(ignoringOtherApps: true)` 都有。因此 `AppWindowController` 改用後者。Apple 註明它將來會淘汰，macOS 移除它時要另找做法。
 
 ## 實作順序
 

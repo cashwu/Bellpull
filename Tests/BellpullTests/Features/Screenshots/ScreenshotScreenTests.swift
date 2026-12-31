@@ -3,7 +3,7 @@ import SwiftUI
 import Synchronization
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// Renders nothing until released, and notes which pictures are still held afterwards.
 @MainActor

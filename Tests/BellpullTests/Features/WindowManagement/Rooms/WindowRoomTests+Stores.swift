@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension WindowManagementSuite.WindowRoomTests {
     // MARK: The record

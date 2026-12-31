@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension PaletteSuite {
     /// Real forms in the real panel, never shown: leaves for Clipboard History and comes back.

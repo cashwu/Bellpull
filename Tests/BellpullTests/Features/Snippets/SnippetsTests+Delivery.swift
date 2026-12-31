@@ -1,7 +1,7 @@
 import AppKit
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension SnippetsTests {
     @Test(
@@ -354,8 +354,8 @@ extension SnippetsTests {
 
         func pauseCapture() { pauses += 1 }
         func resumeCapture() { pauses -= 1 }
-        func prepareForTinycastPasteboardMutation() {}
-        func synchronizeAfterTinycastPasteboardMutation(changeCount: Int) {
+        func prepareForBellpullPasteboardMutation() {}
+        func synchronizeAfterBellpullPasteboardMutation(changeCount: Int) {
             if pauses == 1 { baselines.append(changeCount) }
         }
     }

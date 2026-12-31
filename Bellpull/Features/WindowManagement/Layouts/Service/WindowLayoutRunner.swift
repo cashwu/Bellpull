@@ -89,7 +89,7 @@ enum WindowLayoutRunner {
         return (entries, frontmostEntryID)
     }
 
-    /// Nil when Tinycast itself is frontmost, as it is when capturing from Settings.
+    /// Nil when Bellpull itself is frontmost, as it is when capturing from Settings.
     private static func focusedWindowHandle(in snapshot: WindowInventory.Snapshot) -> Int? {
         guard let app = NSWorkspace.shared.frontmostApplication,
             snapshot.elements.values.contains(where: { $0.app == app }), Permissions.canControl(app),

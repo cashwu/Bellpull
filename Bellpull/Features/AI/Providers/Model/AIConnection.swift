@@ -157,7 +157,7 @@ struct AIConnection: Codable, Equatable, Identifiable, Sendable {
     func capabilities(for model: String) -> AIModelCapabilities {
         AIModelCapabilities(
             images: provider != .openRouter || visionModels.contains(model),
-            // Only the two shapes whose bodies Tinycast writes; a gateway bills the upload first.
+            // Only the two shapes whose bodies Bellpull writes; a gateway bills the upload first.
             documents: provider == .openAI || provider == .anthropic,
             webSearch: provider.offersWebSearch(at: URL(string: baseURL)), tools: true)
     }
@@ -176,7 +176,7 @@ struct AIModelCapabilities: Equatable, Sendable {
         images: false, documents: false, webSearch: false, tools: false)
     static let codex = AIModelCapabilities(
         images: true, documents: false, webSearch: true, tools: true)
-    /// Pictures ride in its stream-json input; its own client searches and runs Tinycast's servers.
+    /// Pictures ride in its stream-json input; its own client searches and runs Bellpull's servers.
     static let claudeCommand = AIModelCapabilities(
         images: true, documents: false, webSearch: true, tools: true)
     /// The on-device model is text-only and reaches nothing, so it offers none of the three.
@@ -217,7 +217,7 @@ enum AIModelSelection: Codable, Equatable, Hashable, Sendable {
     case cursor(model: String, effort: String?)
     case api(connection: UUID, model: String, effort: String?)
 
-    /// The routes whose own client is the MCP client, handed servers rather than Tinycast's loop.
+    /// The routes whose own client is the MCP client, handed servers rather than Bellpull's loop.
     var runsItsOwnTools: Bool {
         switch self {
         case .codex, .claude: return true

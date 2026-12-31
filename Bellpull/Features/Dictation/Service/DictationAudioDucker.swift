@@ -22,7 +22,7 @@ final class DictationAudioDucker: DictationAudioDucking {
         var volume: DictationVolumeSnapshot
     }
 
-    private static let logger = Logger(subsystem: "com.tinycast", category: "DictationVolume")
+    private static let logger = Logger(subsystem: "com.bellpull", category: "DictationVolume")
     private let fileURL: URL
     private let fadeStepDuration: Duration
     private let defaultOutput: () throws -> Output?

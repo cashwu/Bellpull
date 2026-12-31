@@ -57,7 +57,7 @@ app 的介面只支援英文（`en`）與繁體中文（`zh-Hant`）。繁中譯
 ### 不做
 
 - 使用者自己的內容（快速連結名稱、筆記、剪貼簿、行程）的搜尋：內容不是介面文字。沒有標題的筆記顯示為「未命名」，用 `untitled` 仍找不到。
-- 其他 app、extension 提供的文字（視窗標題、選單搜尋、extension 的清單與動作）：文字由對方提供，不在 Tinycast 的字串目錄中。
+- 其他 app、extension 提供的文字（視窗標題、選單搜尋、extension 的清單與動作）：文字由對方提供，不在 Bellpull 的字串目錄中。
 - 關閉這個行為的設定：除了「已知限制」列出的極短查詢，多比對英文不會讓原本找得到的項目消失，不需要選擇。
 - 介面是英文時比對繁中：使用者沒有這個需求。
 - 拼音或注音搜尋選單：和這次的問題無關。
@@ -87,7 +87,7 @@ app 的介面只支援英文（`en`）與繁體中文（`zh-Hant`）。繁中譯
 
 ### 介面
 
-新增 `EnglishInterfaceText`（`Tinycast/Platform/Localization/`），藏住翻譯表的讀取、反查與參數代入：
+新增 `EnglishInterfaceText`（`Bellpull/Platform/Localization/`），藏住翻譯表的讀取、反查與參數代入：
 
 ```swift
 struct EnglishInterfaceText: Sendable {
@@ -137,7 +137,7 @@ SettingsSearchCatalog.results(for: "notes", english: table)
 Xcode 與 SwiftPM 的增量建置不會刪除舊的 `.lproj` 與表情符號關鍵字，產物會殘留已移除的語系，E8 的測試也會因此失敗。移除語系後（包含合併上游之後），先對測試用的建置目錄執行一次 clean，再測試：
 
 ```fish
-xcodebuild clean -project Tinycast.xcodeproj -scheme Tinycast -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -quiet
+xcodebuild clean -project Bellpull.xcodeproj -scheme Bellpull -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -quiet
 ```
 
 安裝用的版本不必另外處理，[tdd.md §7](../../tdd.md#7-建置與安裝日常版本) 的建置指令每次都會先 clean。

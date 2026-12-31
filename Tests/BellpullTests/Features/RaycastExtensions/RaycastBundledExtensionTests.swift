@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// Every extension this app ships installs, and each command's module loads. Nothing here runs a
 /// command: some act the moment they start, like Safari's Close Other Tabs.
@@ -17,7 +17,7 @@ struct RaycastBundledExtensionTests {
 
     @Test("E17: every extension the app ships installs, and all of its commands load")
     func shippedExtensionsLoad() async throws {
-        let root = try #require(Bundle.tinycast.url(forResource: "RaycastExtensions", withExtension: nil))
+        let root = try #require(Bundle.bellpull.url(forResource: "RaycastExtensions", withExtension: nil))
         let folders = try fm.contentsOfDirectory(
             at: root, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]
         ).filter { try $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true }
@@ -101,7 +101,7 @@ struct RaycastBundledExtensionTests {
         }
         for name in declared {
             guard let command = owner.command(named: name) else {
-                problems.append("\(name): not a command Tinycast can list")
+                problems.append("\(name): not a command Bellpull can list")
                 continue
             }
             guard let file = owner.bundleURL(for: command) else {

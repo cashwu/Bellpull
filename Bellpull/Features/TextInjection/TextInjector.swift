@@ -99,8 +99,8 @@ final class DeliveryCompletion {
 protocol PasteboardCaptureControlling: AnyObject {
     func pauseCapture()
     func resumeCapture()
-    func prepareForTinycastPasteboardMutation()
-    func synchronizeAfterTinycastPasteboardMutation(changeCount: Int)
+    func prepareForBellpullPasteboardMutation()
+    func synchronizeAfterBellpullPasteboardMutation(changeCount: Int)
 }
 
 @MainActor
@@ -159,7 +159,7 @@ final class TextInjector {
         }
     }
 
-    /// A hotkey's target comes from `frontmostApplication`, which can be Tinycast itself.
+    /// A hotkey's target comes from `frontmostApplication`, which can be Bellpull itself.
     private func targetAcceptsInjection(_ targetApp: NSRunningApplication) -> Bool {
         !targetApp.isTerminated && targetApp.bundleIdentifier != Bundle.main.bundleIdentifier
             && !IsSecureEventInputEnabled()
@@ -271,7 +271,7 @@ final class TextInjector {
             else { return nil }
             pasteboard.clearContents()
             guard items.isEmpty || pasteboard.writeObjects(items) else { return nil }
-            clipboardManager.synchronizeAfterTinycastPasteboardMutation(
+            clipboardManager.synchronizeAfterBellpullPasteboardMutation(
                 changeCount: pasteboard.changeCount)
             return text
         }
@@ -546,12 +546,12 @@ final class TextInjector {
     }
 
     private func beginTemporaryPasteboardLease(_ text: String) -> TemporaryPasteboardLease? {
-        clipboardManager.prepareForTinycastPasteboardMutation()
+        clipboardManager.prepareForBellpullPasteboardMutation()
         return TemporaryPasteboardLease.begin(
             text: text,
             pasteboard: NSPasteboard.general
         ) { [clipboardManager] changeCount in
-            clipboardManager.synchronizeAfterTinycastPasteboardMutation(
+            clipboardManager.synchronizeAfterBellpullPasteboardMutation(
                 changeCount: changeCount)
         }
     }
@@ -567,7 +567,7 @@ final class TextInjector {
         switch lease.restoreIfOwned() {
         case .restored(let changeCount):
             // Keeps the poller from recording the restored original as a second copy.
-            clipboardManager.synchronizeAfterTinycastPasteboardMutation(changeCount: changeCount)
+            clipboardManager.synchronizeAfterBellpullPasteboardMutation(changeCount: changeCount)
         case .superseded:
             break
         case .failed:
@@ -602,7 +602,7 @@ final class TextInjector {
         guard !Task.isCancelled, targetAcceptsInjection(targetApp),
             Permissions.canControl(targetApp)
         else { return false }
-        // An argument prompt can give Tinycast focus. Never take it back from a third app.
+        // An argument prompt can give Bellpull focus. Never take it back from a third app.
         if automaticGeneration == nil || NSWorkspace.shared.frontmostApplication == .current {
             targetApp.activate()
         }
@@ -911,7 +911,7 @@ final class TextInjector {
     private func tag(_ event: CGEvent) {
         event.setIntegerValueField(
             .eventSourceUserData,
-            value: Paster.tinycastEventTag)
+            value: Paster.bellpullEventTag)
     }
 
     private func post(_ events: [CGEvent], targetApp: NSRunningApplication) {

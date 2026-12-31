@@ -3,7 +3,7 @@ import Testing
 import UniformTypeIdentifiers
 
 @testable import FileIndexing
-@testable import Tinycast
+@testable import Bellpull
 
 extension FileSearchSuite {
     @Suite("Queries")
@@ -59,7 +59,7 @@ extension FileSearchSuite {
         }
 
         @Test(arguments: [
-            ("  annual\treport  ", ["annual", "report"]), ("Dev/tinycast/App", ["Dev", "tinycast", "App"]),
+            ("  annual\treport  ", ["annual", "report"]), ("Dev/bellpull/App", ["Dev", "bellpull", "App"]),
             ("~/.claude/skills", [".claude", "skills"]), ("~", [])
         ])
         func queryTermsSplitAtWhitespaceAndSlashesAndSkipTheHomePrefix(_ query: String, _ expected: [String])
@@ -110,7 +110,7 @@ extension FileSearchSuite {
         }
 
         @Test(arguments: [
-            "Dev/tinycast", "~report", "https://example.com/a", "file://other-mac.example/Users/test",
+            "Dev/bellpull", "~report", "https://example.com/a", "file://other-mac.example/Users/test",
             "file://%FF/Users/test", "file:////other-mac/path", "file:///Users/test%2Ffoo",
             "file:///Users/test#other", "file:///Users/test?%FF"
         ])

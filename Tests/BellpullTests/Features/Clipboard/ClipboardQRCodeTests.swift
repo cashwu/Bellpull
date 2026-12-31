@@ -3,7 +3,7 @@ import CoreImage
 import Testing
 import UniformTypeIdentifiers
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension ClipboardSuite {
     /// E1–E10 of docs/superpowers/specs/2026-12-30-clipboard-qr-code.md. Reading runs the bundled

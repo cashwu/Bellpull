@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension WindowManagementSuite.WindowRoomTests {
     static func screen(_ visible: CGRect, uuid: String = "display-a", id: Int = 1) -> WindowLayoutScreen {

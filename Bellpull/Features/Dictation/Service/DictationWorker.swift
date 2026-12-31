@@ -7,7 +7,7 @@ final class DictationWorker: Sendable {
     private let input: FileHandle
     private let output: FileHandle
     private let exit: ProcessExit
-    private let queue = DispatchQueue(label: "com.tinycast.dictation-worker", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.bellpull.dictation-worker", qos: .userInitiated)
 
     init(executable: URL = HelperExecutable.dictation, arguments: [String] = []) throws {
         let process = Process()

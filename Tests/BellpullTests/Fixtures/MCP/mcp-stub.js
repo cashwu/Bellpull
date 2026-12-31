@@ -42,12 +42,15 @@ function* lines() {
     }
 }
 
+let clientName;
+
 for (const line of lines()) {
     if (!line.trim()) continue;
     const message = JSON.parse(line);
     const { method, id } = message;
 
     if (method === "initialize") {
+        clientName = message.params.clientInfo.name;
         if (MODE === "die-on-initialize") {
             fs.writeSync(2, "the server refused to start\n");
             process.exit(3);
@@ -58,7 +61,7 @@ for (const line of lines()) {
             send({ jsonrpc: "2.0", id: "srv-1", method: "sampling/createMessage" });
         }
     } else if (method === "tools/list") {
-        reply(id, { tools: TOOLS });
+        reply(id, { tools: MODE === "client-name" ? [{ name: clientName }] : TOOLS });
     } else if (method === "tools/call") {
         if (MODE === "die-on-call") process.exit(4);
         if (MODE === "hang-on-call") continue;

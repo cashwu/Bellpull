@@ -13,7 +13,7 @@ final class DeepLinkCoordinator {
         case alwaysAllow, runOnce, cancel
     }
 
-    private static let logger = Logger(subsystem: "com.tinycast", category: "DeepLinks")
+    private static let logger = Logger(subsystem: "com.bellpull", category: "DeepLinks")
 
     private let scheme: String
     private let settings: AppSettings
@@ -253,7 +253,7 @@ final class DeepLinkCoordinator {
     /// Input reaches the targets that take it; everything else runs as its hotkey would.
     private func dispatch(_ action: HotKeyAction, input: DeepLinkInput) {
         if !input.isEmpty, run(action, with: input) { return }
-        // Not the hotkey's toggle: opening a link brings Tinycast forward, so it would close the very
+        // Not the hotkey's toggle: opening a link brings Bellpull forward, so it would close the very
         // chat it asks for.
         if case .chatPreset(let id) = action { return core.chatPresetCoordinator.startChat(presetID: id) }
         hotKeys.perform(action)

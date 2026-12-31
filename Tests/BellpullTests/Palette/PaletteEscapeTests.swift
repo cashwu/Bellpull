@@ -2,7 +2,7 @@ import Carbon.HIToolbox
 import CoreGraphics
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension PaletteSuite {
     /// One press may never skip a step the user can still see and throw work away.

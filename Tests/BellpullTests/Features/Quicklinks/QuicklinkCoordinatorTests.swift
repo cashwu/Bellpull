@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension QuicklinksSuite {
     @MainActor
@@ -337,7 +337,7 @@ extension QuicklinksSuite {
 
             #expect(scenario.interactions.launched.isEmpty)
             #expect(scenario.interactions.deepLinks.map(\.url.absoluteString) == [destination])
-            #expect(scenario.interactions.deepLinks.map(\.source) == [.tinycast])
+            #expect(scenario.interactions.deepLinks.map(\.source) == [.bellpull])
         }
 
         @Test(arguments: [true, false])

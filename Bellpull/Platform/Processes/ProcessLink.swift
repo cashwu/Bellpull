@@ -5,7 +5,7 @@ import os
 /// Generous: one defaults delta after a backup import carries every library at once.
 let roleMaximumFrameBytes = 32 << 20
 
-/// Typed messages both ways between two Tinycast processes, delivered on the main actor in order.
+/// Typed messages both ways between two Bellpull processes, delivered on the main actor in order.
 @MainActor
 final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Sendable> {
     var onReceive: ((Incoming) -> Void)?
@@ -16,8 +16,8 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
     private let channel: DispatchIO
     /// Held so Foundation reaps the child; nil on the child's own side.
     private let child: Process?
-    private let reader = DispatchQueue(label: "com.tinycast.process-link.read")
-    private let writer = DispatchQueue(label: "com.tinycast.process-link.write")
+    private let reader = DispatchQueue(label: "com.bellpull.process-link.read")
+    private let writer = DispatchQueue(label: "com.bellpull.process-link.write")
     private var receiver: Task<Void, Never>?
     private let logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast", category: "ProcessLink")

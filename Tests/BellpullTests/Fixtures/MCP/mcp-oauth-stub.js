@@ -4,6 +4,7 @@ let base = '';
 let port = 0;
 let refreshes = 0;
 let calls = 0;
+let namedProbes = 0;
 let redirects = 0;
 let held = [];
 let heldWaiters = [];
@@ -76,11 +77,12 @@ const server = http.createServer(async (req, res) => {
     return heldWaiters.push(() => send(200, {}));
   }
   if (req.url === '/release') { held.splice(0).forEach(reply => reply()); return send(200, {}); }
-  if (req.url === '/counts') return send(200, { refreshes, calls, redirects, held: held.length, registrations });
+  if (req.url === '/counts') return send(200, { refreshes, calls, redirects, held: held.length, registrations, namedProbes });
   if (req.url === '/client-auth') return send(200, clientAuth);
   if (req.url === '/always-401') { calls++; return send(401, {}); }
   if (req.url === '/mcp') {
     calls++;
+    if (raw && JSON.parse(raw).params?.clientInfo?.name === 'bellpull') namedProbes++;
     if (req.headers.authorization !== 'Bearer fixture-access') {
       return send(401, {}, { 'WWW-Authenticate': `Bearer resource_metadata="${base}/.well-known/oauth-protected-resource/mcp", scope="read"` });
     }

@@ -6,7 +6,7 @@
 	<true/>
 	<key>com.apple.security.temporary-exception.shared-preference.read-write</key>
 	<array>
-		<string>$(TINYCAST_BUNDLE_IDENTIFIER)</string>
+		<string>$(BELLPULL_BUNDLE_IDENTIFIER)</string>
 	</array>
 </dict>
 </plist>

@@ -2,7 +2,7 @@ import Foundation
 import ProcessIO
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension PlatformSuite {
     @MainActor
@@ -55,7 +55,7 @@ extension PlatformSuite {
         // MARK: Launched executable
 
         private func executable() throws -> URL {
-            let url = scratch.url.appending(path: "Tinycast")
+            let url = scratch.url.appending(path: "Bellpull")
             try Data("first build".utf8).write(to: url)
             return url
         }

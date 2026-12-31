@@ -27,7 +27,7 @@ function rpc(server, method, params) {
   const config = JSON.parse(process.env.OPENCODE_CONFIG_CONTENT);
   const report = {
     arguments: process.argv.slice(2),
-    rules: config.agents.tinycast.permissions,
+    rules: config.agents.bellpull.permissions,
     prompt: fs.readFileSync(0, 'utf8'),
     files: process.argv.flatMap((flag, index) => (
       flag === '--file' ? [fs.readFileSync(process.argv[index + 1]).toString('base64')] : []

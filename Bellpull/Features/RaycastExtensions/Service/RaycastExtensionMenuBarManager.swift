@@ -417,7 +417,7 @@ final class RaycastExtensionMenuBarManager: RaycastExtensionRuntimeDelegate {
 
     func runtime(_ runtime: RaycastExtensionRuntime, log level: String, message: String) {
         if level == "error" {
-            Logger(subsystem: "com.tinycast", category: "extension-menu-bar").error(
+            Logger(subsystem: "com.bellpull", category: "extension-menu-bar").error(
                 "\(message, privacy: .public)")
         }
     }

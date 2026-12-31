@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension UninstallSuite {
     @Suite("Removal")
@@ -226,7 +226,7 @@ extension UninstallSuite {
 
         // MARK: - Identity refusal
 
-        @Test func tinycastRefusesItsOwnUninstallByBundleID() {
+        @Test func bellpullRefusesItsOwnUninstallByBundleID() {
             let target = Self.target(
                 "/Applications/Somewhere Else.app", bundleID: "com.abueammar.tinycast", name: "Bellpull")
             #expect(Self.make(target) == nil)

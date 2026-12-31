@@ -60,8 +60,8 @@
 
 | 模組 | 變更 |
 |---|---|
-| `EditorSession`（新增 protocol，`Tinycast/Palette/`） | 表單 session 的共同介面：`form: PaletteMode`、`itemID: String?`（nil 代表新增）、`draftName: String`、`isModified: Bool`、`saveState`（閒置、儲存中、失敗）。四個既有的 `*EditorSession` 實作它。草稿列右側的文字由 `form` 與 `itemID` 決定 |
-| `EditorDrafts`（新增，`Tinycast/Palette/`，由 `AppCore` 建立） | 所有還沒儲存的表單 session 的唯一擁有者。四種表單的 `isOffered` 與 `show` 在建立時一次提供，缺一種就無法編譯 |
+| `EditorSession`（新增 protocol，`Bellpull/Palette/`） | 表單 session 的共同介面：`form: PaletteMode`、`itemID: String?`（nil 代表新增）、`draftName: String`、`isModified: Bool`、`saveState`（閒置、儲存中、失敗）。四個既有的 `*EditorSession` 實作它。草稿列右側的文字由 `form` 與 `itemID` 決定 |
+| `EditorDrafts`（新增，`Bellpull/Palette/`，由 `AppCore` 建立） | 所有還沒儲存的表單 session 的唯一擁有者。四種表單的 `isOffered` 與 `show` 在建立時一次提供，缺一種就無法編譯 |
 | 四個 coordinator | 打開表單改向 `EditorDrafts` 取得 session；儲存成功或捨棄時移除。`editor` 是目前或最後打開的 session，移除時清成 nil。移除 `editorDidClose`。新增捨棄草稿的動作。打開編輯草稿時比對已儲存的內容，把 R10 的提示放在 session；文字片段也由 coordinator 在這時換上目前的紀錄與釘選，比對規則放在 `SnippetEditorSession` |
 | `SnippetSaveRunner`（新增，`Features/Snippets/UI/`） | 擁有儲存的 task，取代 `SnippetEditorView` 的 `.task(id: editor.isSaving)`；以注入的 closure 寫入與回報，作用在開始儲存的那個 session（R9） |
 | 四個 `*EditorScreen`、`*EditorView` | screen 在可以捨棄時提供動作選單與 ⌃X；view 移除 `onDisappear` 對 `editorDidClose` 的呼叫（`EventEditorView` 的 `onClose` 一併移除），顯示 R10 的提示。`CustomCommandEditorView` 選擇工作目錄改用傳入的 closure，不再從環境讀取 coordinator，讓單元測試能掛載它 |
@@ -124,7 +124,7 @@ if palette.returnsToForm { return formPaste.paste(item) }
 | `SnippetCoordinator.toggleSnippetPinned` 會改寫檔案，使衝突檢查拒絕草稿 | 只有釘選不同時，草稿改用目前的紀錄與釘選（R10） | LN-T9 |
 | `PaletteWindowController.hide` 會關閉快速查看，回到表單不經過它 | `ClipboardFormPaste` 與 Esc 回到表單時關閉（R18） | LN-T10 |
 | 備份、`settings.json`、資料夾同步 | 不受影響：草稿不寫入磁碟，也不新增設定 | 不用改 |
-| `Tinycast.xcodeproj`、`Package.swift` | 新檔案在既有的同步資料夾與 target 內；實作時確認 | LN-T9 |
+| `Bellpull.xcodeproj`、`Package.swift` | 新檔案在既有的同步資料夾與 target 內；實作時確認 | LN-T9 |
 
 ### 要同步的參考文件
 

@@ -26,7 +26,7 @@ Rust 等開發工具的資料夾有大量不需要搜尋的檔案，要自己加
 ## 不做
 
 - **`~/Library/Application Support/Kiri`**：上游已預設略過整個 `~/Library/Application Support`。
-- **由 Tinycast 管理 Spotlight 的除外清單**：Tinycast 有自己的索引，不使用 Spotlight；而且只能透過 Apple 未公開的介面修改。
+- **由 Bellpull 管理 Spotlight 的除外清單**：Bellpull 有自己的索引，不使用 Spotlight；而且只能透過 Apple 未公開的介面修改。
 
 ## 驗收範例
 

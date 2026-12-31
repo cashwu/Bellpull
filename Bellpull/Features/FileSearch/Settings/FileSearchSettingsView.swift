@@ -365,7 +365,7 @@ private func chooseFolders(message: String) -> [URL]? {
     panel.allowsMultipleSelection = true
     panel.prompt = String(localized: "Add")
     panel.message = message
-    // Tinycast is an accessory app, so the panel opens behind the frontmost app without this.
+    // Bellpull is an accessory app, so the panel opens behind the frontmost app without this.
     NSApp.activate()
     guard panel.runModal() == .OK else { return nil }
     return panel.urls

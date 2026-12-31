@@ -1,10 +1,10 @@
 import Foundation
 
 extension PlanUsage {
-    static let claudeRequestID = "tinycast-usage"
+    static let claudeRequestID = "bellpull-usage"
 
     static let claudeRequest =
-        #"{"type":"control_request","request_id":"tinycast-usage","request":{"subtype":"get_usage"}}"#
+        #"{"type":"control_request","request_id":"bellpull-usage","request":{"subtype":"get_usage"}}"#
         + "\n"
 
     /// A whole line: the request ID arrives before the windows, so a chunk may split them.

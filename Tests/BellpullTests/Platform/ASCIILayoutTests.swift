@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension PlatformSuite {
     /// `UCKeyTranslate` answers a named key's keycode with a control character the ASCII test admits.

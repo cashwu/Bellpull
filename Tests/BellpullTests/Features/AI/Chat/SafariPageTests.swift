@@ -2,7 +2,7 @@ import AppKit
 import Synchronization
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite {
     /// Safari's page attached to a chat. The example numbers are the design's.

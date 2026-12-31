@@ -2,7 +2,7 @@ import Foundation
 import Synchronization
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// Image files whose bytes are the text `ScriptedRecognizer` reads back out of them.
 struct ScreenshotFolder {

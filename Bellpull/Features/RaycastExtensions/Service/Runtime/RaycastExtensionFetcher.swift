@@ -84,7 +84,7 @@ final class RaycastExtensionFetcher: Sendable {
         }
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let marker = "\nTinycastSocketResponse:"
+        let marker = "\nBellpullSocketResponse:"
         var arguments = [
             "--disable", "--silent", "--globoff", "--noproxy", "*", "--compressed",
             "--max-time", "60", "--unix-socket", socketPath,

@@ -2,7 +2,7 @@ import Foundation
 import Synchronization
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// Numbers name the examples in docs/superpowers/specs/2026-12-30-chat-earlier-attachments.md.
 extension AISuite {

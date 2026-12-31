@@ -4,7 +4,7 @@ import Foundation
 import Synchronization
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension DictationSuite {
     @Suite("Worker", .timeLimit(.minutes(1)))
@@ -33,7 +33,7 @@ extension DictationSuite {
             await worker.stop()
         }
 
-        /// The pipe breaks under the samples, which must fail the request rather than kill Tinycast.
+        /// The pipe breaks under the samples, which must fail the request rather than kill Bellpull.
         @Test func aWorkerThatCrashesFailsItsTranscription() async throws {
             let worker = try await stubWorker(mode: "crash")
             let samples = [Float](repeating: 0, count: 1_000_000)

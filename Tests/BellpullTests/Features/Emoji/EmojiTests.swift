@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension EmojiSuite {
     @Suite("Catalog")
@@ -72,7 +72,7 @@ extension EmojiSuite {
         private static let languages = ["zh-Hant"]
 
         private func keywordPacks() throws -> [URL] {
-            let resources = try #require(Bundle.tinycast.resourceURL)
+            let resources = try #require(Bundle.bellpull.resourceURL)
             return try FileManager.default.contentsOfDirectory(
                 at: resources.appending(path: "EmojiKeywords", directoryHint: .isDirectory),
                 includingPropertiesForKeys: nil)
@@ -88,7 +88,7 @@ extension EmojiSuite {
             let packs = try keywordPacks()
             let available = packs.map { $0.deletingPathExtension().lastPathComponent }
             let pack = try #require(
-                Bundle.tinycast.url(
+                Bundle.bellpull.url(
                     forResource: language, withExtension: "txt", subdirectory: "EmojiKeywords"))
             let lines = try String(contentsOf: pack, encoding: .utf8).split(separator: "\n")
             let glyphs = Set(catalog.map(\.glyph))

@@ -88,7 +88,7 @@ final class RaycastExtensionCoordinator {
     private func runDeepLink(_ link: RaycastExtensionDeepLink, source: DeepLinkSource) {
         guard settings.raycastExtensionsEnabled else { return reportDisabled() }
         Task {
-            // A link can open Tinycast, and the installed set is still being read then.
+            // A link can open Bellpull, and the installed set is still being read then.
             await switching?.value
             guard let (owner, command) = extensions.resolve(link) else {
                 core.showMessage(

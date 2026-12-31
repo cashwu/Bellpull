@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension MCPSuite {
     @MainActor
@@ -26,6 +26,14 @@ extension MCPSuite {
                 "read_file", arguments: .object(["path": .string("/tmp/x")]))
             #expect(text == #"{"path":"/tmp/x"}"#)
             #expect(!isError)
+        }
+
+        /// In this mode the stub's only tool is named after the client that connected.
+        @Test func aServerIsToldWhichAppConnects() async throws {
+            let stub = try await StubServer(mode: "client-name")
+            defer { stub.connection.stop() }
+            await stub.connection.start()
+            #expect(stub.connection.tools.map(\.name) == ["bellpull"])
         }
 
         /// `isError` is the tool saying no, which the model can read and work around.
@@ -92,10 +100,10 @@ extension MCPSuite {
         /// A bare name like `npx` is how Settings usually names a server, so it is looked up, not run.
         @Test func aBareCommandIsFoundOnTheSearchPath() async throws {
             let scratch = try ScratchDirectory("mcp-stdio")
-            let stub = try await NodeScript("MCP/mcp-stub.js", in: scratch, named: "tinycast-mcp-stub")
+            let stub = try await NodeScript("MCP/mcp-stub.js", in: scratch, named: "bellpull-mcp-stub")
             let server = MCPServer(
                 name: "Stub", slug: "stub",
-                transport: .stdio(command: "tinycast-mcp-stub", arguments: [], environmentKeys: []))
+                transport: .stdio(command: "bellpull-mcp-stub", arguments: [], environmentKeys: []))
             let connection = MCPServerConnection(
                 server: server, secrets: MCPSecretStore.Secrets(environment: ["TC_MCP_MODE": "normal"]),
                 searchEnvironment: ["PATH": stub.executable.deletingLastPathComponent().path])
@@ -126,7 +134,7 @@ private final class StubServer {
 
     init(mode: String = "normal") async throws {
         scratch = try ScratchDirectory("mcp-stdio")
-        let stub = try await NodeScript("MCP/mcp-stub.js", in: scratch, named: "tinycast-mcp-stub")
+        let stub = try await NodeScript("MCP/mcp-stub.js", in: scratch, named: "bellpull-mcp-stub")
         server = MCPServer(
             name: "Stub", slug: "stub",
             transport: .stdio(command: stub.executable.path, arguments: [], environmentKeys: []))

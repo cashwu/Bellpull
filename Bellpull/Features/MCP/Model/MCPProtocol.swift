@@ -28,7 +28,7 @@ enum MCPProtocol {
         return try encode(object, newlineTerminated: newlineTerminated)
     }
 
-    /// Tinycast exposes nothing back, so a server request is always declined the same way.
+    /// Bellpull exposes nothing back, so a server request is always declined the same way.
     static func decline(id: JSONValue, newlineTerminated: Bool = false) throws -> Data {
         try encode(
             [

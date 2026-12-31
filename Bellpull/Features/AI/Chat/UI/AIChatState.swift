@@ -341,8 +341,8 @@ final class AIChatState {
 
     /// What `finishLast` saves for a reply with no text, in each language it may have been saved in.
     private static let emptyReplies = Set(
-        Bundle.tinycast.localizations.compactMap { language in
-            Bundle.tinycast.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:))?
+        Bundle.bellpull.localizations.compactMap { language in
+            Bundle.bellpull.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:))?
                 .localizedString(forKey: "No response", value: nil, table: nil)
         })
 

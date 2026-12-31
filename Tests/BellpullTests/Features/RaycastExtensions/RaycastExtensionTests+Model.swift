@@ -3,7 +3,7 @@ import Foundation
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension RaycastExtensionTests {
     @Test static func manifestChecks() {
@@ -238,7 +238,7 @@ extension RaycastExtensionTests {
             RaycastExtensionDeepLink.route(url: installURL) == install)
         check("store Install is never parsed as a command", RaycastExtensionDeepLink.parse(url: installURL) == nil)
         check(
-            "store Install accepts the Tinycast scheme",
+            "store Install accepts the Bellpull scheme",
             RaycastExtensionDeepLink.route(
                 url: URL(string: "tinycast://extensions/linear/linear?source=webstore")!) == install)
         check(
@@ -395,7 +395,7 @@ extension RaycastExtensionTests {
 
     /// `zlib` is the one node shim with no JS-side implementation to lean on.
     @Test static func zlibChecks() {
-        let payload = Data(String(repeating: "tinycast extensions ", count: 64).utf8)
+        let payload = Data(String(repeating: "bellpull extensions ", count: 64).utf8)
         do {
             check("gzip round-trips", try RaycastExtensionZlib.gunzip(RaycastExtensionZlib.gzip(payload)) == payload)
             check("zlib round-trips", try RaycastExtensionZlib.inflate(RaycastExtensionZlib.deflate(payload)) == payload)

@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite {
     @Suite("Plan Usage")
@@ -37,7 +37,7 @@ extension AISuite {
         }
 
         @Test(arguments: [
-            #"{"type":"control_response","response":{"subtype":"error","request_id":"tinycast-usage","error":"nope"}}"#
+            #"{"type":"control_response","response":{"subtype":"error","request_id":"bellpull-usage","error":"nope"}}"#
                 + "\n",
             "",
             claudeReply(#"{"rate_limits_available":true}"#, id: "someone-else"),

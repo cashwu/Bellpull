@@ -1,5 +1,5 @@
 import Foundation
 
 extension Bundle {
-    static let tinycast: Bundle = #bundle
+    static let bellpull: Bundle = #bundle
 }

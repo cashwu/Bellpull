@@ -87,7 +87,7 @@ enum InstalledAIKind: String, CaseIterable, Codable, Identifiable, Sendable {
 }
 
 extension AIModelSource {
-    /// The installed command behind this source, or `nil` for the two routes Tinycast reaches itself.
+    /// The installed command behind this source, or `nil` for the two routes Bellpull reaches itself.
     var installedKind: InstalledAIKind? {
         switch self {
         case .codex: return .codex
@@ -127,10 +127,10 @@ struct InstalledAIModel: Equatable, Identifiable, Sendable {
 
     /// What Claude's `initialize` control request asks for; the answer is its own `/model` list.
     static let claudeInitializeRequest =
-        #"{"type":"control_request","request_id":"tinycast-models","request":{"subtype":"initialize"}}"#
+        #"{"type":"control_request","request_id":"bellpull-models","request":{"subtype":"initialize"}}"#
         + "\n"
 
-    static let claudeTitleRequestID = "tinycast-title"
+    static let claudeTitleRequestID = "bellpull-title"
 
     /// Claude Code's own session namer, asked without persisting anything to its history.
     static func claudeTitleRequest(_ description: String) -> String? {

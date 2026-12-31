@@ -2,7 +2,7 @@ import Foundation
 import Synchronization
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension ClipboardSuite.ClipboardTextTests {
     @Test(.timeLimit(.minutes(1)))

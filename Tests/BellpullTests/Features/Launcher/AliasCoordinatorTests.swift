@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension LauncherSuite {
     /// Editing an alias from the actions menu. The example numbers are the design's.

@@ -33,7 +33,7 @@ struct SystemMediaSession: Decodable, Sendable {
 
     private static func read(includingArtwork: Bool) async -> Self? {
         guard !Task.isCancelled,
-            let script = Bundle.tinycast.url(forResource: "NowPlaying", withExtension: "js")
+            let script = Bundle.bellpull.url(forResource: "NowPlaying", withExtension: "js")
         else { return nil }
         var arguments = ["-l", "JavaScript", script.path]
         if includingArtwork { arguments.append("artwork") }

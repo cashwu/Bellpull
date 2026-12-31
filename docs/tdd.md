@@ -48,23 +48,23 @@ CODE_SIGN_IDENTITY = Apple Development
 DEVELOPMENT_TEAM = <Team ID>
 ```
 
-不使用 `Tinycast Self-Signed` 憑證，也不需要 SwiftLint。
+專案檔中的 `Bellpull Self-Signed` 只是沒有 `Local.xcconfig` 時的預設值，不建立這個憑證。也不需要 SwiftLint。
 
 ### 測試
 
 開發中只跑相關的測試，把 `PaletteSuite` 換成對應名稱：
 
 ```sh
-xcodebuild test -project Tinycast.xcodeproj -scheme Tinycast -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet -only-testing:TinycastTests/PaletteSuite
+xcodebuild test -project Bellpull.xcodeproj -scheme Bellpull -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet -only-testing:BellpullTests/PaletteSuite
 ```
 
 修改告一段落後跑完整驗證，約 7 分鐘。測試同時會建置 Debug app：
 
 ```sh
-xcodebuild test -project Tinycast.xcodeproj -scheme Tinycast -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet
+xcodebuild test -project Bellpull.xcodeproj -scheme Bellpull -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet
 node Scripts/check-settings-search.js
 node Scripts/check-localizations.js
-git grep -nE 'import (AppKit|SwiftUI|Cocoa)$' -- 'Tinycast/**/Model/**' 'Packages/*/Sources/**' 'Sources/**'
+git grep -nE 'import (AppKit|SwiftUI|Cocoa)$' -- 'Bellpull/**/Model/**' 'Packages/*/Sources/**' 'Sources/**'
 git diff --check
 ```
 
@@ -74,8 +74,8 @@ git diff --check
 - `git diff --check` 不檢查未追蹤的檔案，有新檔案時先執行 `git add -N <檔案>`。
 - 介面文字有變動時，先執行一次 `./Scripts/sync-strings.sh` 並補齊翻譯，再跑完整驗證。
 - 加入或修改內建 Raycast 延伸功能後，先執行下方「內建 Raycast 延伸功能」的檢查。
-- end-to-end 測試（`TinycastEndToEnd` scheme）會操作桌面並搶走焦點，不屬於平常的完整驗證。改到它涵蓋的流程時才跑，執行前先取得使用者同意，做法見 [End-to-end UI tests](testing.md#end-to-end-ui-tests)。
-- end-to-end 的 `ChatSafariPageTests` 有三個測試會啟動或檢查 Safari，只在設定 `TEST_RUNNER_TINYCAST_TEST_SAFARI=1` 時執行。執行前先關閉 Safari，否則這三個會失敗；也先關閉系統設定，它開著時曾在測試輸入文字時跳到最前面，使測試失敗；測試開啟的 Safari 在結束後關閉。Safari 裡需要的分頁先存起來，因為之後「重新打開上次工作階段的所有視窗」可能只找得到測試開的那一次。第一次執行時由使用者允許 `Bellpull Dev E2E` 控制 Safari；允許過就不會再問，要再驗證詢問時先執行 `tccutil reset AppleEvents com.abueammar.tinycast.dev.e2e`。
+- end-to-end 測試（`BellpullEndToEnd` scheme）會操作桌面並搶走焦點，不屬於平常的完整驗證。改到它涵蓋的流程時才跑，執行前先取得使用者同意，做法見 [End-to-end UI tests](testing.md#end-to-end-ui-tests)。
+- end-to-end 的 `ChatSafariPageTests` 有三個測試會啟動或檢查 Safari，只在設定 `TEST_RUNNER_BELLPULL_TEST_SAFARI=1` 時執行。執行前先關閉 Safari，否則這三個會失敗；也先關閉系統設定，它開著時曾在測試輸入文字時跳到最前面，使測試失敗；測試開啟的 Safari 在結束後關閉。Safari 裡需要的分頁先存起來，因為之後「重新打開上次工作階段的所有視窗」可能只找得到測試開的那一次。第一次執行時由使用者允許 `Bellpull Dev E2E` 控制 Safari；允許過就不會再問，要再驗證詢問時先執行 `tccutil reset AppleEvents com.abueammar.tinycast.dev.e2e`。
 - 沒有執行測試的 CI，完整驗證都在本機跑。
 - 完整測試出現失敗時，先在沒有修改的版本重跑同一組，分清是原本就有的失敗還是這次造成的，並在回報中列出。
 
@@ -102,8 +102,8 @@ node Scripts/raycast-extension.js build <name>
 - `add` 加入新的 extension。更新既有的時加上 `--replace`，它的兩個資料夾要先沒有未 commit 的修改。`<ref>` 含有 `/` 時改用完整的 commit SHA。
 - 來源不是 `raycast/extensions` 時，看一下 `RaycastExtensions/<name>/LICENSE` 的內容是不是授權全文。原因：`add` 以檔名找授權檔，`license-check.sh` 這類檔名也會被當成授權檔。
 - `build` 用在修改 `RaycastExtensions/<name>/source/` 之後，只更新建置結果。建置結果不手改，下次建置會蓋掉。
-- 兩者之後都要跑 `TinycastTests/RaycastBundledExtensionTests`，它安裝 app 內的每個 extension 並載入所有指令，但不執行指令。指令缺少 `.js` 或無法載入時，訊息會指出是哪個指令；無法載入的 extension 不 commit。
-- 執行 `git status --ignored -- RaycastExtensions Tinycast/Resources/RaycastExtensions`，不應列出被忽略的檔案。
+- 兩者之後都要跑 `BellpullTests/RaycastBundledExtensionTests`，它安裝 app 內的每個 extension 並載入所有指令，但不執行指令。指令缺少 `.js` 或無法載入時，訊息會指出是哪個指令；無法載入的 extension 不 commit。
+- 執行 `git status --ignored -- RaycastExtensions Bellpull/Resources/RaycastExtensions`，不應列出被忽略的檔案。
 - 指令實際能不能用，依 §5 在 `Bellpull Dev` 試用。
 
 ## 5. 需要使用者配合的驗證
@@ -142,8 +142,8 @@ node Scripts/raycast-extension.js build <name>
 ```fish
 set app_version 1.0.0
 set suffix ''
-xcodebuild clean -project Tinycast.xcodeproj -scheme Tinycast -configuration Release -destination "platform=macOS,arch=arm64" -derivedDataPath build/Release -quiet
-and xcodebuild build -project Tinycast.xcodeproj -scheme Tinycast -configuration Release -destination "platform=macOS,arch=arm64" -derivedDataPath build/Release -xcconfig Config/Local.xcconfig MARKETING_VERSION=$app_version CURRENT_PROJECT_VERSION=(date +%Y%m%d)$suffix -quiet
+xcodebuild clean -project Bellpull.xcodeproj -scheme Bellpull -configuration Release -destination "platform=macOS,arch=arm64" -derivedDataPath build/Release -quiet
+and xcodebuild build -project Bellpull.xcodeproj -scheme Bellpull -configuration Release -destination "platform=macOS,arch=arm64" -derivedDataPath build/Release -xcconfig Config/Local.xcconfig MARKETING_VERSION=$app_version CURRENT_PROJECT_VERSION=(date +%Y%m%d)$suffix -quiet
 and codesign --verify --deep --strict build/Release/Build/Products/Release/Bellpull.app
 ```
 

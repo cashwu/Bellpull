@@ -2,7 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension LauncherSuite {
     /// The hotkey dialog's own keys. The panel is never ordered in, so it takes no keyboard focus.

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension PlatformSuite {
     @Suite("Localized Resources")
@@ -26,11 +26,11 @@ extension PlatformSuite {
             let name = "Notes"
             return [
                 Resource(testDescription: "a translated key", value: "Cancel"),
-                Resource(testDescription: "a key the catalog lacks", value: "Tinycast missing key"),
+                Resource(testDescription: "a key the catalog lacks", value: "Bellpull missing key"),
                 Resource(
                     testDescription: "a contextual key", key: "apple-shortcuts-section", value: "Shortcuts"),
                 Resource(
-                    testDescription: "a contextual key the catalog lacks", key: "tinycast-missing-key",
+                    testDescription: "a contextual key the catalog lacks", key: "bellpull-missing-key",
                     value: "Cancel"),
                 Resource(testDescription: "an interpolated key", value: "Customize \(name)"),
                 Resource(testDescription: "a literal percent sign", value: "Set Volume to 25%")
@@ -39,19 +39,19 @@ extension PlatformSuite {
 
         /// E8
         @Test func theAppBundleShipsNoOtherLanguage() {
-            #expect(Set(Bundle.tinycast.localizations).subtracting(["Base"]) == Set(Self.languages))
+            #expect(Set(Bundle.bellpull.localizations).subtracting(["Base"]) == Set(Self.languages))
         }
 
         @Test(arguments: languages)
         func theAppBundleLocalizesEachLanguage(_ language: String) {
-            #expect(Bundle.tinycast.localizations.contains(language))
-            #expect(Bundle.tinycast.url(forResource: language, withExtension: "lproj") != nil)
+            #expect(Bundle.bellpull.localizations.contains(language))
+            #expect(Bundle.bellpull.url(forResource: language, withExtension: "lproj") != nil)
         }
 
         /// Each language's own table stands in for a process running in that language.
         @Test(arguments: languages, resources)
         func resolvingMatchesStringLocalized(_ language: String, _ resource: Resource) throws {
-            let table = try #require(Bundle.tinycast.url(forResource: language, withExtension: "lproj"))
+            let table = try #require(Bundle.bellpull.url(forResource: language, withExtension: "lproj"))
             let value = resource.resource(bundle: .atURL(table), locale: Locale(identifier: language))
             #expect(value.resolved() == String(localized: value))
         }

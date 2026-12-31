@@ -27,7 +27,7 @@ enum DeepLinkConsentPolicy {
         return (entryID, input)
     }
 
-    /// Opening a Tinycast screen is harmless; acting outside Tinycast is not. A preset is no plain
+    /// Opening a Bellpull screen is harmless; acting outside Bellpull is not. A preset is no plain
     /// screen: it can end a reply under way, or replace a chat with unsent text.
     static func requiresConsent(_ action: HotKeyAction) -> Bool {
         switch action {

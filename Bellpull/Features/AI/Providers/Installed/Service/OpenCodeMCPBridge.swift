@@ -8,7 +8,7 @@ final class OpenCodeMCPBridge {
     private let event: (AIStreamEvent) -> Void
     private let failure: (String) -> Void
     private let bearer = UUID().uuidString + UUID().uuidString
-    private let server = "tinycast_" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
+    private let server = "bellpull_" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var ready: CheckedContinuation<UInt16, Error>?
     @ObservationIgnored private var stopped = false

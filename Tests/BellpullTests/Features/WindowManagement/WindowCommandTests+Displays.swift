@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension WindowManagementSuite.WindowCommandTests {
     static let largeRight = screen(2, CGRect(x: 1440, y: 0, width: 2560, height: 1440))

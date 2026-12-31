@@ -8,7 +8,7 @@ struct HotKeyConflict: Codable, Hashable, Sendable {
     let owner: HotKeyAction
 }
 
-/// The hotkeys of the items every Mac can have. The user settles conflicts, not Tinycast.
+/// The hotkeys of the items every Mac can have. The user settles conflicts, not Bellpull.
 @MainActor
 final class HotKeySyncSource: FolderSyncSource {
     private struct Wanted {

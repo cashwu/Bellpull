@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite {
     /// Today's date in a chat's instructions. The example numbers are the design's.
@@ -50,7 +50,7 @@ extension AISuite {
 
         // MARK: In the instructions
 
-        @Test("E4: the line follows Tinycast's own text and leaves the last word to the user's")
+        @Test("E4: the line follows Bellpull's own text and leaves the last word to the user's")
         func theLineSitsBeforeTheUserPrompt() {
             let composed = AIInstructions.compose(
                 userPrompt: "Answer only in haiku.", isEnabled: true, offersChoices: true,

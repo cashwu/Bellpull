@@ -2,7 +2,7 @@
 
 Every launcher row that can take a hotkey can also be run by URL, and so can a note, a saved AI chat
 and a one-off window size. Karabiner-Elements, a Shortcut, a script, a Stream Deck or a web page can
-drive Tinycast without a chord of its own:
+drive Bellpull without a chord of its own:
 
 ```sh
 open -g "tinycast://command/clipboard-history"
@@ -43,7 +43,7 @@ Settings shortcut field; only the Settings window sets it.
 - **A link that launches the app waits for `start`.** `AppCore.handleOpenURL` queues until every
   handler is wired, then runs the queue in order.
 - **The scheme is the channel's own.** Release answers `tinycast://`, Debug `tinycast-dev://`, set by
-  `TINYCAST_URL_SCHEME` in the Xcode project and read through `AppURLScheme`.
+  `BELLPULL_URL_SCHEME` in the Xcode project and read through `AppURLScheme`.
 - **A link never runs shell text unasked.** Open in Browser, Run Shell Command and Quit have no link,
   and any link from outside that carries input asks first, so typed text is never one Return from
   a fallback row.
@@ -129,10 +129,10 @@ row's fields, as a hotkey with no selection does. Any other target ignores its i
 ## Consent
 
 `DeepLinkConsentPolicy.requiresConsent(_:input:)` decides. **A link from outside asks first when it
-carries input, or when its target acts outside Tinycast.** The second half is an exhaustive switch,
+carries input, or when its target acts outside Bellpull.** The second half is an exhaustive switch,
 so a new command fails to build until it is classed:
 
-- **Never asks without input**: anything that only opens a Tinycast screen or editor: search
+- **Never asks without input**: anything that only opens a Bellpull screen or editor: search
   screens, Settings, notes, chats, the create commands, Quick AI.
 - **Always asks**: window commands and sizes, layouts, rooms, system actions, quicklinks, snippets,
   custom commands, Apple Shortcuts, custom Quick Actions, the AI text actions,
@@ -152,12 +152,12 @@ exact input, the row's ID percent-encoded so a `?` in a snippet path cannot fake
 never covers different input, so a Karabiner key with fixed text asks once and an attacker's text
 still asks. A search link's row is `search`. A size spelled out in a link is one target,
 `window-size`, whatever the size.
-Destructive system actions still ask their own question after it. Tinycast shows one consent
+Destructive system actions still ask their own question after it. Bellpull shows one consent
 question at a time and drops a second link that needs a question while the first is open.
 The gate is checked again after the answer, so a feature turned off during the question still wins.
 
-A link Tinycast opens itself (a quicklink whose link is the channel's own scheme) runs in-process
-with `source: .tinycast`. It never asks, because the reader chose it in Tinycast. It never goes
+A link Bellpull opens itself (a quicklink whose link is the channel's own scheme) runs in-process
+with `source: .bellpull`. It never asks, because the reader chose it in Bellpull. It never goes
 through LaunchServices either.
 
 ## Copy Deeplink
@@ -172,9 +172,9 @@ through LaunchServices either.
 
 ## Focus
 
-A plain `open` (without `-g`) activates Tinycast before the link arrives. Tinycast is an accessory
+A plain `open` (without `-g`) activates Bellpull before the link arrives. Bellpull is an accessory
 app, so it does not take the menu bar, and the menu-bar owner is still the app the reader was in.
-`FrontmostApp.current` returns that app when Tinycast itself is frontmost with no window of its own
+`FrontmostApp.current` returns that app when Bellpull itself is frontmost with no window of its own
 in key. `PaletteCoordinator.targetApp`, `WindowTarget.current()` and the palette's record of the app
 it covered all use it, so a window command, or a paste from a palette a link opened, reaches the
 right app. Pasting with the palette closed still needs the target app active, so snippets and Paste
@@ -184,7 +184,7 @@ Sequentially want `open -g`.
 
 ```json
 {
-  "description": "Hyper+V opens Tinycast clipboard history",
+  "description": "Hyper+V opens Bellpull clipboard history",
   "manipulators": [
     {
       "type": "basic",

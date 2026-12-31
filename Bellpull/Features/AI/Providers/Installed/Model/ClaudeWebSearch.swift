@@ -26,7 +26,7 @@ enum ClaudeWebSearch {
         return result
     }
 
-    /// Beside Tinycast's servers: the search runs unasked while their tools still ask.
+    /// Beside Bellpull's servers: the search runs unasked while their tools still ask.
     static let armedArguments = ["--allowedTools", toolName]
 
     /// The calls in an `assistant` frame that are searches, by the id their result carries.

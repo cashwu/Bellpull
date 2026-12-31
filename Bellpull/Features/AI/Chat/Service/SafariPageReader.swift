@@ -2,7 +2,7 @@ import AppKit
 
 /// Asks Safari for the page in front. Closures, so a suite can stand in for Safari.
 struct SafariPageReader: Sendable {
-    /// Whether Tinycast may control Safari.
+    /// Whether Bellpull may control Safari.
     enum Access: Sendable { case allowed, undecided, denied, notRunning, failed }
 
     struct Page: Equatable, Sendable {

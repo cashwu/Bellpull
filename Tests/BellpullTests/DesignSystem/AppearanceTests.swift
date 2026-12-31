@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension DesignSystemSuite {
     /// Pins `AGENTS.md`: a token's dark branch is the literal the forced-dark build shipped.

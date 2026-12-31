@@ -2,7 +2,7 @@ import AppKit
 import Testing
 import UniformTypeIdentifiers
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite {
     /// Subtitle files sent from Finder. The example numbers are the design's.

@@ -4,7 +4,7 @@ import Foundation
 import Synchronization
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension PaletteSuite {
     @Suite("Command Escape Tap", .timeLimit(.minutes(1)))

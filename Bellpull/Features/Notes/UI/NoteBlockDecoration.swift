@@ -2,7 +2,7 @@ import AppKit
 
 extension NSAttributedString.Key {
     /// Set over a whole line so the paragraph TextKit vends carries it at index 0.
-    static let noteBlockDecoration = NSAttributedString.Key("tinycast.note.blockDecoration")
+    static let noteBlockDecoration = NSAttributedString.Key("bellpull.note.blockDecoration")
 }
 
 /// What `NoteBlockLayoutFragment` draws for one line; immutable so it can cross to the layout pass.

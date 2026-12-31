@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite {
     /// Which reply Quick AI pastes, and when ↵ does it. The example numbers are the design's.

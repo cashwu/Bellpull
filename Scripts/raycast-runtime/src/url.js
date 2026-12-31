@@ -244,7 +244,7 @@ export class URL {
   }
 }
 
-// Tinycast runs only on macOS, so Node's Windows path override is deliberately out of scope.
+// Bellpull runs only on macOS, so Node's Windows path override is deliberately out of scope.
 export function fileURLToPath(input, options = {}) {
   let parsed;
   if (typeof input === "string") {

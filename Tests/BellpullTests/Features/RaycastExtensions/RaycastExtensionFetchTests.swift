@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 @MainActor
 enum RaycastExtensionFetchTests {
@@ -79,7 +79,7 @@ enum RaycastExtensionFetchTests {
 
     @Test static func sharedTransportAndSockets() async {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
-            "tinycast-fetch-\(UUID())")
+            "bellpull-fetch-\(UUID())")
         let stateFile = directory.appendingPathComponent("state.json")
         let server = Process()
         defer {
@@ -113,7 +113,7 @@ enum RaycastExtensionFetchTests {
     }
 
     private static func socketChecks(in directory: URL) async throws {
-        let socketPath = "/tmp/tinycast-\(UUID().uuidString).sock"
+        let socketPath = "/tmp/bellpull-\(UUID().uuidString).sock"
         let stateFile = directory.appendingPathComponent("unix-state.json")
         let fixture = try Fixture.url("RaycastExtensions/unix-server.js")
         let node = try #require(await NodeScript.runtime.value, "the server needs Node")

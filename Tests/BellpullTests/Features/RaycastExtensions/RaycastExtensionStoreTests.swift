@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// The parts of installing from the store or from GitHub that can be checked without a network.
 @MainActor

@@ -7,7 +7,7 @@ enum FolderPicker {
         let panel = makePanel()
         panel.message = message
         panel.directoryURL = directory
-        // Tinycast is an accessory app, so the panel opens behind the frontmost app without this.
+        // Bellpull is an accessory app, so the panel opens behind the frontmost app without this.
         NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK else { return nil }
         return panel.url

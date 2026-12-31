@@ -22,7 +22,7 @@ final class AppCore {
     let clipboardManager: ClipboardManager
     let snippetsStore: SnippetsStore
     let snippetListener = SnippetKeywordListener(
-        syntheticEventTag: Paster.tinycastEventTag)
+        syntheticEventTag: Paster.bellpullEventTag)
     let textInjector: TextInjector
     let hotKeys = HotKeyManager()
     let dictationAudioDucker = DictationAudioDucker()
@@ -1096,7 +1096,7 @@ final class AppCore {
         }
     }
 
-    /// A chat route that runs its own MCP client decides which servers Tinycast runs itself.
+    /// A chat route that runs its own MCP client decides which servers Bellpull runs itself.
     private func trackChatRoute() {
         let runsOwnTools = withObservationTracking {
             aiChatCoordinator.everyChatRunsItsOwnTools

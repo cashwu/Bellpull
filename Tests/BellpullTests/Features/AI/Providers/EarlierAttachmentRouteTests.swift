@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// How each command is handed an earlier question's files. Numbers name the examples in
 /// docs/superpowers/specs/2026-12-30-chat-earlier-attachments.md.

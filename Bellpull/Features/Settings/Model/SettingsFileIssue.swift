@@ -1,6 +1,6 @@
 import Foundation
 
-/// Something in synced settings Tinycast could not use, as the log says it.
+/// Something in synced settings Bellpull could not use, as the log says it.
 enum SettingsFileIssue: Equatable, Sendable {
     case invalidValue(SettingsFileKey)
     case invalidEntry(SettingsFileKey, String)

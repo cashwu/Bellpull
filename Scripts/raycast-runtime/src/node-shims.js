@@ -166,7 +166,7 @@ const process = {
   platform: "darwin",
   arch: "arm64",
   version: "v22.0.0",
-  versions: { node: "22.0.0", v8: "12.0.0", tinycast: "1" },
+  versions: { node: "22.0.0", v8: "12.0.0", bellpull: "1" },
   argv: ["node", "extension"],
   argv0: "node",
   execArgv: [],
@@ -174,7 +174,7 @@ const process = {
   pid: 1,
   ppid: 0,
   env: {},
-  title: "tinycast-extension",
+  title: "bellpull-extension",
   stdout: { write: (text) => console.log(String(text).replace(/\n$/, "")), isTTY: false, columns: 80 },
   stderr: { write: (text) => console.error(String(text).replace(/\n$/, "")), isTTY: false, columns: 80 },
   stdin: { on: () => {}, resume: () => {}, pause: () => {}, isTTY: false },
@@ -1591,7 +1591,7 @@ const util = {
       else signal.addEventListener("abort", () => resolve(), { once: true });
     }),
   /// Deliberately more forgiving than Node's: bundles call this at load time against classes from
-  /// modules Tinycast only stubs, and a throw there would take down an extension that never reaches
+  /// modules Bellpull only stubs, and a throw there would take down an extension that never reaches
   /// the code path.
   inherits(child, parent) {
     if (!child?.prototype || !parent?.prototype) return;

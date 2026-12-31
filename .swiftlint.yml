@@ -1,6 +1,6 @@
 included:
   - Package.swift
-  - Tinycast
+  - Bellpull
   - Helpers
   - Sources
   - Tests
@@ -10,9 +10,9 @@ excluded:
   - Packages/*/.build
   - Packages/*/.swiftpm
   - Packages/CalculatorEngine/Sources/CalculatorEngine/Dates/CountryZoneData.generated.swift
-  - Tinycast/DesignSystem/Scrolling/EdgeDissolve.swift
-  - Tinycast/DesignSystem/Scrolling/ThinScrollbar.swift
-  - Tinycast/Features/Emoji/Model/EmojiData.generated.swift
+  - Bellpull/DesignSystem/Scrolling/EdgeDissolve.swift
+  - Bellpull/DesignSystem/Scrolling/ThinScrollbar.swift
+  - Bellpull/Features/Emoji/Model/EmojiData.generated.swift
   - Packages/CalculatorEngine/Sources/CalculatorEngine/Currency/CurrencyData.generated.swift
 
 disabled_rules:
@@ -70,12 +70,12 @@ custom_rules:
   model_purity:
     name: Model purity
     included:
-      - 'Tinycast/Features/.+/Model/.*\.swift$'
-      - 'Tinycast/Features/AppleShortcuts/AppleShortcut\.swift$'
-      - 'Tinycast/Features/Calculator/CalcNumberStyle\.swift$'
-      - 'Tinycast/Platform/Input/HIDKeyMapping\.swift$'
-      - 'Tinycast/Platform/JSONValue\.swift$'
-      - 'Tinycast/Platform/Localization/SearchNormalization\.swift$'
+      - 'Bellpull/Features/.+/Model/.*\.swift$'
+      - 'Bellpull/Features/AppleShortcuts/AppleShortcut\.swift$'
+      - 'Bellpull/Features/Calculator/CalcNumberStyle\.swift$'
+      - 'Bellpull/Platform/Input/HIDKeyMapping\.swift$'
+      - 'Bellpull/Platform/JSONValue\.swift$'
+      - 'Bellpull/Platform/Localization/SearchNormalization\.swift$'
       - '^(.*/)?Sources/.*\.swift$'
     regex: '^\s*((@\w+(\([^)]*\))?|public|package|internal|fileprivate|private)\s+)*import\s+(\w+\s+)?(AppKit|SwiftUI|Cocoa)\b'
     excluded_match_kinds: [comment, doccomment, string]
@@ -128,5 +128,5 @@ custom_rules:
     included: 'Tests/[^/]+Tests/.*\.swift$'
     regex: '\bNSPasteboard(\.general\b|(\.init)?\(name:\s*\.general\b|\??\s*=\s*\.general\b)'
     excluded_match_kinds: [comment, doccomment, string]
-    message: 'A running Tinycast records the general board; use NSPasteboard.withUniqueName().'
+    message: 'A running Bellpull records the general board; use NSPasteboard.withUniqueName().'
     severity: error

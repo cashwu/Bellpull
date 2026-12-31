@@ -38,7 +38,7 @@
 
 | 術語 | 程式碼名稱 | 意思 |
 |---|---|---|
-| 介面語言 | `AppLanguage`（上游） | Tinycast 自己的介面使用的語言，只有英文與繁體中文。和系統語言（`SystemLanguages`）、聽寫語言（`DictationLanguage`）是不同的概念 |
+| 介面語言 | `AppLanguage`（上游） | Bellpull 自己的介面使用的語言，只有英文與繁體中文。和系統語言（`SystemLanguages`）、聽寫語言（`DictationLanguage`）是不同的概念 |
 | 英文原文 | `EnglishInterfaceText` | 介面文字翻譯成繁中之前的英文，由翻譯表反查，只用於搜尋。和啟動器內建項目自帶的 `englishName`（上游）用途相同，來源不同 |
 
 ## Raycast 延伸功能
@@ -47,15 +47,15 @@
 
 | 術語 | 程式碼名稱 | 意思 |
 |---|---|---|
-| Raycast 延伸功能 | `RaycastExtension…` | 為 Raycast 撰寫、由 Tinycast 內的 JavaScript runtime 執行的 extension。介面英文為 Raycast Extensions |
+| Raycast 延伸功能 | `RaycastExtension…` | 為 Raycast 撰寫、由 Bellpull 內的 JavaScript runtime 執行的 extension。介面英文為 Raycast Extensions |
 | 原生 extension | `RetiredEntry` | 上游自己的 extension 格式，已移除。只剩舊資料中的 `extension-command:` 項目 ID，讀取時略過 |
 | JS runtime | `RaycastExtensionRuntime`、`RaycastRuntime.generated.js` | 在 JavaScriptCore 中提供 React、`@raycast/api` 與 Node 相容層的程式；一個指令使用一個 context |
 | Raycast 指令 | `RaycastExtensionCommand`、`AppEntry.Kind.raycastCommand` | extension 提供的一個可執行項目。項目 ID 是 `raycast-extension:<extension>/<command>` |
 | 指令模式 | `RaycastExtensionCommandMode` | `view` 在面板顯示畫面，`no-view` 在背景執行到結束，`menu-bar` 顯示選單列圖示 |
 | 背景更新 | `RaycastExtensionRefreshPolicy` | 宣告 `interval` 的指令定期重新執行。和更新 extension 版本不同 |
-| 內建 extension | `RaycastBundledExtensions` | 建置結果放在 repo、隨 Tinycast 打包的 Raycast 延伸功能，不能移除，也不能安裝同名的其他版本。介面為「內建」，英文為 Built-in。設計見 [2026-12-27-bundled-raycast-extensions.md](2026-12-27-bundled-raycast-extensions.md) |
+| 內建 extension | `RaycastBundledExtensions` | 建置結果放在 repo、隨 Bellpull 打包的 Raycast 延伸功能，不能移除，也不能安裝同名的其他版本。介面為「內建」，英文為 Built-in。設計見 [2026-12-27-bundled-raycast-extensions.md](2026-12-27-bundled-raycast-extensions.md) |
 | 部署 | `RaycastBundledExtensions.deploy(into:)` | 功能開啟時，把內建 extension 從 app 複製到安裝位置，並移除已經不再內建的。和使用者操作的「安裝」不同 |
-| 建置結果 | `Tinycast/Resources/RaycastExtensions/` | `ray` 把 extension 的原始碼轉成的 JS 與附帶檔案，Tinycast 直接執行。原始碼在 `RaycastExtensions/` |
+| 建置結果 | `Bellpull/Resources/RaycastExtensions/` | `ray` 把 extension 的原始碼轉成的 JS 與附帶檔案，Bellpull 直接執行。原始碼在 `RaycastExtensions/` |
 | 內容版本（內建 extension） | `.tinycast-bundled` | 由建置結果的檔案算出，記在部署後的資料夾中，用來判斷要不要重新部署。和 extension 自己的版本號、資料夾同步的內容版本（`SyncVersion`）不同 |
 
 ## 別名
@@ -157,7 +157,7 @@
 
 | 術語 | 程式碼名稱 | 意思 |
 |---|---|---|
-| 關閉視窗 | `WindowSwitchActions.close(_:)`、`PaletteShortcut.closeWindow` | 在切換視窗的清單中按下該視窗的關閉按鈕。和關閉 Tinycast 自己的面板不同。介面英文為 Close Window |
+| 關閉視窗 | `WindowSwitchActions.close(_:)`、`PaletteShortcut.closeWindow` | 在切換視窗的清單中按下該視窗的關閉按鈕。和關閉 Bellpull 自己的面板不同。介面英文為 Close Window |
 | 切換全螢幕 | `WindowSwitchActions.toggleFullScreen(_:)`、`PaletteShortcut.toggleFullScreen` | 對清單中選取的視窗切換全螢幕。和視窗管理的同名指令（`WindowCommand`，上游）不同，那個只作用在最前面的視窗。介面英文為 Toggle Fullscreen |
 | 關閉狀態 | `WindowCloseProgress` | 按下關閉按鈕後的結果：還開著、正在詢問使用者，或已關閉 |
 | 沒有視窗的 app | `WindowSwitchEntry.isWindowless` | 有 Dock 圖示、正在執行，但沒有可切換視窗的 app，在切換視窗的清單中自成一列（[設計](2026-12-31-window-switch-windowless.md)）。介面英文為 No open windows |
@@ -190,7 +190,7 @@
 
 | 術語 | 程式碼名稱 | 意思 |
 |---|---|---|
-| 文字替代 | `TextReplacementImport` | macOS「系統設定 › 鍵盤」中的縮寫與內容，由系統擁有，Tinycast 只讀取。介面英文為 Text Replacement。和文字片段（`Snippet`，上游）不同 |
+| 文字替代 | `TextReplacementImport` | macOS「系統設定 › 鍵盤」中的縮寫與內容，由系統擁有，Bellpull 只讀取。介面英文為 Text Replacement。和文字片段（`Snippet`，上游）不同 |
 | 輸入碼 | `replace`（系統的欄位） | 文字替代的縮寫，匯入後成為文字片段的關鍵字（`Snippet.keyword`，上游） |
 | 要匯入的項目 | `TextReplacementImporter.Offer` | 確認前整理出的清單：可以匯入的，以及因關鍵字已被文字片段使用或彼此重複而略過的 |
 

@@ -2,7 +2,7 @@ import AppKit
 import SQLite3
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension ClipboardSuite {
     @MainActor
@@ -181,7 +181,7 @@ extension ClipboardSuite {
             #expect(palette.selection == 2)
         }
 
-        /// Marked rows are Tinycast's own writes, which capture skips instead of recording a new entry.
+        /// Marked rows are Bellpull's own writes, which capture skips instead of recording a new entry.
         private var boardIsMarked: Bool {
             board.types?.contains(ClipboardManager.internalType) == true
         }

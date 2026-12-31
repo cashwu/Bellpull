@@ -193,7 +193,7 @@ private final class InstalledCLITurnRunner {
         }
         var grokPrompt: URL?
         if kind == .grok {
-            let url = workspace.appending(path: "tinycast-prompt-\(UUID().uuidString).txt")
+            let url = workspace.appending(path: "bellpull-prompt-\(UUID().uuidString).txt")
             do {
                 try await Self.writePrivateFile(Data(prompt.utf8), to: url)
             } catch {
@@ -305,7 +305,7 @@ private final class InstalledCLITurnRunner {
         self.continuation = continuation
         guard kind != .grok else { return }
         input = stdin.fileHandleForWriting
-        // A child that exits before reading must fail the write, not SIGPIPE Tinycast.
+        // A child that exits before reading must fail the write, not SIGPIPE Bellpull.
         _ = fcntl(stdin.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
         guard kind == .claude else {
             write(Data(prompt.utf8), closing: true)
@@ -351,7 +351,7 @@ private final class InstalledCLITurnRunner {
         do {
             for image in images {
                 let ext = UTType(mimeType: image.mimeType)?.preferredFilenameExtension ?? "png"
-                let url = workspace.appending(path: "tinycast-image-\(UUID().uuidString).\(ext)")
+                let url = workspace.appending(path: "bellpull-image-\(UUID().uuidString).\(ext)")
                 urls.append(url)
                 try await writePrivateFile(image.data, to: url)
             }

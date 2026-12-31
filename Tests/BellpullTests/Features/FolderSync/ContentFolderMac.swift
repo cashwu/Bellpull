@@ -2,7 +2,7 @@ import Foundation
 import Synchronization
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// One Mac's notes and snippets over real folders, wired as the app wires them, with a Trash of its own.
 @MainActor

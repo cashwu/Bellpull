@@ -7,7 +7,7 @@ final class ScratchDefaults {
     let name: String
 
     init(_ label: String = "defaults") throws {
-        name = "tinycast-tests-\(label)-\(UUID().uuidString)"
+        name = "bellpull-tests-\(label)-\(UUID().uuidString)"
         defaults = try #require(InMemoryDefaults(domain: name))
     }
 }

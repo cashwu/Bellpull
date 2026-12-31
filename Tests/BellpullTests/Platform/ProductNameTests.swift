@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension PlatformSuite {
     @Suite("Product Name")
@@ -22,11 +22,22 @@ extension PlatformSuite {
 
         @Test(arguments: ["en", "zh-Hant"], tables)
         func noInterfaceTextNamesTheOldApp(_ language: String, _ table: String) throws {
-            let folder = try #require(Bundle.tinycast.url(forResource: language, withExtension: "lproj"))
+            let folder = try #require(Bundle.bellpull.url(forResource: language, withExtension: "lproj"))
             let data = try Data(contentsOf: folder.appending(path: table))
             let texts = Self.strings(in: try PropertyListSerialization.propertyList(from: data, format: nil))
             try #require(!texts.isEmpty)
             #expect(texts.filter(Self.namesTheOldApp) == [])
+        }
+
+        /// Export still writes `.tinycast`, so a translation may not name another file type.
+        @Test func aTranslationNamesTheSameBackupFileAsItsKey() throws {
+            let folder = try #require(Bundle.bellpull.url(forResource: "zh-Hant", withExtension: "lproj"))
+            let data = try Data(contentsOf: folder.appending(path: "Localizable.strings"))
+            let table = try #require(
+                try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: String])
+            let backups = table.filter { $0.key.contains(".tinycast") }
+            try #require(!backups.isEmpty)
+            #expect(backups.filter { !$0.value.contains(".tinycast") } == [:])
         }
 
         @Test func theAssistantIsToldTheCurrentName() {
@@ -51,16 +62,16 @@ extension PlatformSuite {
 
         @Test func extensionErrorsNameTheCurrentApp() throws {
             let url = try #require(
-                Bundle.tinycast.url(forResource: "RaycastRuntime.generated", withExtension: "js"))
+                Bundle.bellpull.url(forResource: "RaycastRuntime.generated", withExtension: "js"))
             let script = try String(contentsOf: url, encoding: .utf8)
             #expect(script.contains("is not supported in Bellpull extensions"))
-            #expect(script.firstMatch(of: /\bTinycast\b/) == nil)
+            #expect(!Self.namesTheOldApp(script))
         }
 
         /// Finder's Get Info and the About page state the same notice.
         @Test(arguments: ["en", "zh-Hant"])
         func theCopyrightNoticeIsTranslated(_ language: String) throws {
-            let folder = try #require(Bundle.tinycast.url(forResource: language, withExtension: "lproj"))
+            let folder = try #require(Bundle.bellpull.url(forResource: language, withExtension: "lproj"))
             let strings = try #require(Bundle(url: folder))
             let about = strings.localizedString(
                 forKey: "© 2026 Abue Ammar · Released under AGPL-3.0", value: nil, table: nil)

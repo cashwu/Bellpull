@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension PlatformSuite {
     /// On the main actor, like `IconCacheTests`, so a cache check never straddles another test's restyle.

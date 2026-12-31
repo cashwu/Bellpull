@@ -3,7 +3,7 @@ import ImageIO
 import Testing
 import UniformTypeIdentifiers
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// The screen with everything around it recorded instead of done.
 @MainActor

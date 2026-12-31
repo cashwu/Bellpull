@@ -3,7 +3,7 @@ import Foundation
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension RaycastExtensionTests {
     @MainActor
@@ -56,7 +56,7 @@ extension RaycastExtensionTests {
                 try { callback(); return "none"; } catch (error) { return error.message; }
               };
               const filePaths = [
-                fileURLToPath("file:///Applications/Tinycast%20Beta.app"),
+                fileURLToPath("file:///Applications/Bellpull%20Beta.app"),
                 fileURLToPath(pathToFileURL("/tmp/a#b.png")),
                 pathToFileURL("/tmp/My Image.png").href,
                 errorCode(() => fileURLToPath("file:///tmp/a%2Fb")),
@@ -74,7 +74,7 @@ extension RaycastExtensionTests {
               ].join(",");
               // Bitwarden derives its session hash and caches the vault through exactly these calls.
               const encrypter = crypto.createCipheriv("aes-256-cbc", "k".repeat(32), "i".repeat(16));
-              const encrypted = Buffer.concat([encrypter.update("hello tinycast"), encrypter.final()]);
+              const encrypted = Buffer.concat([encrypter.update("hello bellpull"), encrypter.final()]);
               const decrypter = crypto.createDecipheriv("aes-256-cbc", "k".repeat(32), Buffer.from("i".repeat(16)));
               const ecb = crypto.createCipheriv("aes-128-ecb", Buffer.alloc(16, 1), null).setAutoPadding(false);
               const gcmKey = Buffer.alloc(32, 7);
@@ -177,7 +177,7 @@ extension RaycastExtensionTests {
             "fileURLToPath decodes a path and rejects an unusable URL",
             accessoryLabel(
                 screen.items.first?.node.array("accessories").dropFirst(2).first)
-                == "/Applications/Tinycast Beta.app\n/tmp/a#b.png\n"
+                == "/Applications/Bellpull Beta.app\n/tmp/a#b.png\n"
                 + "file:///tmp/My%20Image.png\n"
                 + "ERR_INVALID_FILE_URL_PATH\nERR_INVALID_FILE_URL_HOST\n"
                 + "ERR_INVALID_URL_SCHEME",
@@ -187,8 +187,8 @@ extension RaycastExtensionTests {
             accessoryLabel(
                 screen.items.first?.node.array("accessories").dropFirst(4).first)
                 == "afe6c5530785b6cc6b1c6453384731bd,f7ce0b653d2d72a4,5d11c49af18b4b3e482508362bd2c857,"
-                + "eb7b227687302ff167fef6a04d9f99f3,"
-                + "hello tinycast,17d614f379a9359077e95577fd31c20a,ERR_OSSL_BAD_DECRYPT,"
+                + "cf07ea690144fc318e51eba7a0c4095f,"
+                + "hello bellpull,17d614f379a9359077e95577fd31c20a,ERR_OSSL_BAD_DECRYPT,"
                 + "ERR_CRYPTO_INVALID_KEYLEN,ERR_CRYPTO_INVALID_DIGEST,"
                 + "875a7af65e66ba29298577f2c937c48b:589dd2d6d2696c5310,"
                 + "749e7f715a23139cbfa9b3259ab594e1:aaefe159005653143a,hello gcm,"
@@ -554,7 +554,7 @@ extension RaycastExtensionTests {
 
         for (id, value) in [("format", "{word}-{number:4}" as Any), ("scratch", "typed"), ("remember", true)]
         {
-            guard let handler = field(id, in: recorder.trees.last)?.handler("onTinycastChange") else {
+            guard let handler = field(id, in: recorder.trees.last)?.handler("onBellpullChange") else {
                 check("form field \(id) exposes a change handler", false)
                 return
             }

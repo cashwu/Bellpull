@@ -9,7 +9,7 @@ extension DesktopTests {
     struct ChatSafariPageTests {
         private static let safari = "com.apple.Safari"
         /// No page of someone's own is called this, since a tab with this title gets closed.
-        private static let title = "Tinycast E2E Page"
+        private static let title = "Bellpull E2E Page"
 
         @Test(
             "E1: Safari's page goes with the question from Quick AI, and only once Return sends it",

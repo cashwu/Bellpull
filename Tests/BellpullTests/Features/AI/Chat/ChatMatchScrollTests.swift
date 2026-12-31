@@ -4,7 +4,7 @@ import Observation
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite {
     /// Where a transcript comes to rest while the search or the chat behind it changes.

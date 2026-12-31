@@ -1,6 +1,6 @@
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension SettingsSuite {
     /// This fork keeps notes and snippets in the synced folder, so search offers no place to choose one.

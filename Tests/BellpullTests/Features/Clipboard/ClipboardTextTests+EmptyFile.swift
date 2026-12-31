@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// Runs the bundled helper, since its exit status is what the indexer records.
 extension ClipboardSuite.ClipboardTextTests {

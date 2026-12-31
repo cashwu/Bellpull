@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension SnippetsTests {
     private static let codecFile = URL(filePath: "/tmp/codec.md")

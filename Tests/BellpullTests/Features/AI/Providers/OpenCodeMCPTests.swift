@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite {
     @MainActor
@@ -23,7 +23,7 @@ extension AISuite {
         @Test func theAgentDeniesEverythingButTheBridgedTool() async throws {
             let bridge = try await RunningBridge()
             let permissions = try #require(
-                bridge.configuration["agents"]?.objectValue?["tinycast"]?.objectValue?["permissions"]?
+                bridge.configuration["agents"]?.objectValue?["bellpull"]?.objectValue?["permissions"]?
                     .arrayValue)
             let allowed = bridge.endpoint.server + "_" + Self.wireName
             try #require(permissions.count == 2)
@@ -208,7 +208,7 @@ extension AISuite {
             #expect(events.last == .finished)
             #expect(log.calls.count == 1)
             #expect(report.arguments.contains("--standalone"))
-            #expect(report.agent == "tinycast")
+            #expect(report.agent == "bellpull")
             #expect(report.rules.first == ["action": "*", "resource": "*", "effect": "deny"])
             #expect(report.prompt.contains("The only tools you may use are the MCP tools"))
             #expect(report.tools?.count == 1)
@@ -224,7 +224,7 @@ extension AISuite {
             #expect(events.contains(.text("Complete")))
             #expect(events.last == .finished)
             #expect(report.arguments.contains("--standalone"))
-            #expect(report.agent == "tinycast")
+            #expect(report.agent == "bellpull")
             #expect(report.rules == [["action": "*", "resource": "*", "effect": "deny"]])
             #expect(report.prompt.contains("Do not invoke tools"))
             #expect(report.tools == nil)

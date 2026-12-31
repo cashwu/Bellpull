@@ -5,7 +5,7 @@ import OSLog
 /// hidden items are left to their own sources, which merge them one by one.
 @MainActor
 final class SettingsFolderSyncSource: FolderSyncSource {
-    private static let logger = Logger(subsystem: "com.tinycast", category: "FolderSync")
+    private static let logger = Logger(subsystem: "com.bellpull", category: "FolderSync")
 
     let id = FolderSyncSourceID.settings
     let isAlwaysSet = true

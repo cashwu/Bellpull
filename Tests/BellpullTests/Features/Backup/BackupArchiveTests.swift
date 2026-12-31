@@ -3,7 +3,7 @@ import Foundation
 import System
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension BackupSuite {
     @MainActor

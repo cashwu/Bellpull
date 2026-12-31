@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite.AIProviderTests {
     @Test func aCodexRequestFrameKeepsItsNumericIDAndMethod() throws {
@@ -54,6 +54,15 @@ extension AISuite.AIProviderTests {
         let received = try await codex.resumeThroughBarrier(after: bulk)
         #expect(!received.contains("cancelled"))
         #expect(received.contains("bulk\nbarrier"), "the retired write left nothing between")
+    }
+
+    @MainActor
+    @Test(.timeLimit(.minutes(1)))
+    func codexIsToldWhichAppConnects() async throws {
+        let codex = try await PausedCodex()
+        defer { codex.client.stop() }
+        #expect(try codex.received().hasPrefix("initialize\nclient bellpull\n"))
+        try codex.resume()
     }
 
     @MainActor

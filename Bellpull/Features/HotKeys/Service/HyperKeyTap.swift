@@ -222,7 +222,7 @@ final class HyperKeyTap {
             else { return nil }
             state.withLock { $0.installation = Installation(port: port) }
             let thread = Thread { [self] in run() }
-            thread.name = "com.tinycast.hyper-key"
+            thread.name = "com.bellpull.hyper-key"
             thread.qualityOfService = .userInteractive
             thread.start()
         }

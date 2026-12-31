@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension MCPSuite.MCPOAuthTests {
     @MainActor
@@ -16,6 +16,7 @@ extension MCPSuite.MCPOAuthTests {
 
         @Test func discoveryCarriesTheScopesThe401Requested() async throws {
             #expect(try await MCPOAuthService.discover(stub.base + "/mcp").scope == "read")
+            #expect(try await stub.count("namedProbes") == 1, "the probe names this app")
         }
 
         @Test func dynamicRegistrationRegistersANativeClient() async throws {
@@ -198,7 +199,7 @@ extension MCPSuite.MCPOAuthTests {
             let server = try stub.signedIn(
                 "Lent", accessToken: "five-minutes", refreshToken: refresh, expiresAt: Date() + 300)
             let manager = MCPOAuthManager(secrets: stub.secrets)
-            #expect(try await manager.accessToken(for: server) == "five-minutes", "Tinycast's own request")
+            #expect(try await manager.accessToken(for: server) == "five-minutes", "Bellpull's own request")
             #expect(try await manager.lentToken(for: server) == lent)
         }
 

@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// Presets that open in Quick AI, and what the window takes over from it.
 extension AISuite.ChatPresetCoordinatorTests {

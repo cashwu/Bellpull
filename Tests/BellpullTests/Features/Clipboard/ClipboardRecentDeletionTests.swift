@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension ClipboardSuite {
     /// E1–E10 and E12 of docs/superpowers/specs/2026-12-29-clipboard-delete-recent.md.

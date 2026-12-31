@@ -1,6 +1,6 @@
 # Backup
 
-Export and import of Tinycast's own data as a single `.tinycast` file. The feature lives in
+Export and import of Bellpull's own data as a single `.tinycast` file. The feature lives in
 `Features/Backup/`.
 
 A backup carries one independently selectable category per feature with data of its own, ticked on

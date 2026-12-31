@@ -42,7 +42,8 @@ final class InstalledAIManager {
         }
     }
 
-    /// A turn deletes its own files as it ends, so any older than this launch outlived a crash.
+    /// A turn deletes its own files as it ends, so any older than this launch outlived a crash. The
+    /// `tinycast-` ones are from a version before the rename. See docs/migrations.md.
     nonisolated private static func removeStaleTurnFiles(
         in workspace: URL, olderThan launch: Date
     ) {
@@ -54,8 +55,10 @@ final class InstalledAIManager {
         for file in files {
             let name = file.lastPathComponent
             guard
-                (name.hasPrefix("tinycast-mcp-") && name.hasSuffix(".json"))
-                    || (name.hasPrefix("tinycast-prompt-") && name.hasSuffix(".txt")),
+                ["bellpull-", "tinycast-"].contains(where: { app in
+                    (name.hasPrefix(app + "mcp-") && name.hasSuffix(".json"))
+                        || (name.hasPrefix(app + "prompt-") && name.hasSuffix(".txt"))
+                }),
                 let modified = try? file.resourceValues(forKeys: [.contentModificationDateKey])
                     .contentModificationDate,
                 modified < launch

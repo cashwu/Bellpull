@@ -81,7 +81,7 @@ struct FileSearchRow: View {
         return .clear
     }
 
-    /// A folder is named by where it sits: half the hits are some `src` or `Tinycast`.
+    /// A folder is named by where it sits: half the hits are some `src` or `Bellpull`.
     private var label: Text {
         guard !showsLocation, result.isDirectory, !result.parentName.isEmpty else {
             return Text(result.name)

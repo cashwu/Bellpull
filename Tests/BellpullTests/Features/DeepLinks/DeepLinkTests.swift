@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 @Suite("Deep Links")
 struct DeepLinkTests {
@@ -179,8 +179,8 @@ struct DeepLinkTests {
     @Test func onlyALinkFromOutsideMayOpenAQuicklink() {
         let quicklink = HotKeyAction.quicklink(id: UUID())
         #expect(DeepLinkSource.outside.mayRun(quicklink))
-        #expect(!DeepLinkSource.tinycast.mayRun(quicklink))
-        #expect(DeepLinkSource.tinycast.mayRun(.command(.searchFiles)))
+        #expect(!DeepLinkSource.bellpull.mayRun(quicklink))
+        #expect(DeepLinkSource.bellpull.mayRun(.command(.searchFiles)))
     }
 
     // MARK: - Input
@@ -358,7 +358,7 @@ struct DeepLinkTests {
         (.windowCommand(id: .leftHalf), true),
         (.customCommand(id: UUID()), true)
     ])
-    func onlyAnActionThatReachesOutsideTinycastAsks(_ action: HotKeyAction, _ asks: Bool) {
+    func onlyAnActionThatReachesOutsideBellpullAsks(_ action: HotKeyAction, _ asks: Bool) {
         #expect(DeepLinkConsentPolicy.requiresConsent(action) == asks)
     }
 

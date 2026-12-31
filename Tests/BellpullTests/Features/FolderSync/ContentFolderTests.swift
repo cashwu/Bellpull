@@ -3,7 +3,7 @@ import Observation
 import Synchronization
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension FolderSyncSuite {
     /// Notes and snippets taking their place in the synced folder.

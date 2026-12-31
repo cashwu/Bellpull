@@ -2,7 +2,7 @@ import Foundation
 import FoundationModels
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite {
     @Suite("Apple Intelligence")

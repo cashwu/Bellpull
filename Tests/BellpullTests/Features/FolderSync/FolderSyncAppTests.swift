@@ -2,7 +2,7 @@ import Foundation
 import SQLite3
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension FolderSyncSuite {
     /// What must never pass for the user's doing: an app that goes or returns, and an older version's state.
@@ -55,8 +55,8 @@ extension FolderSyncSuite {
             for mac in macs.all { expect(mac, alias: nil, digit: nil, isHidden: true) }
         }
 
-        @Test("E75: uninstalling with Tinycast counts for nothing elsewhere, though the app is still listed")
-        func uninstallingWithTinycastCountsForNothingElsewhere() async throws {
+        @Test("E75: uninstalling with Bellpull counts for nothing elsewhere, though the app is still listed")
+        func uninstallingWithBellpullCountsForNothingElsewhere() async throws {
             let macs = try await withApp()
             macs.at(10)
             try macs.b.removeFromDisk(app)

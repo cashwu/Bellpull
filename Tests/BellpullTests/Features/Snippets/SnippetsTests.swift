@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 @Suite("Snippets", .timeLimit(.minutes(1)))
 @MainActor

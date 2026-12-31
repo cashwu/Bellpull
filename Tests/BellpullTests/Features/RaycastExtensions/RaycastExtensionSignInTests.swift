@@ -2,7 +2,7 @@ import AppKit
 import AuthenticationServices
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 @MainActor
 struct RaycastExtensionSignInTests {

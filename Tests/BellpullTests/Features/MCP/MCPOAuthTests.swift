@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension MCPSuite {
     @Suite("OAuth")

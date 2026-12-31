@@ -34,12 +34,12 @@ final class ScreenshotLibrary {
     private let isIdle: () -> Bool
     private let wait: @MainActor (Duration) async throws -> Void
     @ObservationIgnored private let events = DispatchQueue(
-        label: "com.tinycast.screenshots.events", qos: .utility)
+        label: "com.bellpull.screenshots.events", qos: .utility)
 
     private static let pause = Duration.milliseconds(250)
     private static let idleWindow = Duration.seconds(2)
     private static let retryDelay = Duration.seconds(30)
-    private static let logger = Logger(subsystem: "com.tinycast", category: "Screenshots")
+    private static let logger = Logger(subsystem: "com.bellpull", category: "Screenshots")
 
     init(
         directory: URL = AppPaths.applicationSupport().appending(

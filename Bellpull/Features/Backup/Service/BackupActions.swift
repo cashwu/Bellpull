@@ -3,12 +3,12 @@ import UniformTypeIdentifiers
 
 extension UTType {
     /// Not per-channel: a UTI names an interchange format, so Dev must read stable's exports.
-    static let tinycastBackup = UTType(exportedAs: "com.tinycast.backup")
+    static let bellpullBackup = UTType(exportedAs: "com.tinycast.backup")
 }
 
 @MainActor
 enum BackupActions {
-    // MARK: - Tinycast native (own file panels; dialogs come from `AppCore`)
+    // MARK: - Bellpull native (own file panels; dialogs come from `AppCore`)
 
     /// The shared save panel; an accessory app must activate first or it opens behind.
     static func chooseSaveLocation(named base: String, type: UTType = .json) -> URL? {
@@ -24,7 +24,7 @@ enum BackupActions {
 
     static func chooseJSONFile() -> URL? { chooseFile(ofType: .json) }
 
-    static func chooseBackupFile() -> URL? { chooseFile(ofType: .tinycastBackup) }
+    static func chooseBackupFile() -> URL? { chooseFile(ofType: .bellpullBackup) }
 
     private static func chooseFile(ofType type: UTType) -> URL? {
         let panel = NSOpenPanel()
@@ -35,7 +35,7 @@ enum BackupActions {
         return panel.url
     }
 
-    // MARK: - Tinycast backups
+    // MARK: - Bellpull backups
 
     /// Composes off-main, then seals — a clipboard history runs to gigabytes.
     static func exportBackup(
@@ -73,7 +73,7 @@ enum BackupActions {
     }
 
     static func runExportCommand(core: AppCore) async {
-        guard let destination = chooseSaveLocation(named: "Bellpull", type: .tinycastBackup) else { return }
+        guard let destination = chooseSaveLocation(named: "Bellpull", type: .bellpullBackup) else { return }
         do {
             let result = try await exportBackup(core: core, categories: BackupCategory.all, to: destination)
             await present(

@@ -1,6 +1,6 @@
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension SettingsSuite {
     /// This fork gives chat presets a pane of their own, where upstream keeps them in the AI pane.

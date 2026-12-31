@@ -2,7 +2,7 @@ import AppKit
 import Synchronization
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite {
     /// Presets called from the launcher. The example numbers are the design's.
@@ -236,7 +236,7 @@ extension AISuite {
 }
 
 extension AISuite.ChatPresetCoordinatorTests {
-    /// Whether the on-device model can answer, which may change while Tinycast runs.
+    /// Whether the on-device model can answer, which may change while Bellpull runs.
     final class Availability: Sendable {
         private let value = Mutex(false)
 

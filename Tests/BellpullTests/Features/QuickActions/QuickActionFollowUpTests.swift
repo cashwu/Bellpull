@@ -2,7 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension QuickActionsSuite {
     /// A result carried into chat. The example numbers are the design's.
@@ -16,7 +16,7 @@ extension QuickActionsSuite {
             let question = QuickActionFollowUp.question(for: .summarize, selection: "The sky is blue.")
             #expect(
                 question == "\(BuiltInQuickAction.summarize.title)\n\n"
-                    + String(localized: "Original text:", bundle: .tinycast) + "\nThe sky is blue.")
+                    + String(localized: "Original text:", bundle: .bellpull) + "\nThe sky is blue.")
             let spaced = "  First\n\n\tSecond \n"
             #expect(QuickActionFollowUp.question(for: .translate, selection: spaced).hasSuffix("\n" + spaced))
         }

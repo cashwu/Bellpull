@@ -6,11 +6,11 @@
 
 使用者想逐步不再依賴 Raycast 的 extension 來源。目前常用的 4 個 extension 都是從 Raycast Store 下載的建置結果：每台 Mac 要各自安裝，來源改版或下架時無法控制，也沒有可以修改的原始碼。
 
-例子：在另一台 Mac 裝好 Tinycast 後，要再到設定逐一搜尋並安裝 Safari、Speedtest 等 extension；期望是裝好 Tinycast、開啟 Raycast 延伸功能後就能用。
+例子：在另一台 Mac 裝好 Bellpull 後，要再到設定逐一搜尋並安裝 Safari、Speedtest 等 extension；期望是裝好 Bellpull、開啟 Raycast 延伸功能後就能用。
 
 成功條件：
 
-- 4 個 extension 的原始碼與建置結果都在這個 repo，建置 Tinycast 時自動打包，不需要 npm 或網路。
+- 4 個 extension 的原始碼與建置結果都在這個 repo，建置 Bellpull 時自動打包，不需要 npm 或網路。
 - 內建的 extension 不能再以同名的其他版本安裝。
 - 換成內建版時，原本的偏好設定、快速鍵、別名與紀錄都保留。
 - 使用者給一個 GitHub 網址，Claude 就能照固定流程確認它能建置、安裝與執行，再加入 repo。
@@ -33,11 +33,11 @@
 
 - **移除 Raycast Store、GitHub、本機 Raycast 與資料夾等安裝方式**：使用者要逐步移除，還沒內建的 extension 仍需要它們。
 - **改寫成原生功能**：這次只換來源，仍由既有的 JS runtime 執行。
-- **打包 Tinycast 時建置 extension**：需要 npm 與網路，Safari 還要編譯 Swift（實測約 3 分鐘）。
+- **打包 Bellpull 時建置 extension**：需要 npm 與網路，Safari 還要編譯 Swift（實測約 3 分鐘）。
 - **停用或移除單一內建 extension**：使用者決定。不想看到的指令可以用既有的方式個別隱藏。
 - **自動檢查內建 extension 的新版本**：要更新時重新給 GitHub 網址即可。
 - **原始碼中的 `metadata/` 與 `media/`**：商店的宣傳圖，三個 extension 共約 21 MB。其餘原始碼都保留，包含 `src/tools/`、`src/widgets/`，它們是建置的進入點。
-- **建置結果中的 `tools/`、`widgets/`、`plugin.json` 與 source map**：Tinycast 不會使用，原本的安裝也不複製。
+- **建置結果中的 `tools/`、`widgets/`、`plugin.json` 與 source map**：Bellpull 不會使用，原本的安裝也不複製。
 - **支援不是用 `ray` 建置的 extension，或含 Rust 的 extension**：目前沒有需要；腳本遇到時報錯停止。
 - **掃描第三方程式碼的安全性**：不在需求內。skill 只確認授權與能否執行。
 - **補齊 JS runtime 缺少的 API**：維持原設計的「不做」；用到不支援 API 而無法載入的 extension 不加入。
@@ -46,14 +46,14 @@
 
 1. 腳本從 GitHub 下載 extension、以 npm 與 `ray` 建置，把原始碼與建置結果放進 repo。
 2. Xcode 把建置結果整個資料夾打包進 app。
-3. 功能開啟時，Tinycast 把內建 extension 複製到既有的安裝位置（部署），之後的清單、執行、設定與資料都走原本的流程。
+3. 功能開啟時，Bellpull 把內建 extension 複製到既有的安裝位置（部署），之後的清單、執行、設定與資料都走原本的流程。
 4. 使用者安裝的入口拒絕同名的 extension。
 
 ### 檔案位置
 
 | 內容 | 位置 |
 |---|---|
-| 建置結果（會打包進 app） | `Tinycast/Resources/RaycastExtensions/<name>/`：`package.json`、每個指令的 `.js`、`assets/`、`node_modules/`（有才放）、`THIRD-PARTY-LICENSES.txt`（有打包 npm 套件才有） |
+| 建置結果（會打包進 app） | `Bellpull/Resources/RaycastExtensions/<name>/`：`package.json`、每個指令的 `.js`、`assets/`、`node_modules/`（有才放）、`THIRD-PARTY-LICENSES.txt`（有打包 npm 套件才有） |
 | 原始碼（不打包） | `RaycastExtensions/<name>/source/` |
 | 來源紀錄 | `RaycastExtensions/<name>/source.json`：GitHub 的 repo、路徑與完整 commit SHA |
 | 授權 | `RaycastExtensions/<name>/LICENSE`：來源 repo 的授權全文；附帶的執行檔另外放在 `RaycastExtensions/<name>/third-party/` |
@@ -62,7 +62,7 @@
 
 `<name>` 是 manifest 的 `name`，其中的 `/` 換成 `-`，和既有的安裝資料夾相同。
 
-兩個目錄各有一個 `.gitattributes`，內容是 `* -whitespace`；`.gitignore` 在最後依序加上 `!/Tinycast/Resources/RaycastExtensions/**` 與 `.DS_Store`。原因：第三方檔案有 578 行 `git diff --check` 的輸出，會讓完整驗證失敗；`node_modules/` 被忽略，Speedtest 需要的 `tar` 就不會進 repo。
+兩個目錄各有一個 `.gitattributes`，內容是 `* -whitespace`；`.gitignore` 在最後依序加上 `!/Bellpull/Resources/RaycastExtensions/**` 與 `.DS_Store`。原因：第三方檔案有 578 行 `git diff --check` 的輸出，會讓完整驗證失敗；`node_modules/` 被忽略，Speedtest 需要的 `tar` 就不會進 repo。
 
 ### 第一批 extension
 
@@ -87,7 +87,7 @@ Safari 編譯出的 `SafariTabs` 使用 Raycast 的 `extensions-swift-tools` 1.0
 
 ## 行為規則
 
-- **R1 打包**：`Tinycast/Resources/RaycastExtensions/` 中的每個資料夾就是一個內建 extension，加入或移除資料夾不必改專案檔或 Swift 程式碼。內容與執行權限原樣進入 app。
+- **R1 打包**：`Bellpull/Resources/RaycastExtensions/` 中的每個資料夾就是一個內建 extension，加入或移除資料夾不必改專案檔或 Swift 程式碼。內容與執行權限原樣進入 app。
 - **R2 部署**：功能開啟時（包含啟動時已開啟），先部署再掃描清單。
   - 安裝位置沒有這個 extension、有的是使用者安裝的版本、內容版本和 app 內的不同，或缺少 `package.json`、任何一個指令的 `.js` 時，以內建版整個取代。
   - 正規化後同名的資料夾（R5 的比對規則，例如內建 `hello` 時的 `@hello`）也移除，並比照 R4 清除它的快速鍵等。原因：兩者共用同一份資料，不能並存。內建版部署成功後才移除；在不分大小寫的磁碟上和內建版是同一個資料夾時，已經被取代，不再刪除。
@@ -109,7 +109,7 @@ Safari 編譯出的 `SafariTabs` 使用 Raycast 的 `extensions-swift-tools` 1.0
 - **R6 部署失敗**：某個 extension 部署失敗時，保留安裝位置原本的內容，其他 extension 照常部署，並以 HUD 列出失敗的名稱。下次啟動或重新開啟功能時再試。
 - **R7 不能移除或更新**：內建的 extension 在設定頁標示「內建」，沒有移除與更新按鈕；啟動器的動作選單沒有「移除延伸功能」。設定視窗送來的移除要求也不執行。偏好設定、圖示、別名、快速鍵、隱藏與背景更新照舊。
 - **R8 功能關閉**：不部署，也不移除已部署的檔案（原 R2）。
-- **R9 加入 repo 的條件**：建置成功、能以既有的安裝流程安裝，而且每個指令的模組都能在 Tinycast 的 JS runtime 載入。載入檢查不執行指令。原因：有些指令一執行就有副作用，例如 Safari 的 Close Other Tabs。指令實際能不能用，由使用者在 `Bellpull Dev` 試用確認。
+- **R9 加入 repo 的條件**：建置成功、能以既有的安裝流程安裝，而且每個指令的模組都能在 Bellpull 的 JS runtime 載入。載入檢查不執行指令。原因：有些指令一執行就有副作用，例如 Safari 的 Close Other Tabs。指令實際能不能用，由使用者在 `Bellpull Dev` 試用確認。
 
 ## 模組與介面變更
 
@@ -136,7 +136,7 @@ struct RaycastBundledExtensions: Sendable {
 
 只處理內建目錄下的子資料夾，略過 `.gitattributes` 之類的檔案。名稱的正規化只有一份，和 `RaycastExtensionCatalog.install` 檢查 `nameTaken` 時共用。
 
-內容版本由 app 內檔案（不含 `.DS_Store`）的相對路徑、執行權限與內容計算，和程式一起放進安裝位置中該 extension 的隱藏檔 `.tinycast-bundled`，隨資料夾一次換上。原因：另外記在別的檔案時，舊版 Tinycast 重新安裝 Store 版後，紀錄仍會說已是最新。這個檔案也用來分辨 R4 的「由部署產生」。
+內容版本由 app 內檔案（不含 `.DS_Store`）的相對路徑、執行權限與內容計算，和程式一起放進安裝位置中該 extension 的隱藏檔 `.tinycast-bundled`，隨資料夾一次換上。原因：另外記在別的檔案時，舊版 Bellpull 重新安裝 Store 版後，紀錄仍會說已是最新。這個檔案也用來分辨 R4 的「由部署產生」。
 
 ### 其他介面
 
@@ -185,7 +185,7 @@ node Scripts/raycast-extension.js build <name>
 | 設定頁的已安裝清單、`RaycastExtensionStorePanel`、匯入候選清單 | 標示與按鈕 | T1 |
 | 既有測試中 `RaycastExtensionCatalog.install`、`RaycastExtensionInstaller` 與 `RaycastExtensionManager` 的呼叫 | 補上 `.none` | T1 |
 | `Localizable.xcstrings` | 新文字的英文與繁中 | T1 |
-| `Tinycast.xcodeproj` 的 `explicitFolders`、`Package.swift` 的 `resources` | 加入 `Resources/RaycastExtensions` | T1 |
+| `Bellpull.xcodeproj` 的 `explicitFolders`、`Package.swift` 的 `resources` | 加入 `Resources/RaycastExtensions` | T1 |
 | `RaycastExtensionCleanup` 的「清理殘留檔案」 | 比對名稱改為不分大小寫 | T1 |
 | `raycast-extension-versions.json` | 部署後移除該 extension 的紀錄，格式不變 | T1 |
 | 已安裝 Store 版的 Mac（`raycast-extensions/<name>/`） | 第一次部署時取代，資料保留 | T1，T3 實機確認 |
@@ -238,7 +238,7 @@ node Scripts/raycast-extension.js build <name>
 |---|---|---|
 | P1 | 4 個 extension 能不能從安裝時的 commit 建置 | 能。`npm ci --ignore-scripts` 加 `ray build -e dist` 都成功；UUID 5 秒、Speedtest 6 秒、`sips` 13 秒、Safari 193 秒（含編譯 Swift）。本機建置的 Safari 與 `sips` 把相依套件包進 JS，Store 版則放在 `node_modules/`，所以檔案內容和大小差很多。去掉 `metadata/`、`media/` 的原始碼也能建置，4 個都已確認 |
 | P2 | Xcode 能不能只靠資料夾打包 | 能。`explicitFolders` 加一行後，Release 建置的內容和 repo 完全相同，7 個執行檔保留權限，簽章驗證通過（以 ad hoc 簽章測試） |
-| P3 | 指令能不能在 Tinycast 的 JS runtime 載入 | 4 個 extension 共 40 個指令都能載入。檢查時要帶入 manifest 的偏好設定預設值，否則 Safari 有 5 個指令會失敗 |
+| P3 | 指令能不能在 Bellpull 的 JS runtime 載入 | 4 個 extension 共 40 個指令都能載入。檢查時要帶入 manifest 的偏好設定預設值，否則 Safari 有 5 個指令會失敗 |
 | P4 | 能不能直接從 app 內執行 | 不能。刪除 app 內 `sips` 會刪的一個檔案後，`codesign` 回報 `a sealed resource is missing or invalid` |
 | P5 | 每次啟動計算內容版本的成本 | 用 `shasum` 計算全部 19 MB 約 0.07 秒（沒有保留輸出）。Swift 的實作在 4 個 extension 都沒有變更時，Debug 建置 5 次的中位數是 0.027 秒；第一次部署 0.06 秒（T3） |
 | P6 | 只下載單一 extension 的方法 | sparse checkout 需 2～9 秒。partial clone 中用 `git archive` 會抓整個 repo 的內容，10 分鐘沒有完成（沒有保留輸出），不要使用 |

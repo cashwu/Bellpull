@@ -83,7 +83,7 @@ extension FolderSyncItem {
 struct FolderSyncDocument: Equatable, Sendable {
     enum Reading: Equatable, Sendable {
         case document(FolderSyncDocument)
-        /// Written by a newer Tinycast; the name tells the user which Mac that is.
+        /// Written by a newer Bellpull; the name tells the user which Mac that is.
         case needsUpdate(deviceName: String)
         /// Not a Mac's file, or not all there yet.
         case unreadable

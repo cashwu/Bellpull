@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension WindowManagementSuite.WindowCommandTests {
     typealias Memory = WindowActionMemory<Int>
@@ -192,7 +192,7 @@ extension WindowManagementSuite.WindowCommandTests {
             exitedByHand.restoresFullScreen, "leaving our fullscreen for the frame we placed keeps the chain")
     }
 
-    @Test func fullscreenEnteredOutsideTinycastStartsANewChainThere() {
+    @Test func fullscreenEnteredOutsideBellpullStartsANewChainThere() {
         var memory = Memory()
         let seed = Self.decide(memory, .leftHalf, Self.window, cycleLength: 1)
         #expect(!seed.restoresFullScreen, "a windowed chain restores to a frame")

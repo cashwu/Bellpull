@@ -100,7 +100,7 @@ struct ScreenshotFoldersSection: View {
         panel.allowsMultipleSelection = true
         panel.prompt = String(localized: "Add")
         panel.message = String(localized: "Choose the folders your screenshots are kept in.")
-        // Tinycast is an accessory app, so the panel opens behind the frontmost app without this.
+        // Bellpull is an accessory app, so the panel opens behind the frontmost app without this.
         NSApp.activate()
         guard panel.runModal() == .OK else { return }
         settings.screenshotFolders = ScreenshotFolderSetting.normalize(

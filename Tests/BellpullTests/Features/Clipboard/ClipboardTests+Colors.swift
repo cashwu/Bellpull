@@ -1,6 +1,6 @@
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension ClipboardSuite.ClipboardTests {
     @Test(arguments: [

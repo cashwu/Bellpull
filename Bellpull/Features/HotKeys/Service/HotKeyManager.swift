@@ -207,7 +207,7 @@ final class HotKeyManager {
         return removed
     }
 
-    /// Covers a file deleted or renamed outside Tinycast, which no Settings row is left to clear.
+    /// Covers a file deleted or renamed outside Bellpull, which no Settings row is left to clear.
     func removeSnippetBindings(keeping liveIDs: Set<StoredSnippet.ID>) {
         for id in boundSnippetIDs where !liveIDs.contains(id) {
             let action = HotKeyAction.snippet(id: id)
@@ -216,7 +216,7 @@ final class HotKeyManager {
         }
     }
 
-    /// Covers every way a preset goes: Settings, folder sync, or its file changed outside Tinycast.
+    /// Covers every way a preset goes: Settings, folder sync, or its file changed outside Bellpull.
     func removeChatPresetBindings(keeping liveIDs: Set<UUID>) {
         for id in boundChatPresetIDs where !liveIDs.contains(id) {
             let action = HotKeyAction.chatPreset(id: id)

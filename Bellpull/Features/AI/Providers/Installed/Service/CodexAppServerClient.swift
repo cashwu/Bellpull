@@ -251,7 +251,7 @@ final class CodexAppServerClient {
         }
         self.process = process
         processID = launchID
-        // A server that dies mid-write must fail the write, not SIGPIPE Tinycast.
+        // A server that dies mid-write must fail the write, not SIGPIPE Bellpull.
         _ = fcntl(stdin.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
         input = CodexInputWriter(stdin.fileHandleForWriting)
         self.toolServers = toolServers
@@ -262,7 +262,7 @@ final class CodexAppServerClient {
                 method: "initialize",
                 params: [
                     "clientInfo": [
-                        "name": "tinycast",
+                        "name": "bellpull",
                         "title": "Bellpull",
                         "version": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
                             ?? "0"
@@ -417,7 +417,7 @@ final class CodexAppServerClient {
         case "tool/requestUserInput":
             result = ["answers": [:]]
         case "mcpServer/elicitation/request":
-            // A form, or a call on a turn that armed nothing: neither is a question Tinycast asks.
+            // A form, or a call on a turn that armed nothing: neither is a question Bellpull asks.
             result = ["action": CodexElicitation.Action.decline.rawValue]
         default:
             _ = try? send(
@@ -499,7 +499,7 @@ private final class CodexInputWriter: Sendable {
     }
 
     private let handle: FileHandle
-    private let queue = DispatchQueue(label: "com.tinycast.codex-input")
+    private let queue = DispatchQueue(label: "com.bellpull.codex-input")
 
     init(_ handle: FileHandle) {
         self.handle = handle

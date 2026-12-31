@@ -145,7 +145,7 @@ final class ClipboardCoordinator {
         if let pasteSequence, pasteSequence.isSettling(at: now) { return }
         guard let target = paletteCoordinator.pasteTarget else { return }
         // A copy made just before the press must reach history, or the walk starts one entry late.
-        clipboardManager.prepareForTinycastPasteboardMutation()
+        clipboardManager.prepareForBellpullPasteboardMutation()
         var sequence = continuingPasteSequence(at: now)
         while let item = sequence.next(in: clipboardStore.items) {
             if paletteCoordinator.isVisible { paletteCoordinator.hidePalette() }
@@ -210,7 +210,7 @@ final class ClipboardCoordinator {
     var recentDeletion: ClipboardRecentDeletion {
         ClipboardRecentDeletion(
             store: clipboardStore,
-            recordPendingCopy: clipboardManager.prepareForTinycastPasteboardMutation,
+            recordPendingCopy: clipboardManager.prepareForBellpullPasteboardMutation,
             confirm: { [unowned core] span in
                 await core.confirm(
                     title: String(localized: "Delete Recent Entries"), message: span.confirmation,

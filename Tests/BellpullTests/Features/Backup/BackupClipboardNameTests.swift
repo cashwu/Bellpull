@@ -2,7 +2,7 @@ import Foundation
 import SQLite3
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension BackupSuite {
     /// E10 and E11 of docs/superpowers/specs/2026-12-29-clipboard-rename.md.

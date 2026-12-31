@@ -18,8 +18,8 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "51DBA6947AFD8275A0DF8DA0"
                BuildableName = "Bellpull.app"
-               BlueprintName = "Tinycast"
-               ReferencedContainer = "container:Tinycast.xcodeproj">
+               BlueprintName = "Bellpull"
+               ReferencedContainer = "container:Bellpull.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -36,8 +36,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "51DBA6947AFD8275A0DF8DA0"
             BuildableName = "Bellpull.app"
-            BlueprintName = "Tinycast"
-            ReferencedContainer = "container:Tinycast.xcodeproj">
+            BlueprintName = "Bellpull"
+            ReferencedContainer = "container:Bellpull.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -47,9 +47,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "8E74A379509CDD4697C5C993"
-               BuildableName = "TinycastTests.xctest"
-               BlueprintName = "TinycastTests"
-               ReferencedContainer = "container:Tinycast.xcodeproj">
+               BuildableName = "BellpullTests.xctest"
+               BlueprintName = "BellpullTests"
+               ReferencedContainer = "container:Bellpull.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -94,8 +94,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "51DBA6947AFD8275A0DF8DA0"
             BuildableName = "Bellpull.app"
-            BlueprintName = "Tinycast"
-            ReferencedContainer = "container:Tinycast.xcodeproj">
+            BlueprintName = "Bellpull"
+            ReferencedContainer = "container:Bellpull.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -111,8 +111,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "51DBA6947AFD8275A0DF8DA0"
             BuildableName = "Bellpull.app"
-            BlueprintName = "Tinycast"
-            ReferencedContainer = "container:Tinycast.xcodeproj">
+            BlueprintName = "Bellpull"
+            ReferencedContainer = "container:Bellpull.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

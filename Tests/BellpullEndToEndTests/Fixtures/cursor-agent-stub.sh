@@ -1,5 +1,5 @@
 #!/bin/sh
-# Answers what Tinycast asks of the Cursor command to list its models, and nothing else.
+# Answers what Bellpull asks of the Cursor command to list its models, and nothing else.
 case "$1" in
 --version) echo 1.0.0 ;;
 status) echo '{"loggedIn":true}' ;;

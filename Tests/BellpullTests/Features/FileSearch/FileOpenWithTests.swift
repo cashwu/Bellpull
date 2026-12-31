@@ -2,7 +2,7 @@ import FileIndexing
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension FileSearchSuite {
     @Suite("Open With and terminal")

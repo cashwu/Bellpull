@@ -2,7 +2,7 @@ import Carbon.HIToolbox
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// The extensions an app ships, against a scratch app folder and a scratch library.
 @MainActor

@@ -2,12 +2,12 @@ import Carbon.HIToolbox
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// The folder a sync tool shares. An offline Mac works in a copy, which reaches the others later.
 @MainActor
 final class SharedFolder {
-    static let bundleID = "com.example.tinycast"
+    static let bundleID = "com.example.bellpull"
     private let scratch: ScratchDirectory
     var url: URL { scratch.url.appending(path: "shared", directoryHint: .isDirectory) }
     var files: URL { url.appending(path: Self.bundleID, directoryHint: .isDirectory) }
@@ -423,7 +423,7 @@ final class FolderSyncMac {
         }
     }
 
-    /// What uninstalling with Tinycast clears.
+    /// What uninstalling with Bellpull clears.
     func clearReferences(to bundleID: String) {
         hotKeys.setBinding(nil, for: .app(bundleID: bundleID))
         visibility.removeItemKeys([bundleID])

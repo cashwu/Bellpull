@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 @testable import FileIndexing
-@testable import Tinycast
+@testable import Bellpull
 
 extension LauncherSuite {
     @MainActor
@@ -359,7 +359,7 @@ extension LauncherSuite {
 
         private struct LocalizedApp {
             let url: URL
-            let bundleID = "com.tinycast.localized-fixture.\(UUID())"
+            let bundleID = "com.bellpull.localized-fixture.\(UUID())"
 
             init(in root: URL, systemLanguage: String, interfaceLanguage: String) throws {
                 url = root.appending(path: "Localized.app", directoryHint: .isDirectory)

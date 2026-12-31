@@ -1,7 +1,7 @@
 import AppKit
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// Running apps with no window to switch to. The example numbers are the design's.
 @MainActor

@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension ScreenshotSuite {
     @MainActor

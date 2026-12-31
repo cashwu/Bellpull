@@ -1,6 +1,6 @@
 import Foundation
 
-/// Tinycast's self-description, sent ahead of every message and billed again on every turn.
+/// Bellpull's self-description, sent ahead of every message and billed again on every turn.
 enum AIPreamble {
     // The memory figure is rough on purpose — re-measure when it misleads.
     static let text = """

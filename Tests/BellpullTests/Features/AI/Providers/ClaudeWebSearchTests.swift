@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 /// Numbers name the examples in docs/superpowers/specs/2026-12-30-claude-web-search.md.
 extension AISuite {

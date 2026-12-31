@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite.AIProviderTests {
     // MARK: Codex arguments
@@ -12,16 +12,16 @@ extension AISuite.AIProviderTests {
         #expect(arguments.contains("mcp_servers.files.enabled=false"), "one named like ours too")
     }
 
-    /// No table of the reader's merges into a name of Tinycast's own.
-    @Test func tinycastsServersGoByNamesOfTheirOwn() {
+    /// No table of the reader's merges into a name of Bellpull's own.
+    @Test func bellpullsServersGoByNamesOfTheirOwn() {
         let arguments = LaunchFixtures.codexArguments
-        #expect(arguments.contains("mcp_servers.tinycast-files.enabled=true"))
+        #expect(arguments.contains("mcp_servers.bellpull-files.enabled=true"))
         #expect(!arguments.contains { $0.hasPrefix("mcp_servers.files.") && !$0.hasSuffix("=false") })
     }
 
     @Test func aLocalServerWithVariablesArrivesThroughAShellThatRenamesThem() {
         let arguments = LaunchFixtures.codexArguments
-        #expect(arguments.contains(#"mcp_servers.tinycast-files.command="/bin/sh""#))
+        #expect(arguments.contains(#"mcp_servers.bellpull-files.command="/bin/sh""#))
         #expect(arguments.contains(LaunchFixtures.renamingArguments))
     }
 
@@ -33,7 +33,7 @@ extension AISuite.AIProviderTests {
     @Test func anOAuthEndpointLendsItsTokenThroughTheVariableCodexReads() {
         #expect(
             LaunchFixtures.codexArguments.contains(
-                #"mcp_servers.tinycast-linear.bearer_token_env_var="TC_MCP_1_0""#))
+                #"mcp_servers.bellpull-linear.bearer_token_env_var="TC_MCP_1_0""#))
     }
 
     @Test func anotherHeaderNameGoesThroughTheMapThatTakesOne() {
@@ -60,7 +60,7 @@ extension AISuite.AIProviderTests {
             handle: "open", title: "Open",
             transport: .url("https://open.example/mcp", headerName: "Authorization", headerValue: ""))
         let arguments = CodexMCPLaunch.arguments(servers: [open], disabling: [])
-        #expect(arguments.contains(#"mcp_servers.tinycast-open.url="https://open.example/mcp""#))
+        #expect(arguments.contains(#"mcp_servers.bellpull-open.url="https://open.example/mcp""#))
         #expect(!arguments.contains { $0.contains("bearer_token") || $0.contains("headers") })
         #expect(CodexMCPLaunch.environment(servers: [open]) == [:])
     }
@@ -70,7 +70,7 @@ extension AISuite.AIProviderTests {
             handle: "odd", title: "Odd",
             transport: .command(path: #"/tmp/we"ird\bin"#, arguments: [], environment: [:]))
         let arguments = CodexMCPLaunch.arguments(servers: [odd], disabling: [])
-        #expect(arguments.contains(#"mcp_servers.tinycast-odd.command="/tmp/we\"ird\\bin""#))
+        #expect(arguments.contains(#"mcp_servers.bellpull-odd.command="/tmp/we\"ird\\bin""#))
     }
 
     @Test func controlCharactersAndDeleteBecomeEscapesTOMLAccepts() {
@@ -84,18 +84,18 @@ extension AISuite.AIProviderTests {
             handle: "lines", title: "Lines",
             transport: .command(path: "/bin/echo", arguments: ["a\r\nb"], environment: [:]))
         let arguments = CodexMCPLaunch.arguments(servers: [lines], disabling: [])
-        #expect(arguments.contains(#"mcp_servers.tinycast-lines.args=["a\u000D\u000Ab"]"#))
+        #expect(arguments.contains(#"mcp_servers.bellpull-lines.args=["a\u000D\u000Ab"]"#))
     }
 
-    @Test(arguments: [("tinycast-files", "files"), ("files", nil), ("tinycast-", nil)] as [(String, String?)])
-    func aNameCodexReportsMapsBackToAHandleOnlyWhenItIsTinycasts(_ name: String, _ handle: String?) {
+    @Test(arguments: [("bellpull-files", "files"), ("files", nil), ("bellpull-", nil)] as [(String, String?)])
+    func aNameCodexReportsMapsBackToAHandleOnlyWhenItIsBellpulls(_ name: String, _ handle: String?) {
         #expect(CodexMCPLaunch.handle(ofServer: name) == handle)
     }
 
     @Test func aReadersServerNamedLikeAnArmedOneOfOursIsCaughtBeforeLaunch() {
         let servers = [LaunchFixtures.stdio]
         #expect(
-            CodexMCPLaunch.takenName(servers: servers, foreignNames: ["tinycast-files"]) == "tinycast-files")
+            CodexMCPLaunch.takenName(servers: servers, foreignNames: ["bellpull-files"]) == "bellpull-files")
         #expect(CodexMCPLaunch.takenName(servers: servers, foreignNames: ["files"]) == nil)
     }
 
@@ -147,8 +147,8 @@ extension AISuite.AIProviderTests {
             handle: "odd", title: "Odd",
             transport: .command(path: "/usr/bin/true", arguments: [], environment: ["NOT-A-NAME": "hidden"]))
         let arguments = CodexMCPLaunch.arguments(servers: [odd], disabling: [])
-        #expect(arguments.contains(#"mcp_servers.tinycast-odd.command="/usr/bin/true""#))
-        #expect(arguments.contains("mcp_servers.tinycast-odd." + "env" + "_vars=[]"))
+        #expect(arguments.contains(#"mcp_servers.bellpull-odd.command="/usr/bin/true""#))
+        #expect(arguments.contains("mcp_servers.bellpull-odd." + "env" + "_vars=[]"))
         #expect(
             CodexMCPLaunch.environment(servers: [odd]) == [:],
             "its value never enters the app-server's environment under a name nobody reads")
@@ -221,7 +221,7 @@ extension AISuite.AIProviderTests {
         #expect(files["env"] as? [String: String] == ["API_KEY": "s3cret"])
     }
 
-    @Test func aRemoteServerCarriesTheHeaderTinycastWouldHaveSentItself() throws {
+    @Test func aRemoteServerCarriesTheHeaderBellpullWouldHaveSentItself() throws {
         let linear = try LaunchFixtures.claudeEntry("linear")
         #expect(linear["type"] as? String == "http")
         #expect(linear["headers"] as? [String: String] == ["Authorization": "Bearer tok-123"])
@@ -236,7 +236,7 @@ extension AISuite.AIProviderTests {
         #expect(bare == #"{"mcpServers":{"open":{"type":"http","url":"https:\/\/open.example\/mcp"}}}"#)
     }
 
-    @Test func claudesFlagsNameTheFileRouteConsentToTinycastAndCapTheTurn() {
+    @Test func claudesFlagsNameTheFileRouteConsentToBellpullAndCapTheTurn() {
         let arguments = LaunchFixtures.claudeArguments
         #expect(arguments.contains("--strict-mcp-config"))
         #expect(arguments.contains("/tmp/m.json"))
@@ -336,9 +336,38 @@ extension AISuite.AIProviderTests {
         #expect(CodexElicitation.Action.decline.rawValue == "decline")
     }
 
+    // MARK: Files a crash left
+
+    /// These can hold a server's secrets. The `tinycast-` ones are from a version before the rename.
+    @MainActor
+    @Test(.timeLimit(.minutes(1)))
+    func aLaunchDeletesTheTurnFilesACrashLeft() async throws {
+        let scratch = try ScratchDirectory("turn-files")
+        let workspace = scratch.url.appending(path: "InstalledAI/Workspace", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
+        let kept = ["tinycast-notes.txt", "notes.json"]
+        let stale = [
+            "bellpull-mcp-1.json", "bellpull-prompt-1.txt", "tinycast-mcp-1.json", "tinycast-prompt-1.txt"
+        ]
+        for name in kept + stale {
+            let file = workspace.appending(path: name)
+            try Data().write(to: file)
+            try FileManager.default.setAttributes(
+                [.modificationDate: Date.distantPast], ofItemAtPath: file.path)
+        }
+
+        let manager = InstalledAIManager(supportDirectory: scratch.url)
+        for await _ in try directoryChanges(at: workspace)
+        where try FileManager.default.contentsOfDirectory(atPath: workspace.path).count <= kept.count {
+            break
+        }
+        withExtendedLifetime(manager) {}
+        #expect(try Set(FileManager.default.contentsOfDirectory(atPath: workspace.path)) == Set(kept))
+    }
+
     // MARK: Claude control frames
 
-    /// The consent channel is the SDK's undocumented one; this is all of it Tinycast speaks.
+    /// The consent channel is the SDK's undocumented one; this is all of it Bellpull speaks.
     @Test func aCanUseToolFrameDecodesIntoTheIdToAnswerAndTheCallToAskAbout() throws {
         let request = try #require(ClaudeControlProtocol.request(try LaunchFixtures.canUseToolFrame()))
         #expect(request.id == "r1")
@@ -365,7 +394,7 @@ extension AISuite.AIProviderTests {
         #expect(denied["message"] as? String == "no")
     }
 
-    @Test func aSubtypeTinycastDoesNotKnowIsNoToolQuestionYetIsStillAnswered() throws {
+    @Test func aSubtypeBellpullDoesNotKnowIsNoToolQuestionYetIsStillAnswered() throws {
         let initialize = try LaunchFixtures.object(
             #"{"type":"control_request","request_id":"r2","request":{"subtype":"initialize"}}"#)
         #expect(ClaudeControlProtocol.request(initialize) == nil)
@@ -402,14 +431,14 @@ private enum LaunchFixtures {
         servers: [stdio, oauth, custom], disabling: ["computer-use", "files"])
 
     static let renamingArguments =
-        #"mcp_servers.tinycast-files.args=["-c","set -- \"$TC_MCP_0_0\" \"$@\"; "#
+        #"mcp_servers.bellpull-files.args=["-c","set -- \"$TC_MCP_0_0\" \"$@\"; "#
         + #"unset TC_MCP_0_0; export API_KEY=\"${1}\"; shift 1; "#
-        + #"exec \"$@\"","tinycast-mcp","/usr/local/bin/node","server.js","--root=/tmp"]"#
+        + #"exec \"$@\"","bellpull-mcp","/usr/local/bin/node","server.js","--root=/tmp"]"#
 
     /// Spelled through a joined literal so no shell hook mistakes the key for a dotfile.
-    static let forwardedVariables = "mcp_servers.tinycast-files." + "env" + #"_vars=["TC_MCP_0_0"]"#
+    static let forwardedVariables = "mcp_servers.bellpull-files." + "env" + #"_vars=["TC_MCP_0_0"]"#
     static let headerMapOverride =
-        "mcp_servers.tinycast-notes." + "env" + #"_http_headers={"X-Api-Key"="TC_MCP_2_0"}"#
+        "mcp_servers.bellpull-notes." + "env" + #"_http_headers={"X-Api-Key"="TC_MCP_2_0"}"#
 
     static func local(_ handle: String, _ environment: [String: String]) -> AIToolServer {
         AIToolServer(

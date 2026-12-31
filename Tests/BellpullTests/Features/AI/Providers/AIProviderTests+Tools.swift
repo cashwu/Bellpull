@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite.AIProviderTests {
     // MARK: Decoding calls
@@ -215,7 +215,7 @@ extension AISuite.AIProviderTests {
         let reachesTheToolLoop = events.contains {
             if case .toolCallRequested = $0 { true } else { false }
         }
-        #expect(!reachesTheToolLoop, "a server tool never reaches Tinycast's own tool loop")
+        #expect(!reachesTheToolLoop, "a server tool never reaches Bellpull's own tool loop")
     }
 
     // MARK: Capabilities
@@ -238,7 +238,7 @@ extension AISuite.AIProviderTests {
         AIModelSelection.codex(model: "gpt", effort: nil), .claude(model: "sonnet", effort: nil)
     ])
     func theCLIRoutesRunTheirOwnTools(_ selection: AIModelSelection) {
-        #expect(selection.runsItsOwnTools, "Tinycast never wraps these in its own loop")
+        #expect(selection.runsItsOwnTools, "Bellpull never wraps these in its own loop")
     }
 
     @Test(arguments: [
@@ -246,7 +246,7 @@ extension AISuite.AIProviderTests {
         .openCode(model: "m", effort: nil), .appleIntelligence,
         .api(connection: UUID(), model: "m", effort: nil)
     ])
-    func everyOtherRouteRunsTinycastsLoopOrHasNothingToCall(_ selection: AIModelSelection) {
+    func everyOtherRouteRunsBellpullsLoopOrHasNothingToCall(_ selection: AIModelSelection) {
         #expect(!selection.runsItsOwnTools)
     }
 

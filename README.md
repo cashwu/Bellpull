@@ -16,7 +16,7 @@
 
 > [!NOTE]
 > Bellpull 是 Tinycast 的修改版，自 2026 年起獨立開發，不再合併上游的更新，也不是官方版本。它只依個人需求修改，不提供下載檔，要自行建置。
-> 改名還在進行中：repository、圖示、app 名稱與介面已改為 Bellpull，程式碼與 bundle ID 仍使用 Tinycast 的名稱。
+> 改名還在進行中：repository、app 與程式碼都已改為 Bellpull，bundle ID、`tinycast://` 連結與 `.tinycast` 備份檔仍使用 Tinycast 的名稱。
 > 想安裝官方版、回報官方版的問題或支持原作者，請到 [Tinycast 的 repository](https://github.com/abue-ammar/tinycast) 或[官網](https://tinycast.dev)。
 
 ## 新增的功能

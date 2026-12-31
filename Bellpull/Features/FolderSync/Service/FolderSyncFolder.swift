@@ -1,7 +1,7 @@
 import Foundation
 import OSLog
 
-/// The folder the user chose. Tinycast keeps to a subfolder named after its bundle identifier.
+/// The folder the user chose. Bellpull keeps to a subfolder named after its bundle identifier.
 struct FolderSyncFolder: Sendable {
     enum Failure: Error {
         case missing
@@ -12,11 +12,11 @@ struct FolderSyncFolder: Sendable {
         var others: [FolderSyncDocument] = []
         /// This Mac's own file as it is now, whoever last touched it.
         var own: Data?
-        /// The Macs whose files a newer Tinycast wrote.
+        /// The Macs whose files a newer Bellpull wrote.
         var newerMacs: [String] = []
     }
 
-    private static let logger = Logger(subsystem: "com.tinycast", category: "FolderSync")
+    private static let logger = Logger(subsystem: "com.bellpull", category: "FolderSync")
 
     let url: URL
     fileprivate let directory: URL
@@ -87,7 +87,7 @@ struct FolderSyncFolder: Sendable {
 }
 
 extension FolderSyncFolder {
-    /// Watches the folder, Tinycast's own subfolder and every Mac's file: a sync tool may replace a file
+    /// Watches the folder, Bellpull's own subfolder and every Mac's file: a sync tool may replace a file
     /// or write into it. While the folder is missing, looks for it every second.
     actor Monitor {
         /// Which folder is at the path; another one can take its place.

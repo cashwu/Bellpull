@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Stands in for `codex`. `mcp list` reports no servers of the reader's own. `app-server` logs each
-// method to $TC_CODEX_STUB_ROOT/received, answers every request with an empty result, holds after
-// `pause` until a `resume` file appears, and logs `eof` once its input ends.
+// method, and the client's name, to $TC_CODEX_STUB_ROOT/received, answers every request with an
+// empty result, holds after `pause` until a `resume` file appears, and logs `eof` once its input ends.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -57,6 +57,7 @@ for (const line of lines()) {
     }
     if (typeof message.method !== "string") continue;
     record(message.method);
+    if (message.method === "initialize") record(`client ${message.params.clientInfo.name}`);
     if (message.id !== undefined && message.id !== null) send({ id: message.id, result: {} });
     if (message.method === "pause") pause();
 }

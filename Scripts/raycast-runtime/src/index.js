@@ -1,4 +1,4 @@
-// Entry point. Installs the polyfills and the module registry, then exposes `__tinycast` — the only
+// Entry point. Installs the polyfills and the module registry, then exposes `__bellpull` — the only
 // thing Swift calls into.
 
 import "./polyfills.js";
@@ -86,11 +86,11 @@ class Session {
 
 
 const hostCalls = {
-  render: (sessionId, json) => globalThis.__tinycastHost.render(sessionId, json),
-  failed: (sessionId, message) => globalThis.__tinycastHost.failed(sessionId, message),
+  render: (sessionId, json) => globalThis.__bellpullHost.render(sessionId, json),
+  failed: (sessionId, message) => globalThis.__bellpullHost.failed(sessionId, message),
   navigationDepthChanged: (sessionId, depth) =>
-    globalThis.__tinycastHost.navigationDepthChanged(sessionId, String(depth)),
-  finished: (sessionId) => globalThis.__tinycastHost.finished(sessionId),
+    globalThis.__bellpullHost.navigationDepthChanged(sessionId, String(depth)),
+  finished: (sessionId) => globalThis.__bellpullHost.finished(sessionId),
 };
 
 setUncaughtHandler((error) => {
@@ -105,10 +105,10 @@ setUncaughtHandler((error) => {
 });
 
 setFieldCommandHandler((command, fieldId) => {
-  globalThis.__tinycastHost.fieldCommand(String(command), String(fieldId ?? ""));
+  globalThis.__bellpullHost.fieldCommand(String(command), String(fieldId ?? ""));
 });
 
-globalThis.__tinycast = {
+globalThis.__bellpull = {
   /// Called once, before any command runs.
   boot(configJson) {
     const config = JSON.parse(configJson);

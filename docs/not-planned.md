@@ -1,5 +1,8 @@
 # What Tinycast Won't Do
 
+These are the choices of the original [Tinycast](https://github.com/abue-ammar/tinycast), kept for
+reference. Bellpull has already changed some of them, such as the list of app languages.
+
 Some requests get a "no" on purpose. This page lists those choices, so you know what to expect
 before you ask.
 

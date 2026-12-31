@@ -2,7 +2,7 @@ import CalculatorEngine
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 @MainActor
 @Suite("Calculator")

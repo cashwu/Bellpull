@@ -25,15 +25,15 @@ settings in that comparison. If unsure, rerun the affected check. Report what ra
 
 ## The test suite
 
-The `Tinycast` Xcode scheme runs `TinycastTests`, `CalculatorEngineTests` and
+The `Bellpull` Xcode scheme runs `BellpullTests`, `CalculatorEngineTests` and
 `SyntaxHighlightingTests` with one worker.
 
 ```sh
-xcodebuild test -project Tinycast.xcodeproj -scheme Tinycast -destination "platform=macOS,arch=$(uname -m)" \
+xcodebuild test -project Bellpull.xcodeproj -scheme Bellpull -destination "platform=macOS,arch=$(uname -m)" \
     -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet
 ```
 
-For a focused run, append `-only-testing:TinycastTests/PaletteSuite` or
+For a focused run, append `-only-testing:BellpullTests/PaletteSuite` or
 `-only-testing:CalculatorEngineTests/ArithmeticTests`.
 
 VS Code’s **Run All Tests** uses Swift Testing’s default parallelism. To run the same suites
@@ -57,16 +57,16 @@ and [VS Code’s Testing view](development.md#tests-in-the-editor) can run a sin
 The Test action runs the host in English so assertions on localized text use the same language
 on every Mac. The Run action uses the system language.
 
-In Xcode, `Bellpull Dev.app` hosts `TinycastTests`. The SwiftPM runner used by VS Code loads the
-same tests without launching the app. Both use `@testable import Tinycast`. Use `Bundle.tinycast`
+In Xcode, `Bellpull Dev.app` hosts `BellpullTests`. The SwiftPM runner used by VS Code loads the
+same tests without launching the app. Both use `@testable import Bellpull`. Use `Bundle.bellpull`
 for app resources and `Fixture.url` for files in the test bundle.
 The hosted test target includes the clipboard extractor and the dictation tensor, tokenizer and mel
 sources from the helper folders. SwiftPM tests import the helper targets directly. The signed app
 keeps Vision and Core ML in helper processes. File Search uses PDFKit for its own previews.
-When hosting `TinycastTests`, `TinycastLaunch` sees the test session and runs a
+When hosting `BellpullTests`, `BellpullLaunch` sees the test session and runs a
 bare `NSApplication`, so no hotkey, menu-bar item, monitor or preference load runs underneath a suite.
 
-The shared `Tinycast` scheme uses one test runner for `TinycastTests`. Keep each test's scratch
+The shared `Bellpull` scheme uses one test runner for `BellpullTests`. Keep each test's scratch
 state [isolated](#isolation) so tests can also run safely in parallel. Use `.serialized` only when
 tests in a suite share an exclusive resource, such as the fixed callback port in `CallbackListenerTests`.
 Add a one-line comment naming that resource.
@@ -81,9 +81,9 @@ effect leaked into a decision.
 
 Use an unlocked macOS session. Xcode may request permission to automate the desktop on the first run.
 
-- In VS Code, expand **TinycastEndToEndTests → DesktopTests**. Select a feature or a test.
-- In Terminal, start each SwiftPM filter with `TinycastEndToEndTests`, as in the example below.
-- In Xcode, choose the **TinycastEndToEnd** scheme and press ⌘U.
+- In VS Code, expand **BellpullEndToEndTests → DesktopTests**. Select a feature or a test.
+- In Terminal, start each SwiftPM filter with `BellpullEndToEndTests`, as in the example below.
+- In Xcode, choose the **BellpullEndToEnd** scheme and press ⌘U.
 
 The default SwiftPM run and VS Code’s **Run All Tests** mark UI tests as skipped. Selecting
 the UI target on its own runs each selected case through Xcode and checks that its result bundle
@@ -91,9 +91,9 @@ contains the requested test and layout.
 Use the scheme directly for the whole suite so Xcode can build and launch the runner once.
 
 ```sh
-swift test --filter 'TinycastEndToEndTests.*escapeClearsSearchBeforeClosing'
+swift test --filter 'BellpullEndToEndTests.*escapeClearsSearchBeforeClosing'
 
-xcodebuild test -project Tinycast.xcodeproj -scheme TinycastEndToEnd -destination "platform=macOS,arch=$(uname -m)" \
+xcodebuild test -project Bellpull.xcodeproj -scheme BellpullEndToEnd -destination "platform=macOS,arch=$(uname -m)" \
     -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet
 ```
 
@@ -122,20 +122,20 @@ and snippets.
   with Clipboard disabled. Define Word uses the Mac’s enabled dictionaries.
 
 Command-Escape needs Accessibility access for **Bellpull Dev E2E**. On a Mac already set up
-for that check, prefix the Xcode command with `TEST_RUNNER_TINYCAST_TEST_COMMAND_ESCAPE=1`
-or the SwiftPM command with `TINYCAST_TEST_COMMAND_ESCAPE=1` and select the command-Escape test.
+for that check, prefix the Xcode command with `TEST_RUNNER_BELLPULL_TEST_COMMAND_ESCAPE=1`
+or the SwiftPM command with `BELLPULL_TEST_COMMAND_ESCAPE=1` and select the command-Escape test.
 Keep the [physical keyboard check](#manual-regression-sweep) for the system-reserved chord.
 
 The Clipboard History test starts with two rows in the test app’s own database. Live capture is
 opt-in and requires an empty Mac clipboard. Prefix the Xcode command with
-`TEST_RUNNER_TINYCAST_TEST_CLIPBOARD=1` or the SwiftPM command with `TINYCAST_TEST_CLIPBOARD=1`.
+`TEST_RUNNER_BELLPULL_TEST_CLIPBOARD=1` or the SwiftPM command with `BELLPULL_TEST_CLIPBOARD=1`.
 This case puts a unique sample on the Mac’s clipboard. Other clipboard managers can record it.
 The runner removes its sample after the check and leaves any newer copy alone. The same variable
 enables pasting an entry into a quicklink form, which needs the empty clipboard too.
 
-Add suites in `Tests/TinycastEndToEndTests/<Feature>/` as nested types in `extension DesktopTests`.
+Add suites in `Tests/BellpullEndToEndTests/<Feature>/` as nested types in `extension DesktopTests`.
 The parent suite serializes keyboard use and gates desktop access. Follow
-[`PaletteTests`](../Tests/TinycastEndToEndTests/Palette/PaletteTests.swift) and use
+[`PaletteTests`](../Tests/BellpullEndToEndTests/Palette/PaletteTests.swift) and use
 `@Test(arguments: Launch.palettes)` with `EndToEnd.run`. Wait for the relevant control or
 value before the next action. The delayed reset test waits through the shortest real timeout
 because reopening sooner cancels the reset.
@@ -164,7 +164,7 @@ struct ArithmeticTests {
 }
 ```
 
-- **Where to put a test** — Mirror the feature under `Tests/TinycastTests/Features/<Feature>/`.
+- **Where to put a test** — Mirror the feature under `Tests/BellpullTests/Features/<Feature>/`.
   Shared areas such as `App/`, `DesignSystem/`, `Palette/` and `Platform/` sit beside `Features/`.
   Package suites stay in `Packages/<Name>/Tests/<Name>Tests/`.
 - **Grouping** — A feature with multiple suites has a parent such as `ClipboardSuite`.
@@ -225,7 +225,7 @@ with the reason in the message.
 
 ### Isolation
 
-Under the default Xcode scheme, `Bundle.main` in `TinycastTests` is `Bellpull Dev.app`, with access to the dev channel's
+Under the default Xcode scheme, `Bundle.main` in `BellpullTests` is `Bellpull Dev.app`, with access to the dev channel's
 real state. Under SwiftPM the runner supplies `Bundle.main`. Both have access to your login session.
 Keep test state separate from the apps you use.
 
@@ -248,7 +248,7 @@ Keep test state separate from the apps you use.
 
 `NotesEditorTests` exercises native editing with `writeSelection(to:types:)` and
 `readSelection(from:)` on `NSPasteboard.withUniqueName()`. Native Copy and Cut write to the general
-pasteboard, where a running Tinycast would record test data as a genuine copy. `PasteboardTests`
+pasteboard, where a running Bellpull would record test data as a genuine copy. `PasteboardTests`
 also uses a private pasteboard. `ClipboardManager.fileURLs(on:volatileRoots:)` and
 `Paster.write(_:store:to:)` each take the thing they act on as a parameter: a seam that exists so the
 test never has to reach for the shared board. Its scratch tree lives under `temporaryDirectory`, which
@@ -267,7 +267,7 @@ it, and app code never branches on whether it is under test.
 ### Focused runs
 
 Test folders mirror the source. For a change under `Features/Clipboard/`, start with the suites in
-`Tests/TinycastTests/Features/Clipboard/` while iterating. They never replace the
+`Tests/BellpullTests/Features/Clipboard/` while iterating. They never replace the
 [full suite](#definition-of-done).
 
 A launcher ranking complaint becomes a new case in `denseIndex` in `FuzzTests`.
@@ -311,9 +311,9 @@ directory for experimental flags such as `-vfsoverlay`. Run a separate build onl
 a distinct configuration, such as unsigned Debug or Release for a size comparison.
 
 ```sh
-xcodebuild build -project Tinycast.xcodeproj -scheme Tinycast -configuration Debug \
+xcodebuild build -project Bellpull.xcodeproj -scheme Bellpull -configuration Debug \
   -derivedDataPath build/strings CODE_SIGNING_ALLOWED=NO
-xcodebuild build -project Tinycast.xcodeproj -scheme Tinycast -configuration Release \
+xcodebuild build -project Bellpull.xcodeproj -scheme Bellpull -configuration Release \
   CODE_SIGNING_ALLOWED=NO
 find ~/Library/Developer/Xcode/DerivedData -name "Bellpull*.app" -maxdepth 6 -print -quit
 ```
@@ -345,7 +345,7 @@ search result that navigates and then sits there.
 
 ## Performance measurement
 
-`Platform/Signposts.swift` emits eight intervals on the `com.tinycast.perf` subsystem: `AppCore.start`,
+`Platform/Signposts.swift` emits eight intervals on the `com.bellpull.perf` subsystem: `AppCore.start`,
 `AppIndex.scan`, `AppIndex.rank`, `PaletteWindowController.show`, `UninstallScanner.discover`,
 `UninstallScanner.measure`, `Notes.search` and `FileIndexer.update`. Open the Time Profiler or
 `os_signpost` instrument in Instruments and filter to that subsystem; nothing needs recompiling.
@@ -469,7 +469,7 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 - Footer menus are about 30pt wider; their row hover keeps the shared 10pt menu-row corner
 - Tab toggles launcher ↔ clipboard; bare Backspace on an empty query backs out of a sub-screen
 - Launching an app focuses it; escaping the palette returns focus to the app you came from
-- Paste from clipboard history lands in that app, not in Tinycast
+- Paste from clipboard history lands in that app, not in Bellpull
 - No flash, flicker or reflow on open, and row metrics unchanged
 
 ### Clipboard
@@ -482,9 +482,9 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 - With enough pins to fill the list, opening it (the first show after launch too) highlights the
   newest clip, centred with pins above; clearing a query or the filter lands there again
 - ⌃X deletes the selected entry and ⌃⇧X clears the history, from the list and from an open ⌘K menu
-- ⌃⇧X asks first, through Tinycast's own dialog; Cancel and Esc both leave every entry in place
+- ⌃⇧X asks first, through Bellpull's own dialog; Cancel and Esc both leave every entry in place
 - ↵ pastes into the previous app; ⌥↵ pastes without closing the palette
-- Focus a Tinycast note over a browser text field. Check Paste, Paste as Plain Text, ⌥↵ and
+- Focus a Bellpull note over a browser text field. Check Paste, Paste as Plain Text, ⌥↵ and
   Paste Sequentially insert only in the note. Leave the note open, focus the browser field
   and check that Paste inserts only there. Repeat with Copy as the default and ⌘↵ for Paste.
 - ⌃⌘↵ pastes as plain text: a text entry as typed, a file entry as its path rather than the file
@@ -633,17 +633,17 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 - A row's hotkey runs it with the palette closed; switching the feature off silences it
 - Unchecking a row hides it from search, and its hotkey still fires
 - Deleting a shortcut in Shortcuts frees its alias and hotkey on the next launcher open
-- A shortcut that fails shows Tinycast's dialog with the tool's error
+- A shortcut that fails shows Bellpull's dialog with the tool's error
 
 ### File Search
 
 - With File Search **off**: Search Files is absent, its shortcut no-ops, and no index folder exists
-- Without Full Disk Access the pane shows **Required** and explains how to add Tinycast if it is
+- Without Full Disk Access the pane shows **Required** and explains how to add Bellpull if it is
   missing. Both ↵ in the palette and the button open Privacy & Security. Choose Full Disk Access on
-  27.3 and later. Indexing starts as soon as Tinycast detects access. If macOS requires a relaunch,
-  quit and reopen Tinycast and check that indexing starts.
+  27.3 and later. Indexing starts as soon as Bellpull detects access. If macOS requires a relaunch,
+  quit and reopen Bellpull and check that indexing starts.
 - The first build shows a rising item count in Settings and the palette, then a final count and date;
-  Activity Monitor shows the helper's memory, and Tinycast's own footprint is back at its baseline after
+  Activity Monitor shows the helper's memory, and Bellpull's own footprint is back at its baseline after
 - Enabling in Settings exposes Search Files immediately; it persists across relaunch and backup import
 - Disabling during a query cancels it, returns the open screen to the launcher and deletes the index
 - File Search and Quicklinks remain independently visible in all four enabled/disabled combinations
@@ -699,7 +699,7 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
   autosave, in the browse list; naming it replaces that, and clearing the name brings it back
 - Inline rename updates the Markdown filename without changing source, and starts from that filename
   even where the row shows a derived title; collisions receive a suffix
-- Delete confirms through Tinycast, moves the file to Trash, and selecting another note never loses an
+- Delete confirms through Bellpull, moves the file to Trash, and selecting another note never loses an
   unsaved edit
 - An existing `Floating Note.md` appears as an ordinary note without conversion
 - A note using every construct renders in Dark and Light: sized headings, emphasis, strikethrough,
@@ -788,7 +788,7 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 - Dragging the title bar moves the window and dragging an edge resizes it; both survive relaunch
 - Clicking another app leaves the panel visible; Escape, Command-W, and the red light hide it
 - Command-Q does nothing anywhere; with Settings in front, Command-W closes Settings
-- Hiding restores the previous external app or Tinycast window
+- Hiding restores the previous external app or Bellpull window
 - Open Notes Folder opens Finder with the active Markdown file selected, or the folder with no note
 - Hide a saved checklist, reset its boxes in another editor, and reopen: the boxes match the file
 - Reopen an unchanged note: Undo still works; an external content change starts fresh history
@@ -851,7 +851,7 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 - Two upcoming meetings with titles in reverse alphabetical order appear earliest first in the
   launcher's Meetings section and the `Meetings` category listing, even after opening the later one
 - Import a backup taken with Calendar on: it comes back **off**, and no calendar toggle travels
-- Calendar in Menu Bar on Disabled: the calendar item is gone and Tinycast's own item is unaffected;
+- Calendar in Menu Bar on Disabled: the calendar item is gone and Bellpull's own item is unaffected;
   turning `Show in menu bar` off leaves an enabled calendar item in place, and both off leaves neither
 - On Meeting Title with Show Upcoming Events at 5 minutes, the title and countdown appear at T-5 and
   step on the minute boundary, not on a keystroke
@@ -956,7 +956,7 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 - `open -g` each copied link with the palette closed: it runs what the row's shortcut runs
 - Quit Bellpull, then `open -g` a command link: the app starts and runs it
 - Open a window command's link with a plain `open` (no `-g`): after the question, it moves the
-  window of the app you were in, not Tinycast
+  window of the app you were in, not Bellpull
 - Open a command's link twice: it toggles, as its shortcut does. Turn the feature off: the link shows
   a HUD naming it and runs nothing
 - Hide a command from launcher search: its link still runs. Open a mistyped link, or a quicklink
@@ -1003,10 +1003,10 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 - Close Settings and immediately open it on another pane. The new process lands on the requested
   pane. Repeat after saving a shortcut and verify the shortcut is still bound.
 - Rebuild the Debug app while it runs, then open Settings: a relaunch dialog appears instead, and
-  Relaunch brings back a Tinycast whose Settings opens
+  Relaunch brings back a Bellpull whose Settings opens
 - Quit Bellpull from the app menu with dictation running and a note edited a moment before: it exits
   within a few seconds with the note saved, and a second ⌘Q during that wait changes nothing.
-  Relaunch from the rebuild dialog brings back one responsive Tinycast after the old one has gone, and
+  Relaunch from the rebuild dialog brings back one responsive Bellpull after the old one has gone, and
   the relaunch opens the palette; opening it again from Finder shows it too
 - While a shortcut records in Settings, the main app's shortcuts stay silent (⌃Space opens nothing and
   the recorder reports the conflict); `kill -9` the Settings process mid-recording and they work again
@@ -1074,7 +1074,7 @@ tccutil reset Accessibility com.abueammar.tinycast.dev 2>/dev/null || true
   the logo, at the launcher's default position on that display. The soft circular edge is the only
   part of the window that fades. The logo stays visible throughout. The menu bar and the desktop
   brighten together, and the native shadow becomes visible as the dimming clears. With Reduce
-  Motion or Tinycast animations disabled, the wizard appears directly with its shadow
+  Motion or Bellpull animations disabled, the wizard appears directly with its shadow
 - Welcome leads straight to the pasting step. Without Accessibility, Skip continues to the shortcut
   step, and Grant Access or Return opens System Settings. Once access is granted, Skip goes away and the button
   becomes Next. Each short page is centered between the top of the window and the footer. Next and
@@ -1085,7 +1085,7 @@ tccutil reset Accessibility com.abueammar.tinycast.dev 2>/dev/null || true
   Welcome guide › Show Again replays it from the intro, in front of the Settings window.
 - On the last step, check Launch at login reflects the current setting.
   Without clicking anything, hold modifiers: the keys follow them. Type a shortcut: it is saved at
-  once and survives Back and Next. Type one Tinycast already uses: the card names its owner. A lone
+  once and survives Back and Next. Type one Bellpull already uses: the card names its owner. A lone
   modifier tap records nothing; a double tap does. Without Accessibility, a double tap shows the
   Grant Access notice and pressing it again does not finish onboarding; granting clears the notice.
   Press the saved shortcut and verify the keys respond before the palette opens, ready for typing.

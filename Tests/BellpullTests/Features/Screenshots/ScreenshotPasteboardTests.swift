@@ -3,7 +3,7 @@ import ImageIO
 import Testing
 import UniformTypeIdentifiers
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension ScreenshotSuite {
     @Suite("Pasteboard", .timeLimit(.minutes(1)))
@@ -35,7 +35,7 @@ extension ScreenshotSuite {
             #expect(board.data(forType: .png) == data)
             #expect(fileName() == "a.png")
             #expect(board.string(forType: .string) != "before")
-            #expect(!(board.types ?? []).contains { $0.rawValue.contains("tinycast") })
+            #expect(board.types?.contains(ClipboardManager.internalType) == false)
         }
 
         @Test("E16: another format goes over as a PNG", arguments: [UTType.heic, .jpeg, .tiff])

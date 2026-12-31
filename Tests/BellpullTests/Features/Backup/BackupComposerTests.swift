@@ -2,7 +2,7 @@ import Foundation
 import SQLite3
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension BackupSuite {
     @MainActor

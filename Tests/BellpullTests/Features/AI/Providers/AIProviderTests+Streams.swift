@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension AISuite.AIProviderTests {
     // MARK: Server-sent events
@@ -418,7 +418,7 @@ extension AISuite.AIProviderTests {
                 + #""{\"error\":{\"message\":\"Too long for key hunter2-gateway-key\"}}"}}}"#,
             message: "Too long for key [redacted]"),
         StreamFailure(
-            "an HTML page in Tinycast's own words", shape: .openAICompatible,
+            "an HTML page in Bellpull's own words", shape: .openAICompatible,
             frame: #"data: {"error":{"message":"<html>Bad gateway</html>"}}"#,
             message: "The provider stopped the response with an error."),
         StreamFailure(
@@ -627,6 +627,31 @@ extension AISuite.AIProviderTests {
         let data = Data(#"{"type":"result","is_error":true}"#.utf8)
         #expect(
             InstalledAIStreamDecoder.decode(data, kind: .grok).error == "Grok could not finish the response.")
+    }
+
+    // MARK: Request headers
+
+    @Test(.timeLimit(.minutes(1)), arguments: [(AIProviderKind.gemini, "bellpull-oai/"), (.openAI, "none")])
+    func onlyGoogleIsToldWhichAppConnects(_ provider: AIProviderKind, _ expected: String) async throws {
+        let server = Process()
+        let input = Pipe()
+        let output = Pipe()
+        let node = try #require(await NodeScript.runtime.value, "the stub needs Node")
+        server.executableURL = node
+        server.arguments = [try Fixture.url("AI/client-header-stub.js").path]
+        server.standardInput = input
+        server.standardOutput = output
+        try server.run()
+        defer { server.terminate() }
+        var lines = output.fileHandleForReading.bytes.lines.makeAsyncIterator()
+        let port = try #require(try await lines.next())
+        let configuration = AIHTTPConfiguration(
+            provider: provider, baseURL: try #require(URL(string: "http://127.0.0.1:\(port)/v1")), model: "m")
+        var answer = ""
+        for try await event in HTTPAIProvider(configuration: configuration, apiKey: "k")
+            .stream(AIRequest(messages: [AIMessage(role: .user, text: "hi")]))
+        { if case .text(let text) = event { answer += text } }
+        #expect(answer.hasPrefix(expected))
     }
 }
 

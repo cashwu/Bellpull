@@ -5,7 +5,7 @@ final class ScratchDirectory: Sendable {
     let url: URL
 
     init(_ label: String = "scratch", in parent: URL = FileManager.default.temporaryDirectory) throws {
-        url = parent.appending(path: "tinycast-\(label)-\(UUID().uuidString)", directoryHint: .isDirectory)
+        url = parent.appending(path: "bellpull-\(label)-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     }
 

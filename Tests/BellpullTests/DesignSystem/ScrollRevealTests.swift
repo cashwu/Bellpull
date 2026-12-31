@@ -1,7 +1,7 @@
 import CoreGraphics
 import Testing
 
-@testable import Tinycast
+@testable import Bellpull
 
 extension DesignSystemSuite {
     @Suite("Scroll Reveal")
