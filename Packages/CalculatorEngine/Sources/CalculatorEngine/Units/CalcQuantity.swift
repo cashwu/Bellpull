@@ -2,7 +2,7 @@ import Foundation
 
 enum CalcQuantity {
     static func evaluate(
-        _ tokens: [CalcToken], query: String, rates: CurrencyRates, region: String? = nil,
+        _ tokens: [CalcToken], query: String, rates: CurrencyRates?, region: String? = nil,
         preserveStandaloneUnit: Bool = false
     ) -> CalcResult? {
         if tokens.count == 1, case .intLiteral = tokens[0] { return nil }

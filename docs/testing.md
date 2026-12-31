@@ -820,9 +820,10 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 - `2+2` shows a card; ↵ copies and records to history; unit and date conversions work
 - In Calculator History, ⌃X deletes a row and ⌃⇧X clears the history behind a confirmation
 - Launch and idle time make no rate requests. `$10 + $5` and `1 BTC to SATS` work offline
-- In the launcher and Calculator History, a cold `10 USD to EUR` loads only fiat. Return does nothing
-  while rates load. A fresh result copies immediately. Manual refresh checks again
+- In the launcher and Calculator History, a cold `10 USD to EUR` loads the rates once, and `1 BTC to TWD` then
+  answers without another download. Return does nothing while rates load. A fresh result copies immediately. Manual refresh checks again
 - Relaunch with fresh saved rates. The first conversion answers without flashing the download message
+- The date on the card is the day of the rates, not the time of the download
 - Offline, expired rates show their date after the request fails. With no cache, the card reports
   that rates are unavailable. A new conversion can retry after one minute offline or 30 minutes for
   other failures. Relaunching during either delay makes no automatic request

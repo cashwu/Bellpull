@@ -39,8 +39,8 @@ it can use the answer in the next calculation.
 ## Dates, currencies and number formats
 
 The caller supplies the current instant and calendar, so tests can fix the time and time zone.
-Pass available fiat and crypto snapshots in `CurrencyRates`. The result’s `rateFeeds` says which
-feeds the calculation needs, even if the snapshots are missing. The engine makes no network requests.
+Pass the day's table as `CurrencyRates`, or `nil` without one. The result’s `usesRates` says whether
+the calculation needs it, even if it is missing. The engine makes no network requests.
 
 Pass a `CalcNumberFormat` to read regional separators. Keep the original result for history
 and call `format.localized(result)` when presenting it. This lets a change in number format

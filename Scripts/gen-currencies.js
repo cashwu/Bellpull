@@ -5,12 +5,12 @@
 // Downloads the sources when paths aren't given. Run occasionally, commit the output.
 //
 // Three sources, joined on the ISO code:
-//   - The fiat rate feed decides *which* currencies exist — the same feed CurrencyRateStore pulls
-//     rates from, so the table can never list a currency the app can't price.
-//   - CLDR's supplemental currency data decides which of those are still *in use*. The feed carries
-//     no retirement dates and happily quotes codes their countries abandoned years ago.
+//   - CLDR's supplemental currency data decides *which* currencies exist: the ones some region
+//     still spends, plus the short list in EXTRA.
+//   - The rate feed drops the ones it can't price. It is the file CurrencyRateStore downloads, and
+//     it mixes in over a hundred coins and retired codes, so being quoted is not enough to be listed.
 //   - CLDR's `en` numbers data decides what humans *call* them: display name, currency sign, and the
-//     singular/plural noun. Read from the pinned cldr-json checkout rather than the host's `Intl`,
+//     singular/plural noun. Read from the cldr-json repository rather than the host's `Intl`,
 //     whose output shifts with the local ICU version and would make this file unreproducible.
 //
 // Only unambiguous data is emitted. A sign or noun claimed by more than one currency is left out
@@ -21,14 +21,18 @@
 const fs = require("fs");
 const path = require("path");
 
-const RATES = "https://tinycast.dev/api/v1/currencies";
+const RATES = "https://latest.currency-api.pages.dev/v1/currencies/usd.min.json";
 const CLDR = "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json";
 const CLDR_NAMES = `${CLDR}/cldr-numbers-full/main/en/currencies.json`;
 const CLDR_CURRENCY_DATA = `${CLDR}/cldr-core/supplemental/currencyData.json`;
 
-// The feed serves ~170 codes and ~159 survive the filter; well below that is a bad response.
+// About 160 codes survive; well below that is a bad response.
 const MIN_EXPECTED = 150;
-// CLDR carries no name for the Crown Dependencies' pounds, and the feed supplies no names at all.
+// Money people convert that CLDR marks as no region's tender. Platinum
+// and palladium are left out by choice. Its other such codes are units of account like CLF and
+// MXV, funds codes and test codes.
+const EXTRA = ["CNH", "XAG", "XAU", "XDR"];
+// CLDR doesn't list the Crown Dependencies' pounds at all, so they are named here.
 const UNNAMED = { GGP: "Guernsey Pound", IMP: "Isle of Man Pound", JEP: "Jersey Pound" };
 
 async function load(url, argPath) {
@@ -76,50 +80,38 @@ function swiftString(value) {
   return `"${value}"`;
 }
 
-/// Codes CLDR knows at all, and codes it still shows some region using. A code CLDR has never heard
-/// of stays in: absence of evidence isn't retirement, and it is what keeps CNH, XAU, XDR and the
-/// Crown Dependencies' pounds, none of which are any region's tender.
+/// Codes CLDR shows as some region's tender today.
 function inUse(currencyData) {
-  const known = new Set();
   const live = new Set();
   for (const entries of Object.values(currencyData.region)) {
     for (const entry of entries) {
       for (const [code, meta] of Object.entries(entry)) {
-        known.add(code);
-        if (!("_to" in meta)) live.add(code);
+        if (!("_to" in meta) && meta._tender !== "false") live.add(code);
       }
     }
   }
-  return (code) => live.has(code) || !known.has(code);
+  return live;
 }
 
 async function main() {
   const feed = await load(RATES, process.argv[2]);
   const cldr = await load(CLDR_NAMES, process.argv[3]);
   const supplemental = await load(CLDR_CURRENCY_DATA, process.argv[4]);
-  const base = feed?.source;
-  const quotes = feed?.quotes;
-  // An error body arrives with HTTP 200, so the flag is the only thing that says the table is real.
-  if (feed?.success !== true) throw new Error("the rate feed reported failure");
-  if (!base || !quotes || typeof quotes !== "object")
-    throw new Error("unexpected feed shape: source/quotes missing");
+  const quotes = feed?.usd;
+  if (!feed?.date || !quotes || typeof quotes !== "object")
+    throw new Error("unexpected feed shape: date/usd missing");
   const names = cldr?.main?.en?.numbers?.currencies;
   if (!names) throw new Error("unexpected CLDR shape: main.en.numbers.currencies missing");
   if (!supplemental?.supplemental?.currencyData?.region)
     throw new Error("unexpected CLDR shape: supplemental.currencyData.region missing");
 
-  // Quotes are keyed "<base><code>" and omit the base's own row, so it has to be added back.
-  const quoted = new Set([base]);
-  for (const pair of Object.keys(quotes)) {
-    if (pair.length === 6 && pair.startsWith(base)) quoted.add(pair.slice(3));
-  }
-
-  const stillInUse = inUse(supplemental.supplemental.currencyData);
-  const codes = [...quoted]
-    .filter((code) => /^[A-Z]{3}$/.test(code) && stillInUse(code))
-    .sort();
-  const retired = quoted.size - codes.length;
-  const asOf = new Date((feed.timestamp || Date.now() / 1000) * 1000).toISOString().slice(0, 10);
+  const wanted = new Set([
+    ...inUse(supplemental.supplemental.currencyData),
+    ...EXTRA,
+    ...Object.keys(UNNAMED),
+  ]);
+  const unpriced = [...wanted].filter((code) => !(quotes[code.toLowerCase()] > 0)).sort();
+  const codes = [...wanted].filter((code) => !unpriced.includes(code)).sort();
   if (codes.length < MIN_EXPECTED) throw new Error(`suspiciously few currencies: ${codes.length}`);
 
   const signClaims = new Map();
@@ -164,11 +156,11 @@ async function main() {
   fs.writeFileSync(
     out,
     "// Generated by Scripts/gen-currencies.js — do not edit by hand.\n" +
-      `// Codes from the fiat rate feed (as of ${asOf}), minus those Unicode CLDR records as retired;\n` +
+      `// Codes Unicode CLDR records as in use, priced by the rate feed as of ${feed.date};\n` +
       "// names, signs and nouns from CLDR (en). Ambiguous signs and nouns are deliberately absent,\n" +
       "// and so is crypto — CalcCurrency.swift decides both.\n" +
       "enum CurrencyData {\n" +
-      "    /// Every fiat currency the rate feed prices, as (ISO 4217 code, display name).\n" +
+      "    /// Every currency in use that the rate feed prices, as (ISO 4217 code, display name).\n" +
       "    static let all: [(code: String, name: String)] = [\n" +
       rows.map(([c, n]) => `        (${swiftString(c)}, ${swiftString(n)}),`).join("\n") +
       "\n    ]\n\n" +
@@ -192,7 +184,7 @@ async function main() {
   );
   console.log(
     `wrote ${out} — ${rows.length} currencies ` +
-      `(${retired} retired, ${uncovered} without CLDR names), ` +
+      `(${uncovered} without CLDR names; unpriced: ${unpriced.join(" ") || "none"}), ` +
       `${signs.size} signs, ${aliases.size} aliases`,
   );
 }

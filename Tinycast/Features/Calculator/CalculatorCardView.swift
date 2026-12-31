@@ -10,8 +10,7 @@ extension AppCore {
 enum CalcMemo {
     private struct Key: Equatable {
         let query: String
-        let fiatDate: Date?
-        let cryptoDate: Date?
+        let rates: CurrencyRates?
         let region: String?
         let format: CalcNumberFormat
     }
@@ -19,12 +18,11 @@ enum CalcMemo {
     private static var memo = Memo<Key, CalcResult?>()
 
     static func evaluate(
-        _ query: String, rates: CurrencyRates, format: CalcNumberFormat,
+        _ query: String, rates: CurrencyRates?, format: CalcNumberFormat,
         now: @autoclosure () -> Date = Date(), calendar: @autoclosure () -> Calendar = .current
     ) -> CalcResult? {
         let key = Key(
-            query: query, fiatDate: rates.fiat?.fetchedAt, cryptoDate: rates.crypto?.fetchedAt,
-            region: RegionCurrency.code, format: format)
+            query: query, rates: rates, region: RegionCurrency.code, format: format)
         let result = memo.value(for: key) {
             CalcEngine.evaluate(
                 query, now: now(), calendar: calendar(), rates: rates, region: key.region, format: format)
@@ -43,7 +41,7 @@ struct CalculatorCard: View {
 
     var body: some View {
         let result = core.calcNumberFormat.localized(result)
-        let status = result.rateFeeds.isEmpty ? nil : currencyRates.status(for: result.rateFeeds)
+        let status = result.usesRates ? currencyRates.status : nil
         return Group {
             switch result.payload {
             case .value(let display, _):
@@ -67,7 +65,7 @@ struct CalculatorCard: View {
         .padding(.vertical, metrics.spacing.xxxl)
         .overlay(alignment: .bottomTrailing) {
             if let status, !status.isPending {
-                RatesFreshness(feeds: result.rateFeeds, status: status)
+                RatesFreshness(status: status)
             }
         }
         .leadCard(selected: selected)
@@ -102,8 +100,8 @@ private struct CalculatorMessage: View {
         .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity)
         .task(id: request) {
-            guard let request else { return }
-            await core.calculatorCoordinator.loadRatesIfNeeded(request.rateFeeds)
+            guard request != nil else { return }
+            await core.calculatorCoordinator.loadRatesIfNeeded()
         }
     }
 }
@@ -113,7 +111,6 @@ private struct RatesFreshness: View {
     @Environment(AppCore.self) private var core
     @Environment(CurrencyRateStore.self) private var currencyRates
     @State private var hovered = false
-    let feeds: Set<CurrencyFeed>
     let status: CurrencyRateStore.Status
 
     var body: some View {
@@ -128,11 +125,11 @@ private struct RatesFreshness: View {
                 EmptyView()
             }
             Button("Refresh Exchange Rates", systemImage: "arrow.clockwise") {
-                core.calculatorCoordinator.refreshRates(feeds)
+                core.calculatorCoordinator.refreshRates()
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.plain)
-            .symbolEffect(.rotate, options: .repeat(.continuous), isActive: currencyRates.isRefreshing(feeds))
+            .symbolEffect(.rotate, options: .repeat(.continuous), isActive: currencyRates.isRefreshing)
             .foregroundStyle(hovered ? .secondary : .tertiary)
             .onHover { hovered = $0 }
             .help("Refresh Exchange Rates")
@@ -143,11 +140,12 @@ private struct RatesFreshness: View {
         .padding(.bottom, metrics.spacing.md)
     }
 
+    /// The source dates its table by a UTC day, so another zone could name the wrong one.
     @MainActor private static let formatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
-        formatter.timeStyle = .short
-        formatter.doesRelativeDateFormatting = true
+        formatter.timeStyle = .none
+        formatter.timeZone = .gmt
         formatter.formattingContext = .middleOfSentence
         return formatter
     }()

@@ -14,8 +14,9 @@ final class CurrencyRateStore {
         var isPending: Bool { self == .checkingCache || self == .loading }
     }
 
-    private struct Entry: Codable, Sendable {
-        var snapshot: CurrencyFeed.Snapshot?
+    private struct Cache: Codable, Sendable {
+        var table: CurrencyRates?
+        var fetchedAt: Date?
         var retryAt: Date?
 
         private static let lifetime: TimeInterval = 24 * 3600
@@ -23,8 +24,8 @@ final class CurrencyRateStore {
         private static let retryDelay: TimeInterval = 30 * 60
 
         func isFresh(at now: Date) -> Bool {
-            guard let snapshot else { return false }
-            return (0..<Self.lifetime).contains(now.timeIntervalSince(snapshot.fetchedAt))
+            guard table != nil, let fetchedAt else { return false }
+            return (0..<Self.lifetime).contains(now.timeIntervalSince(fetchedAt))
         }
 
         func isCoolingDown(at now: Date) -> Bool {
@@ -39,22 +40,25 @@ final class CurrencyRateStore {
         }
     }
 
-    private typealias Cache = [CurrencyFeed: Entry]
+    /// The same daily file from two hosts, in the order they are tried.
+    static let sources = [
+        "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json",
+        "https://latest.currency-api.pages.dev/v1/currencies/usd.min.json"
+    ].map { URL(string: $0)! }
 
     private let fileURL: URL
     private let now: @MainActor () -> Date
     private let wait: @MainActor (Duration) async throws -> Void
-    private let fetch: @MainActor (CurrencyFeed) async throws -> Data
+    private let fetch: @MainActor (URL) async throws -> Data
     private var cache: Cache?
-    private var requests: [CurrencyFeed: Task<Void, Never>] = [:]
+    private var download: Task<Void, Never>?
     @ObservationIgnored private var reading: Task<Void, Never>?
-    @ObservationIgnored private var writing: Task<Void, Never>?
 
     init(
         fileURL: URL = AppPaths.caches().appendingPathComponent("currency-rates.json"),
         now: @escaping @MainActor () -> Date = Date.init,
         wait: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
-        fetch: @escaping @MainActor (CurrencyFeed) async throws -> Data = CurrencyRateStore.body
+        fetch: @escaping @MainActor (URL) async throws -> Data = CurrencyRateStore.body
     ) {
         self.fileURL = fileURL
         self.now = now
@@ -64,113 +68,102 @@ final class CurrencyRateStore {
 
     isolated deinit {
         reading?.cancel()
-        for request in requests.values { request.cancel() }
     }
 
-    var rates: CurrencyRates {
+    /// Nil while a newer table is due, so an expired rate is never copied by accident.
+    var rates: CurrencyRates? {
+        isPending(at: now()) ? nil : cache?.table
+    }
+
+    var status: Status {
+        guard let cache else { return .checkingCache }
         let date = now()
-        return CurrencyRates(fiat: available(.fiat, at: date), crypto: available(.crypto, at: date))
+        if isPending(at: date) { return .loading }
+        guard let table = cache.table else { return .unavailable }
+        return cache.isFresh(at: date) ? .updated(table.date) : .saved(table.date)
     }
 
-    private func isPending(_ feed: CurrencyFeed, at date: Date) -> Bool {
-        guard let entry = cache?[feed] else { return true }
-        if entry.isFresh(at: date) { return false }
-        return requests[feed] != nil || !entry.isCoolingDown(at: date)
-    }
+    var isRefreshing: Bool { download != nil }
 
-    private func available(_ feed: CurrencyFeed, at date: Date) -> CurrencyFeed.Snapshot? {
-        isPending(feed, at: date) ? nil : cache?[feed]?.snapshot
-    }
-
-    func status(for feeds: Set<CurrencyFeed>) -> Status {
-        guard cache != nil else { return .checkingCache }
-        let date = now()
-        if feeds.contains(where: { isPending($0, at: date) }) { return .loading }
-        var oldest: Date?
-        var stale = false
-        for feed in feeds {
-            guard let entry = cache?[feed], let fetchedAt = entry.snapshot?.fetchedAt else {
-                return .unavailable
-            }
-            oldest = min(oldest ?? fetchedAt, fetchedAt)
-            if !entry.isFresh(at: date) { stale = true }
-        }
-        guard let oldest else { return .unavailable }
-        return stale ? .saved(oldest) : .updated(oldest)
-    }
-
-    func isRefreshing(_ feeds: Set<CurrencyFeed>) -> Bool {
-        feeds.contains { requests[$0] != nil }
+    private func isPending(at date: Date) -> Bool {
+        guard let cache else { return true }
+        if cache.isFresh(at: date) { return false }
+        return download != nil || !cache.isCoolingDown(at: date)
     }
 
     func prepareCache() {
         guard cache == nil, reading == nil else { return }
         reading = Task { [weak self, fileURL] in
-            let entries = await Self.read(fileURL)
+            let cache = await Self.read(fileURL)
             guard let self, !Task.isCancelled else { return }
-            self.cache = entries
+            self.cache = cache
             self.reading = nil
         }
     }
 
-    func refresh(_ feeds: Set<CurrencyFeed>, force: Bool = false) async {
-        guard !feeds.isEmpty, !Task.isCancelled else { return }
+    func refresh(force: Bool = false) async {
+        guard !Task.isCancelled else { return }
         prepareCache()
         await reading?.value
         if !force {
-            guard !Task.isCancelled, status(for: feeds) == .loading else { return }
+            guard !Task.isCancelled, status == .loading else { return }
             do { try await wait(.milliseconds(200)) } catch { return }
         }
-        guard !Task.isCancelled else { return }
-        let date = now()
-        let work = feeds.compactMap { request($0, at: date, force: force) }
-        for request in work { await request.value }
+        guard !Task.isCancelled, force || isPending(at: now()) else { return }
+        if download == nil { download = Task { [weak self] in await self?.load() } }
+        await download?.value
     }
 
-    private func request(_ feed: CurrencyFeed, at date: Date, force: Bool) -> Task<Void, Never>? {
-        if let request = requests[feed] { return request }
-        guard force || isPending(feed, at: date) else { return nil }
-
-        let request = Task { [weak self, fetch, now] in
-            defer { self?.requests[feed] = nil }
+    private func load() async {
+        defer { download = nil }
+        for source in Self.sources {
             do {
-                let data = try await fetch(feed)
-                try Task.checkCancellation()
-                let snapshot = try await Self.decode(data, feed: feed, date: now())
-                try Task.checkCancellation()
-                self?.cache?[feed] = Entry(snapshot: snapshot)
-            } catch is CancellationError {
-                return
+                let table = try await Self.decode(fetch(source))
+                cache = Cache(table: table, fetchedAt: now())
+                break
             } catch {
-                guard !Task.isCancelled else { return }
-                self?.cache?[feed, default: Entry()].recordFailure(error, at: now())
+                cache?.recordFailure(error, at: now())
             }
-            await self?.saveCache()
         }
-        requests[feed] = request
-        return request
-    }
-
-    private func saveCache() async {
-        guard let cache else { return }
-        // Both feeds can finish together. Keep their writes in the order they were published.
-        let task = Task { [writing, fileURL] in
-            await writing?.value
-            await Self.write(cache, to: fileURL)
-        }
-        writing = task
-        await task.value
+        if let cache { await Self.write(cache, to: fileURL) }
     }
 
     @concurrent private static func read(_ fileURL: URL) async -> Cache {
-        guard let data = try? Data(contentsOf: fileURL) else { return [:] }
+        guard let data = try? Data(contentsOf: fileURL) else { return Cache() }
         let decoder = JSONDecoder()
-        guard let combined = try? decoder.decode(CurrencyFeed.Snapshot.self, from: data) else {
-            return (try? decoder.decode(Cache.self, from: data)) ?? [:]
+        if let cache = try? decoder.decode(Cache.self, from: data), cache.table != nil || cache.retryAt != nil {
+            return cache
         }
-        var cache: Cache = [.fiat: Entry(snapshot: combined)]
-        if combined.pricesCoins { cache[.crypto] = Entry(snapshot: combined) }
-        return cache
+        // No download time, so the first conversion replaces it and it only answers if that fails.
+        return Cache(table: (try? decoder.decode(OldFile.self, from: data))?.table)
+    }
+
+    /// The file from before the source changed. docs/migrations.md
+    private struct OldFile: Decodable {
+        private struct Snapshot: Decodable {
+            let rates: [String: Double]
+            let fetchedAt: Date
+        }
+
+        private struct Entry: Decodable {
+            let snapshot: Snapshot?
+        }
+
+        let table: CurrencyRates?
+
+        init(from decoder: any Decoder) throws {
+            let snapshots =
+                if let combined = try? Snapshot(from: decoder) {
+                    [combined]
+                } else {
+                    try [String: Entry](from: decoder).values.compactMap(\.snapshot)
+                }
+            table = snapshots.map(\.fetchedAt).min().map { oldest in
+                CurrencyRates(
+                    perDollar: snapshots.reduce(into: [:]) { $0.merge($1.rates) { first, _ in first } },
+                    date: oldest)
+            }
+        }
     }
 
     @concurrent private static func write(_ cache: Cache, to fileURL: URL) async {
@@ -178,10 +171,8 @@ final class CurrencyRateStore {
         try? data.write(to: fileURL, options: .atomic)
     }
 
-    @concurrent private static func decode(
-        _ data: Data, feed: CurrencyFeed, date: Date
-    ) async throws -> CurrencyFeed.Snapshot {
-        try feed.snapshot(from: data, now: date)
+    @concurrent private static func decode(_ data: Data) async throws -> CurrencyRates {
+        try CurrencyRates(feed: data)
     }
 
     private nonisolated static let session: URLSession = {
@@ -190,14 +181,8 @@ final class CurrencyRateStore {
         return URLSession(configuration: config)
     }()
 
-    @concurrent private static func body(_ feed: CurrencyFeed) async throws -> Data {
-        let path =
-            switch feed {
-            case .fiat: ""
-            case .crypto: "/crypto?symbols=" + CurrencyFeed.cryptoCodes.joined(separator: ",")
-            }
-        let url = URL(string: "https://tinycast.dev/api/v1/currencies" + path)!
-        let request = URLRequest(url: url, timeoutInterval: 5)
+    @concurrent private static func body(_ source: URL) async throws -> Data {
+        let request = URLRequest(url: source, timeoutInterval: 5)
         let (data, response) = try await session.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
             throw URLError(.badServerResponse)

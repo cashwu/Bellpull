@@ -8,31 +8,38 @@ import Testing
 @Suite("Exchange rates")
 @MainActor
 struct CurrencyRateStoreTests {
-    private static let fiat = Data(#"{"success":true,"source":"USD","quotes":{"USDEUR":0.9}}"#.utf8)
-    private static let crypto = Data(#"{"success":true,"target":"USD","rates":{"BTC":20000}}"#.utf8)
+    private static func feed(_ date: String = "2026-12-31", eur: Double = 0.9) -> Data {
+        Data(#"{"date":"\#(date)","usd":{"usd":1,"eur":\#(eur),"btc":0.00005}}"#.utf8)
+    }
+
+    private static let day = Date(timeIntervalSince1970: 1_798_675_200)  // 2026-12-31 UTC
+    private static let primary = CurrencyRateStore.sources[0]
+    private static let backup = CurrencyRateStore.sources[1]
 
     @MainActor
     private final class Fixture {
         let directory: ScratchDirectory
         var fileURL: URL { directory.url.appending(path: "currency-rates.json") }
-        var date = Date(timeIntervalSince1970: 1_800_000_000)
-        var calls: [CurrencyFeed] = []
-        var responses: [CurrencyFeed: Data] = [.fiat: fiat, .crypto: crypto]
-        var failures: [CurrencyFeed: URLError.Code] = [:]
+        var date = day.addingTimeInterval(36_000)
+        var calls: [URL] = []
+        var responses: [URL: Data] = [primary: feed(), backup: feed()]
+        var failures: [URL: URLError.Code] = [:]
         var network: ControlledWaits?
 
         init() throws {
             directory = try ScratchDirectory()
         }
 
+        func fail(_ code: URLError.Code) { failures = [primary: code, backup: code] }
+
         func makeStore(
             wait: @escaping @MainActor (Duration) async throws -> Void = { _ in }
         ) -> CurrencyRateStore {
-            CurrencyRateStore(fileURL: fileURL, now: { self.date }, wait: wait) { feed in
-                self.calls.append(feed)
+            CurrencyRateStore(fileURL: fileURL, now: { self.date }, wait: wait) { source in
+                self.calls.append(source)
                 try await self.network?.suspend(for: .zero)
-                if let code = self.failures[feed] { throw URLError(code) }
-                guard let data = self.responses[feed] else { throw URLError(.badServerResponse) }
+                if let code = self.failures[source] { throw URLError(code) }
+                guard let data = self.responses[source] else { throw URLError(.badServerResponse) }
                 return data
             }
         }
@@ -44,174 +51,164 @@ struct CurrencyRateStoreTests {
         fixture = try Fixture()
     }
 
-    @Test func ordinaryCalculationsNeverStartARequest() async throws {
+    private func answer(_ query: String, _ store: CurrencyRateStore) throws -> CalcResult {
+        try #require(CalcMemo.evaluate(query, rates: store.rates, format: .english))
+    }
+
+    @Test func ordinaryCalculationsNeedNoRates() throws {
         let store = fixture.makeStore()
         for query in ["2+2", "$10 + $5", "10 pounds to kg", "1 btc to sats"] {
-            let result = try #require(CalcMemo.evaluate(query, rates: store.rates, format: .english))
+            let result = try answer(query, store)
             #expect(result.isActionable)
-            await store.refresh(result.rateFeeds)
+            #expect(!result.usesRates)
         }
         #expect(fixture.calls.isEmpty)
-        #expect(!FileManager.default.fileExists(atPath: fixture.fileURL.path))
+    }
+
+    @Test func oneDownloadPricesMoneyAndCoins() async throws {
+        let store = fixture.makeStore()
+        await store.refresh()
+        #expect(try answer("10 usd to eur", store).payload == .value(display: "9.00 EUR", copyText: "9.00 EUR"))
+        #expect(
+            try answer("1 btc to eur", store).payload
+                == .value(display: "18,000.00 EUR", copyText: "18000.00 EUR"))
+        #expect(fixture.calls == [Self.primary])
     }
 
     @Test func aFreshTableSurvivesRelaunchAndOnlyAnExpiredTableRefreshes() async {
         let store = fixture.makeStore()
         let original = fixture.date
-        await store.refresh([.fiat])
-        #expect(fixture.calls == [.fiat])
-        #expect(store.status(for: [.fiat]) == .updated(original))
-        fixture.date.addTimeInterval(3600)
+        await store.refresh()
+        #expect(store.status == .updated(Self.day))
+        fixture.date = original.addingTimeInterval(24 * 3600 - 1)
         let reopened = fixture.makeStore()
-        await reopened.refresh([.fiat])
-        #expect(fixture.calls == [.fiat])
+        await reopened.refresh()
+        #expect(fixture.calls == [Self.primary])
         #expect(reopened.rates == store.rates)
-        await reopened.refresh([.crypto, .fiat])
-        #expect(fixture.calls == [.fiat, .crypto])
-        #expect(reopened.status(for: [.fiat, .crypto]) == .updated(original))
+        #expect(reopened.status == .updated(Self.day))
         fixture.date = original.addingTimeInterval(24 * 3600)
-        #expect(reopened.rates.fiat == nil)
-        #expect(reopened.rates.crypto != nil)
-        await reopened.refresh([.crypto, .fiat])
-        #expect(fixture.calls == [.fiat, .crypto, .fiat])
+        #expect(reopened.rates == nil)
+        fixture.responses[Self.primary] = Self.feed("2027-01-01")
+        await reopened.refresh()
+        #expect(fixture.calls == [Self.primary, Self.primary])
+        #expect(reopened.status == .updated(Self.day.addingTimeInterval(24 * 3600)))
     }
 
     @Test(.timeLimit(.minutes(1)))
     func preparingTheCacheMakesFreshRatesAvailableBeforeTheFirstQuery() async throws {
         let store = fixture.makeStore()
-        await store.refresh([.fiat])
+        await store.refresh()
         let reopened = fixture.makeStore()
-        let statuses = Observations { reopened.status(for: [.fiat]) }
+        let statuses = Observations { reopened.status }
         reopened.prepareCache()
         for await status in statuses where status != .checkingCache { break }
         try Task.checkCancellation()
-        let result = try #require(CalcMemo.evaluate("10 USD to EUR", rates: reopened.rates, format: .english))
-        #expect(result.isActionable)
-        #expect(reopened.status(for: [.crypto]) == .loading)
-        #expect(fixture.calls == [.fiat])
+        #expect(try answer("10 USD to EUR", reopened).isActionable)
+        #expect(fixture.calls == [Self.primary])
     }
 
     @Test func aQueryDuringTheCacheReadSkipsTheDownloadForFreshRates() async throws {
         let store = fixture.makeStore()
-        await store.refresh([.fiat])
+        await store.refresh()
         let reopened = fixture.makeStore { _ in Issue.record("A cache hit should skip the request delay") }
         reopened.prepareCache()
-        let query = "10 USD to EUR"
-        let first = try #require(CalcMemo.evaluate(query, rates: reopened.rates, format: .english))
-        #expect(!first.isActionable)
-        #expect(reopened.status(for: first.rateFeeds) == .checkingCache)
-        await reopened.refresh(first.rateFeeds)
-        #expect(reopened.status(for: first.rateFeeds) == .updated(fixture.date))
-        #expect(CalcMemo.evaluate(query, rates: reopened.rates, format: .english)?.isActionable == true)
-        #expect(fixture.calls == [.fiat])
+        #expect(try !answer("10 USD to EUR", reopened).isActionable)
+        #expect(reopened.status == .checkingCache)
+        await reopened.refresh()
+        #expect(reopened.status == .updated(Self.day))
+        #expect(try answer("10 USD to EUR", reopened).isActionable)
+        #expect(fixture.calls == [Self.primary])
+    }
+
+    // MARK: Two hosts
+
+    @Test(arguments: [URLError.Code.timedOut, .badServerResponse, .cannotFindHost])
+    func theBackupAnswersWhenThePrimaryFails(_ error: URLError.Code) async throws {
+        fixture.failures[Self.primary] = error
+        fixture.responses[Self.backup] = Self.feed(eur: 0.8)
+        let store = fixture.makeStore()
+        await store.refresh()
+        #expect(fixture.calls == [Self.primary, Self.backup])
+        #expect(store.status == .updated(Self.day))
+        #expect(try answer("10 usd to eur", store).payload == .value(display: "8.00 EUR", copyText: "8.00 EUR"))
+    }
+
+    @Test func aPrimaryThatServesSomethingElseAlsoFallsBack() async {
+        fixture.responses[Self.primary] = Data("<html>Sign in</html>".utf8)
+        let store = fixture.makeStore()
+        await store.refresh()
+        #expect(fixture.calls == [Self.primary, Self.backup])
+        #expect(store.status == .updated(Self.day))
     }
 
     @Test(arguments: [
-        (URLError.Code.notConnectedToInternet, 60.0),
-        (.timedOut, 1800.0),
-        (.badServerResponse, 1800.0)
+        (URLError.Code.notConnectedToInternet, 60.0), (.timedOut, 1800.0), (.badServerResponse, 1800.0)
     ])
-    func anUnavailableFeedStaysQuietAcrossRestartsUntilTheNextEligibleQuery(
+    func twoFailuresStayQuietAcrossRestartsUntilTheNextEligibleQuery(
         _ error: URLError.Code, _ delay: TimeInterval
-    ) async {
-        fixture.failures[.fiat] = error
+    ) async throws {
+        fixture.fail(error)
         let store = fixture.makeStore()
-        await store.refresh([.fiat])
-        #expect(store.status(for: [.fiat]) == .unavailable)
-        fixture.failures[.fiat] = nil
-        fixture.date.addTimeInterval(delay - 1)
-        let reopened = fixture.makeStore()
-        await reopened.refresh([.fiat])
-        #expect(reopened.status(for: [.fiat]) == .unavailable)
-        #expect(fixture.calls == [.fiat])
-        fixture.date.addTimeInterval(1)
-        #expect(reopened.status(for: [.fiat]) == .loading)
-        #expect(fixture.calls == [.fiat])
-        await reopened.refresh([.fiat])
-        #expect(fixture.calls == [.fiat, .fiat])
-        #expect(reopened.status(for: [.fiat]) == .updated(fixture.date))
-    }
-
-    @Test func offlineAndTimedOutFeedsRetryIndependently() async {
-        let store = fixture.makeStore()
-        let original = fixture.date
-        await store.refresh([.fiat])
-        fixture.date.addTimeInterval(24 * 3600)
-        fixture.failures = [.fiat: .notConnectedToInternet, .crypto: .timedOut]
-        await store.refresh([.fiat, .crypto])
-        #expect(store.status(for: [.fiat]) == .saved(original))
+        await store.refresh()
+        #expect(store.status == .unavailable)
+        #expect(try !answer("10 usd to eur", store).isActionable)
+        #expect(fixture.calls == [Self.primary, Self.backup])
         fixture.failures = [:]
         fixture.calls = []
-        fixture.date.addTimeInterval(59)
+        fixture.date.addTimeInterval(delay - 1)
         let reopened = fixture.makeStore()
-        await reopened.refresh([.fiat, .crypto])
-        #expect(reopened.status(for: [.fiat]) == .saved(original))
+        await reopened.refresh()
+        #expect(reopened.status == .unavailable)
         #expect(fixture.calls.isEmpty)
         fixture.date.addTimeInterval(1)
-        #expect(reopened.rates.fiat == nil)
-        await reopened.refresh([.fiat, .crypto])
-        #expect(fixture.calls == [.fiat])
-        #expect(reopened.status(for: [.fiat]) == .updated(fixture.date))
-        #expect(reopened.status(for: [.crypto]) == .unavailable)
-    }
-
-    @Test func aFailedCoinFetchCannotDiscardFiatOrStartAnEarlyRetry() async throws {
-        fixture.responses[.crypto] = Data("invalid".utf8)
-        let store = fixture.makeStore()
-        await store.refresh([.fiat, .crypto])
-        #expect(store.status(for: [.fiat, .crypto]) == .unavailable)
-        #expect(store.status(for: [.fiat]) == .updated(fixture.date))
-        let reopened = fixture.makeStore()
-        await reopened.refresh([.fiat, .crypto])
-        #expect(reopened.rates == store.rates)
-        #expect(fixture.calls.count == 2)
-        fixture.responses[.crypto] = Self.crypto
-        await reopened.refresh([.crypto], force: true)
-        #expect(fixture.calls.count == 3)
-        #expect(fixture.calls.last == .crypto)
-        let result = try #require(CalcMemo.evaluate("1 BTC to EUR", rates: reopened.rates, format: .english))
-        #expect(result.payload == .value(display: "18,000.00 EUR", copyText: "18000.00 EUR"))
+        #expect(reopened.status == .loading)
+        await reopened.refresh()
+        #expect(fixture.calls == [Self.primary])
+        #expect(reopened.status == .updated(Self.day))
     }
 
     @Test(.timeLimit(.minutes(1)))
-    func expiredRatesCannotBeCopiedUntilTheRequestFails() async throws {
+    func expiredRatesCannotBeCopiedUntilBothHostsFail() async throws {
         let store = fixture.makeStore()
-        let original = fixture.date
         let query = "10 usd to eur"
-        await store.refresh([.fiat])
-        let answer = try #require(CalcMemo.evaluate(query, rates: store.rates, format: .english))
-        #expect(answer.isActionable)
+        await store.refresh()
+        let original = try answer(query, store)
+        #expect(original.isActionable)
         fixture.date.addTimeInterval(24 * 3600)
-        fixture.responses[.fiat] = nil
+        fixture.fail(.timedOut)
         let network = ControlledWaits()
         fixture.network = network
-        let pending = try #require(CalcMemo.evaluate(query, rates: store.rates, format: .english))
-        #expect(!pending.isActionable)
-        let refresh = Task { await store.refresh(pending.rateFeeds) }
-        let request = try await network.next()
-        #expect(store.status(for: [.fiat]) == .loading)
-        #expect(CalcMemo.evaluate(query, rates: store.rates, format: .english)?.isActionable == false)
-        request.release()
+        let refresh = Task { await store.refresh() }
+        for _ in Self.primaryThenBackup {
+            let request = try await network.next()
+            #expect(store.status == .loading)
+            #expect(try !answer(query, store).isActionable)
+            request.release()
+        }
         await refresh.value
-        #expect(store.status(for: [.fiat]) == .saved(original))
-        #expect(CalcMemo.evaluate(query, rates: store.rates, format: .english) == answer)
+        #expect(store.status == .saved(Self.day))
+        #expect(try answer(query, store) == original)
         let reopened = fixture.makeStore()
-        await reopened.refresh([.fiat])
-        #expect(reopened.status(for: [.fiat]) == .saved(original))
-        #expect(fixture.calls.count == 2)
+        await reopened.refresh()
+        #expect(reopened.status == .saved(Self.day))
+        #expect(fixture.calls.count == 3)
     }
+
+    private static let primaryThenBackup = [primary, backup]
+
+    // MARK: Requests
 
     @Test(.timeLimit(.minutes(1)))
     func leavingDuringTheDebounceCancelsTheRequest() async throws {
         let delay = ControlledWaits()
         let store = fixture.makeStore(wait: delay.suspend)
-        let refresh = Task { await store.refresh([.fiat]) }
+        let refresh = Task { await store.refresh() }
         let wait = try await delay.next()
         #expect(wait.duration == .milliseconds(200))
         refresh.cancel()
         await refresh.value
         #expect(fixture.calls.isEmpty)
-        #expect(!store.isRefreshing([.fiat]))
+        #expect(!store.isRefreshing)
     }
 
     @Test(.timeLimit(.minutes(1)))
@@ -219,47 +216,75 @@ struct CurrencyRateStoreTests {
         let network = ControlledWaits()
         fixture.network = network
         let store = fixture.makeStore()
-        let first = Task { await store.refresh([.fiat]) }
-        let fiat = try await network.next()
-        let second = Task { await store.refresh([.fiat, .crypto], force: true) }
-        let crypto = try await network.next()
-        #expect(fixture.calls == [.fiat, .crypto])
+        let first = Task { await store.refresh() }
+        let request = try await network.next()
+        let second = Task { await store.refresh(force: true) }
         first.cancel()
-        fiat.release()
+        #expect(store.isRefreshing)
+        request.release()
         await first.value
-        #expect(store.status(for: [.fiat]) == .updated(fixture.date))
-        #expect(store.isRefreshing([.crypto]))
-        crypto.release()
         await second.value
-        #expect(!store.isRefreshing([.fiat, .crypto]))
-        let reopened = fixture.makeStore()
-        await reopened.refresh([.fiat, .crypto])
-        #expect(reopened.rates == store.rates)
-        #expect(fixture.calls == [.fiat, .crypto])
+        #expect(store.status == .updated(Self.day))
+        #expect(!store.isRefreshing)
+        #expect(fixture.calls == [Self.primary])
+        #expect(try answer("10 usd to eur", store).isActionable)
     }
 
     @Test func manualRefreshReplacesAFreshQuoteAndReevaluatesTheSameQuery() async throws {
         let store = fixture.makeStore()
         let query = "12 usd to eur"
-        await store.refresh([.fiat])
-        let before = try #require(CalcMemo.evaluate(query, rates: store.rates, format: .english))
-        #expect(before.payload == .value(display: "10.80 EUR", copyText: "10.80 EUR"))
-        fixture.date.addTimeInterval(1)
-        fixture.responses[.fiat] = Data(#"{"success":true,"source":"USD","quotes":{"USDEUR":0.8}}"#.utf8)
-        await store.refresh([.fiat], force: true)
-        #expect(fixture.calls == [.fiat, .fiat])
-        let after = try #require(CalcMemo.evaluate(query, rates: store.rates, format: .english))
-        #expect(after.payload == .value(display: "9.60 EUR", copyText: "9.60 EUR"))
+        await store.refresh()
+        #expect(try answer(query, store).payload == .value(display: "10.80 EUR", copyText: "10.80 EUR"))
+        // The source can correct a day it has already published.
+        fixture.responses[Self.primary] = Self.feed(eur: 0.8)
+        await store.refresh(force: true)
+        #expect(fixture.calls == [Self.primary, Self.primary])
+        #expect(try answer(query, store).payload == .value(display: "9.60 EUR", copyText: "9.60 EUR"))
     }
 
-    @Test func existingDownloadsKeepWorkingOffline() async throws {
-        let now = fixture.date.timeIntervalSinceReferenceDate
-        let data = Data(#"{"base":"USD","rates":{"EUR":0.9,"BTC":0.00005},"fetchedAt":\#(now)}"#.utf8)
-        try data.write(to: fixture.fileURL)
+    // MARK: Files saved before the source changed
+
+    private nonisolated static let saved = Date(timeIntervalSince1970: 1_798_600_000)
+    private nonisolated static let oldFiles = {
+        let time = saved.timeIntervalSinceReferenceDate
+        let fiat = #"{"base":"USD","rates":{"EUR":0.7},"fetchedAt":\#(time + 60)}"#
+        let coins = #"{"base":"USD","rates":{"BTC":0.0001},"fetchedAt":\#(time)}"#
+        return [
+            #"{"base":"USD","rates":{"EUR":0.7,"BTC":0.0001},"fetchedAt":\#(time)}"#,
+            #"{"fiat":{"snapshot":\#(fiat)},"crypto":{"snapshot":\#(coins),"retryAt":\#(time)}}"#
+        ]
+    }()
+
+    @Test(arguments: oldFiles)
+    func anOldFileIsReplacedByTheFirstDownload(_ file: String) async throws {
+        try Data(file.utf8).write(to: fixture.fileURL)
+        fixture.date = Self.saved.addingTimeInterval(3600)
         let store = fixture.makeStore()
-        await store.refresh([.fiat, .crypto])
-        #expect(fixture.calls.isEmpty)
-        let result = try #require(CalcMemo.evaluate("1 BTC to EUR", rates: store.rates, format: .english))
-        #expect(result.payload == .value(display: "18,000.00 EUR", copyText: "18000.00 EUR"))
+        await store.refresh()
+        #expect(fixture.calls == [Self.primary])
+        #expect(store.status == .updated(Self.day))
+        #expect(try answer("10 usd to eur", store).payload == .value(display: "9.00 EUR", copyText: "9.00 EUR"))
+    }
+
+    @Test(arguments: oldFiles)
+    func anOldFileAnswersWithItsDateWhileBothHostsFail(_ file: String) async throws {
+        try Data(file.utf8).write(to: fixture.fileURL)
+        fixture.date = Self.saved.addingTimeInterval(3600)
+        fixture.fail(.timedOut)
+        let store = fixture.makeStore()
+        await store.refresh()
+        #expect(store.status == .saved(Self.saved))
+        #expect(
+            try answer("1 btc to eur", store).payload
+                == .value(display: "7,000.00 EUR", copyText: "7000.00 EUR"))
+    }
+
+    @Test(arguments: ["", "{}", "[]", #"{"fiat":{},"crypto":{"retryAt":1}}"#, #"{"table":{"EUR":1}}"#])
+    func anUnreadableFileStartsOver(_ file: String) async throws {
+        try Data(file.utf8).write(to: fixture.fileURL)
+        let store = fixture.makeStore()
+        await store.refresh()
+        #expect(fixture.calls == [Self.primary])
+        #expect(store.status == .updated(Self.day))
     }
 }

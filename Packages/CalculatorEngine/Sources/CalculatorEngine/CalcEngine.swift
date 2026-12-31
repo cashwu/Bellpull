@@ -3,7 +3,7 @@ import Foundation
 public enum CalcEngine {
     /// Every environment fact is injected; the answer is canonical, for `format` to localize.
     public static func evaluate(
-        _ raw: String, now: Date, calendar: Calendar, rates: CurrencyRates = CurrencyRates(),
+        _ raw: String, now: Date, calendar: Calendar, rates: CurrencyRates? = nil,
         region: String? = nil, format: CalcNumberFormat = .english
     ) -> CalcResult? {
         let trimmed = withoutQuestionMark(raw.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -26,19 +26,19 @@ public enum CalcEngine {
 
     /// `(2m)` is `2 m`, where a bare `2m` converts.
     private static func wrappedQuantity(
-        _ text: String, rates: CurrencyRates, region: String?
+        _ text: String, rates: CurrencyRates?, region: String?
     ) -> CalcResult? {
         guard text.hasPrefix("("), text.hasSuffix(")"), text.utf8.contains(where: { (48...57).contains($0) }),
             let tokens = CalcTokenizer.tokenize(text),
             let quantity = CalcQuantity.evaluate(
                 tokens, query: text, rates: rates, region: region, preserveStandaloneUnit: true),
-            quantity.isActionable || !quantity.rateFeeds.isEmpty
+            quantity.isActionable || quantity.usesRates
         else { return nil }
         return quantity
     }
 
     private static func solve(
-        _ query: String, now: Date, calendar: Calendar, rates: CurrencyRates, region: String?
+        _ query: String, now: Date, calendar: Calendar, rates: CurrencyRates?, region: String?
     ) -> CalcResult? {
         if query.utf8.allSatisfy({ (65...90).contains($0) || (97...122).contains($0) }) {
             return CalcDateTime.namedMoment(query, now: now, calendar: calendar).map(calendarResult)
@@ -195,10 +195,10 @@ public enum CalcEngine {
     }
 
     private static func solveBrackets(
-        _ query: String, now: Date, calendar: Calendar, rates: CurrencyRates, region: String?
+        _ query: String, now: Date, calendar: Calendar, rates: CurrencyRates?, region: String?
     ) -> CalcResult? {
         var text = query
-        var feeds: Set<CurrencyFeed> = []
+        var usesRates = false
         var usesCalendar = false
         var from = text.startIndex
         var changed = false
@@ -211,13 +211,13 @@ public enum CalcEngine {
                 continue
             }
             guard case .value(_, let copy) = result.payload, result.canChain || isSpan(copy) else {
-                if !result.rateFeeds.isEmpty, !result.isActionable {
+                if result.usesRates, !result.isActionable {
                     return replacingExpression(result, with: query)
                 }
                 from = text.index(after: close)
                 continue
             }
-            feeds.formUnion(result.rateFeeds)
+            usesRates = usesRates || result.usesRates
             usesCalendar = usesCalendar || result.usesCalendar
             var answer = copy.replacingOccurrences(of: ",", with: "")
             if answer.hasPrefix("-") { answer = "-(\(answer.dropFirst()))" }
@@ -231,7 +231,7 @@ public enum CalcEngine {
             result = solve(text, now: now, calendar: calendar, rates: rates, region: region)
         }
         guard var answer = result else { return nil }
-        answer.rateFeeds.formUnion(feeds)
+        answer.usesRates = answer.usesRates || usesRates
         answer.usesCalendar = answer.usesCalendar || usesCalendar
         return replacingExpression(answer, with: CalcFormatter.expression(query))
     }
@@ -258,7 +258,7 @@ public enum CalcEngine {
     /// A trailing operator keeps the last complete prefix on the card while the user still types.
     private static func partialResult(
         _ tokens: [CalcToken], query: String, now: Date, calendar: Calendar,
-        rates: CurrencyRates, region: String?
+        rates: CurrencyRates?, region: String?
     ) -> CalcResult? {
         guard let trailing = tokens.last, let operatorText = partialOperatorText(trailing) else {
             return nil
@@ -334,7 +334,7 @@ public enum CalcEngine {
             targetBadge: result.targetBadge,
             payload: result.payload,
             canChain: result.canChain,
-            rateFeeds: result.rateFeeds, usesCalendar: result.usesCalendar)
+            usesRates: result.usesRates, usesCalendar: result.usesCalendar)
     }
 
     /// A day set by moon sighting can move by one, so the card says so; the copy stays exact.
@@ -348,7 +348,7 @@ public enum CalcEngine {
             payload: .value(
                 display: display + " " + String(localized: "(±1 day)", bundle: .module), copyText: copyText),
             canChain: result.canChain,
-            rateFeeds: result.rateFeeds)
+            usesRates: result.usesRates)
     }
 
     private static func calendarResult(_ result: CalcResult) -> CalcResult {

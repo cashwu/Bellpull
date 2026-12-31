@@ -414,6 +414,8 @@ extension WidgetsSuite {
             #expect(WeatherService.request(for: invalid, previous: nil) == nil)
             let request = try #require(WeatherService.request(for: place, previous: forecast))
             #expect(request.value(forHTTPHeaderField: "If-Modified-Since") == "stamp")
+            let agent = try #require(request.value(forHTTPHeaderField: "User-Agent"))
+            #expect(agent.wholeMatch(of: /Bellpull\/\S+ https:\/\/github\.com\/cashwu\/Bellpull/) != nil)
             #expect(
                 WeatherService.request(for: other, previous: forecast)?.value(
                     forHTTPHeaderField: "If-Modified-Since") == nil)

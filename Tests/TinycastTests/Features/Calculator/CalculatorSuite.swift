@@ -52,9 +52,9 @@ struct CalculatorSuite {
     func repeatedCalendarQueriesUseTheNewInstant(_ query: String, _ seconds: Int) throws {
         let later = now.addingTimeInterval(TimeInterval(seconds))
         let first = try #require(
-            CalcMemo.evaluate(query, rates: .init(), format: .english, now: now, calendar: calendar))
+            CalcMemo.evaluate(query, rates: nil, format: .english, now: now, calendar: calendar))
         let second = try #require(
-            CalcMemo.evaluate(query, rates: .init(), format: .english, now: later, calendar: calendar))
+            CalcMemo.evaluate(query, rates: nil, format: .english, now: later, calendar: calendar))
         #expect(first.payload != second.payload)
         #expect(second == CalcEngine.evaluate(query, now: later, calendar: calendar))
     }
@@ -63,20 +63,20 @@ struct CalculatorSuite {
         var shifted = calendar
         shifted.timeZone = try #require(TimeZone(secondsFromGMT: 3600))
         let first = try #require(
-            CalcMemo.evaluate("time", rates: .init(), format: .english, now: now, calendar: calendar))
+            CalcMemo.evaluate("time", rates: nil, format: .english, now: now, calendar: calendar))
         let second = try #require(
-            CalcMemo.evaluate("time", rates: .init(), format: .english, now: now, calendar: shifted))
+            CalcMemo.evaluate("time", rates: nil, format: .english, now: now, calendar: shifted))
         #expect(first.payload != second.payload)
     }
 
     @Test func arithmeticReusesTheAnswerWithoutReadingTheClockAgain() throws {
-        let first = try #require(CalcMemo.evaluate("1000+250", rates: .init(), format: .english, now: now))
+        let first = try #require(CalcMemo.evaluate("1000+250", rates: nil, format: .english, now: now))
         var readClock = false
         func clock() -> Date {
             readClock = true
             return now.addingTimeInterval(2)
         }
-        let second = CalcMemo.evaluate("1000+250", rates: .init(), format: .english, now: clock())
+        let second = CalcMemo.evaluate("1000+250", rates: nil, format: .english, now: clock())
         #expect(second == first)
         #expect(!readClock)
     }

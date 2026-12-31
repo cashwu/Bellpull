@@ -28184,7 +28184,7 @@
       }
     },
     "Updated %@" : {
-      "comment" : "When the calculator's exchange rates were fetched; %@ is a day and time, such as “today at 10:45 AM”",
+      "comment" : "The day of the calculator's exchange rates; %@ is a date, such as “Dec 31, 2026”",
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {

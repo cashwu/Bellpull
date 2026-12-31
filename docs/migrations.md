@@ -19,16 +19,16 @@ Replace the active entry with a single history row below.
 
 ## Active migrations
 
-### Combined exchange-rate cache
+### Exchange-rate cache from the previous source
 
-| Field               | Details                                                                                                                                                                                                                                                                                                                                             |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Added               | 2026-12-23 [#2170](https://github.com/abue-ammar/tinycast/pull/2170)                                                                                                                                                                                                                                                                                |
-| Purpose             | On the first cache read, accept an existing flat `currency-rates.json` in the bundle cache. Use its date for fiat and for crypto if it contains coin prices. The next download or failed attempt saves independent entries.                                                                                                                         |
-| Safe to remove when | A release has written separate entries and users who skipped it can redownload rates on their next online conversion. Until then, keep the old table available offline.                                                                                                                                                                             |
-| Remove              | In `Tinycast/Features/Calculator/CurrencyRateStore.swift`, remove the `combined` fallback in `read(_:)`. Remove `Snapshot.pricesCoins` from `Packages/CalculatorEngine/Sources/CalculatorEngine/Currency/CurrencyFeed.swift` and `existingDownloadsKeepWorkingOffline` from `Tests/TinycastTests/Features/Calculator/CurrencyRateStoreTests.swift`. |
-| Keep                | The per-feed cache, file path, retry times and rate conversion tests.                                                                                                                                                                                                                                                                               |
-| Verify              | Search for `pricesCoins` and `existingDownloadsKeepWorkingOffline`. Run `CurrencyRateStoreTests` and `CurrencyTests` with the normal full checks.                                                                                                                                                                                                   |
+| Field | Details |
+| --- | --- |
+| Added | 2026-12-31, with the change of rate source. |
+| Purpose | An older `currency-rates.json` in the bundle cache holds either one flat table or separate `fiat` and `crypto` entries. `CurrencyRateStore` reads both as one table without a download time, so the first conversion downloads a new one. The old rates and their oldest date only answer when both hosts fail. That date is the old download time shown as a UTC day, so it can be a day off the local one. The next download or failed attempt saves the new format. |
+| Safe to remove when | Every Mac in use has converted a currency once since the update. A Mac that hasn't only needs to be online for its next conversion. |
+| Remove | `OldFile` and its use in `read(_:)` in `Tinycast/Features/Calculator/CurrencyRateStore.swift`. `CurrencyRates.init(perDollar:date:)` can then be internal. Remove `anOldFileIsReplacedByTheFirstDownload`, `anOldFileAnswersWithItsDateWhileBothHostsFail` and `oldFiles` from `CurrencyRateStoreTests`. |
+| Keep | The file path, the current format, the retry time and `anUnreadableFileStartsOver`. |
+| Verify | Search for `OldFile` and `oldFiles`. Run `CurrencyRateStoreTests`. |
 
 ### Native extension leftovers
 

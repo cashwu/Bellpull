@@ -111,3 +111,21 @@
     - `tinycast://extension-command/…` 連結顯示無法開啟的提示
   - 移除後要加回來：從上游當時的版本複製整個功能再調整（舊版也留在 git 歷史）。要處理改名後的識別字、重新接上小工具與快速鍵等入口，並決定信任哪個簽章團隊；同時保留上游的版權聲明，SDK 若另外發布，先確認它的授權
   - 驗收：完整驗證通過；含原生延伸功能項目的小工具版面、快速鍵與同步資料都能讀取，其他內容不遺失；Raycast 延伸功能的執行、設定與連結，以及行事曆日期輸入都和移除前相同
+
+- [x] **BP-T9** 匯率改用自己選的來源，不再連到上游伺服器
+  - 狀態：完成；必要
+  - 來源：盤點時發現匯率來自上游作者的 `tinycast.dev`；使用者決定改成自己實作（2026-12-31）
+  - 目的：上游停止服務或擋掉請求時，計算機仍能換算；也不再使用別人的伺服器
+  - 做法：app 直接下載 [fawazahmed0/exchange-api](https://github.com/fawazahmed0/exchange-api) 的每日匯率（CC0，不需要 API key），不架設伺服器。規則見 [calculator.md](../../../features/calculator.md#exchange-rates)
+    - 比較過的來源：Frankfurter 沒有台幣；open.er-api.com 沒有加密貨幣與貴金屬，而且要標示出處；Coinbase 缺 LUNA、NEO、TRX、XMR 與貴金屬
+  - 範圍：
+    - [x] `CurrencyRateStore` 依序使用兩個下載網址；法定貨幣、加密貨幣與貴金屬合成一份 `CurrencyRates`，移除 `CurrencyFeed`
+    - [x] 快取維持 24 小時，結果卡片顯示資料本身的日期
+    - [x] `gen-currencies.js` 改以 CLDR 為準：移除 `CLF`，加入南蘇丹鎊（`SSP`）與辛巴威金（`ZWG`）；`gold` 仍是黃金
+    - [x] 天氣小工具的 `User-Agent` 改成這個 repo 的名稱與網址
+    - [x] 同步 `docs/features/calculator.md`
+  - 依賴：BP-T2
+  - 舊資料：舊版快取只在兩個網址都失敗時使用，移除條件見 [migrations.md](../../../migrations.md)
+  - 驗收：
+    - 單元測試：解析新格式；主要網址失敗時改用備用網址；兩者都失敗時顯示上次存下的匯率與日期；升級後讀到舊版快取不會出錯
+    - 台幣、日圓、比特幣與黃金都能換算；程式碼中不再有 `tinycast.dev/api/v1/currencies`

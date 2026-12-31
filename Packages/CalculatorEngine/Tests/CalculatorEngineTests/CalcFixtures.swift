@@ -11,22 +11,16 @@ enum CalcFixtures {
 
     /// NPR is absent on purpose: a recognized code must reach "no exchange rate", not no card.
     static let rates = CurrencyRates(
-        fiat: .init(
-            base: "USD",
-            rates: [
-                "USD": 1, "EUR": 0.92, "GBP": 0.79, "JPY": 157, "INR": 83.5, "CAD": 1.36,
-                "KRW": 1330, "IDR": 18053, "CHF": 0.81, "AED": 3.6725, "SGD": 1.35,
-                "XOF": 603.48
-            ], fetchedAt: Date(timeIntervalSince1970: 1_785_000_000)),
-        crypto: .init(
-            base: "USD",
-            rates: [
-                "XRP": 2, "BTC": 1.0 / 60_000, "ETH": 1.0 / 2_000, "SOL": 1.0 / 100, "DOGE": 10
-            ], fetchedAt: Date(timeIntervalSince1970: 1_785_000_000)))
+        perDollar: [
+            "USD": 1, "EUR": 0.92, "GBP": 0.79, "JPY": 157, "INR": 83.5, "CAD": 1.36,
+            "KRW": 1330, "IDR": 18053, "CHF": 0.81, "AED": 3.6725, "SGD": 1.35,
+            "XOF": 603.48,
+            "XRP": 2, "BTC": 1.0 / 60_000, "ETH": 1.0 / 2_000, "SOL": 1.0 / 100, "DOGE": 10
+        ], date: Date(timeIntervalSince1970: 1_784_851_200))
 
     static func evaluate(
         _ query: String, at now: String = CalcFixtures.now, zone: String = "UTC", locale: String = "en_US",
-        rates: CurrencyRates = CurrencyRates(), region: String? = nil, format: CalcNumberFormat = .english
+        rates: CurrencyRates? = nil, region: String? = nil, format: CalcNumberFormat = .english
     ) throws -> CalcResult? {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: zone))
@@ -51,7 +45,7 @@ struct CalcCase: Sendable, CustomTestStringConvertible {
     let query: String
     let expected: Answer
     let region: String?
-    var rates = CalcFixtures.rates
+    var rates: CurrencyRates? = CalcFixtures.rates
     var now = CalcFixtures.now
     var zone = "UTC"
     var locale = "en_US"
@@ -89,7 +83,7 @@ struct CalcCase: Sendable, CustomTestStringConvertible {
 
     var offline: CalcCase {
         var changed = self
-        changed.rates = CurrencyRates()
+        changed.rates = nil
         return changed
     }
 
@@ -135,7 +129,7 @@ struct CalcCase: Sendable, CustomTestStringConvertible {
 
     var testDescription: String {
         let context = [
-            region.map { "region \($0)" }, rates == CurrencyRates() ? "offline" : nil,
+            region.map { "region \($0)" }, rates == nil ? "offline" : nil,
             now == CalcFixtures.now ? nil : now, zone == "UTC" ? nil : zone,
             locale == "en_US" ? nil : locale, separators.map { "\($0)" }
         ].compactMap(\.self)

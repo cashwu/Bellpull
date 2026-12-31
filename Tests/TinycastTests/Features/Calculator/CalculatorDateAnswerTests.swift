@@ -33,7 +33,7 @@ struct CalculatorDateAnswerTests {
         let history = CalculatorHistoryStore(fileURL: directory.url.appending(path: "history.json"))
 
         let answer = try #require(
-            CalcMemo.evaluate(query, rates: .init(), format: .english, now: now, calendar: calendar))
+            CalcMemo.evaluate(query, rates: nil, format: .english, now: now, calendar: calendar))
         let entry = try #require(history.record(answer))
 
         #expect(answer.payload == .value(display: expected, copyText: expected))
@@ -71,6 +71,6 @@ struct CalculatorDateAnswerTests {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .gmt
         calendar.locale = Locale(identifier: locale)
-        return CalcMemo.evaluate(query, rates: .init(), format: .english, now: now, calendar: calendar)
+        return CalcMemo.evaluate(query, rates: nil, format: .english, now: now, calendar: calendar)
     }
 }

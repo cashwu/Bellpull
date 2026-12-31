@@ -17,9 +17,9 @@ tables. The app owns `CalcMemo`, the rate store, region monitoring, history and 
   only at presentation: the card, the actions header, a history row, the pasteboard. No grammar,
   tokenizer rule or formatter learns about locales, and `CalculatorHistoryStore` stores canonical
   text, so history re-renders in whatever format is chosen later.
-- **`CalcEngine.evaluate` never fetches.** It takes `CurrencyRates` with independent fiat and crypto
-  snapshots. `CurrencyConverter` records the feeds each conversion needs, even when a quote is missing.
-  `CurrencyRateStore` owns network access and caching. `CurrencyFeed` decodes the responses.
+- **`CalcEngine.evaluate` never fetches.** It takes one `CurrencyRates` table, or none.
+  `CurrencyConverter` marks each answer that needs it, even when a quote is missing.
+  `CurrencyRateStore` owns network access and caching. `CurrencyRates` decodes the download.
 - **The time-zone table is Foundation's, never generated and never hand-listed.**
   `TimeZone.knownTimeZoneIdentifiers` already carries the whole IANA database, so `CalcTimeZone`
   builds its city index from that on first use rather than shipping a copy that would rot every time
@@ -764,19 +764,18 @@ A currency pair also outranks a typed-arithmetic error. Typed arithmetic reads `
 The table is **generated except for the judgement calls**. `node Scripts/gen-currencies.js` joins three
 sources on the ISO code and emits `CurrencyData.generated.swift`:
 
-- **The fiat rate feed** decides which currencies exist: the same feed the rates come from, so the
-  table can never list something the app can't price.
-- **CLDR's supplemental currency data** decides which of those are still spent. The feed carries no
-  retirement metadata and happily quotes codes their countries abandoned years ago, so a code CLDR
-  marks live in some region is kept, a code CLDR retired everywhere is dropped, and a code CLDR never
-  mentions is also kept; absence of evidence is not retirement, and that distinction is what
-  preserves `CNH`, the metals, `XDR` and the Crown Dependencies' pounds, none of which are any
-  region's tender. 159 codes survive.
+- **CLDR's supplemental currency data** decides which currencies exist: a code is listed while some
+  region still uses it as tender. `CNH`, `XDR`, gold and silver are no region's tender, and CLDR never
+  mentions the Crown Dependencies' pounds, so the generator names those itself (`EXTRA` and `UNNAMED`).
+  Units of account such as `CLF` and `MXV` stay out.
+- **The rate feed** drops the codes it can't price, so the table can't list one without a rate when it
+  is generated. It is the file the rates come from. It also quotes over a hundred coins and codes their
+  countries abandoned years ago, so being quoted never lists a code. 160 codes survive.
 - **CLDR** (`en`) decides what humans call them: display name, currency sign, singular/plural noun.
-  Read from the pinned `cldr-json` checkout, not the host's `Intl`, whose output shifts with the
+  Read from the `cldr-json` repository, not the host's `Intl`, whose output shifts with the
   local ICU version.
 
-Only _unambiguous_ CLDR data is emitted: 26 signs and 130 nouns. CLDR itself supplies the sign
+Only _unambiguous_ CLDR data is emitted: 26 signs and 129 nouns. CLDR itself supplies the sign
 tie-break: it writes every dollar but USD as `CA$`/`A$`/`NT$`, so plain `$` is claimed by exactly one
 currency. Bare Latin letters CLDR lists as symbols (`P` for BWP, `L` for HNL) are dropped, since a
 letter is indistinguishable from a word to the tokenizer. Accented nouns are emitted both as written
@@ -787,7 +786,7 @@ Rights" is not a "rights").
 What's left hand-written in `CalcCurrency.swift` starts with `contested`: the nouns several
 currencies share, where CLDR correctly refuses to choose and the calculator must. `dollars` is
 claimed by 22 currencies, `francs` 10, `pounds` 9, `pesos` 8, `rupees` 6. CLDR says "US dollars" and
-"Canadian dollars"; nothing in it says a bare "dollars" is USD. Words that stay genuinely ambiguous
+"Canadian dollars"; nothing in it says a bare "dollars" is USD. `gold` is the metal, not Zimbabwe's currency. Words that stay genuinely ambiguous
 are assigned to nobody: `krona` is both SEK and ISK, so it produces no card. Slang and synonyms
 (`quid`, `bucks`) are deliberately _not_ carried: they'd be hand-maintained data with no source of
 truth. `isoNames` is the narrow exception that proves the rule: where ISO 4217 itself names a
@@ -803,11 +802,9 @@ it implies is carried here instead, with CLDR as its source. The standard code a
 ### Crypto
 
 `CalcCurrency.crypto` is the third hand-written table, and the only one with no external source at
-all: no standards body names a coin, and the feed silently omits any symbol it can't price, so it
-can't even report which exist. The list is therefore a product choice, and it is also the symbol
-list the fetch asks for, since `CurrencyRateStore` builds its request from `CurrencyFeed.cryptoCodes`. The two
-cannot drift apart. A symbol the feed drops reports `No exchange rate for <CODE>.`, exactly like an
-unquoted fiat code, and starts working again on its own if the feed picks it back up.
+all: no standards body names a coin, and the feed quotes over a hundred. The list is therefore a product choice. A symbol the feed drops reports
+`No exchange rate for <CODE>.`, exactly like an unquoted fiat code, and starts working again on its
+own if the feed picks it back up.
 
 Coins join the same `byName` table as `CurrencyDef`s, so every existing path (the sign tokenizer,
 the `BTC1K` prefix split, `parseConversion`, typed arithmetic) works on them unchanged. They are
@@ -815,8 +812,7 @@ inserted **after** the generated nouns, so a ticker outranks one: `1 sol` is Sol
 `pen` still reach the Peruvian sol. That is the only word the two tables both claim.
 
 `CalcCurrency.satoshi` represents 100,000,000 satoshis per bitcoin. `CurrencyConverter` handles
-`BTC` ↔ `SATS` locally and uses Bitcoin's price for conversions to other currencies. The feed never
-receives a request for `SATS`. Only `sats` names it, since `sat` is already Saturday.
+`BTC` ↔ `SATS` locally and uses Bitcoin's price for conversions to other currencies. Only `sats` names it, since `sat` is already Saturday.
 
 Order is the whole disambiguation story. Currency runs **after** the unit path, so a query both sides
 of which are compatible units stays a measurement: `10 pounds to kg` is weight, `10 pounds to euros`
@@ -858,7 +854,7 @@ keeps its currency.
 
 ### Exchange rates
 
-`CurrencyConverter` records the feeds used by a calculation in `CalcResult.rateFeeds`. This works
+`CurrencyConverter` sets `CalcResult.usesRates` when a calculation converts money. This works
 for comparisons and compound units such as `25 USD/hr to EUR/hr` as well as money answers.
 `$10 + $5`, `$100 * 3%` and `1 btc to sats` need no prices. An amount on its own still converts
 to the Mac's currency.
@@ -868,30 +864,30 @@ off the main actor. A conversion that arrives during that read waits for it with
 the download message. Only a visible `CalculatorCard` with missing or expired rates asks
 `CalculatorCoordinator` for a download. It shows progress and offers no copy or chaining actions.
 Changing the query or hiding the palette cancels the 200 ms wait before a request starts.
-Requests already running are shared by feed.
+Later queries and manual refreshes share a request already running.
 
-The store uses a private `.ephemeral` session with `urlCache = nil`. Neither endpoint receives the
+The store uses a private `.ephemeral` session with `urlCache = nil`. The request never contains the
 query or amount.
 
-- `tinycast.dev/api/v1/currencies` returns fiat rates keyed by base and target. The base is worth 1.
-- `tinycast.dev/api/v1/currencies/crypto` gets the fixed list in `CurrencyFeed.cryptoCodes` and
-  returns coin prices in the base currency. The decoder inverts them to units per base.
+Rates come from [fawazahmed0/exchange-api](https://github.com/fawazahmed0/exchange-api) (CC0, no API
+key), published once a day. `CurrencyRateStore.sources` lists two hosts for the same file: jsDelivr,
+then `latest.currency-api.pages.dev`. The second is asked only when the first fails or returns
+something that isn't a usable table. The two can be a day apart.
 
-A coin-to-coin conversion or a conversion between a coin and the crypto feed's base needs only
-crypto. Other mixed conversions use both tables with a matching base. A successful download
-remains available if the other feed fails. A missing code in a downloaded table reports
+One file holds money, coins and metals, each as units per US dollar, so every conversion uses the
+same table. Coin prices are daily too, not live. A code missing from the table reports
 `No exchange rate for <CODE>.`
 
-The store saves both tables and their next retry times in one atomic file at
-`~/Library/Caches/<bundle-id>/currency-rates.json`. Each table is fresh for 24 hours from its
-own download. The card shows the oldest download it used. A failed request makes any saved
-rates available with their date. Without a saved quote the card reports the failure.
-`URLError.notConnectedToInternet` allows a retry after one minute. Other failures wait
-30 minutes. Only a calculation that needs the feed retries it, even across relaunches.
+The store saves the table, its download time and the next retry time in one atomic file at
+`~/Library/Caches/<bundle-id>/currency-rates.json`. The table is fresh for 24 hours from its download.
+The card shows the date the source gives the table, not the time of the download. When both hosts
+fail, any saved rates become available with their date. Without them the card reports the failure.
+`URLError.notConnectedToInternet` from the last host allows a retry after one minute. Other failures
+wait 30 minutes. Only a calculation that needs rates retries, even across relaunches.
 Manual refresh bypasses the wait. There is no timer or launch request.
 
-`CalcMemo` caches one calendar-independent result using the query, number format, region and both
-available download dates. Withholding an expired table also removes its date from the key.
+`CalcMemo` caches one calendar-independent result using the query, number format, region and the
+available table. An expired table is withheld, which also changes the key.
 
 Money rounds to two decimals (`CalcFormatter.currency`), widening to four significant digits below a
 cent, in _plain_ notation, deliberately not `%g`, so `1 IDR to USD` reads `0.00005539 USD` rather

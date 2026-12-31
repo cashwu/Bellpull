@@ -6,11 +6,11 @@ struct CurrencyConverter {
         case unquoted(String, target: Bool)
     }
 
-    private let rates: CurrencyRates
-    private var feeds: Set<CurrencyFeed> = []
+    private let rates: CurrencyRates?
+    private var usesRates = false
     private var failure: Failure?
 
-    init(rates: CurrencyRates) {
+    init(rates: CurrencyRates?) {
         self.rates = rates
     }
 
@@ -22,26 +22,16 @@ struct CurrencyConverter {
             return output.isFinite ? output : nil
         }
 
-        var sourceFeed = CurrencyFeed.forCode(source)
-        var targetFeed = CurrencyFeed.forCode(target)
-        if sourceFeed != targetFeed {
-            // The crypto feed quotes USD directly. Honor the actual base once downloaded.
-            let base = rates.crypto?.base ?? "USD"
-            if source == base { sourceFeed = .crypto }
-            if target == base { targetFeed = .crypto }
-        }
-        feeds.insert(sourceFeed)
-        feeds.insert(targetFeed)
-
-        guard let first = rates[sourceFeed], let second = rates[targetFeed], first.base == second.base else {
+        usesRates = true
+        guard let rates else {
             failure = .unavailable
             return nil
         }
-        guard let sourceRate = first.rate(for: source) else {
+        guard let sourceRate = rates.rate(for: source) else {
             failure = .unquoted(source, target: false)
             return nil
         }
-        guard let targetRate = second.rate(for: target) else {
+        guard let targetRate = rates.rate(for: target) else {
             failure = .unquoted(target, target: true)
             return nil
         }
@@ -54,7 +44,7 @@ struct CurrencyConverter {
         switch failure {
         case nil:
             var answer = answer
-            answer?.rateFeeds = feeds
+            answer?.usesRates = usesRates
             return answer
         case .unavailable:
             message = String(
@@ -64,7 +54,7 @@ struct CurrencyConverter {
             if target, let answer { return answer }
             message = String(localized: "No exchange rate for \(code).", bundle: .module)
         }
-        return CalcResult(expression: query, payload: .error(message: message), rateFeeds: feeds)
+        return CalcResult(expression: query, payload: .error(message: message), usesRates: true)
     }
 }
 

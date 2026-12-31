@@ -765,26 +765,7 @@
 
 ### 改名為 Bellpull
 
-共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）、T7（移除 `settings.json` 鏡像與其他隱藏的入口）與 T8（移除原生延伸功能）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)。建議順序是 T9、T13 與 `FS-T9` → T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
-
-- [ ] **BP-T9** 匯率改用自己選的來源，不再連到上游伺服器
-  - 狀態：可開工；必要
-  - 來源：盤點時發現匯率來自上游作者的 `tinycast.dev`；使用者決定改成自己實作（2026-12-31）
-  - 目的：上游停止服務或擋掉請求時，計算機仍能換算；也不再使用別人的伺服器
-  - 做法：app 直接下載 [fawazahmed0/exchange-api](https://github.com/fawazahmed0/exchange-api) 的每日匯率（CC0，不需要 API key），不架設伺服器
-    - 主要網址 `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json`，失敗時改用同一個專案的 `https://latest.currency-api.pages.dev/v1/currencies/usd.min.json`
-    - 一份檔案同時有法定貨幣、加密貨幣與貴金屬。實測（2026-12-31）涵蓋現有清單，只缺智利的 `CLF`（計價單位，不是流通貨幣）
-    - 比較過的來源：Frankfurter 沒有台幣；open.er-api.com 沒有加密貨幣與貴金屬，而且要標示出處；Coinbase 缺 LUNA、NEO、TRX、XMR 與貴金屬
-  - 範圍：
-    - `CurrencyRateStore` 的下載網址與 `CurrencyFeed` 的解析。匯率都是「1 美元兌多少」，加密貨幣不必再取倒數
-    - 每日更新，加密貨幣不是即時價格；快取維持 24 小時，結果卡片改為顯示資料本身的日期，不是下載時間
-    - `gen-currencies.js`：新來源混有大量加密貨幣，不能再用「來源有列就收錄」，改以 CLDR 的貨幣為準；`CLF` 從清單移除
-    - 天氣小工具的 `User-Agent` 仍寫著上游的名稱與網址，改成這個 repo 的
-    - 同步 `docs/features/calculator.md`
-  - 依賴：BP-T2
-  - 驗收：
-    - 單元測試：解析新格式；主要網址失敗時改用備用網址；兩者都失敗時顯示上次存下的匯率與日期；升級後讀到舊版快取不會出錯
-    - 台幣、日圓、比特幣與黃金都能換算；程式碼中不再有 `tinycast.dev/api/v1/currencies`
+共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）、T7（移除 `settings.json` 鏡像與其他隱藏的入口）、T8（移除原生延伸功能）與 T9（更換匯率來源）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)。建議順序是 T13 與 `FS-T9` → T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
 
 - [ ] **BP-T13** 移除航班小工具
   - 狀態：可開工；必要

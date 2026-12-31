@@ -14,7 +14,7 @@ struct CalcExpressionParser {
     }
 
     let tokens: [CalcToken]
-    var currency = CurrencyConverter(rates: CurrencyRates())
+    var currency = CurrencyConverter(rates: nil)
     var position = 0
     var operationCount = 0
     var dimensionCount = 0

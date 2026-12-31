@@ -100,7 +100,7 @@ discovery. Selecting a UI test runs it in Xcode’s [isolated app](testing.md#en
 
 - [CalculatorEngine](../Packages/CalculatorEngine/Package.swift) owns evaluation, number formatting,
   clock formatting, the generated tables and localized answers. The app supplies the clock, calendar,
-  regional preferences and rate snapshots. It also owns history and network access.
+  regional preferences and the day's rate table. It also owns history and network access.
 - [SyntaxHighlighting](../Packages/SyntaxHighlighting/Package.swift) returns token kinds and UTF-16
   ranges for a code block. Chat uses the app's `MarkdownSyntax` colours.
 

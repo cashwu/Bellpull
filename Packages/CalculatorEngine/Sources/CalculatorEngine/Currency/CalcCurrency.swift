@@ -101,7 +101,8 @@ enum CalcCurrency {
         "KRW": ["won"],
         "RON": ["leu", "lei"],
         "RUB": ["ruble", "rubles"],
-        "SAR": ["riyal", "riyals"]
+        "SAR": ["riyal", "riyals"],
+        "XAU": ["gold"]  // Zimbabwe's currency is "Zimbabwean gold"
     ]
 
     /// ISO 4217's own names where CLDR differs; the standard is the source of truth.

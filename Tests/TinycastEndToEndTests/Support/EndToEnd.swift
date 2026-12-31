@@ -62,8 +62,9 @@ enum EndToEnd {
             // A fresh cache keeps the exchange rate download out of desktop tests.
             let cache = home.appending(path: "Library/Caches/\(bundleID)")
             try files.createDirectory(at: cache, withIntermediateDirectories: true)
+            let time = Date().timeIntervalSinceReferenceDate
             let rates =
-                #"{"base":"USD","rates":{"BTC":0.00001},"fetchedAt":\#(Date().timeIntervalSinceReferenceDate)}"#
+                #"{"table":{"perDollar":{"BTC":0.00001},"date":\#(time)},"fetchedAt":\#(time)}"#
             try Data(rates.utf8).write(to: cache.appending(path: "currency-rates.json"))
             if launch != .onboarding { try Data().write(to: support.appending(path: "onboarded")) }
             try prepare(support)

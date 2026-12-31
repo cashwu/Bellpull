@@ -64,6 +64,6 @@ struct CalculatorConversionAnswerTests {
         calendar.timeZone = .gmt
         calendar.locale = Locale(identifier: "en_US")
         return CalcMemo.evaluate(
-            query, rates: .init(), format: format, now: date ?? now, calendar: calendar)
+            query, rates: nil, format: format, now: date ?? now, calendar: calendar)
     }
 }

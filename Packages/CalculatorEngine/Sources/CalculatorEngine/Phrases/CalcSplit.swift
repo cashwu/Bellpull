@@ -56,7 +56,7 @@ enum CalcSplit {
     }
 
     /// Divides before rounding and before any `to`, so `$1 / 6 split 2` matches `$1 / 6 / 2`.
-    static func evaluate(_ query: String, rates: CurrencyRates, region: String?) -> CalcResult? {
+    static func evaluate(_ query: String, rates: CurrencyRates?, region: String?) -> CalcResult? {
         guard let phrase = parse(query), let tokens = CalcTokenizer.tokenize(phrase.amount), !tokens.isEmpty
         else { return nil }
         let expression = query.split(whereSeparator: \.isBlank).joined(separator: " ")
@@ -73,11 +73,11 @@ enum CalcSplit {
         guard
             let each = CalcQuantity.evaluate(
                 divided, query: phrase.amount, rates: rates, region: region, preserveStandaloneUnit: true),
-            each.isActionable || !each.rateFeeds.isEmpty, each.canChain
+            each.isActionable || each.usesRates, each.canChain
         else { return nil }
         return CalcResult(
             expression: expression, sourceBadge: each.sourceBadge,
             targetBadge: String(localized: "Per Person", bundle: .module), payload: each.payload,
-            rateFeeds: each.rateFeeds)
+            usesRates: each.usesRates)
     }
 }
