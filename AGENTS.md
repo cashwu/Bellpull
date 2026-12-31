@@ -12,7 +12,7 @@ Bellpull 修改自 [abue-ammar/tinycast](https://github.com/abue-ammar/tinycast)
 - `docs/superpowers/plans/`：開發中功能的 task，包含範圍、依賴、驗收條件與完成狀態。已完成的在其中的 `archive/`，只在追溯決定時查閱。
 - 參考文件：[architecture.md](docs/architecture.md)（分層、程序與目錄）、[ui.md](docs/ui.md)（設計系統）、[standards.md](docs/standards.md)（Swift 寫法）、[docs/README.md](docs/README.md#features)（各功能的規則）。改到相關部分時才讀對應的段落。
 
-參考文件是從上游接手的英文文件，還沒全部更新。內容衝突時，依序以本文件和 tdd.md、`docs/superpowers/specs/` 的設計文件、參考文件為準。`CONTRIBUTING.md`、發版、簽章與 PR 流程的文件不適用。
+參考文件是從上游接手的英文文件，還沒全部更新。內容衝突時，依序以本文件和 tdd.md、`docs/superpowers/specs/` 的設計文件、參考文件為準。
 
 ## 專案概觀
 
@@ -38,8 +38,7 @@ tinycast/
 ├── RaycastExtensions/     # 內建 Raycast 延伸功能的原始碼、來源與授權；建置結果在 Tinycast/Resources/RaycastExtensions/
 ├── Tests/                 # TinycastTests（單元）與 TinycastEndToEndTests（操作桌面）
 ├── Config/                # xcconfig；Local.xcconfig 是本機簽章設定，不進版控
-├── Scripts/               # 產生資料、同步翻譯，以及不再使用的發版腳本
-├── website/               # 上游的官網，不再使用
+├── Scripts/               # 產生資料、同步翻譯、檢查與格式化的腳本
 └── docs/                  # 參考文件與開發文件
 ```
 

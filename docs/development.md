@@ -1,7 +1,7 @@
 # Development
 
-The local loop: set up, build, run, regenerate. Shipping a build is [release.md](release.md);
-verifying a change is [testing.md](testing.md).
+The local loop: set up, build, run, regenerate. Installing a daily build is
+[tdd.md](tdd.md#7-建置與安裝日常版本); verifying a change is [testing.md](testing.md).
 
 ## Requirements
 
@@ -13,12 +13,9 @@ verifying a change is [testing.md](testing.md).
 
 ## First-time setup
 
-Create the `Tinycast Self-Signed` code-signing identity once. Builds sign with it, which is what keeps
-macOS from forgetting the Accessibility grant on every rebuild. Follow **[signing.md](signing.md) §1**,
-a few `openssl`/`security` commands.
-
-Working on iCloud Sync needs the team's Apple Development signing instead; see
-[signing.md](signing.md#icloud-sync). Without it everything else builds and runs as before.
+Create `Config/Local.xcconfig` with your Apple Development identity and team, as described in
+[tdd.md](tdd.md#簽章設定). Signing every build with the same identity is what keeps macOS from
+forgetting the Accessibility grant on every rebuild.
 
 That is the whole required setup. Editor configuration is personal and the repo does not prescribe it;
 the section below is a note for anyone who wants it, not a step.
@@ -49,7 +46,7 @@ Both Xcode and SwiftPM discover files in their target folders automatically. Add
 
 The app target builds and embeds `ClipboardTextHelper` under `Contents/Helpers`, signing it on copy.
 Build the app scheme to include it; copying only the main executable omits OCR support. The helper's
-executable name stays fixed even when release builds override the app's product name for a channel.
+executable name is the same in Debug and Release.
 
 Dictation similarly embeds its Swift/Core ML helper, named `Tinycast Dev Dictation` in Debug and
 `Tinycast Dictation` in Release, in an accessory `.app` bundle without a bundled icon. Model weights
@@ -76,7 +73,7 @@ Consequences worth knowing:
 
 - The dev build asks for Accessibility on its own the first time, and starts with **no** hotkeys bound
   and onboarding unseen. Grant and bind once; it persists across rebuilds, because the fixed build path
-  and the `Tinycast Self-Signed` identity keep the TCC grant alive.
+  and the unchanged signing identity keep the TCC grant alive.
 - Don't bind the same global hotkey in both; whichever registered first wins.
 - The Hyper Key's Caps Lock remap lives on the keyboards, which are **shared, not per-bundle**:
   enable Hyper in one build at a time so their keyboard owners do not compete. An identical mapping
@@ -110,6 +107,15 @@ Settings runs as a second instance of the app, started with `--role=settings` an
 over its stdin and stdout, so it cannot be launched on its own. Open Settings, then attach Xcode's
 debugger to that process (Debug › Attach to Process, the `Tinycast Dev` entry whose arguments name the
 role). See [architecture.md](architecture.md#the-settings-process).
+
+## Hardened runtime
+
+Release builds enable the hardened runtime; Debug builds do not. Under it, Apple events, the camera,
+the microphone, calendars and reminders need an entitlement in `Tinycast/Tinycast.entitlements` as
+well as a usage string in `Info.plist`; without it macOS denies access with no prompt or error.
+Reminders use the calendars entitlement, and Bluetooth needs only its usage string. A missing
+entitlement does not show up in Debug, so check the prompt in a Release build. A Mac that already
+granted access may not reveal the problem.
 
 ## Editor
 
@@ -182,8 +188,7 @@ Two SwiftLint settings matter when reviewing a formatting change.
 - `force_try` is an error. `force_cast` warns by default. Accessibility bridges use
   `swiftlint:disable:next` only where a Core Foundation type ID check guards the cast.
 
-Errors block, warnings do not. No CI runs this script, so run it locally before you open a
-PR.
+Errors block, warnings do not. Nothing runs this script automatically.
 
 ## Generated data
 

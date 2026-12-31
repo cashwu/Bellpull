@@ -139,5 +139,4 @@ Pushes deliver changes within seconds. A 15-minute poll, waking from sleep and o
 fetch as well, because pushes on macOS can be late.
 
 Production takes a schema only through the CloudKit Console's **Deploy Schema Changes**, and a field
-it lacks fails every save there, so the release workflow checks it before it builds. See
-[release.md](../release.md) and [signing.md](../signing.md).
+it lacks fails every save there.

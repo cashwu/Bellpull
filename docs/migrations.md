@@ -6,7 +6,7 @@ the entry alone.
 
 | Field               | What to record                                                                                                                                        |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Added               | Date (`YYYY-MM-DD`) and the commit or pull request that introduced the migration.                                                                     |
+| Added               | Date (`YYYY-MM-DD`) and the commit that introduced the migration.                                                                                     |
 | Purpose             | Which old state it repairs, when it runs and which files, keys or records it touches.                                                                 |
 | Safe to remove when | What makes the migration unnecessary, including what happens if someone skips the update.                                                             |
 | Remove              | Exact paths and symbols for the implementation, every call site and any helpers, flags, tests, fixtures, strings or docs used only by this migration. |
@@ -15,8 +15,7 @@ the entry alone.
 
 When removing a migration, work through its checklist. Search the repository for the listed symbols
 and keys, inspect every remaining match and run the [affected checks](testing.md#definition-of-done).
-Replace the active entry with a single history row below. A squash merge replaces the branch's
-commits, so cite its pull request rather than a branch commit.
+Replace the active entry with a single history row below.
 
 ## Active migrations
 

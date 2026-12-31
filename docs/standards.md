@@ -1,6 +1,6 @@
 # Engineering standards
 
-Use these conventions alongside the [project invariants](../AGENTS.md#non-negotiables) and
+Use these conventions alongside the [project invariants](../AGENTS.md#不可違反的設計約束) and
 [required checks](testing.md#definition-of-done). If code and documentation disagree, check the
 affected behavior, tests and supported platforms before changing either.
 
@@ -8,8 +8,7 @@ affected behavior, tests and supported platforms before changing either.
 
 Tinycast supports macOS 26 and later, with macOS 27 strongly preferred. Use Swift 6 with complete
 strict concurrency checking. Prefer modern Apple APIs such as Observation and `SMAppService`.
-Check the SDK and compiler used locally and in CI. Guard newer APIs where necessary to keep
-macOS 26 working.
+Check the SDK and compiler used locally. Guard newer APIs where necessary to keep macOS 26 working.
 
 Treat deprecated APIs as defects. Replace them in the code you touch when the successor supports
 the required behavior. Keep an older call only where a supported system still needs it. Delete
@@ -264,4 +263,4 @@ names, emoji keywords) reads macOS's own list through `SystemLanguages.preferred
 ## What is actually checked
 
 The required checks live in [testing.md](testing.md#definition-of-done). Use your judgment for
-anything else and explain the decision in the PR if the reason is unclear.
+anything else and explain the decision in the commit message if the reason is unclear.

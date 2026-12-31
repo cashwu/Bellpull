@@ -1,9 +1,7 @@
 # Support
 
-One window, one checkout link, and a checkbox deciding whether it may ever reopen itself. Every other
-surface (the website's hero and footer, the docs sidebar, the README badge) links to the same URL,
-so `SupportCoordinator.checkout` is the only place the app's destination is written down. The website
-hero shares the checkout page's brief offer copy from `website/src/data/support.ts`.
+One window, one checkout link, and a checkbox deciding whether it may ever reopen itself.
+`SupportCoordinator.supportPage` is the only place the app's destination is written down.
 
 ## Invariants
 
@@ -26,8 +24,8 @@ hero shares the checkout page's brief offer copy from `website/src/data/support.
 - **The first ask lands one interval after first run, not after launch.** With no `lastAskedAt` the
   anchor is `firstSeenAt`, stamped the first time the store finds no file, so a fresh install is
   never asked on day one.
-- **One button, one link.** `SupportCoordinator.checkout` is the only app destination. The checkout
-  page owns the offer and fulfillment details; the website hero reuses its brief product copy.
+- **One button, one link.** `SupportCoordinator.supportPage` is the only app destination. The checkout
+  page owns the offer and fulfillment details.
   Adding a second button means adding a second thing to keep in sync.
 - **The button is the composition, not its footer.** It sits under the pitch, because this window asks
   rather than reports; an actions row pinned to the bottom edge reads as a utility dialog.

@@ -19,7 +19,7 @@ For app work, use focused tests during iteration when they help. Run the full su
 edits settle. The test action builds the Debug app. Lint includes purity, test structure, settings
 search and translations.
 
-Reuse passing results across follow-ups, commits and PRs when the files and environment each check
+Reuse passing results across follow-ups and commits when the files and environment each check
 used are unchanged. Include uncommitted files, generated resources, fixtures, dependencies and build
 settings in that comparison. If unsure, rerun the affected check. Report what ran and what was reused.
 
@@ -1101,10 +1101,10 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 
 ### iCloud Sync
 
-Needs a Dev build signed with `Config/Local.xcconfig` ([signing.md](signing.md)). A second macOS user
-signed in to the same Apple ID is a second Mac on one machine.
+These checks can't run in this repo: the local identity has no iCloud entitlement and the pane is
+hidden. They stay for reference until the feature is removed. A second macOS user signed in to the
+same Apple ID is a second Mac on one machine.
 
-- A self-signed contributor build shows "iCloud Sync needs a signed release build" and nothing crashes
 - Turning sync on asks first, then shows "Setting up…" and settles on "Up to date"; the counts match
 - Join with Snippets disabled and no Notes folder. Verify waiting categories appear and setup
   is offered. Turn on Notes without opening its editor and verify notes arrive. Cancel Snippets

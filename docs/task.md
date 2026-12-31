@@ -744,19 +744,7 @@
 
 ### 改名為 Bellpull
 
-共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）見 [plans/2026-12-31-rename-to-bellpull.md](superpowers/plans/2026-12-31-rename-to-bellpull.md)。建議順序是 T2 → T3～T9、T13 與 `FS-T9` → T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
-
-- [ ] **BP-T3** 移除上游的官網、CI、發版與社群檔案
-  - 狀態：可開工；必要
-  - 來源：共同背景
-  - 目的：repo 只留下自己會用到的檔案；看得到的功能不變
-  - 範圍：
-    - `website/`（180 個檔案）、`.github/`（13 個）、`Config/Profiles/`
-    - 發版與簽章腳本：`build-dmg`、`make-dmg`、`dmg-layout`、`package-release`、`release-notes`、`sign-update`、`check-update-path`、`verify-signature`、`import-signing-identity`、`install-provisioning-profile`、`select-xcode`、`upload-website-media`；刪除前逐一確認沒有其他地方使用
-    - `CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`SECURITY.md`、`CONTRIBUTOR_LICENSE_AND_FEEDBACK_AGREEMENT.md`、`docs/release.md`、`docs/signing.md`；`docs/README.md` 等處的連結一起更新
-  - 不含：`LICENSE`、`NOTICE.md` 與各延伸功能的授權檔，授權要求保留；CloudKit 腳本由 `FS-T9` 移除
-  - 依賴：BP-T2
-  - 驗收：完整驗證通過；保留的文件沒有失效的本機連結；兩個 Node 檢查腳本、`sync-strings.sh`、`raycast-extension.js` 與產生資料的腳本仍可執行
+共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）與 T3（移除上游的官網、CI、發版與社群檔案）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)。建議順序是 T2 → T3～T9、T13 與 `FS-T9` → T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
 
 - [ ] **BP-T4** 移除自動更新
   - 狀態：可開工；必要

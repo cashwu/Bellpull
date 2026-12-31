@@ -2,7 +2,7 @@
 
 By default, Tinycast checks GitHub Releases twice a day and offers the newest release for its own
 channel in a pill in the palette, then installs it at the next relaunch or quit. There is no Sparkle
-and no appcast: the release feed the website already reads is the feed the app reads.
+and no appcast: the app reads GitHub's release feed directly.
 
 ## Invariants
 
@@ -151,24 +151,3 @@ install never reports.
 
 Nothing here touches `~/Library/Preferences`, `~/Library/Caches` or `Application Support`, so no
 setting, clipboard entry, note or snippet is affected by an update, by `brew upgrade`, or by both.
-
-## Releasing into it
-
-`.github/workflows/release.yml` publishes the DMG, updater zip and its signature from a single arm64
-build for either channel. The packaging script creates the zip with this command.
-
-```sh
-ditto -c -k --keepParent --sequesterRsrc "$APP" "dist/$ZIP_FILE"
-```
-
-`ditto` preserves the symlinks the app’s code signature covers. Plain `zip` drops them and
-breaks the seal.
-
-The body it publishes is composed by `Scripts/release-notes.sh`: GitHub's generated changelog first,
-then `<!-- tinycast:install -->`, then the install text. The app does not read the body. Anything a
-release wants the website's changelog to show has to go above that marker; see
-[release.md](../release.md#release-notes).
-
-**Both Homebrew casks must declare `auto_updates true`.** Without it Homebrew
-compares its Caskroom receipt against the cask version, sees a self-updated app as outdated forever,
-and re-installs over it on the next `brew upgrade`.

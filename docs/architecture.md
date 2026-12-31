@@ -377,7 +377,7 @@ Tests/
     Quicklinks/     link creation, inline fields and option menus
     Snippets/       template editing, expansion into Notes, rename and deletion
     Support/        isolated launches, keyboard actions and Xcode test selection
-Scripts/            data generation, packaging, linting and formatting
+Scripts/            data generation, string sync, checks, linting and formatting
 ```
 
 Each helper has its own executable target. A new file under `Helpers/DictationHelper/`, for example,
