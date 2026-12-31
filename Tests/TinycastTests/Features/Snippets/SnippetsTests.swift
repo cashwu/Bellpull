@@ -91,27 +91,6 @@ struct SnippetsTests {
         #expect(draft.focusedField == .confirmation)
     }
 
-    @Test func raycastImportKeepsValidEntriesAndTheirSourceOrder() throws {
-        let imported = RaycastSnippetImport.parse([
-            ["title": "Email", "text": "person@example.com", "keyword": "  !email  "],
-            ["title": "Multiline 雪", "text": "First\nSecond"],
-            ["title": "Blank Keyword", "text": "Body", "keyword": "   "],
-            ["title": "   ", "text": "Skipped"],
-            ["title": "Missing Text"],
-            ["name": "Retired Key", "text": "Skipped"]
-        ])
-        try #require(imported.count == 3)
-        #expect(imported.map(\.name) == ["Email", "Multiline 雪", "Blank Keyword"])
-        #expect(imported[1].text == "First\nSecond")
-        #expect(imported[0].keyword == "!email")
-        #expect(imported[2].keyword == nil)
-        #expect(imported.allSatisfy { $0.isEnabled && !$0.showsConfirmation })
-    }
-
-    @Test func raycastImportRejectsUnrecognizedContainers() {
-        #expect(RaycastSnippetImport.parse(["snippets": []]).isEmpty)
-    }
-
     @Test func unnamedChoiceOnlyPromptClampsSelectionToItsBounds() {
         let field = SnippetTemplateEngine.MissingArgument(
             name: SnippetTemplateEngine.defaultArgumentName,

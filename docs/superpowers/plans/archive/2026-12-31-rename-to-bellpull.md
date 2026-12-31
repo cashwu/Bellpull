@@ -55,3 +55,19 @@
   - 依賴：BP-T2
   - 舊資料：做法和 BP-T4 相同。`general.supportReminders` 與 `commands.builtIn.support` 列入 `SettingsFileKey.removedPaths`；舊的偏好設定值與 `support-reminder.json` 留在磁碟上，不再讀取
   - 驗收：完整驗證通過；含有 `supportReminders` 的舊備份、`settings.json` 與同步檔仍能讀取
+
+- [x] **BP-T6** 移除 Raycast 匯出檔（`.rayconfig`）的匯入
+  - 狀態：完成；必要
+  - 來源：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。入口已經隱藏
+  - 目的：刪掉用不到的程式碼；使用者看不到差別
+  - 範圍：
+    - [x] `Features/Backup/` 的 `RaycastImport`、`RaycastImportError`、`RaycastDecoder`、`RaycastImportReader`、`RaycastImportSelection`、`Scrypt`，以及只剩它使用的 `Platform/Compression/Zlib.swift`
+    - [x] 只有它呼叫的 `RaycastClipboardImport`、`RaycastSnippetImport` 與 `RaycastQuicklinkImport`；`ClipboardStore.importEntries` 只剩測試使用，移到測試的 `Support/`
+    - [x] 備份頁的區段、`command:import-from-raycast`、歡迎導覽的 `importData` 頁與測試、翻譯、`docs/features/raycast-import.md`
+  - 不含：指令頁的「Import Raycast Scripts」、快速連結的「Import Quicklinks」（`QuicklinkArchive`）、Raycast 延伸功能頁的「Import from Raycast」，以及 `.tinycast` 備份
+  - 依賴：BP-T2
+  - 舊資料：
+    - `commands.builtIn.import-from-raycast` 列入 `SettingsFileKey.removedPaths`；資料夾同步原樣保留，不套用
+    - `.tinycast` 備份若含有這個指令的快捷鍵，還原時不套用，並計入匯入報告的「Shortcuts with missing targets」
+    - 先前從 Raycast 匯入的剪貼簿、文字片段與快速連結不受影響
+  - 驗收：完整驗證通過；`.tinycast` 備份的匯出與匯入不變；看過歡迎導覽的使用者不會再看到一次

@@ -441,21 +441,6 @@ final class ClipboardStore {
         return failed
     }
 
-    /// Bulk-insert from an import: original timestamps, external image paths, deduped.
-    @discardableResult
-    func importEntries(_ entries: [ClipboardItem]) async -> Int? {
-        let inserted = await Self.importByDate(entries, inDatabaseAt: dbURL)
-        if !Task.isCancelled, isOpen, let inserted, inserted > 0 { load() }
-        return inserted
-    }
-
-    @concurrent
-    private static func importByDate(_ entries: [ClipboardItem], inDatabaseAt url: URL) async -> Int? {
-        guard !Task.isCancelled else { return nil }
-        // Oldest first so newest ends up with the highest rowid (load orders by rowid DESC).
-        return importStoredItems(inDatabaseAt: url, entries.sorted { $0.createdAt < $1.createdAt })
-    }
-
     func promote(_ item: ClipboardItem) {
         // A pinned row holds its place, so re-recencying it would rewrite for no change.
         guard !item.isPinned else { return }

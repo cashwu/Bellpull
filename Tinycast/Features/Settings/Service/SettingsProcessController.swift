@@ -333,12 +333,6 @@ final class SettingsProcessController {
             let result = try await BackupActions.exportBackup(
                 core: core, categories: categories, to: destination)
             return .backupReport(BackupReport(message: BackupActions.exportText(result)))
-        case .importRaycast(let url, let passphrase, let options):
-            let result = try await Task {
-                try await BackupActions.importRaycast(
-                    core: core, file: url, passphrase: passphrase, options: options)
-            }.value
-            return .backupReport(result)
         }
     }
 

@@ -121,80 +121,10 @@ enum BackupActions {
         }
     }
 
-    // MARK: - Raycast (the pane owns the passphrase field + inline status)
-
-    static func importRaycast(
-        core: AppCore, file: URL, passphrase: String, options: RaycastImportOptions = .all
-    ) async throws -> BackupReport {
-        // Off-main in an autoreleasepool, so the large JSON tree drains at once.
-        let result = try await Task.detached(priority: .userInitiated) {
-            try autoreleasepool {
-                try RaycastImportReader.read(file: file, passphrase: passphrase).selecting(options)
-            }
-        }.value
-        try Task.checkCancellation()
-        var summary = BackupApplier.Summary()
-        summary.skippedShortcuts = result.skipped
-        summary.missingImages = result.missingImages
-        await BackupApplier.importSnippets(result.snippets, to: core, into: &summary)
-        try Task.checkCancellation()
-        var settings = SettingsBackup.ApplySummary()
-        if !result.quicklinks.isEmpty {
-            if core.quicklinks.isAvailable {
-                let links = core.quicklinkCoordinator.addImportedQuicklinks(result.quicklinks)
-                settings.quicklinks = links.added.count
-                summary.duplicateQuicklinks = links.skipped
-                if settings.quicklinks > 0 { core.settings.quicklinksEnabled = true }
-            }
-            if settings.quicklinks + summary.duplicateQuicklinks < result.quicklinks.count,
-                let problem = QuicklinkError.storageUnavailable.errorDescription
-            {
-                summary.problems.append(String(localized: "Couldn’t import quicklinks: \(problem)"))
-            }
-        }
-        result.backup.apply(to: core, into: &settings)
-        summary.settings = settings
-        if !result.clipboard.isEmpty {
-            let inserted = await core.clipboardStore.importEntries(result.clipboard)
-            try Task.checkCancellation()
-            summary.recordClipboardImport(inserted)
-        }
-        return report(summary, raycast: true)
-    }
-
-    /// Every Raycast channel (stable, beta, alpha, internal) shares this bundle-id prefix.
-    static let raycastBundleIDPrefix = "com.raycast"
-
-    static func isRaycastBundleID(_ id: String) -> Bool { id.hasPrefix(raycastBundleIDPrefix) }
-
-    /// Quit any running Raycast so its hotkeys stop clashing; background helpers stay.
-    static func quitRaycast() {
-        for app in NSWorkspace.shared.runningApplications
-        where app.bundleIdentifier.map(isRaycastBundleID) == true
-            && app.activationPolicy != .prohibited
-        {
-            app.terminate()
-        }
-    }
-
-    static func pickRaycastFile() -> URL? {
-        let panel = NSOpenPanel()
-        panel.allowsMultipleSelection = false
-        panel.canChooseDirectories = false
-        NSApp.activate(ignoringOtherApps: true)
-        return panel.runModal() == .OK ? panel.url : nil
-    }
-
-    /// Reads only the leading bytes, mapped, so a file is labelled before a passphrase is typed.
-    static func isRaycastExport(_ file: URL) -> Bool {
-        guard let raw = try? Data(contentsOf: file, options: .mappedIfSafe) else { return false }
-        return RaycastDecoder.isExport(raw)
-    }
-
     // MARK: - Helpers
 
     /// One sentence per category that actually moved, so an import is never silent.
-    static func report(_ summary: BackupApplier.Summary, raycast: Bool = false) -> BackupReport {
+    static func report(_ summary: BackupApplier.Summary) -> BackupReport {
         var parts: [String] = []
         if let settings = summary.settings, let applied = appliedText(settings) {
             parts.append(applied)
@@ -209,59 +139,27 @@ enum BackupActions {
         if !imported.isEmpty {
             parts.append(String(localized: "Imported \(imported.formatted(.list(type: .and)))."))
         }
-        if raycast && !parts.isEmpty {
-            parts.append(String(localized: "Quit and reopen Tinycast to finish."))
-        }
 
         let settings = summary.settings ?? SettingsBackup.ApplySummary()
         var setup = settings.setup
         if summary.snippets + summary.duplicateSnippets > 0 { setup.insert(.pane(.snippets)) }
         if summary.notes > 0 { setup.insert(.pane(.notes)) }
         if summary.clipboard > 0 { setup.insert(.pane(.clipboard)) }
-        if settings.quicklinks + summary.duplicateQuicklinks > 0 { setup.insert(.pane(.quicklinks)) }
+        if settings.quicklinks > 0 { setup.insert(.pane(.quicklinks)) }
         if settings.customCommands > 0 { setup.insert(.customCommands) }
         if settings.windowLayouts + settings.windowRooms + settings.customWindowSizes > 0 {
             setup.insert(.pane(.windowManagement))
         }
 
         var skipped = summary.problems.map { BackupReport.Skipped(reason: $0) }
-        let shortcuts = summary.skippedShortcuts
-        if shortcuts.unsupportedHyperKey {
-            setup.insert(.hyperKey)
-            skipped.append(
-                .init(
-                    reason: String(localized: "Choose a supported Hyper Key in General."),
-                    destination: .hyperKey))
-        }
-        if shortcuts.unsupportedWindows > 0 {
-            skipped.append(
-                .init(
-                    reason: String(localized: "Unsupported shortcuts: \(shortcuts.unsupportedWindows)"),
-                    destination: .pane(.windowManagement)))
-        }
-        if shortcuts.unsupported > 0 {
-            skipped.append(
-                .init(reason: String(localized: "Unsupported shortcuts: \(shortcuts.unsupported)")))
-        }
-        if shortcuts.unavailableApps > 0 {
-            skipped.append(
-                .init(
-                    reason: String(
-                        localized: "App shortcuts unavailable on this Mac: \(shortcuts.unavailableApps)")))
-        }
         if settings.missingTargets > 0 {
             skipped.append(
                 .init(
                     reason: String(localized: "Shortcuts with missing targets: \(settings.missingTargets)")))
         }
         skipped.append(contentsOf: settings.conflicts)
-        let duplicates = summary.duplicateSnippets + summary.duplicateQuicklinks + shortcuts.duplicates
-        if duplicates > 0 { skipped.append(.init(reason: String(localized: "Duplicates: \(duplicates)"))) }
-        if summary.missingImages > 0 {
-            skipped.append(
-                .init(
-                    reason: String(localized: "\(summary.missingImages) images were unavailable and skipped.")
-                ))
+        if summary.duplicateSnippets > 0 {
+            skipped.append(.init(reason: String(localized: "Duplicates: \(summary.duplicateSnippets)")))
         }
         return BackupReport(
             message: parts.isEmpty ? nothingImportedText : parts.joined(separator: " "),

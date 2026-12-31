@@ -231,9 +231,10 @@ extension FolderSyncSuite {
             "R26: what a Mac with a removed feature still syncs is kept, and changes nothing here",
             arguments: [
                 ("automaticallyCheckForUpdates", "command:check-for-updates"),
-                ("supportReminders", "command:support")
+                ("supportReminders", "command:support"),
+                (nil, "command:import-from-raycast")
             ])
-        func aRemovedFeatureIsKeptAndIgnored(_ setting: String, _ command: String) async throws {
+        func aRemovedFeatureIsKeptAndIgnored(_ setting: String?, _ command: String) async throws {
             let macs = try await ThreeMacs.joined(syncsSettings: true)
             macs.a.at(10)
             macs.a.settings.appearance = .dark
@@ -241,10 +242,7 @@ extension FolderSyncSuite {
             // As a version that still has the setting and its command would have written them.
             var document = try macs.shared.document(of: macs.a)
             let stamp = FolderSyncStamp.edit(at: macs.a.time, after: nil, by: document.deviceID)
-            let removed = [
-                FolderSyncItem(
-                    source: .settings, key: "general.\(setting)", stamp: stamp,
-                    payload: Data(#"{"general":{"\#(setting)":false}}"#.utf8)),
+            var removed = [
                 FolderSyncItem(
                     source: .aliases, key: command, stamp: stamp, payload: SyncPayload.encode("upd")),
                 FolderSyncItem(
@@ -253,6 +251,12 @@ extension FolderSyncSuite {
                 FolderSyncItem(
                     source: .hiddenItems, key: command, stamp: stamp, payload: SyncPayload.encode(true))
             ]
+            if let setting {
+                removed.append(
+                    FolderSyncItem(
+                        source: .settings, key: "general.\(setting)", stamp: stamp,
+                        payload: Data(#"{"general":{"\#(setting)":false}}"#.utf8)))
+            }
             document.items.removeAll { item in
                 removed.contains { $0.source == item.source && $0.key == item.key }
             }

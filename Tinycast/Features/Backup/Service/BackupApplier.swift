@@ -9,9 +9,6 @@ enum BackupApplier {
         var snippets = 0
         var duplicateSnippets = 0
         var notes = 0
-        var skippedShortcuts = RaycastImport.SkippedShortcuts()
-        var missingImages = 0
-        var duplicateQuicklinks = 0
         var learning = 0
         /// Reported rather than thrown: a failure here must not abort the categories after it.
         var problems: [String] = []

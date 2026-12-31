@@ -92,8 +92,7 @@ normally prevents that, which is why `| raw` is a deliberate authoring choice an
 
 `{selectedText}` is accepted as an alias for `{selection}`, so an imported link works unchanged.
 `{selection}` stays the canonical spelling and is the only one the editor's **Insert Placeholder**
-menu writes. `{query}` is accepted as an alias for `{argument}` for the same reason; a Raycast
-import rewrites it to `{argument}` before the row is stored.
+menu writes. `{query}` is accepted as an alias for `{argument}` for the same reason.
 
 ## Arguments
 
@@ -294,13 +293,6 @@ Quicklinks and their bindings ride in a native backup's own Quicklinks category,
 flags in Settings & Shortcuts.
 Unlike `snippetsEnabled`, `quicklinksEnabled` grants no permission class and enables no listening, so
 excluding it would be cargo-culting.
-
-The encrypted `.rayconfig` flow in **Settings → Backup** can import Raycast's quicklinks as an
-independently selectable category. Tinycast reads `name`, `link`, `createdAt` and the optional
-`openWith` / `applicationId` from the export's `quicklinks.quicklinks` collection, resolving an app
-path through `openWithPlatforms` when the field is a platform id. Invalid entries are skipped; valid
-entries merge into the existing library the same way **Import Quicklinks** does. Importing at least
-one turns the feature on; the switch grants no permission class.
 
 ## Tests
 

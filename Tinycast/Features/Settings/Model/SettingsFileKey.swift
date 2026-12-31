@@ -146,6 +146,7 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     /// it there, so a file that still has one isn't reported.
     static let removedPaths: Set<String> = [
         "general.automaticallyCheckForUpdates", "commands.builtIn.check-for-updates",
-        "general.supportReminders", "commands.builtIn.support"
+        "general.supportReminders", "commands.builtIn.support",
+        "commands.builtIn.import-from-raycast"
     ]
 }

@@ -55,7 +55,7 @@ enum DeepLinkConsentPolicy {
             .searchCustomCommands, .define, .mySchedule, .createEvent, .showNotes, .createNote,
             .searchNotes, .createWindowLayout, .switchRoom, .createRoom, .createQuicklink,
             .searchQuicklinks, .importQuicklinks, .exportQuicklinks, .searchSnippets, .createSnippet,
-            .exportSettings, .importSettings, .importFromRaycast, .settings, .about,
+            .exportSettings, .importSettings, .settings, .about,
             .manageWidgets, .searchScreenshots, .openDailyNote:
             false
         }

@@ -10,16 +10,20 @@ extension BackupSuite {
             var summary = BackupApplier.Summary()
             let empty = BackupActions.report(summary)
             #expect(empty.setup.isEmpty && empty.skipped.isEmpty)
-            summary.settings = SettingsBackup.ApplySummary(windowLayouts: 1, windowRooms: 2)
+            let conflict = BackupReport.Skipped(reason: "taken", destination: .pane(.windowManagement))
+            summary.settings = SettingsBackup.ApplySummary(
+                conflicts: [conflict], missingTargets: 1, setup: [.hyperKey], quicklinks: 1,
+                windowLayouts: 1, windowRooms: 2)
             summary.notes = 3
             summary.duplicateSnippets = 1
-            summary.skippedShortcuts.unsupportedHyperKey = true
-            summary.skippedShortcuts.unsupported = 2
-            summary.skippedShortcuts.unsupportedWindows = 1
             let report = BackupActions.report(summary)
-            #expect(report.setup == [.pane(.notes), .pane(.snippets), .pane(.windowManagement), .hyperKey])
-            #expect(report.skipped.count == 4)
-            #expect(report.skipped.compactMap(\.destination) == [.hyperKey, .pane(.windowManagement)])
+            #expect(
+                report.setup == [
+                    .pane(.notes), .pane(.snippets), .pane(.quicklinks), .pane(.windowManagement), .hyperKey
+                ])
+            let reasons = ["Shortcuts with missing targets: 1", "taken", "Duplicates: 1"]
+            #expect(report.skipped.map(\.reason) == reasons)
+            #expect(report.skipped.compactMap(\.destination) == [.pane(.windowManagement)])
             let data = try JSONEncoder().encode(SettingsHandoff.backupReport(report))
             let decoded = try JSONDecoder().decode(SettingsHandoff.self, from: data)
             guard case .backupReport(let received) = decoded else {

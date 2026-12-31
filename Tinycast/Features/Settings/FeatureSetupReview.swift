@@ -8,21 +8,17 @@ struct FeatureSetupReview: View {
     @Environment(AppSettings.self) private var settings
     @Environment(VisibilityStore.self) private var visibility
     @Environment(HotKeyManager.self) private var hotKeys
-    @Environment(MainAppLink.self) private var mainApp: MainAppLink?
+    @Environment(MainAppLink.self) private var mainApp
     @Environment(\.controlActiveState) private var activeState
-    @Environment(FileIndexer.self) private var fileIndexer: FileIndexer?
-    @Environment(HyperKeyManager.self) private var hyperKey: HyperKeyManager?
     @State private var hasAppControl = false
 
-    // Onboarding runs in the main app. Settings reads its status over the process link.
-    private var fileStatus: FileIndexer.Status { mainApp?.status.fileIndex ?? fileIndexer?.status ?? .off }
+    private var fileStatus: FileIndexer.Status { mainApp.status.fileIndex }
 
     private var pending: [SetupFeature] {
-        let hyperStatus = mainApp?.status.hyperKey.status ?? hyperKey?.status ?? .off
-        return features.filter { feature in
+        features.filter { feature in
             feature.needsReview(
                 settings: settings, visibility: visibility, hasAppControl: hasAppControl,
-                fileIndex: fileStatus, hyperKey: hyperStatus,
+                fileIndex: fileStatus, hyperKey: mainApp.status.hyperKey.status,
                 modifierTapsNeedAccessibility: hotKeys.modifierTapMonitor.needsAccessibility)
         }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }

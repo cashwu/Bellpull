@@ -2,8 +2,6 @@ import AppKit
 import SwiftUI
 
 struct BackupSettingsView: View {
-    /// Off in this fork, which never imports from Raycast. Kept so upstream merges stay clean.
-    private static let offersRaycastImport = false
     /// Off in this fork, which leaves the page to sync, export and import.
     private static let offersExclusions = false
 
@@ -13,13 +11,6 @@ struct BackupSettingsView: View {
     @Environment(AppCore.self) private var core
     @Environment(SettingsNavigationState.self) private var navigation
     @Environment(MainAppLink.self) private var mainApp
-    private var runningApps: RunningAppsMonitor { core.runningApps }
-    @State private var raycastFile: URL?
-    @State private var passphrase = ""
-    @State private var importing = false
-    @State private var status: Status?
-    @State private var selection: RaycastImportOptions = .all
-    @State private var isRaycastExport = false
     @State private var exportSelection = BackupCategory.all
     @State private var importSelection: Set<BackupCategory> = []
     @State private var exporting = false
@@ -35,10 +26,6 @@ struct BackupSettingsView: View {
         case failure(String)
     }
 
-    private var raycastRunning: Bool {
-        runningApps.runningBundleIDs.contains(where: BackupActions.isRaycastBundleID)
-    }
-
     /// Turning it on may ask first, so the switch follows the setting rather than the click.
     private var settingsFileSync: Binding<Bool> {
         Binding(
@@ -50,15 +37,6 @@ struct BackupSettingsView: View {
                     mainApp.send(.setSettingsFile(change))
                 }
             })
-    }
-
-    private var raycastFileSubtitle: String {
-        guard let name = raycastFile?.lastPathComponent else {
-            return String(localized: "A .rayconfig file from Raycast 2.0 or later.")
-        }
-        return isRaycastExport
-            ? String(localized: "\(name) — Raycast export")
-            : String(localized: "\(name) — not a Raycast export")
     }
 
     var body: some View {
@@ -131,46 +109,6 @@ struct BackupSettingsView: View {
                 SettingsSectionHeader(.backupImport)
             }
 
-            if Self.offersRaycastImport {
-                Section {
-                    LabeledContent {
-                        Button("Choose…") { chooseRaycastFile() }.disabled(importing)
-                    } label: {
-                        SettingsRowTitle(.backupImportFromRaycast, "Raycast Export")
-                        Text(raycastFileSubtitle)
-                    }
-                    LabeledContent {
-                        RevealableSecureField(
-                            title: String(localized: "Passphrase"), text: $passphrase,
-                            prompt: Text("Export password")
-                        )
-                        .labelsHidden()
-                        .textFieldStyle(.roundedBorder)
-                        // LabeledContent right-aligns its value text, caret and all; a field reads left.
-                        .multilineTextAlignment(.leading)
-                        .frame(width: 160)
-                        .onSubmit(runRaycastImport)
-                    } label: {
-                        Text("Passphrase")
-                    }
-                    RaycastImportSelection(selection: $selection)
-                    conflictNotice
-                    LabeledContent {
-                        if importing {
-                            ProgressView().controlSize(.small)
-                        } else {
-                            Button("Import") { runRaycastImport() }
-                                .disabled(!isRaycastExport || passphrase.isEmpty || selection.isEmpty)
-                        }
-                    } label: {
-                        Text("Import")
-                    }
-                    if let status { statusRow(status) }
-                } header: {
-                    SettingsSectionHeader(.backupImportFromRaycast)
-                }
-            }
-
             if Self.offersSettingsFile(core.settings) {
                 Section {
                     Toggle(isOn: settingsFileSync) {
@@ -196,27 +134,6 @@ struct BackupSettingsView: View {
             preparingBackup?.cancel()
             preparingBackup = nil
             if !importingBackup { discardPreview() }
-        }
-    }
-
-    @ViewBuilder
-    private var conflictNotice: some View {
-        if raycastRunning {
-            LabeledContent {
-                Button("Quit Raycast") { BackupActions.quitRaycast() }
-            } label: {
-                Label(
-                    "Raycast is running — quit it to avoid hotkey conflicts.",
-                    systemImage: "exclamationmark.triangle.fill"
-                )
-                .foregroundStyle(.orange)
-            }
-        } else {
-            Label(
-                "Unset matching Raycast shortcuts to avoid conflicts.",
-                systemImage: "info.circle"
-            )
-            .foregroundStyle(.secondary)
         }
     }
 
@@ -314,33 +231,6 @@ struct BackupSettingsView: View {
     private func discardPreview() {
         if let preview { mainApp.send(.discardBackup(preview.id)) }
         preview = nil
-    }
-
-    private func chooseRaycastFile() {
-        guard let url = BackupActions.pickRaycastFile() else { return }
-        raycastFile = url
-        isRaycastExport = BackupActions.isRaycastExport(url)
-        status = nil
-    }
-
-    private func runRaycastImport() {
-        guard let file = raycastFile, isRaycastExport, !passphrase.isEmpty, !selection.isEmpty,
-            !importing
-        else { return }
-        importing = true
-        status = nil
-        Task {
-            defer { importing = false }
-            do {
-                let report = try await mainApp.runBackup(
-                    .importRaycast(file, passphrase: passphrase, options: selection))
-                navigation.finishedImport(report)
-                passphrase = ""
-            } catch is CancellationError {
-            } catch {
-                status = .failure(error.localizedDescription)
-            }
-        }
     }
 }
 

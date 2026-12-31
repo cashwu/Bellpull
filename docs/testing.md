@@ -1082,8 +1082,8 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 - Repeat with Search Files. Turn off File Search and verify the saved shortcut stops dispatching.
   Turn it back on and verify that the shortcut returns with the original search visibility.
 - Disable a quicklink and a custom command with their switches. Verify both shortcuts stop.
-- Import a Raycast export in onboarding and in Backup. Check the summary, unsupported bindings,
-  the current owner of any conflicting shortcut, and the absence of unchecked categories.
+- Restore a backup whose shortcuts clash with ones already set. Check the summary, the current owner
+  of each conflicting shortcut, and the absence of unchecked categories.
 - Import the same snippets twice with Snippets off. Cancel Set Up and verify the files exist once
   and expansion stays off. Accept the confirmation and check keyword expansion with access granted.
 - Restore a Notes-only archive from the launcher. Verify setup is offered if Notes is off and
@@ -1135,25 +1135,15 @@ tccutil reset Accessibility com.abueammar.tinycast.dev 2>/dev/null || true
   part of the window that fades. The logo stays visible throughout. The menu bar and the desktop
   brighten together, and the native shadow becomes visible as the dimming clears. With Reduce
   Motion or Tinycast animations disabled, the wizard appears directly with its shadow
-- Welcome leads straight to the pasting step. Without Accessibility, Skip continues to import, and
-  Grant Access or Return opens System Settings. Once access is granted, Skip goes away and the button
+- Welcome leads straight to the pasting step. Without Accessibility, Skip continues to the shortcut
+  step, and Grant Access or Return opens System Settings. Once access is granted, Skip goes away and the button
   becomes Next. Each short page is centered between the top of the window and the footer. Next and
   Back slide the pages in opposite directions.
   Escape leaves the wizard open on every step. Closing the wizard opens the launcher, as Get
   Started does, and onboarding does not return on relaunch. Quit Tinycast partway, during the intro
   or on any step: the next launch shows onboarding again from the intro. Settings › General ›
   Welcome guide › Show Again replays it from the intro, in front of the Settings window.
-- Try both the Raycast file picker and a Finder drop. A recognized export shows its passphrase field.
-  The passphrase field keeps the system focus ring, hidden and visible. Toggling the eye while
-  editing keeps the selection.
-  Before an export is chosen, Skip is violet and Return skips the step.
-  Return activates Import once a passphrase and at least one category are set.
-  Open and close the category row: check the chevron rotation and the scroll in both directions.
-  Click anywhere on a category tile to toggle it. Selected tiles and Select All use Tinycast violet.
-  Click the selected file row to replace the export. Its × clears the passphrase and selection.
-  The export stays on disk.
-  Choosing an invalid file hides the passphrase and categories.
-- On the last step, check Launch at login reflects the current setting after importing or skipping.
+- On the last step, check Launch at login reflects the current setting.
   Without clicking anything, hold modifiers: the keys follow them. Type a shortcut: it is saved at
   once and survives Back and Next. Type one Tinycast already uses: the card names its owner. A lone
   modifier tap records nothing; a double tap does. Without Accessibility, a double tap shows the

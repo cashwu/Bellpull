@@ -539,47 +539,6 @@ extension QuicklinksSuite {
             #expect(throws: error) { try QuicklinkArchive.decode(Data(json.utf8)) }
         }
 
-        // MARK: - Raycast import
-
-        @Test func anEmptyOrUnrecognizedContainerImportsNothing() {
-            #expect(RaycastQuicklinkImport.parse(["quicklinks": []]).isEmpty)
-            #expect(RaycastQuicklinkImport.parse(["foo": 1]).isEmpty)
-        }
-
-        @Test func validEntriesImportInSourceOrder() {
-            #expect(Self.raycastExport().map(\.name) == ["Search", "Dash", "Via platform", "Anna", "Named"])
-        }
-
-        @Test func aQueryTokenInEitherCaseIsRewrittenAndARealArgumentLeftAlone() throws {
-            let imported = Self.raycastExport()
-            try #require(imported.count == 5)
-            #expect(imported[0].link == "https://google.com/search?q={argument}")
-            #expect(imported[3].link == "https://annas-archive.org/search?q={argument}")
-            #expect(imported[4].link == #"https://x.com?q={argument name="Keyword"}"#)
-        }
-
-        @Test func anAppPathAndAPlatformIDResolveThroughTheSameLookup() throws {
-            let imported = Self.raycastExport()
-            try #require(imported.count == 5)
-            #expect(imported[1].openWithBundleID == "com.google.Chrome")
-            #expect(imported[2].openWithBundleID == "com.google.Chrome")
-        }
-
-        @Test func theExportsCreationDateIsKept() throws {
-            let first = try #require(Self.raycastExport().first)
-            #expect(first.createdAt == Date(timeIntervalSince1970: 1_780_497_120))
-        }
-
-        @Test func aBareArrayStillParses() {
-            let bare = RaycastQuicklinkImport.parse([["name": "Bare", "link": "https://bare.example"]])
-            #expect(bare.map(\.name) == ["Bare"])
-        }
-
-        @Test func aParameterNamedQueryIsNotRewrittenAsTheToken() {
-            let link = #"https://x.com?q={argument name="query"}"#
-            #expect(RaycastQuicklinkImport.rewrittenLink(link) == link)
-        }
-
         // MARK: - Helpers
 
         private static let original = Quicklink(
@@ -608,32 +567,6 @@ extension QuicklinksSuite {
 
         private static func names(_ store: QuicklinkStore) -> [String] {
             store.quicklinks.map(\.name)
-        }
-
-        private static func raycastExport() -> [Quicklink] {
-            let bundleIDs = ["/Applications/Chrome.app": "com.google.Chrome"]
-            return RaycastQuicklinkImport.parse(
-                [
-                    "schemaVersion": 1,
-                    "openWithPlatforms": [["id": "plat-1", "macos": "/Applications/Chrome.app"]],
-                    "quicklinks": [
-                        [
-                            "name": " Search ", "link": " https://google.com/search?q={Query} ",
-                            "createdAt": "2026-06-03T14:32:00Z"
-                        ],
-                        [
-                            "name": "Dash", "link": "https://kapeli.com",
-                            "openWith": "/Applications/Chrome.app"
-                        ],
-                        ["name": "Via platform", "link": "https://via.example", "openWith": "plat-1"],
-                        ["name": "Anna", "link": "https://annas-archive.org/search?q={query}"],
-                        ["name": "Named", "link": #"https://x.com?q={argument name="Keyword"}"#],
-                        ["name": "  ", "link": "https://skip.example"],
-                        ["name": "No link"],
-                        ["name": "Missing Text"]
-                    ]
-                ],
-                bundleIDForAppPath: { bundleIDs[$0] })
         }
 
         /// Writes a database the store didn't create, which is the only way to prove it reads one.

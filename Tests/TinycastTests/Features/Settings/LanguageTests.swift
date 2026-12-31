@@ -54,7 +54,6 @@ extension SettingsSuite {
 
         static let rootSearchTerms: [(key: String, chinese: String)] = [
             ("Pop to Root Search", "返回主搜尋"),
-            ("Pop to root", "返回主搜尋"),
             ("Close window and pop to root", "關閉視窗並返回主搜尋"),
             ("Hidden from root search", "已從主搜尋中隱藏"),
             ("Hide from Root Search", "從主搜尋中隱藏"),

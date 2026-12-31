@@ -848,34 +848,12 @@
         }
       }
     },
-    "%@ — Raycast export" : {
-      "comment" : "File name, then whether it is a valid export file",
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ — Raycast 匯出檔"
-          }
-        }
-      }
-    },
     "%@ — couldn't be read" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ — 無法讀取"
-          }
-        }
-      }
-    },
-    "%@ — not a Raycast export" : {
-      "comment" : "File name, then whether it is a valid export file",
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ — 不是 Raycast 匯出檔"
           }
         }
       }
@@ -1941,40 +1919,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld 個隱藏項目"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld images were unavailable and skipped." : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld image was unavailable and skipped."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld images were unavailable and skipped."
-                }
-              }
-            }
-          }
-        },
-        "zh-Hant" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld 張圖片無法使用，已跳過。"
                 }
               }
             }
@@ -3630,16 +3574,6 @@
         }
       }
     },
-    "A .rayconfig file from Raycast 2.0 or later." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "來自 Raycast 2.0 或更新版本的 .rayconfig 檔案。"
-          }
-        }
-      }
-    },
     "A .tinycast file exported from Tinycast." : {
       "localizations" : {
         "zh-Hant" : {
@@ -4750,16 +4684,6 @@
         }
       }
     },
-    "Aliases" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "別名"
-          }
-        }
-      }
-    },
     "Aliases and shortcuts" : {
       "localizations" : {
         "zh-Hant" : {
@@ -5168,16 +5092,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App 啟動器"
-          }
-        }
-      }
-    },
-    "App shortcuts unavailable on this Mac: %lld" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這台 Mac 上無法使用的 App 快速鍵：%lld 個"
           }
         }
       }
@@ -6324,16 +6238,6 @@
         }
       }
     },
-    "Bring your shortcuts, favorites, and clipboard history along." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一併帶上你的快速鍵、喜好項目和剪貼簿歷史記錄。"
-          }
-        }
-      }
-    },
     "Browse Notes" : {
       "localizations" : {
         "zh-Hant" : {
@@ -7242,16 +7146,6 @@
         }
       }
     },
-    "Choose Another File…" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選擇其他檔案…"
-          }
-        }
-      }
-    },
     "Choose Another Model" : {
       "localizations" : {
         "zh-Hant" : {
@@ -7352,16 +7246,6 @@
         }
       }
     },
-    "Choose a .rayconfig file exported from Raycast v2.0 or newer." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選擇從 Raycast v2.0 或更新版本匯出的 .rayconfig 檔案。"
-          }
-        }
-      }
-    },
     "Choose a default AI model in Settings." : {
       "localizations" : {
         "zh-Hant" : {
@@ -7398,16 +7282,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請在「設定」→「快速動作」中選擇模型。"
-          }
-        }
-      }
-    },
-    "Choose a supported Hyper Key in General." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請在「一般」中選擇支援的 Hyper Key。"
           }
         }
       }
@@ -7963,16 +7837,6 @@
         }
       }
     },
-    "Clipboard history" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "剪貼簿歷史記錄"
-          }
-        }
-      }
-    },
     "Clipboard history is empty" : {
       "localizations" : {
         "zh-Hant" : {
@@ -8395,16 +8259,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "精簡模式快捷項目"
-          }
-        }
-      }
-    },
-    "Compact mode" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "精簡模式"
           }
         }
       }
@@ -9706,16 +9560,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法取得所選文字"
-          }
-        }
-      }
-    },
-    "Couldn’t import quicklinks: %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法匯入快速連結：%@"
           }
         }
       }
@@ -11383,16 +11227,6 @@
         }
       }
     },
-    "Emoji skin tone" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "表情符號膚色"
-          }
-        }
-      }
-    },
     "Empty Trash" : {
       "localizations" : {
         "zh-Hant" : {
@@ -12272,16 +12106,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "匯出為 Markdown…"
-          }
-        }
-      }
-    },
-    "Export password" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "匯出密碼"
           }
         }
       }
@@ -14453,17 +14277,6 @@
         }
       }
     },
-    "Importing…" : {
-      "comment" : "Onboarding button while importing",
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在匯入…"
-          }
-        }
-      }
-    },
     "Import…" : {
       "localizations" : {
         "zh-Hant" : {
@@ -14550,16 +14363,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "包含子資料夾。只存在雲端的圖片不會列出。"
-          }
-        }
-      }
-    },
-    "Incorrect passphrase, or the file is corrupted." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "密碼片語不正確，或檔案已損壞。"
           }
         }
       }
@@ -14940,16 +14743,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "斜體"
-          }
-        }
-      }
-    },
-    "Items to import" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要匯入的項目"
           }
         }
       }
@@ -16388,17 +16181,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已為 %@ 關閉選單搜尋"
-          }
-        }
-      }
-    },
-    "Menu-bar icon" : {
-      "comment" : "Whether the app shows an icon in the macOS menu bar",
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選單列圖示"
           }
         }
       }
@@ -19823,16 +19605,6 @@
         }
       }
     },
-    "Optional — you can import later in Settings › Backup." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可略過，你可以稍後在「設定」›「備份」中匯入。"
-          }
-        }
-      }
-    },
     "Optional, for example !notes" : {
       "localizations" : {
         "zh-Hant" : {
@@ -19859,16 +19631,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選項"
-          }
-        }
-      }
-    },
-    "Or drop a .rayconfig file here." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "也可以將 .rayconfig 檔案拖到這裡。"
           }
         }
       }
@@ -20001,16 +19763,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "依序作為 $1、$2 … 傳遞給指令"
-          }
-        }
-      }
-    },
-    "Passphrase" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "密碼片語"
           }
         }
       }
@@ -20430,17 +20182,6 @@
       }
     },
     "Pop to Root Search" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "返回主搜尋"
-          }
-        }
-      }
-    },
-    "Pop to root" : {
-      "comment" : "Setting: the launcher returns to its root view after a timeout",
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
@@ -21012,32 +20753,12 @@
         }
       }
     },
-    "Quit Raycast" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "結束 Raycast"
-          }
-        }
-      }
-    },
     "Quit Tinycast" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "結束 Tinycast"
-          }
-        }
-      }
-    },
-    "Quit and reopen Tinycast to finish." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "結束並重新打開 Tinycast 以完成。"
           }
         }
       }
@@ -21117,16 +20838,6 @@
         }
       }
     },
-    "Raycast Export" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raycast 匯出檔"
-          }
-        }
-      }
-    },
     "Raycast Extensions" : {
       "localizations" : {
         "zh-Hant" : {
@@ -21153,16 +20864,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raycast 延伸功能已關閉。"
-          }
-        }
-      }
-    },
-    "Raycast is running — quit it to avoid hotkey conflicts." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raycast 正在執行，請結束它以避免快速鍵衝突。"
           }
         }
       }
@@ -21772,16 +21473,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除連線"
-          }
-        }
-      }
-    },
-    "Remove File" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "移除檔案"
           }
         }
       }
@@ -23871,16 +23562,6 @@
         }
       }
     },
-    "Set during export." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "匯出時設定的密碼。"
-          }
-        }
-      }
-    },
     "Set for %@ only, each time it starts." : {
       "localizations" : {
         "zh-Hant" : {
@@ -24049,16 +23730,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此功能關閉時，快速鍵仍會保留。"
-          }
-        }
-      }
-    },
-    "Shortcuts" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "快速鍵"
           }
         }
       }
@@ -26108,16 +25779,6 @@
         }
       }
     },
-    "The Raycast export could not be read." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法讀取 Raycast 匯出檔。"
-          }
-        }
-      }
-    },
     "The app this quicklink opens with isn't installed any more." : {
       "localizations" : {
         "zh-Hant" : {
@@ -27432,16 +27093,6 @@
         }
       }
     },
-    "This doesn't look like a Raycast export (.rayconfig)." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這看起來不像 Raycast 匯出檔 (.rayconfig)。"
-          }
-        }
-      }
-    },
     "This doesn't look like a URL, file path, or deeplink." : {
       "localizations" : {
         "zh-Hant" : {
@@ -27458,16 +27109,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此端點未提供模型清單。"
-          }
-        }
-      }
-    },
-    "This export is too large to import. Clear some Raycast clipboard history and export again." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此匯出檔太大，無法匯入。請清除部分 Raycast 剪貼簿歷史記錄後重新匯出。"
           }
         }
       }
@@ -29086,16 +28727,6 @@
         }
       }
     },
-    "Unset matching Raycast shortcuts to avoid conflicts." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "取消設定相同的 Raycast 快速鍵，以避免衝突。"
-          }
-        }
-      }
-    },
     "Unsupported escape sequence" : {
       "localizations" : {
         "zh-Hant" : {
@@ -29112,16 +28743,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不支援的 frontmatter 鍵「%@」"
-          }
-        }
-      }
-    },
-    "Unsupported shortcuts: %lld" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不支援的快速鍵：%lld 個"
           }
         }
       }

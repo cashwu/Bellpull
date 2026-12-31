@@ -47,7 +47,6 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case createSnippet = "command:create-snippet"
     case exportSettings = "command:export-settings"
     case importSettings = "command:import-settings"
-    case importFromRaycast = "command:import-from-raycast"
     case manageWidgets = "command:manage-widgets"
     case settings = "command:settings"
     case about = "command:about"
@@ -126,7 +125,6 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .createSnippet: return "Create Snippet"
         case .exportSettings: return "Export Backup"
         case .importSettings: return "Import Backup"
-        case .importFromRaycast: return "Import from Raycast"
         case .manageWidgets: return "Manage Widgets"
         case .settings: return "Tinycast Settings"
         case .about: return "About Tinycast"
@@ -178,7 +176,6 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .createSnippet: return "plus.rectangle.on.rectangle.fill"
         case .exportSettings: return "square.and.arrow.up.fill"
         case .importSettings: return "square.and.arrow.down.fill"
-        case .importFromRaycast: return "arrow.down.doc.fill"
         case .manageWidgets: return SettingsTab.widgets.systemImage
         case .settings: return "gearshape.fill"
         case .about: return "info.circle.fill"
@@ -209,7 +206,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .createWindowLayout, .captureWindowLayout, .switchRoom, .createRoom,
             .switchToPreviousRoom, .tidyCurrentRoom:
             return .mint
-        case .exportSettings, .importSettings, .importFromRaycast: return .cyan
+        case .exportSettings, .importSettings: return .cyan
         }
     }
 

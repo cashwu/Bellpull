@@ -69,7 +69,6 @@ enum BackupSettingsCall: Codable, Sendable {
     case prepare(URL)
     case apply(UUID, Set<BackupCategory>)
     case export(URL, Set<BackupCategory>)
-    case importRaycast(URL, passphrase: String, options: RaycastImportOptions)
 }
 
 struct BackupPreview: Codable, Sendable {

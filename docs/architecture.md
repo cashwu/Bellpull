@@ -26,7 +26,7 @@ test suites and the purity check in `./Scripts/lint.sh` are what hold them apart
 │ Quicklink{,Destination,Store,Archive} · AppleShortcut · Notes/Model/* ·    │
 │ Snippets/Model/* ·                                                         │
 │ ShellCommandRunner · DoubleTap{Modifier,Detector} · ClipboardStore ·       │
-│ RaycastDecoder · Scrypt · AppSettingsKey · SettingsBackupCoverage          │
+│ AppSettingsKey · SettingsBackupCoverage ·                                  │
 │ SettingsFile{JSON,Key,Value,Format,Binding,Issue,Identity} ·               │
 │ HotKeySpelling · WindowManagementFileFormat ·                              │
 │ MeetingLink · MeetingEvent · UpcomingWindow · MeetingDay · MenuBarSummary  │
@@ -333,7 +333,7 @@ Tinycast/
   DesignSystem/     Theme (the token source), KeyCapChip, SymbolImage,
                     GlassEffectView, PopoverMenu, Scrolling/, Interaction/
   Platform/         system shims and shared utilities, including Files/, Images/, Input/,
-                    Localization/, Permissions/, Processes/ and Compression/
+                    Localization/, Permissions/ and Processes/
   Resources/        the string catalogs, emoji keyword tables and NowPlaying.js
   Palette/          the palette shell: PalettePanel, PaletteWindowController, RootPaletteView,
                     the PaletteScreen protocol, PaletteCoordinator, PaletteState, PaletteMode

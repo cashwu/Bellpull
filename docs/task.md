@@ -764,18 +764,7 @@
 
 ### 改名為 Bellpull
 
-共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）與 T5（移除支持、聯絡與更新日誌入口）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)。建議順序是 T6～T9、T13 與 `FS-T9` → T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
-
-- [ ] **BP-T6** 移除 Raycast 匯出檔（`.rayconfig`）的匯入
-  - 狀態：可開工；必要
-  - 來源：共同背景。入口已經隱藏
-  - 目的：刪掉用不到的程式碼；使用者看不到差別
-  - 範圍：
-    - `Features/Backup/` 的 `RaycastImport`、`RaycastImportError`、`RaycastDecoder`、`RaycastImportReader`、`RaycastImportSelection`、`Scrypt`，以及只剩它使用的 `Platform/Compression/Zlib.swift`
-    - 備份頁的區段、`command:import-from-raycast`、歡迎導覽的 `importData` 頁與測試、翻譯、`docs/features/raycast-import.md`
-  - 不含：指令頁的「Import Raycast Scripts」、快速連結的 `RaycastQuicklinkImport`、Raycast 延伸功能頁的「Import from Raycast」，以及 `.tinycast` 備份
-  - 依賴：BP-T2
-  - 驗收：完整驗證通過；`.tinycast` 備份的匯出與匯入不變；看過歡迎導覽的使用者不會再看到一次
+共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）與 T6（移除 Raycast 匯出檔的匯入）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)。建議順序是 T7～T9、T13 與 `FS-T9` → T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
 
 - [ ] **BP-T7** 移除 `settings.json` 鏡像與其他隱藏的入口
   - 狀態：待釐清；選做

@@ -10,7 +10,7 @@ its data. `Features/CloudSync/` owns the session.
 The iCloud pane offers **Finish setup on this Mac** for synced libraries, shortcuts and layouts.
 It opens on joining and can be collapsed or revisited without changing any preferences. Empty
 shortcut tables and visibility-only edits do not request setup. Enabling a feature here affects
-only this Mac. The same review appears after a backup or Raycast import.
+only this Mac. The same review appears after a backup import.
 
 The settings and launcher shortcut sources identify relevant values as they take snapshots.
 Only settled records contribute shortcut setup suggestions. Modifier-only shortcuts share one

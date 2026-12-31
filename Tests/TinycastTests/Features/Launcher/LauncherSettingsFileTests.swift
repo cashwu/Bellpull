@@ -41,7 +41,7 @@ extension LauncherSuite {
             #expect(!launcher.visibility.isItemVisible(key: Launcher.clipboardHistory))
         }
 
-        @Test(arguments: ["check-for-updates", "support"])
+        @Test(arguments: ["check-for-updates", "support", "import-from-raycast"])
         func aRemovedCommandsRecordIsPassedOverButAnUnknownOneIsReported(_ command: String) throws {
             let commands = try Launcher().file.commandsBinding(for: .builtInCommands, owner: nil)
             let record: SettingsFileJSON = .object(["alias": "upd", "showInLauncher": false])

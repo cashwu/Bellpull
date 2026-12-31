@@ -54,7 +54,6 @@ tinycast/
 以下功能預定移除，範圍與狀態見 [docs/task.md](docs/task.md)；標示「待釐清」的，先由使用者確認才能動工。移除之前保持停用或隱藏，設定搜尋也不列出；移除某一項時，同時刪掉這裡的對應規則。
 
 - **iCloud 同步**：`CloudSyncCoordinator.start()` 呼叫 `CloudSyncAvailability.keepsSyncOn`，沒有 iCloud 權限時關閉開關；`SettingsSection.tabs` 不列出它的設定頁。原因：本機憑證拿不到 iCloud 權限，而且啟動時的接線沒有測試。
-- **Raycast 匯出檔（`.rayconfig`）的匯入**：`BackupSettingsView.offersRaycastImport`、`AppIndex.hiddenCommands` 的初始值、`OnboardingModel.Step.allCases`。指令頁的「Import Raycast Scripts」是另一個功能，不隱藏。
 - **備份頁的 Not Included 與 Settings File**：前者（`BackupSettingsView.offersExclusions`）不顯示；後者（`offersSettingsFile`）只在 `settings.json` 鏡像仍開著時顯示，讓使用者能關閉它。原因：偏好設定由資料夾同步（[設計](docs/superpowers/specs/2026-12-26-folder-sync-settings.md)），同一份設定不能有兩套同步。
 - **筆記與文字片段選擇資料夾**：`NotesSettingsView.offersFolder`、`SnippetsSettingsView.offersFolderChoice`；`notes.folder` 與 `snippets.folder` 不透過資料夾同步。原因：選了同步資料夾時，兩者固定放在其中（[設計](docs/superpowers/specs/2026-12-26-content-in-sync-folder.md)）。
 

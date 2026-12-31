@@ -523,11 +523,9 @@ final class QuicklinkCoordinator {
         }
     }
 
-    /// Merges into the library the way Settings → Import does, so Raycast and JSON share one rule.
-    @discardableResult
-    func addImportedQuicklinks(_ incoming: [Quicklink]) -> (added: [Quicklink], skipped: Int) {
-        let merge = QuicklinkArchive.merge(incoming, into: store.quicklinks)
-        return (store.append(merge.additions), merge.skipped)
+    /// A file and a link add to the library by one rule: duplicates are skipped.
+    private func addImportedQuicklinks(_ incoming: [Quicklink]) -> [Quicklink] {
+        store.append(QuicklinkArchive.merge(incoming, into: store.quicklinks).additions)
     }
 
     /// A link's batch: nothing is added until the reader agrees, and duplicates are skipped.
@@ -540,7 +538,7 @@ final class QuicklinkCoordinator {
                     .joined(separator: "\n"),
                 Quicklink.sfSymbol, String(localized: "Add"), .neutral, .standard)
         else { return }
-        let added = addImportedQuicklinks(incoming).added
+        let added = addImportedQuicklinks(incoming)
         guard !added.isEmpty else {
             return effects.showMessage(String(localized: "Nothing to Import"), .neutral)
         }
@@ -551,7 +549,7 @@ final class QuicklinkCoordinator {
         guard let url = BackupActions.chooseJSONFile() else { return }
         do {
             let incoming = try QuicklinkArchive.decode(Data(contentsOf: url))
-            let added = addImportedQuicklinks(incoming).added
+            let added = addImportedQuicklinks(incoming)
             // Everything offered was already here, so say so rather than "0 imported".
             guard !added.isEmpty else {
                 await effects.showNotice(
