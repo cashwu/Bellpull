@@ -34,7 +34,7 @@
 | `CA` | 行事曆 | [2026-12-29-event-editor-fields.md](superpowers/specs/2026-12-29-event-editor-fields.md)（T1） | T2 |
 | `CC` | 計算機 | [2026-12-29-calculator-dates.md](superpowers/specs/2026-12-29-calculator-dates.md)（T1、T4）、[2026-12-30-calculator-unix-dbm.md](superpowers/specs/2026-12-30-calculator-unix-dbm.md)（T3） | T4 |
 | `WG` | 小工具 | 尚無 | T1 |
-| `BP` | 改名為 Bellpull | 尚無 | T1 |
+| `BP` | 改名為 Bellpull | 尚無 | T13 |
 
 ## 待辦
 
@@ -752,16 +752,190 @@
     - 移除 `TinycastCloud.entitlements`、`Config/CloudKit/` 與 CloudKit 腳本，以及只供它使用的翻譯與設定搜尋項目
     - 同步 `AGENTS.md`、`README.md`、`tdd.md` 與術語表
   - 開工前要確認：
-    - `AGENTS.md` 目前規定 iCloud 同步的程式碼「保留不刪」；只改這一條，或連同整段「與上游同步」一起改寫
     - 舊的偏好設定（`iCloudSyncEnabled` 等三個鍵）與本機的同步狀態檔：留著不管，或在升級時清掉；要先確認讀取含這些鍵的舊備份不會失敗
-    - `.github/workflows/release.yml` 引用了 CloudKit 腳本與 entitlements：一起修改，或移除這個 fork 不使用的發版流程
-  - 依賴：無
+  - 依賴：BP-T2（改寫「保留不刪」的規則）、BP-T3（移除引用 CloudKit 腳本的發版流程）
   - 驗收：
     - `Tinycast/`、`Sources/` 與 `Tests/` 沒有 `import CloudKit`，也沒有 iCloud 同步的設定與介面文字
     - 資料夾同步、筆記、文字片段、備份與設定的測試全部通過，完整驗證通過
     - 用移除前的設定、備份與同步資料夾啟動，資料不遺失，兩台 Mac 之間仍能同步
 
 ### 改名為 Bellpull
+
+共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。建議順序是 T2 → T3～T9、T13 與 `FS-T9` → T10、T11、T12 → T1。先移除再改名，要改的檔案比較少。T10～T12 都完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
+
+- [ ] **BP-T2** 改寫開發規則，停止與上游同步
+  - 狀態：可開工；必要
+  - 來源：共同背景。`AGENTS.md` 仍要求定期合併上游、隱藏的功能保留程式碼，和新方向衝突
+  - 目的：之後的 task 可以直接修改、搬移或刪除上游的程式碼與文件
+  - 範圍：
+    - `AGENTS.md`：移除「與上游同步」一節，其中仍有效的規則（內建 Raycast 延伸功能的打包設定、只保留兩種語言）移到「不可違反的設計約束」；改寫開頭、文件清單與結構中「上游」「fork」的說法
+    - `docs/tdd.md` §7：版本號從 `1.0.0` 起，build 號用 `<建置日期>`，git tag 用 `bellpull-<版本號>-<建置日期>`；同一天的第二版起，build 號與 tag 加上 `.2`、`.3`。tag 不用 `v<版本號>`，原因：會和上游的 tag 撞名，每天檢查上游版本的排程也會把它誤認成已合併的上游版本
+    - `docs/` 的上游文件改由這個 repo 維護：設計文件中「上游文件不修改，以本文件為準」的差異表，等改到該功能時再併回，不在這個 task 一次處理
+    - 移除 `upstream` remote
+    - 保留每天 08:50 檢查上游新版本的 T3 排程「Tinycast 上游新版本」，只當作參考：有重大問題的修正時，自己實作到這個 repo，不合併。通知內容要跟著改：拿掉「說『同步上游』」，改為優先列出安全性與會遺失資料的修正，並提到原生延伸功能 SDK 的消息
+  - 注意：排程用上游的網址查詢，不需要 `upstream` remote；它靠 repo 中上游的 `v*` tag 判斷最後合併的版本，所以這些 tag 保留不刪
+  - 依賴：無
+
+- [ ] **BP-T3** 移除上游的官網、CI、發版與社群檔案
+  - 狀態：可開工；必要
+  - 來源：共同背景
+  - 目的：repo 只留下自己會用到的檔案；看得到的功能不變
+  - 範圍：
+    - `website/`（180 個檔案）、`.github/`（13 個）、`Config/Profiles/`
+    - 發版與簽章腳本：`build-dmg`、`make-dmg`、`dmg-layout`、`package-release`、`release-notes`、`sign-update`、`check-update-path`、`verify-signature`、`import-signing-identity`、`install-provisioning-profile`、`select-xcode`、`upload-website-media`；刪除前逐一確認沒有其他地方使用
+    - `CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`SECURITY.md`、`CONTRIBUTOR_LICENSE_AND_FEEDBACK_AGREEMENT.md`、`docs/release.md`、`docs/signing.md`；`docs/README.md` 等處的連結一起更新
+  - 不含：`LICENSE`、`NOTICE.md` 與各延伸功能的授權檔，授權要求保留；CloudKit 腳本由 `FS-T9` 移除
+  - 依賴：BP-T2
+  - 驗收：完整驗證通過；保留的文件沒有失效的本機連結；兩個 Node 檢查腳本、`sync-strings.sh`、`raycast-extension.js` 與產生資料的腳本仍可執行
+
+- [ ] **BP-T4** 移除自動更新
+  - 狀態：可開工；必要
+  - 來源：共同背景。更新來源是上游的正式版，一直停用
+  - 目的：刪掉用不到的程式碼；使用者看不到差別
+  - 範圍：
+    - `Features/Updates/`（約 1,200 行）與它的測試，`AppCore`、選單列、app 選單、設定、關於頁、面板選單與指令中的更新入口，以及 `Info.plist` 的 `TinycastUpdatePublicKey`
+    - `ToolRunner` 也由 `AppleShortcutRunner` 使用，移到共用位置後保留；`UpdateReadiness` 還由 `AppCore.canInterruptUser` 使用，而後者只剩支持提醒（BP-T5）在用，兩個 task 中較晚做的那個移除它們
+    - 只供更新使用的偏好設定、翻譯、設定搜尋項目與 `docs/features/updates.md`
+  - 不含：Raycast 延伸功能自己的 `checkForUpdates`，它檢查的是延伸功能的新版本
+  - 依賴：BP-T2
+  - 驗收：完整驗證通過；含有舊更新設定的備份與同步檔仍能讀取；捷徑（Apple Shortcuts）仍能列出與執行
+
+- [ ] **BP-T5** 移除支持、聯絡與更新日誌入口
+  - 狀態：可開工；必要
+  - 來源：共同背景。這些入口指向上游作者，已經隱藏
+  - 目的：刪掉用不到的程式碼；使用者看不到差別
+  - 範圍：
+    - `Features/Support/` 與它的測試、`supportReminders` 設定、`command:support`、關於頁的連結與支持區段、面板選單的更新日誌
+    - 只供它們使用的圖片、翻譯與 `docs/features/support.md`；`BrandArtwork` 由歡迎頁使用，保留；`BrandGitHub` 等圖片也列在 Raycast 的符號清單，先確認再刪
+  - 不含：關於頁的「© 2026 Abue Ammar · Released under AGPL-3.0」，授權要求保留
+  - 依賴：BP-T2
+  - 驗收：完整驗證通過；含有 `supportReminders` 的舊備份、`settings.json` 與同步檔仍能讀取
+
+- [ ] **BP-T6** 移除 Raycast 匯出檔（`.rayconfig`）的匯入
+  - 狀態：可開工；必要
+  - 來源：共同背景。入口已經隱藏
+  - 目的：刪掉用不到的程式碼；使用者看不到差別
+  - 範圍：
+    - `Features/Backup/` 的 `RaycastImport`、`RaycastImportError`、`RaycastDecoder`、`RaycastImportReader`、`RaycastImportSelection`、`Scrypt`，以及只剩它使用的 `Platform/Compression/Zlib.swift`
+    - 備份頁的區段、`command:import-from-raycast`、歡迎導覽的 `importData` 頁與測試、翻譯、`docs/features/raycast-import.md`
+  - 不含：指令頁的「Import Raycast Scripts」、快速連結的 `RaycastQuicklinkImport`、Raycast 延伸功能頁的「Import from Raycast」，以及 `.tinycast` 備份
+  - 依賴：BP-T2
+  - 驗收：完整驗證通過；`.tinycast` 備份的匯出與匯入不變；看過歡迎導覽的使用者不會再看到一次
+
+- [ ] **BP-T7** 移除 `settings.json` 鏡像與其他隱藏的入口
+  - 狀態：待釐清；選做
+  - 來源：共同背景
+  - 目的：偏好設定只剩資料夾同步與備份兩條路
+  - 現況：
+    - `SettingsFileKey`、`SettingsFileFormat`、`SettingsFileBinding`、`SettingsFileJSON`、`SettingsFileSchema` 等也由資料夾同步使用，只能移除檔案鏡像本身（`SettingsFileRepository`、`SettingsFileMonitor` 與 `AppCore` 的接線）
+    - 這台 Mac 的鏡像已經關閉；選了同步資料夾的 Mac 會自動關閉它
+  - 範圍：檔案鏡像、備份頁的 Not Included 與 Settings File 區段、筆記與文字片段選擇資料夾的入口（`offersFolder`、`offersFolderChoice`）
+  - 開工前要確認：
+    - 其他 Mac 是否仍開著鏡像（`defaults read com.abueammar.tinycast settingsFileEnabled`）
+    - 沒選同步資料夾、但自訂過筆記或文字片段位置的情況是否還要支援
+  - 依賴：BP-T2
+
+- [ ] **BP-T8** 移除原生延伸功能
+  - 狀態：可開工；必要
+  - 來源：盤點時發現它在日常版本不能執行；使用者決定移除，等上游的 SDK 出來再評估加回（2026-12-31）
+  - 目的：移除一個不能用的設定頁，並少維護約 14,900 行程式碼與 7,900 行測試
+  - 現況：
+    - 執行前要驗證 Developer ID 簽章，而且簽章的團隊必須等於 `Info.plist` 的 `TinycastExtensionsTeamID`。這個 repo 沒有這個鍵，所以 Release 版一律拒絕；只有 Debug 版能執行開發者自己連結的 bundle
+    - 這台 Mac 沒有安裝任何原生延伸功能；Raycast 延伸功能是另一套，不受影響
+    - 先前決定兩者並存（[設計](superpowers/specs/2026-12-26-raycast-extensions.md)），理由之一是移除會讓每次合併上游都衝突，這個理由已不成立
+  - 範圍：
+    - `Features/Extensions/`、它的測試、設定頁、設定搜尋項目、只有它使用的字串與翻譯
+    - 牽連的地方：小工具（`ExtensionWidgetSession`）、快速鍵、深層連結、資料夾同步的 `ExtensionCommandID`；行事曆使用的 `ExtensionFormDateInput` 要搬走並保留
+  - 注意：
+    - 深層連結 `tinycast://extensions/…` 由 Raycast 延伸功能使用，要保留
+    - 小工具版面若存有原生延伸功能的項目，移除後仍要能讀取，其他小工具不能遺失
+  - 移除後要加回來：從上游當時的版本複製整個功能再調整，不必保留現在的程式碼（舊版也留在 git 歷史）。要處理改名後的識別字、重新接上小工具與快速鍵等入口，並決定信任哪個簽章團隊；同時保留上游的版權聲明，SDK 若另外發布，先確認它的授權
+  - 依賴：BP-T2
+  - 驗收：
+    - 單元測試：含原生延伸功能項目的小工具版面、快速鍵與同步資料都能讀取，其他內容不遺失
+    - Raycast 延伸功能的執行、設定與 `tinycast://extensions/…` 連結，以及行事曆新增事件的日期輸入都和移除前相同
+
+- [ ] **BP-T9** 匯率改用自己選的來源，不再連到上游伺服器
+  - 狀態：可開工；必要
+  - 來源：盤點時發現匯率來自上游作者的 `tinycast.dev`；使用者決定改成自己實作（2026-12-31）
+  - 目的：上游停止服務或擋掉請求時，計算機仍能換算；也不再使用別人的伺服器
+  - 做法：app 直接下載 [fawazahmed0/exchange-api](https://github.com/fawazahmed0/exchange-api) 的每日匯率（CC0，不需要 API key），不架設伺服器
+    - 主要網址 `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json`，失敗時改用同一個專案的 `https://latest.currency-api.pages.dev/v1/currencies/usd.min.json`
+    - 一份檔案同時有法定貨幣、加密貨幣與貴金屬。實測（2026-12-31）涵蓋現有清單，只缺智利的 `CLF`（計價單位，不是流通貨幣）
+    - 比較過的來源：Frankfurter 沒有台幣；open.er-api.com 沒有加密貨幣與貴金屬，而且要標示出處；Coinbase 缺 LUNA、NEO、TRX、XMR 與貴金屬
+  - 範圍：
+    - `CurrencyRateStore` 的下載網址與 `CurrencyFeed` 的解析。匯率都是「1 美元兌多少」，加密貨幣不必再取倒數
+    - 每日更新，加密貨幣不是即時價格；快取維持 24 小時，結果卡片改為顯示資料本身的日期，不是下載時間
+    - `gen-currencies.js`：新來源混有大量加密貨幣，不能再用「來源有列就收錄」，改以 CLDR 的貨幣為準；`CLF` 從清單移除
+    - 天氣小工具的 `User-Agent` 仍寫著上游的名稱與網址，改成這個 repo 的
+    - 同步 `docs/features/calculator.md`
+  - 依賴：BP-T2
+  - 驗收：
+    - 單元測試：解析新格式；主要網址失敗時改用備用網址；兩者都失敗時顯示上次存下的匯率與日期；升級後讀到舊版快取不會出錯
+    - 台幣、日圓、比特幣與黃金都能換算；程式碼中不再有 `tinycast.dev/api/v1/currencies`
+
+- [ ] **BP-T13** 移除航班小工具
+  - 狀態：可開工；必要
+  - 來源：資料來自上游作者的 `tinycast.dev`；使用者決定不自己實作（2026-12-31）
+  - 目的：不再把航班編號送到上游的伺服器，也不留一個隨時可能失效的小工具
+  - 範圍：
+    - `Flight*` 的 model、service、設定與畫面（約 1,000 行，另有 370 行測試）；`PaletteMode.flightDetails`、小工具動作選單、設定頁的 Flight Tracker 區段與設定搜尋項目
+    - 設定鍵 `widgetFlight`，包括 `settings.json`、資料夾同步與備份的對應
+    - 只有航班使用的字串與翻譯；`docs/features/widgets.md`
+  - 注意：小工具版面以名稱儲存，直接刪掉 `flightTracker` 會讓含有它的版面整份讀取失敗。讀取時要略過不認得的項目，並重新分配寬度
+  - 依賴：BP-T2
+  - 驗收：
+    - 單元測試：含航班的舊版面讀取後，其他小工具、順序與世界時鐘的時區都還在；舊的 `settings.json`、備份與同步資料含航班設定時不會出錯
+    - 程式碼中不再有 `tinycast.dev/api/v1/flights`
+
+- [ ] **BP-T10** app 名稱、介面文字與品牌色改為 Bellpull
+  - 狀態：可開工；必要
+  - 來源：共同背景
+  - 目的：使用者看到的名稱與顏色都是 Bellpull
+  - 範圍：
+    - 產品名稱：`Bellpull.app`、`Bellpull Dev.app`、`Bellpull Dev E2E.app`
+    - 介面文字：`Localizable.xcstrings` 有 123 個字串含有舊名稱，加上 `InfoPlist.xcstrings` 的 7 個與 `ServicesMenu.xcstrings` 的 2 個；英文與繁中一起改
+    - 品牌色從紫色改為圖示的磚紅色：`Theme.Colors.brand`、`brandHighlight` 與 `brandCanvas`，用於歡迎頁、關於頁與行事曆進行中的標記；確認淺色與深色外觀的對比足夠
+    - 匯出備份的預設檔名與說明文字；副檔名與檔案類型由 BP-T12 處理
+  - 不含：原作者的版權聲明、`NOTICE.md`，以及說明來源時提到的 Tinycast
+  - 依賴：BP-T2；建議在 BP-T4～BP-T8 之後，要改的字串比較少
+  - 驗收：完整驗證通過；介面、權限詢問與「服務」選單沒有舊名稱；翻譯檢查沒有缺漏
+
+- [ ] **BP-T11** 程式碼、target 與檔名改為 Bellpull
+  - 狀態：可開工；必要
+  - 來源：共同背景
+  - 目的：程式碼與專案檔使用同一個名稱；看得到的行為不變
+  - 範圍：
+    - 目錄與專案：`Tinycast/`、`Tests/TinycastTests/`、`Tests/TinycastEndToEndTests/`、`Tinycast.xcodeproj`、scheme、target、`tinycast.icon`、`Tinycast.xcconfig`、entitlements、`Package.swift`、`.swiftlint.yml`、`.gitignore`、`.vscode/`；`Tinycast.xcodeproj` 與 `Package.swift` 同時改
+    - 型別、函式、建置設定（`TINYCAST_*`）、佇列與記錄的識別碼，以及 Raycast 執行環境的 `__tinycast…` 與 `onTinycast…`；最後這組要連同 `Scripts/raycast-runtime/` 一起改並重新產生
+    - 仍有效的文件、`AGENTS.md`、`tdd.md` 的指令與連結
+    - 目錄搬移用 `git mv`，和內容修改分開 commit。原因：git 才能追蹤檔案的歷史
+  - 不含：會影響已存資料的識別碼，由 BP-T12 處理；`plans/archive/` 的歷史文件不改
+  - 依賴：BP-T3～BP-T9、BP-T13、`FS-T9`；BP-T10
+  - 驗收：完整驗證與 `Scripts/raycast-runtime/` 的測試通過；`git grep -i tinycast` 剩下的每一處都有保留的理由（授權、來源、相容舊資料、歷史文件）
+
+- [ ] **BP-T12** 換成新的 bundle ID 並遷移資料
+  - 狀態：待釐清；必要
+  - 來源：共同背景；bundle ID 要和使用者其他 app 的格式一致
+  - 目的：Bellpull 和官方的 Tinycast 是兩個獨立的 app，升級後設定與資料都還在
+  - 現況（換 ID 後不會自動帶過來的內容）：
+    - 偏好設定：`com.abueammar.tinycast` 的 `UserDefaults`
+    - `~/Library/Application Support/com.abueammar.tinycast/`：剪貼簿、AI 聊天、快速連結、排名、截圖文字、Raycast 延伸功能與它們的資料；SQLite 要連同 `-wal` 一起搬
+    - 鑰匙圈：`<bundle ID>.ai-api-keys`、`ai-request-headers`、`mcp-secrets`、`installed-ai-environment`、`extension-secrets`
+    - 同步資料夾中的 `<bundle ID>/`：名稱不同的 Mac 彼此看不到；`Notes` 與 `Snippets` 不受影響
+    - 隱私權限、登入時打開：macOS 依 bundle ID 記錄，要重新授予與開啟
+    - `~/.config/tinycast/`、快取可以不搬
+  - 範圍：
+    - 改為 `com.cash.bellpull`，開發版為 `com.cash.bellpull.dev`、`.dev.e2e`；helper 跟著改
+    - 第一次啟動時遷移：只複製，不移動也不刪除舊資料；舊 app 執行中不遷移；中途失敗可以重來，已有新資料時不覆蓋
+    - 深層連結改為 `bellpull://`，仍接受 `tinycast://`。原因：已存的快速連結、腳本與其他工具可能還在使用
+    - 備份副檔名改為 `.bellpull`，仍能匯入 `.tinycast`
+    - 先寫設計文件與驗收範例；遷移程式依 [migrations.md](migrations.md) 登記移除條件
+  - 開工前要確認：
+    - 同步資料夾：自動從舊的子資料夾帶入，或要求每台 Mac 一起升級；要避免新舊版本並存時資料分岔
+    - 官方版的 Tinycast 之後是否可能裝回來，決定要不要繼續註冊 `tinycast://`
+    - 鑰匙圈的舊項目由舊簽章建立，讀取時 macOS 可能逐項詢問；可以接受，或改成重新輸入
+  - 依賴：BP-T10、BP-T11
 
 - [ ] **BP-T1** 重拍 README 的截圖
   - 狀態：可開工；選做
@@ -772,5 +946,5 @@
     - 用開發版搭配示範資料與系統內建桌布拍攝，不使用日常版本。原因：repo 是公開的，日常版本會拍到剪貼簿、筆記、行事曆與常用的 app
     - 拍攝會開啟視窗並搶走焦點，執行前先取得使用者同意
     - README 已有示意圖時，用截圖取代它
-  - 依賴：app 名稱、介面文字與品牌色改為 Bellpull（task 尚未建立，建立後補上編號）
+  - 依賴：BP-T10、BP-T12
   - 驗收：截圖中沒有 Tinycast 的名稱、舊圖示或個人資料；README 在 GitHub 的淺色與深色主題都清楚
