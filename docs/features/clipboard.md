@@ -436,8 +436,8 @@ Paste action directly. The editor must still be editable and first responder in 
 window. The app behind a floating note never receives that paste.
 
 For an external app, Return activates the recorded app and posts ⌘V only if it has focus.
-Clipboard items, plain text, emoji and files use the same 80 ms delay. Extension files keep their
-350 ms delay. With no valid target the item stays on the clipboard for manual paste. A newer copy
+Clipboard items, plain text, emoji and files use the same 80 ms delay. Files pasted by a Raycast
+extension keep a 350 ms delay. With no valid target the item stays on the clipboard for manual paste. A newer copy
 cancels a pending post. The in-place shortcut keeps the palette open and skips activation and the
 foreground check. Both paths check the app's permission and Secure Input before activation or
 dispatch. The delayed check never prompts. Only the captured process receives the key pair.

@@ -118,10 +118,6 @@ enum AppSettingsKey: String, CaseIterable {
     case quickActionPreviews = "quickActionPreviews"
     case quickActionInstructions = "quickActionInstructions"
     case quickActionLanguage = "quickActionLanguage"
-    case extensionsEnabled = "extensionsEnabled"
-    #if DEBUG
-        case extensionDeveloperMode = "extensionDeveloperMode"
-    #endif
     case raycastExtensionsEnabled = "raycastExtensionsEnabled"
     case raycastExtensionsShowInLauncher = "raycastExtensionsShowInLauncher"
     case raycastExtensionPackageManager = "raycastExtensionPackageManager"

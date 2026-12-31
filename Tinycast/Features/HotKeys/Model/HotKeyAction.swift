@@ -18,7 +18,6 @@ enum HotKeyAction: Codable, Hashable, Sendable {
     case quickAction(id: UUID)
     case chatPreset(id: UUID)
     case appleShortcut(id: UUID)
-    case extensionCommand(ExtensionCommandID)
     /// Keyed by `AppEntry.id`, which is what survives a reinstall of the extension.
     case raycastCommand(entryID: String)
     case snippet(id: StoredSnippet.ID)
@@ -42,7 +41,6 @@ enum HotKeyAction: Codable, Hashable, Sendable {
         case .quickAction(let id): "hotkey.quickAction." + id.uuidString.lowercased()
         case .chatPreset(let id): "hotkey.chatPreset." + id.uuidString.lowercased()
         case .appleShortcut(let id): "hotkey.appleShortcut." + id.uuidString.lowercased()
-        case .extensionCommand(let id): "hotkey.extensionCommand." + id.path
         case .raycastCommand(let entryID): "hotkey.raycastCommand." + entryID
         case .snippet(let id): "hotkey.snippet." + id
         }

@@ -233,7 +233,7 @@ struct EventEditorView: View {
         _ label: String, field: EventEditorSession.Field, elements: NSDatePicker.ElementFlags,
         selection: Binding<Date>
     ) -> some View {
-        ExtensionFormDateInput(
+        FormDateInput(
             selection: selection, focused: focus(field), label: label, elements: elements,
             calendar: .current, moveFocus: editor.advanceFocus
         )

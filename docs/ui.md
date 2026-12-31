@@ -181,7 +181,7 @@ callout and the Notes switcher, and `menuRow` is deliberately equal to
 `clipboardListWidth 290` ·
 `menuWidth 276` · `clipboardFilterMenuWidth 200` · `fileSearchFilterMenuWidth 200` ·
 `emojiCategoryMenuWidth 220` · `menuIcon 20` ·
-`emojiGridInset 16` · `extensionGridCellMaxHeight 150` ·
+`emojiGridInset 16` ·
 `settingsSidebar 232` · `settingsRowIcon 20` · `settingsRowButton 24` ·
 `dialogCompactWidth 290` ·
 `dialogWidth 420` · `dialogButtonHeight 34` · `dialogSymbol 28` · `dialogSymbolContainer 52` ·
@@ -277,27 +277,6 @@ Source: `Palette/PalettePanel.swift`, `Palette/RootPaletteView.swift`.
 - **`BarButton`** is the shared bar control: bare label at rest, a `rowHover` capsule on hover, `barButtonHeight 28`. Set `isSelected` and it fills with `selection` instead, which beats hover; the Notes formatting bar lights its buttons this way. Set `isCompact` for `sm` padding instead of `md`: around a 16-point glyph frame that makes a 28-point square. It carries the footer's two buttons and the clipboard header's type filter, so those hover identically. Hover state lives inside it, so sweeping one never re-renders the palette body.
 
 ---
-
-## Extension documents and list previews
-
-Lists with a preview use the same `clipboardListWidth` as Quicklinks and Snippets. The subtitle
-sits under the title. The preview takes the remaining width. When the preview would be narrower
-than `extensionPreviewPaneMinimumWidth`, it moves below the list.
-
-Detail shows the document and metadata in separate scrolling panes when both fit. Back restores
-the document position. In narrow panes, **Information** follows the document and can be collapsed.
-Metadata without a document uses the full width.
-
-Extension Markdown shares Chat's syntax colours and native equation layout. A complete document
-also recognizes underlined headings, indented code and link definitions. Simple Mermaid chains
-like `graph LR; A[Build] --> B[Test]` render inside the code card. Copy Code always copies the source.
-Other diagrams stay in the card as text.
-
-Use `![Status](status.png?width=16&height=16)` for an inline badge. Small pictures up to 160 × 32
-points can share a line with text. A picture on its own line uses a separate block. The optional
-`tint` uses an extension colour name or a URL-encoded hex colour. A standalone `<img>` with quoted
-`src`, `alt`, `width` and `height` attributes follows the same asset and HTTPS permission checks.
-Block images respect Reduce Motion. Inline badges use a still frame.
 
 ## Notes panel
 
@@ -618,9 +597,7 @@ use SwiftUI's `confirmationDialog` or `alert` as sheets. Tinycast never uses `NS
   `onKeyPress`, so the keys work without anything inside the dialog holding focus. Each button’s
   native help tag shows the shortcut the panel handles for it
   (`↵`, `esc` or `⌘↵`). Actions without a shortcut have no help tag.
-  **↵ runs the default action and Escape cancels.** Extension confirmations default to Cancel.
-  In Open With, ↑/↓ select a compatible app for the file. The default app remains marked as
-  the selection moves. Escape keeps the extension's query and selected row.
+  **↵ runs the default action and Escape cancels.**
   Arrow keys walk the volume slider along the same 5% grid the volume commands use (`DialogPanel`
   reports `.increment` / `.decrement` and `DialogController` applies `VolumeLevel.stepped`, so the
   panel never learns what a volume step is); click-away resolves as a dismissal. A snippet's
@@ -628,11 +605,7 @@ use SwiftUI's `confirmationDialog` or `alert` as sheets. Tinycast never uses `NS
   and ↑/↓ move the focused options list's choice. ↵ that commits an input method's marked text never
   confirms, and a multi-line accessory takes ↵ as a line break, so its dialog confirms on ⌘↵ and its
   default button advertises that instead.
-- **Presentation.** One dialog can be open at a time. Built-in callers await their choice. Extension
-  confirmations report a typed failure if the presenter is busy and dismiss when their session stops.
-  During device sign-in, Return opens the verification page. The movable dialog keeps the user
-  code visible while the browser has focus. Escape cancels polling. The dialog closes when sign-in
-  ends or the worker exits.
+- **Presentation.** One dialog can be open at a time. Built-in callers await their choice.
 - **Entrance and exit.** `DialogPanel` is an `AnimatedPanel` on `.documentWindow`, so a dialog opens
   and closes with the same native bounce as Settings and the launcher. AppKit scales the whole window,
   shadow included; a SwiftUI scale of the content inside the full-size shadow produced a transient rim.
@@ -679,15 +652,6 @@ use SwiftUI's `confirmationDialog` or `alert` as sheets. Tinycast never uses `NS
   dwell, so it is shown with `dwells: false` and stays up until something replaces it or
   `HUDPresenter.dismiss()` runs; the caller owns that, and `QuickActionCoordinator.produce` pairs the
   two with a `defer` so a throw or a cancellation cannot strand it.
-- **Extension toasts** use the same pill. The owning command can update progress to a success or
-  failure and add a labeled action, then wait for it separately. A press closes the toast and is
-  remembered if the command starts waiting afterward. Replacing the toast or changing its action ends
-  an active wait. Closing a command or losing its worker dismisses its toast.
-  `AppCore` presents them through `ExtensionHostCallRunner`.
-  A menu action can finish reporting after its menu closes. A result without a button stays visible
-  for its normal dwell when a no-view command or a menu action finishes.
-  A result with a button stays for six seconds to give the user time to act.
-  Tinycast posts an accessibility announcement when the toast content changes.
 - **`RoomHUDController`'s pill** shows through the message pill's presenter, so it takes the same
   capsule, anchor and dwell, and either pill replaces the other. It leads with the room's door glyph
   in `Color.primary`, then its name and up to six app icons at `menuIcon` size. It names a subject
@@ -813,7 +777,7 @@ system-drawn and a pane reads exactly as macOS System Settings does.
   `Form` row it keeps it. A panel with such a control asks for
   `settingsEditorPanelSurface(controlsOnGlass: false)`, which draws the same glass behind the content.
 - **A secret is a `RevealableSecureField`, never a bare `SecureField`.** One eye, one place, so an API
-  key, a header value and an extension password all offer the same way to check a pasted value before saving.
+  key and a header value both offer the same way to check a pasted value before saving.
   It re-hides on its own once the field is cleared, and its eye is disabled while it is empty.
 - **A `TextEditor` ignores `.disabled(_:)` on macOS**: its own and an ancestor's alike. The backing
   `NSTextView` keeps its caret, its keyboard and its selection, so a "disabled" prompt box still takes

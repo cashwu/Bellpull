@@ -78,7 +78,7 @@ keeps a dropped search scope from deleting a working shortcut, and running on un
 covers LaunchServices still resolving an app for a few seconds after it is trashed.
 
 Shortcuts are also spelled as typeable chords (`ctrl+option+left`) in the
-[settings format](settings-file.md), all but those of content, Apple Shortcuts and extension commands.
+[settings format](settings-file.md), all but those of content, Apple Shortcuts and Raycast commands.
 `HotKeySpelling` is that grammar; `HotKeySettingsFile` applies through `setBinding`, so `UserDefaults`
 stays the one store either way.
 
@@ -91,9 +91,9 @@ load even when disabled. If either library fails to load, its index and shortcut
 Apple Shortcuts keep the same kind of index in `boundAppleShortcutIDs`, pruned not at launch but after
 the first successful read of the library, since a failed read looks exactly like deletion
 (see [apple-shortcuts.md](apple-shortcuts.md#sweeping-deleted-shortcuts)).
-Extension commands persist under `hotkey.extensionCommand.<id>/<command>` and index their entry IDs in
-`boundExtensionCommandIDs`, never pruned at launch: with extensions off no list can say which commands
-are gone. Their chords sync with the other content rows' and stay out of backups, like Apple Shortcuts'.
+Raycast commands index their entry IDs in `boundRaycastCommandEntryIDs`, never pruned at launch: with
+the feature off no list can say which commands are gone. Their chords stay on this Mac: folder sync
+and backups leave them out.
 
 Snippets index `StoredSnippet.ID`, the file's path, in `boundSnippetIDs`. The store runs only while
 the feature is on, so they are swept not at launch but on every snapshot, by

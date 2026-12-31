@@ -8,12 +8,11 @@ let roleMaximumFrameBytes = 32 << 20
 /// Typed messages both ways between two Tinycast processes, delivered on the main actor in order.
 @MainActor
 final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Sendable> {
-    var onReceive: ((Incoming, _ payloadBytes: Int) -> Void)?
+    var onReceive: ((Incoming) -> Void)?
     var onClose: ((Error?) -> Void)?
     private(set) var isOpen = true
 
     private let reading: FileHandle
-    private let maximumFrameBytes: Int
     private let channel: DispatchIO
     /// Held so Foundation reaps the child; nil on the child's own side.
     private let child: Process?
@@ -23,10 +22,9 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
     private let logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast", category: "ProcessLink")
 
-    private init(reading: FileHandle, writing: FileHandle, child: Process?, maximumFrameBytes: Int) {
+    private init(reading: FileHandle, writing: FileHandle, child: Process?) {
         self.reading = reading
         self.child = child
-        self.maximumFrameBytes = maximumFrameBytes
         channel = DispatchIO(
             type: .stream, fileDescriptor: writing.fileDescriptor, queue: writer
         ) { @Sendable _ in
@@ -41,11 +39,8 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
 
     var childProcessIdentifier: pid_t? { child?.processIdentifier }
 
-    /// The child ends itself when the link closes. Without `standardError` it inherits this one's.
-    static func spawn(
-        _ executable: URL, arguments: [String], maximumFrameBytes: Int = roleMaximumFrameBytes,
-        standardError: Pipe? = nil
-    ) throws -> ProcessLink {
+    /// The child ends itself when the link closes.
+    static func spawn(_ executable: URL, arguments: [String]) throws -> ProcessLink {
         let process = Process()
         let input = Pipe()
         let output = Pipe()
@@ -53,9 +48,8 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
         process.arguments = arguments
         process.standardInput = input
         process.standardOutput = output
-        if let standardError { process.standardError = standardError }
         // Process already closes these in its children; this covers any spawn that bypasses it.
-        for pipe in [input, output] + [standardError].compactMap(\.self) {
+        for pipe in [input, output] {
             try closeOnExec(pipe.fileHandleForReading)
             try closeOnExec(pipe.fileHandleForWriting)
         }
@@ -65,10 +59,8 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
         _ = try process.runObservingExit()
         try? input.fileHandleForReading.close()
         try? output.fileHandleForWriting.close()
-        try? standardError?.fileHandleForWriting.close()
         return ProcessLink(
-            reading: output.fileHandleForReading, writing: input.fileHandleForWriting, child: process,
-            maximumFrameBytes: maximumFrameBytes)
+            reading: output.fileHandleForReading, writing: input.fileHandleForWriting, child: process)
     }
 
     private static func closeOnExec(_ handle: FileHandle) throws {
@@ -76,7 +68,7 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
     }
 
     /// The child's half; stdio then goes to /dev/null, so no print or tool can touch a frame.
-    static func standardIO(maximumFrameBytes: Int = roleMaximumFrameBytes) -> ProcessLink? {
+    static func standardIO() -> ProcessLink? {
         var status = stat()
         guard fstat(STDIN_FILENO, &status) == 0, status.st_mode & S_IFMT == S_IFIFO else { return nil }
         let reading = fcntl(STDIN_FILENO, F_DUPFD_CLOEXEC, 0)
@@ -92,7 +84,7 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
             dup2(null, STDIN_FILENO) >= 0, dup2(null, STDOUT_FILENO) >= 0
         else { return nil }
         return ProcessLink(
-            reading: readHandle, writing: writeHandle, child: nil, maximumFrameBytes: maximumFrameBytes)
+            reading: readHandle, writing: writeHandle, child: nil)
     }
 
     /// SIGKILL, for a child that outlived its stop; nothing once it has exited.
@@ -104,14 +96,13 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
     func start() {
         guard isOpen, receiver == nil else { return }
         let reading = reading
-        let maximumFrameBytes = maximumFrameBytes
-        let (frames, continuation) = AsyncThrowingStream.makeStream(of: (Incoming, Int).self)
+        let (frames, continuation) = AsyncThrowingStream.makeStream(of: Incoming.self)
         reader.async {
             do {
-                while let frame = try autoreleasepool(invoking: {
-                    try PipeFraming.readFrame(Incoming.self, from: reading, maximum: maximumFrameBytes)
+                while let message = try autoreleasepool(invoking: {
+                    try PipeFraming.read(Incoming.self, from: reading, maximum: roleMaximumFrameBytes)
                 }) {
-                    if case .terminated = continuation.yield(frame) { return }
+                    if case .terminated = continuation.yield(message) { return }
                 }
                 continuation.finish()
             } catch {
@@ -120,7 +111,7 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
         }
         receiver = Task { [weak self] in
             do {
-                for try await (message, bytes) in frames { self?.onReceive?(message, bytes) }
+                for try await message in frames { self?.onReceive?(message) }
                 self?.finish(nil)
             } catch {
                 self?.finish(error)
@@ -132,10 +123,9 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
         guard isOpen else { return }
         let channel = channel
         let writer = writer
-        let maximumFrameBytes = maximumFrameBytes
         writer.async { [weak self] in
             do {
-                let frame = try PipeFraming.encode(message, maximum: maximumFrameBytes)
+                let frame = try PipeFraming.encode(message, maximum: roleMaximumFrameBytes)
                 var length = frame.length
                 var data = withUnsafeBytes(of: &length) { DispatchData(bytes: $0) }
                 data.append(frame.payload.withUnsafeBytes { DispatchData(bytes: $0) })

@@ -102,7 +102,7 @@ discovery. Selecting a UI test runs it in Xcode’s [isolated app](testing.md#en
   clock formatting, the generated tables and localized answers. The app supplies the clock, calendar,
   regional preferences and rate snapshots. It also owns history and network access.
 - [SyntaxHighlighting](../Packages/SyntaxHighlighting/Package.swift) returns token kinds and UTF-16
-  ranges for a code block. Chat and extension previews share the app's `MarkdownSyntax` colours.
+  ranges for a code block. Chat uses the app's `MarkdownSyntax` colours.
 
 ## Single-owner core
 
@@ -203,11 +203,9 @@ Tinycast is the main app and the processes it starts, and each of those links to
 | --------------------- | ------------------------------------------------------------------- | -------------------------------------- |
 | Main app              | every engine and every long-lived store                             | launch to quit                         |
 | Settings              | this executable again, `--role=settings`                            | while its window is open               |
-| Color sampler         | this executable again, `--role=color-sampler`, with AppKit’s picker | one foreground color selection         |
 | `ClipboardTextHelper` | text recognition and the thumbnail for one clipboard item           | one item                               |
 | `FileIndexHelper`     | the File Search crawl                                               | one crawl                              |
 | Tinycast Dictation    | the dictation model adapters, as a helper app with its own bundle   | until the idle delay or a model switch |
-| An extension          | one installed extension's commands, never a `ProcessRole`           | until `stop` or the idle delay         |
 
 Three rules decide where new work runs:
 
@@ -276,11 +274,9 @@ and nothing is copied.
   is adopted.
 - **Work only the main app can do** goes as a `SettingsAction`: the palette editors, rooms, running a
   layout, iCloud Sync, the file index and dictation models. MCP
-  edits, authentication, backup operations and an extension's settings use the same request and reply
-  lifecycle. Losing the
+  edits, authentication and backup operations use the same request and reply lifecycle. Losing the
   connection finishes all pending requests. Status comes back as `MainAppStatus`, rebuilt under
-  observation and sent when it changes. While the log is visible, Developer Mode requests the
-  selected run's current standard error. Panes use `MainAppLink` for both.
+  observation and sent when it changes. Panes use `MainAppLink` for both.
 - **Shortcut recording** pauses the main app's engines through `HotKeyManager.isRecordingInSettings`; the
   child's own `HotKeyManager` is loaded but never activated, so it registers nothing.
 
@@ -343,7 +339,8 @@ Tinycast/
     AI/             Chat/, Markdown/, PlanUsage/, Providers/, Settings/ and Tools/
     Calculator/     palette, history, preferences and exchange-rate fetching
     Clipboard/      Model/, Service/, UI/ and Settings/
-    Extensions/     Model/, Service/, UI/ and Settings/
+    RaycastExtensions/
+                    Model/, Service/, UI/ and Settings/
     WindowManagement/
                     shared placement and window access, Layouts/ and Rooms/
     …               one directory per feature
@@ -371,7 +368,6 @@ Tests/
     DeepLinks/      cold launch, repeated opens and input consent
     Dictionary/     local lookups and keyboard navigation
     Emoji/          search, pinning and skin tone rendering
-    Extensions/     launcher fields for a developer extension
     Notes/          empty state, editing, formatting, switching and cancelling Trash
     Onboarding/     first-run navigation, completion and relaunch
     Palette/        selection, visibility, favorites, menus, Escape and Pop to Root Search

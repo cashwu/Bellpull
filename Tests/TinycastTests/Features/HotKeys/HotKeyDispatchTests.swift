@@ -155,8 +155,7 @@ extension HotKeysSuite {
             .command(.aiChat), .customCommand(id: UUID()), .windowCommand(id: .leftHalf),
             .windowLayout(id: UUID()), .windowRoom(id: UUID()), .customWindowSize(id: UUID()),
             .quicklink(id: UUID()), .quickAction(id: UUID()), .appleShortcut(id: UUID()),
-            .snippet(id: "sample"), .dictation,
-            .extensionCommand(ExtensionCommandID(extensionID: "sample", command: "run"))
+            .snippet(id: "sample"), .dictation
         ]
 
         @Test func hidingEmojiKeepsTheBindingAndFeatureSwitchesOnlyPauseDispatch() throws {
@@ -320,6 +319,25 @@ extension HotKeysSuite {
             #expect(scratch.defaults.string(forKey: removed.defaultsKey) == nil)
             #expect(manager.boundQuicklinkIDs == (quicklinksAvailable ? [] : [linkID]))
             #expect(manager.boundQuickActionIDs == (quicklinksAvailable ? [actionID] : []))
+        }
+
+        @Test func aRemovedExtensionShortcutFreesItsKeysAndLeavesTheOthers() throws {
+            let scratch = try ScratchDefaults("hotkey-removed-extension")
+            let link = HotKeyAction.quicklink(id: UUID())
+            Self.storeBindings(for: [link], in: scratch.defaults)
+            let binding = HotKeyBinding.combo(Self.hyper(kVK_ANSI_E, includesShift: false))
+            let saved = String(data: try JSONEncoder().encode(binding), encoding: .utf8)
+            scratch.defaults.set(saved, forKey: "hotkey.extensionCommand.hello/greet")
+            scratch.defaults.set(["extension-command:hello/greet"], forKey: "boundExtensionCommandIDs")
+            let (manager, center) = Self.manager(on: scratch.defaults)
+            manager.load(
+                customCommandIDs: [], quicklinkIDs: nil, windowLayoutIDs: [], windowRoomIDs: [],
+                customWindowSizeIDs: [], quickActionIDs: [])
+            manager.activate()
+            #expect(manager.conflictOwner(of: binding, excluding: .togglePalette) == nil)
+            #expect(HotKeyAction(entryID: "extension-command:hello/greet") == nil)
+            #expect(manager.binding(for: link) != nil)
+            #expect(Set(center.entries.keys) == [link.defaultsKey])
         }
 
         @Test func aSnippetWaitsAtLaunchUntilItsStoreLoads() throws {

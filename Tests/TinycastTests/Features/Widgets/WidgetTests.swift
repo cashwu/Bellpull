@@ -109,9 +109,9 @@ extension WidgetsSuite {
         @Test func allElevenOrderedWidthsRoundTrip() throws {
             var layout = WidgetLayout()
             #expect(layout.visible.isEmpty)
-            #expect(LauncherWidget.builtIns.count == 11)
+            #expect(LauncherWidget.allCases.count == 11)
             var shapes = Set<[Int]>()
-            for kind in LauncherWidget.builtIns.prefix(4) {
+            for kind in LauncherWidget.allCases.prefix(4) {
                 layout.add(kind)
                 shapes.insert(layout.slots.map(\.span))
                 for slot in layout.slots {
@@ -155,28 +155,56 @@ extension WidgetsSuite {
             #expect(layout.adjacent(to: .weather, by: 1) == .weather)
         }
 
-        @Test func extensionSlotsUseStableCommandIDsAndKeepBuiltInSpellings() throws {
-            let id = ExtensionCommandID(extensionID: "sample", command: "show-builds")
-            let widget = LauncherWidget.extensionCommand(id)
-            var layout = WidgetLayout()
-            layout.add(.worldClocks)
-            layout.add(widget)
-            layout.move(widget, to: 0)
-            layout.resize(widget, to: 4)
-            let data = try JSONEncoder().encode(layout)
-            let saved = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
-            let slots = try #require(saved["slots"] as? [[String: Any]])
-            #expect(slots.compactMap { $0["kind"] as? String } == [id.entryID, "worldClocks"])
-            #expect(try JSONDecoder().decode(WidgetLayout.self, from: data) == layout)
-            #expect(WidgetLayout(settingsJSON: layout.settingsJSON) == layout)
-            #expect(layout.availableWidgets { $0 == id } == layout)
-            let disabled = layout.availableWidgets { _ in false }
-            #expect(disabled.visible == [.init(kind: .worldClocks, span: 12)])
-            #expect(layout.visible.map(\.span) == [4, 8])
-            #expect(LauncherWidget(rawValue: "extension-command:sample/") == nil)
-            #expect(LauncherWidget(rawValue: "extension-command:../bad") == nil)
-            layout.remove(.worldClocks)
-            #expect(layout.availableWidgets { _ in false }.visible.isEmpty)
+        /// Both spellings a layout is saved in: the preference, and settings that sync between Macs.
+        private static func restored(
+            _ cards: [(kind: String, span: Int)], hidden: Bool = false
+        ) throws -> [WidgetLayout?] {
+            let slots = cards.map { ["kind": $0.kind, "span": $0.span] as [String: Any] }
+            let data = try JSONSerialization.data(withJSONObject: [
+                "slots": slots, "hidden": hidden, "hideTitles": true, "zones": ["Asia/Taipei"]
+            ])
+            let json = SettingsFileJSON.object([
+                "cards": .array(
+                    cards.map { .object(["id": .string($0.kind), "span": $0.span.settingsJSON]) }),
+                "hidden": .bool(hidden), "hideTitles": .bool(true),
+                "zones": ["Asia/Taipei"].settingsJSON
+            ])
+            return [
+                try? JSONDecoder().decode(WidgetLayout.self, from: data), WidgetLayout(settingsJSON: json)
+            ]
+        }
+
+        @Test func aLayoutWithARemovedExtensionCardKeepsEveryOtherCard() throws {
+            let cards = [("extension-command:hello/tasks", 6), ("notes", 3), ("cpu", 3)]
+            for layout in try Self.restored(cards, hidden: true) {
+                let layout = try #require(layout)
+                #expect(layout.slots == [.init(kind: .notes, span: 6), .init(kind: .cpu, span: 6)])
+                #expect(layout.hidden && layout.hideTitles)
+                #expect(layout.zones == ["Asia/Taipei"])
+                #expect(WidgetLayout.valid(layout))
+            }
+        }
+
+        @Test func aLayoutOfOnlyRemovedExtensionCardsOpensEmpty() throws {
+            let cards = [("extension-command:hello/tasks", 6), ("extension-command:hello/builds", 6)]
+            for layout in try Self.restored(cards, hidden: true) {
+                let layout = try #require(layout)
+                #expect(layout.slots.isEmpty && !layout.hidden && layout.hideTitles)
+            }
+        }
+
+        @Test func aLayoutOfBuiltInCardsKeepsItsWidthsAndAnUnknownCardIsStillRefused() throws {
+            for layout in try Self.restored([("worldClocks", 4), ("nowPlaying", 8)]) {
+                let layout = try #require(layout)
+                #expect(
+                    layout.slots == [
+                        .init(kind: .worldClocks, span: 4), .init(kind: .nowPlaying, span: 8)
+                    ])
+                let saved = try JSONEncoder().encode(layout)
+                #expect(try JSONDecoder().decode(WidgetLayout.self, from: saved) == layout)
+                #expect(WidgetLayout(settingsJSON: layout.settingsJSON) == layout)
+            }
+            #expect(try Self.restored([("notes", 6), ("unknown", 6)]).allSatisfy { $0 == nil })
         }
 
         @Test func rejectCorruptWidthsDuplicateCardsAndUnknownZones() {

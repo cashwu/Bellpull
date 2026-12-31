@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct WidgetSample: View {
-    @Environment(ExtensionCoordinator.self) private var extensions
     let kind: LauncherWidget
     var compact = false
     var span = 3
@@ -11,7 +10,7 @@ struct WidgetSample: View {
             if compact {
                 VStack(spacing: 4) {
                     IconTile(symbol: kind.symbol, tint: kind.tint).frame(width: 22, height: 22)
-                    Text(kind.title(in: extensions)).font(.caption)
+                    Text(kind.title).font(.caption)
                 }
             } else if kind.isGraph {
                 WidgetGraph(kind: kind, points: Self.samples, span: 3)
@@ -31,8 +30,6 @@ struct WidgetSample: View {
     @ViewBuilder
     private var sample: some View {
         switch kind {
-        case .extensionCommand:
-            example(String(localized: "Design review"), String(localized: "Reading list"))
         case .aiUsage:
             UsageIndicator(
                 reading: .init(

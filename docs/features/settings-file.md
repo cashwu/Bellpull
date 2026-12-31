@@ -15,8 +15,9 @@ there stays as it is.
 
 - **`UserDefaults` owns the settings.** A binding reads and writes the same properties as the app.
 - **A capability grant never has a key.** Snippets, Calendar access, Auto Join, Camera Preview,
-  Quick Actions, extensions, MCP and clipboard text recognition can only be enabled in the app.
-  `SettingsFileTests` checks those paths stay absent.
+  Quick Actions, Raycast Extensions, MCP and clipboard text recognition can only be enabled in the app.
+  `SettingsFileTests` checks those paths stay absent, and `RaycastExtensionSettingsTests` checks
+  Raycast Extensions.
 - **`SettingsFileSchema`'s switch is exhaustive.** A new `SettingsFileKey` case fails to build until it
   is bound to a property.
 - **A bad value never costs a setting.** A key left out keeps its value; a value Tinycast can't use
@@ -53,10 +54,9 @@ city locally in Settings.
 ```
 
 The other identifiers are `flightTracker`, `notes`, `aiUsage`, `chatSessions`, `nowPlaying`, `network`, `memory` and
-`cpu`. Tinycast Dev also accepts `extension-command:<extension-id>/<command-name>` for a view
-command that offers a widget. For example, use `extension-command:hello/browse-tasks` for
-[Hello’s sample list](widgets.md#extension-lists-in-tinycast-dev). The layout cannot enable
-Extensions. Invalid or incomplete arrangements leave the existing layout intact.
+`cpu`. Invalid or incomplete arrangements leave the existing layout intact. A card from the removed
+native extensions (`extension-command:…`) is dropped and the others share its room; see
+[migrations.md](../migrations.md#native-extension-leftovers).
 
 `appearance.widgetFlight` holds a flight number such as `"BA282"`. Use `null` to clear it.
 The number stays out of backups and iCloud Sync. Only a visible Flight Tracker requests data.

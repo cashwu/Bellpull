@@ -7,7 +7,7 @@ struct SyncEntryKey: Sendable {
 
     private static let shortcutPrefixes = [
         Quicklink.entryIDPrefix, CustomQuickAction.entryIDPrefix, snippetPrefix,
-        AppleShortcut.entryIDPrefix, ExtensionCommandID.entryIDPrefix
+        AppleShortcut.entryIDPrefix
     ]
 
     static func isContentShortcut(_ key: String) -> Bool {

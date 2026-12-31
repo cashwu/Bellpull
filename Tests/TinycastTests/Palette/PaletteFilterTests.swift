@@ -37,27 +37,16 @@ extension PaletteSuite {
         /// Every other mode was untouched by ⌘P before and has to stay that way.
         @Test(arguments: [
             PaletteMode.launcher, .aiHistory, .calculatorHistory, .quicklinks, .snippets, .schedule,
-            .uninstall, .extensionCommand, .raycastCommand
+            .uninstall, .raycastCommand
         ])
         func aScreenWithoutAHeaderFilterLeavesCommandPWithTheField(_ mode: PaletteMode) {
             #expect(PaletteFilterAction.resolve(collapsed: false, mode: mode) == .ignored)
         }
 
         /// Collapsed there is no header to hang a button off, so no filter may open.
-        @Test(arguments: [PaletteMode.clipboard, .fileSearch, .emoji, .ai, .extensionCommand, .launcher])
+        @Test(arguments: [PaletteMode.clipboard, .fileSearch, .emoji, .ai, .launcher])
         func theCompactBarOpensNoFilter(_ mode: PaletteMode) {
             #expect(PaletteFilterAction.resolve(collapsed: true, mode: mode) == .ignored)
-        }
-
-        @Test func anExtensionFilterUsesTheHeaderShortcut() {
-            #expect(
-                PaletteFilterAction.resolve(
-                    collapsed: false, mode: .extensionCommand, hasExtensionFilter: true)
-                    == .extensionFilter)
-            #expect(
-                PaletteFilterAction.resolve(
-                    collapsed: true, mode: .extensionCommand, hasExtensionFilter: true)
-                    == .ignored)
         }
     }
 }

@@ -187,7 +187,7 @@ extension SettingsSuite {
 
         @Test func matchingAPaneTitleOutranksMatchingABreadcrumb() throws {
             let first = try #require(SettingsSearchCatalog.results(for: "extensions").first)
-            #expect(first.tab == .extensions)
+            #expect(first.tab == .raycastExtensions && first.anchor == nil)
         }
 
         @Test func searchReturnsNothingForAnUnmatchedQuery() {

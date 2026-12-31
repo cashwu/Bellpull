@@ -15,7 +15,6 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         case windowRoom
         case quicklink
         case appleShortcut
-        case extensionCommand
         case raycastCommand
         case meeting
 
@@ -87,11 +86,6 @@ struct AppEntry: Identifiable, Hashable, Sendable {
                     label: "Apple Shortcut", sectionTitle: "Apple Shortcuts",
                     openVerb: "Run Shortcut", canHideFromSearch: true,
                     canRevealInFinder: false, canDragOut: false, isSymbolIcon: false, rankPriority: 3)
-            case .extensionCommand:
-                return KindDescriptor(
-                    label: "Extension Command", sectionTitle: "Extensions",
-                    openVerb: "Run Command", canHideFromSearch: true,
-                    canRevealInFinder: false, canDragOut: false, isSymbolIcon: true, rankPriority: 3)
             case .raycastCommand:
                 // The label is per entry, the owning extension's title; this is the fallback.
                 return KindDescriptor(
@@ -186,8 +180,7 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         case .systemSettings:
             return bundleID.map { .settingsPane(bundleID: $0) }
         case .command, .quickAction, .chatPreset, .customCommand, .systemAction, .windowCommand,
-            .windowLayout, .windowRoom, .quicklink, .appleShortcut, .extensionCommand, .raycastCommand,
-            .snippet:
+            .windowLayout, .windowRoom, .quicklink, .appleShortcut, .raycastCommand, .snippet:
             return HotKeyAction(entryID: id)
         case .meeting:
             return nil
@@ -237,8 +230,6 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         case .customCommand:
             return .tile(symbol: symbolName ?? CustomCommand.sfSymbol, tint: SettingsTab.commands.tint)
         case .meeting: return .tile(symbol: symbolName ?? "video.fill", tint: SettingsTab.calendar.tint)
-        case .extensionCommand:
-            return .tile(symbol: "puzzlepiece.extension.fill", tint: SettingsTab.extensions.tint)
         case .raycastCommand: return .symbol("puzzlepiece.extension")
         case .application, .systemSettings, .appleShortcut:
             return .symbol(symbolName ?? "questionmark")
@@ -422,7 +413,6 @@ final class AppIndex {
     private var windowRoomEntries: [AppEntry] = []
     private var quicklinkEntries: [AppEntry] = []
     private var appleShortcutEntries: [AppEntry] = []
-    private var extensionCommandEntries: [AppEntry] = []
     private var raycastCommandEntries: [AppEntry] = []
     private var customQuickActionEntries: [AppEntry] = []
     private var chatPresetEntries: [AppEntry] = []
@@ -535,13 +525,6 @@ final class AppIndex {
     func setAppleShortcuts(_ entries: [AppEntry]) {
         guard entries != appleShortcutEntries else { return }
         appleShortcutEntries = entries
-        publishEntries()
-    }
-
-    /// Read from installed manifests, so it arrives already built and sorted.
-    func setExtensionCommands(_ entries: [AppEntry]) {
-        guard entries != extensionCommandEntries else { return }
-        extensionCommandEntries = entries
         publishEntries()
     }
 
@@ -745,7 +728,7 @@ final class AppIndex {
         let updated =
             Self.named(meetingEntries) + discoveredEntries
             + Self.named(
-                extensionCommandEntries + raycastCommandEntries + quicklinkEntries
+                raycastCommandEntries + quicklinkEntries
                     + appleShortcutEntries + snippetEntries
                     + Self.systemActionEntries + windowLayoutEntries + windowRoomEntries
                     + windowCommandEntries

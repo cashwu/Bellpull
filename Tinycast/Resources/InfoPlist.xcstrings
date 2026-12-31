@@ -92,13 +92,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast lets extensions read reminders and update the lists you choose."
+            "value" : "Tinycast lets extensions you run read and edit your reminders."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 允許延伸功能讀取提醒事項，並更新你選擇的清單。"
+            "value" : "Tinycast 允許你執行的延伸功能讀取和編輯提醒事項。"
           }
         }
       }

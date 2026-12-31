@@ -302,7 +302,8 @@ extension FolderSyncSuite {
 
         @Test("E37: rows only this Mac has stay here, after the ones that sync")
         func rowsOnlyThisMacHasStayHere() async throws {
-            let greet = ExtensionCommandID(extensionID: "hello", command: "greet").entryID
+            // Saved by a version that still ran native extensions.
+            let greet = "extension-command:hello/greet"
             let raycast = RaycastExtensionCommandRef(extensionName: "hello", commandName: "greet").entryID
             let shortcut = AppleShortcut.entryID(for: UUID())
             let snippet = StoredSnippet.entryIDPrefix + "/Snippets/hello.md"

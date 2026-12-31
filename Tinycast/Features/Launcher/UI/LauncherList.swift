@@ -152,7 +152,7 @@ struct LauncherList: View {
         }
         // Publication order, so rows match the flat index.
         let kinds: [AppEntry.Kind] = [
-            .meeting, .application, .systemSettings, .extensionCommand, .raycastCommand, .quicklink,
+            .meeting, .application, .systemSettings, .raycastCommand, .quicklink,
             .appleShortcut, .snippet, .systemAction, .windowLayout, .windowRoom, .windowCommand, .customCommand,
             .quickAction, .chatPreset, .command
         ]

@@ -577,7 +577,7 @@ and the Actions menu's own chords, and dies with the window.
   since it may be a price.
 - **The local `SyntaxHighlighting` package tokenizes code.** Its Foundation-only
   `SyntaxHighlighter.tokens(in:language:)` walks a fenced block's UTF-16 once and returns
-  non-overlapping `SyntaxToken`s. Chat and extension documents use `MarkdownSyntax` to apply
+  non-overlapping `SyntaxToken`s. Chat uses `MarkdownSyntax` to apply
   `Theme.Colors.Syntax` to the corresponding ranges.
   `SyntaxLanguage(named:)` maps the fence's name and its usual aliases: Swift, JavaScript,
   TypeScript, Python, Java, Kotlin, C, C++, Objective-C, C#, Go, Rust, Ruby, PHP, Lua, SQL, shell,

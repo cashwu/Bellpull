@@ -9,18 +9,11 @@ final class HUDPresenter {
         case heightFraction(CGFloat)
     }
 
-    struct Presentation {
-        let id: UUID
-        let dwell: TimeInterval?
-        let onDismiss: (_ actionSelected: Bool) -> Void
-    }
-
     private let anchor: Anchor
     private let dwell: TimeInterval
     private let screen: () -> NSScreen?
     private var panel: HUDPanel?
     private var dismissal: Task<Void, Never>?
-    private var presentation: Presentation?
 
     init(anchor: Anchor, dwell: TimeInterval, screen: @escaping () -> NSScreen?) {
         self.anchor = anchor
@@ -30,11 +23,8 @@ final class HUDPresenter {
 
     /// A nil `size` lets SwiftUI measure; progress has no dwell, so it waits to be replaced.
     func show(
-        _ view: some View, size: CGSize? = nil, dwells: Bool = true, interactive: Bool = false,
-        presentation: Presentation? = nil
+        _ view: some View, size: CGSize? = nil, dwells: Bool = true, interactive: Bool = false
     ) {
-        completePresentation(actionSelected: false)
-        self.presentation = presentation
         let panel = panel ?? make(acceptsMouseEvents: interactive)
         panel.ignoresMouseEvents = !interactive
         let host = NSHostingView(rootView: view.motionScope())
@@ -54,28 +44,11 @@ final class HUDPresenter {
     }
 
     func dismiss() {
-        dismiss(actionSelected: false)
-    }
-
-    func dismiss(_ id: UUID, actionSelected: Bool = false) {
-        guard presentation?.id == id else { return }
-        dismiss(actionSelected: actionSelected)
-    }
-
-    private func dismiss(actionSelected: Bool) {
         dismissal?.cancel()
         dismissal = nil
-        if let panel, panel.isVisible {
-            panel.ignoresMouseEvents = true
-            panel.fadeOut(duration: Theme.Duration.exit)
-        }
-        completePresentation(actionSelected: actionSelected)
-    }
-
-    private func completePresentation(actionSelected: Bool) {
-        let finished = presentation
-        presentation = nil
-        finished?.onDismiss(actionSelected)
+        guard let panel, panel.isVisible else { return }
+        panel.ignoresMouseEvents = true
+        panel.fadeOut(duration: Theme.Duration.exit)
     }
 
     /// Re-arms the dismissal, so a repeat extends the dwell rather than replaying it.
@@ -89,7 +62,6 @@ final class HUDPresenter {
 
     private func scheduleDismissal() {
         dismissal?.cancel()
-        let dwell = presentation?.dwell ?? self.dwell
         dismissal = Task { [weak self, dwell] in
             try? await Task.sleep(for: .seconds(dwell))
             guard !Task.isCancelled else { return }

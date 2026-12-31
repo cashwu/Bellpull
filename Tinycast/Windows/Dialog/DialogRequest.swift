@@ -38,7 +38,6 @@ struct DialogRequest {
 /// A dialog carries at most one control, so the cases are exclusive by construction.
 enum DialogAccessory {
     case volume(VolumeState)
-    case applications(ApplicationChoice)
     case snippetArguments(SnippetArgumentsState)
     case clipboardText(ClipboardEditState)
     case clipboardName(ClipboardNameState)
@@ -48,7 +47,7 @@ enum DialogAccessory {
     /// Whether ←/→/↑/↓ belong to the control rather than to whatever has focus inside it.
     var claimsArrowKeys: Bool {
         switch self {
-        case .volume, .applications: true
+        case .volume: true
         case .snippetArguments, .clipboardText, .clipboardName, .alias, .hotKey: false
         }
     }
@@ -63,23 +62,5 @@ enum DialogAccessory {
     var acceptsLineBreaks: Bool {
         if case .clipboardText = self { return true }
         return false
-    }
-}
-
-@MainActor
-@Observable
-final class ApplicationChoice {
-    let names: [String]
-    let defaultIndex: Int?
-    var selection: Int
-
-    init(names: [String], defaultIndex: Int?) {
-        self.names = names
-        self.defaultIndex = defaultIndex
-        selection = defaultIndex ?? 0
-    }
-
-    func move(by delta: Int) {
-        selection = min(max(selection + delta, 0), names.count - 1)
     }
 }

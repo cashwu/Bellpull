@@ -9,18 +9,16 @@
 成功條件：
 
 - 移除前能安裝、執行的 Raycast extension，在目前的版本也能用同樣的方式安裝、執行。
-- 上游的原生 extension 不受影響，之後合併上游時，衝突只出現在少數接線的位置。
 
 「舊版」指移除前的最後一個 commit `bb0f014c`。它的行為說明在 `git show bb0f014c:docs/features/extensions.md`，以下稱「舊版說明」。本文件沒有提到的行為都照舊版說明。
 
 ## 使用者的決定（2026-12-26）
 
-- Raycast 支援與上游的原生 extension host 並存，不互相取代。
+- 原本決定和上游的原生 extension 並存；2026-12-31 改為移除原生 extension，因為它在日常版本不能執行，而且不再合併上游。Raycast 延伸功能不受影響。
 - Raycast 支援預設關閉，開啟前要確認，不會因為備份或資料夾同步而自動開啟。
 
 ## 不做
 
-- **取代或移除原生 extension**：兩者並存是使用者的決定。上游也持續修改原生 extension，移除會讓每次合併都衝突。
 - **沿用舊版已安裝的 extension 與資料**：需要重新安裝。原因：上游的 v0.23.0 在啟動時已刪除 `extensions/`、`extension-data/` 等舊資料，沒有內容可以沿用。
 - **iCloud 同步 extension**（舊版的 `ExtensionSyncSource`）：這個 fork 已停用 iCloud 同步。
 - **透過資料夾同步 extension、它的設定或快速鍵**：安裝了什麼是每台 Mac 自己的狀態，而且同步等於替另一台 Mac 同意執行第三方程式碼。
@@ -30,17 +28,19 @@
 
 ## 做法
 
-把舊版的程式碼移植到獨立的目錄 `Tinycast/Features/RaycastExtensions/`，型別加上 `Raycast` 前綴，並使用自己的識別碼與資料位置。上游既有的檔案只加接線，不改原生 extension 的程式碼。
+把舊版的程式碼移植到獨立的目錄 `Tinycast/Features/RaycastExtensions/`，型別加上 `Raycast` 前綴，並使用自己的識別碼與資料位置。上游既有的檔案只加接線。
 
 落選的做法：
 
-- **revert `c5328552`**：之後已有 55 個以上的 commit 修改同樣的檔案，而且會移除原生 extension。
+- **revert `c5328552`**：之後已有 55 個以上的 commit 修改同樣的檔案。
 - **讓原生 extension host 執行 Raycast 的 bundle**：原生 host 的協定、元件與權限模型都不同，等於重寫，也會跟著上游的協定改變。
-- **沿用舊的名稱與位置**：型別會撞名；`extensions.json`、`hotkey.extensionCommand.*` 等位置也已由原生 extension 使用。
+- **沿用舊的名稱與位置**：`extensions.json`、`hotkey.extensionCommand.*` 等位置曾由原生 extension 使用，可能留有它的資料。
 
-### 與原生 extension 的分界
+### 識別碼
 
-| 項目 | 原生 extension（上游） | Raycast 延伸功能 |
+原生 extension 用過的識別碼不要再用，原因：舊的設定、備份與同步資料夾中可能還留著（見 [migrations.md](../../migrations.md#native-extension-leftovers)）。
+
+| 項目 | 原生 extension（已移除） | Raycast 延伸功能 |
 |---|---|---|
 | 程式碼 | `Features/Extensions/` | `Features/RaycastExtensions/` |
 | 開關 | `extensionsEnabled` | `raycastExtensionsEnabled` |
@@ -68,7 +68,7 @@
 
 ## 行為規則
 
-- **R1 並存**：兩種 extension 的開關、安裝、資料、快速鍵、啟動器項目互不影響。同名的 extension 可以同時安裝在兩邊。啟動器中各有自己的區段與標籤。
+- **R1 互不影響**：各 extension 的資料、快速鍵與啟動器項目分開，不同 extension 可以有同名的指令。啟動器中有自己的區段與標籤。
 - **R2 開關與同意**：
   - 預設關閉。關閉時不掃描磁碟、不顯示項目、不建立 JavaScript context，也不執行背景更新與選單列指令。
   - 開啟前要先確認，說明它會執行第三方程式碼；取消就維持關閉。
@@ -76,7 +76,7 @@
 - **R3 不能由外部開啟**：
   - `raycastExtensionsEnabled`、`raycastExtensionsShowInLauncher`、`raycastExtensionPackageManager`、`raycastExtensionSearchPaths` 四個設定都不進備份、`settings.json` 與資料夾同步。匯入的檔案含有這些 key 時忽略。原因：第一個代表同意執行第三方程式碼；其他三個只和這台 Mac 安裝的內容與工具有關。
   - 自訂圖示同樣只留在這台 Mac。
-- **R4 資料位置**：都在 `~/Library/Application Support/<bundle id>/` 之下，不和原生 extension 共用，也不碰舊版的位置：
+- **R4 資料位置**：都在 `~/Library/Application Support/<bundle id>/` 之下，不碰舊版與原生 extension 的位置：
 
   | 內容 | 位置 |
   |---|---|
@@ -86,7 +86,7 @@
   | 指令的副標題、背景更新與選單列狀態 | `raycast-extension-commands.json` |
   | 從 Store 安裝的版本 | `raycast-extension-versions.json` |
 
-- **R5 移除 extension**：刪除 R4 中屬於它的內容，以及它的快速鍵、別名、最愛、隱藏狀態、排名與自訂圖示。其他 extension 和原生 extension 的不動。隨 app 打包的不能移除，也不能安裝同名的其他版本，見[內建 Raycast 延伸功能](2026-12-27-bundled-raycast-extensions.md)。
+- **R5 移除 extension**：刪除 R4 中屬於它的內容，以及它的快速鍵、別名、最愛、隱藏狀態、排名與自訂圖示。其他 extension 的不動。隨 app 打包的不能移除，也不能安裝同名的其他版本，見[內建 Raycast 延伸功能](2026-12-27-bundled-raycast-extensions.md)。
 - **R6 安裝失敗或取消**：不留下安裝到一半的 extension；重新安裝失敗時，原本的版本保留。
 - **R7 執行位置**：只在主程式執行。設定視窗的程序只讀取清單與狀態，修改都交給主程式。
 - **R8 連結**：
@@ -97,7 +97,7 @@
   - extension 自己呼叫 `open("raycast://…")` 時留在 Tinycast 內處理，不詢問。
 - **R9 關閉期間的快速鍵與別名**：保留，不清除，重新開啟後恢復作用。
 - **R10 退出**：結束 Tinycast 時停止所有執行中的指令。
-- **R11 翻譯**：新增的介面文字都有英文與繁中。介面稱為「Raycast 延伸功能」，和原生的「延伸功能」區分。extension 自己提供的文字不翻譯。
+- **R11 翻譯**：新增的介面文字都有英文與繁中。介面稱為「Raycast 延伸功能」。extension 自己提供的文字不翻譯。
 
 ### 和舊版說明的其他差異
 
@@ -113,22 +113,17 @@
 
 - `Tinycast.entitlements` 加回 `com.apple.security.cs.allow-jit`。原因：沒有它，正式版（hardened runtime）的 JavaScriptCore 只能用較慢的直譯模式。它適用整個主程式。
 - `Info.plist` 加回 `raycast` 與 `com.raycast` 兩個 URL scheme。
-- extension 以 Tinycast 的身分執行，能使用 Tinycast 已取得的檔案、輔助使用等權限，沒有原生 extension 的逐項授權。這和舊版相同，所以需要 R2 的確認。
+- extension 以 Tinycast 的身分執行，能使用 Tinycast 已取得的檔案、輔助使用等權限，沒有逐項授權。這和舊版相同，所以需要 R2 的確認。
 
 ## 對上游檔案的修改
 
-只在下列位置加接線；合併上游後要確認它們仍在：
+只在下列位置加接線：
 
 - `AppCore`、`ProcessRole` 的使用處：建立與啟動 `RaycastExtensionManager`、`RaycastExtensionCoordinator`。
 - `AppEntry.Kind`、`PaletteMode`、`HotKeyAction` 加上新的 case，以及編譯器要求補上的 `switch`。
 - `RootPaletteView` 與 `PaletteScreen`、`PaletteState`、`PaletteWindowController`：新畫面、搜尋列選單、Form 的鍵盤處理與登入期間保留畫面。
 - 設定：`SettingsTab`、設定搜尋、`SettingsWire`、`MainAppStatus`、`SettingsAction`、`AppSettings`。
 - `Zlib`：舊版有而上游已移除的壓縮函式，放在新檔案，不改上游的檔案。
-
-## 合併上游時的檢查
-
-- 上游如果再次使用 `raycast-extension:` 或 `raycast` scheme，或移除 `JavaScriptCore` 所需的 entitlement，要重新確認本文件的分界。
-- `Tinycast/Resources/RaycastRuntime.generated.js` 與 `Scripts/raycast-runtime/` 上游已刪除，合併時保留 fork 的版本。
 
 ## 驗收範例
 
@@ -142,7 +137,7 @@
 | E4 | 執行中的指令還沒結束時關閉功能 | 指令停止，項目消失；檔案與資料還在，再開啟後項目回來 | R2 |
 | E5 | 匯入的備份或 `settings.json` 含 `raycastExtensionsEnabled: true` | 仍是關閉 | R3 |
 | E6 | 匯出備份與產生 `settings.json` | 不含四個設定的任何一個 | R3 |
-| E7 | 原生與 Raycast 各有一個 `hello/greet`，並各自設定快速鍵 | 按鍵各自執行自己的指令；移除 Raycast 的那個後，原生的快速鍵還在 | R1、R5 |
+| E7 | `hello` 與 `other` 兩個 extension 都有 `greet` 指令，並各自設定快速鍵 | 按鍵各自執行自己的指令；移除其中一個後，另一個的快速鍵還在 | R1、R5 |
 | E8 | 移除一個有偏好設定、快速鍵、別名、最愛的 extension | R4、R5 列出的內容都清除，另一個 extension 的資料不變 | R5 |
 | E9 | 安裝的資料夾沒有建置好的指令檔 | 顯示錯誤，目錄中沒有新的 extension | R6 |
 | E10 | 重新安裝時複製失敗 | 原本的版本仍可執行 | R6 |

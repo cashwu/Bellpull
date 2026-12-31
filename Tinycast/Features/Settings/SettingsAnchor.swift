@@ -65,10 +65,6 @@ extension SettingsAnchor {
     static let quickActionsModel = Self(tab: .quickActions, title: "Model")
     static let quickActionsTranslate = Self(tab: .quickActions, title: "Translate")
 
-    static let extensionsExtensions = Self(tab: .extensions, title: "Extensions")
-    static let extensionsInstalled = Self(tab: .extensions, title: "Installed")
-    static let extensionsCommands = Self(tab: .extensions, title: "Commands")
-
     static let raycastExtensionsSwitch = Self(tab: .raycastExtensions, title: "Raycast Extensions")
     static let raycastExtensionsInstall = Self(tab: .raycastExtensions, title: "Install")
     static let raycastExtensionsInstalled = Self(tab: .raycastExtensions, title: "Installed")

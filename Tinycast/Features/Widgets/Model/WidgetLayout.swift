@@ -1,45 +1,10 @@
 import Foundation
 
-enum LauncherWidget: RawRepresentable, Identifiable, Hashable, Sendable, Codable {
+enum LauncherWidget: String, CaseIterable, Identifiable, Codable, Sendable {
     case weather, flightTracker, agenda, worldClocks, notes, aiUsage, chatSessions, nowPlaying, network,
         memory, cpu
-    case extensionCommand(ExtensionCommandID)
-
-    static let builtIns: [Self] = [
-        .weather, .flightTracker, .agenda, .worldClocks, .notes, .aiUsage, .chatSessions,
-        .nowPlaying, .network, .memory, .cpu
-    ]
 
     var id: Self { self }
-
-    init?(rawValue: String) {
-        if let builtIn = Self.builtIns.first(where: { $0.rawValue == rawValue }) {
-            self = builtIn
-        } else if let id = ExtensionCommandID(entryID: rawValue),
-            [id.extensionID, id.command].allSatisfy({ $0.wholeMatch(of: /[a-z0-9]+(-[a-z0-9]+)*/) != nil })
-        {
-            self = .extensionCommand(id)
-        } else {
-            return nil
-        }
-    }
-
-    var rawValue: String {
-        switch self {
-        case .weather: "weather"
-        case .flightTracker: "flightTracker"
-        case .agenda: "agenda"
-        case .worldClocks: "worldClocks"
-        case .notes: "notes"
-        case .aiUsage: "aiUsage"
-        case .chatSessions: "chatSessions"
-        case .nowPlaying: "nowPlaying"
-        case .network: "network"
-        case .memory: "memory"
-        case .cpu: "cpu"
-        case .extensionCommand(let id): id.entryID
-        }
-    }
 
     var isGraph: Bool {
         switch self {
@@ -61,7 +26,6 @@ enum LauncherWidget: RawRepresentable, Identifiable, Hashable, Sendable, Codable
         case .network: String(localized: "Network")
         case .memory: String(localized: "Memory Usage")
         case .cpu: String(localized: "CPU Usage")
-        case .extensionCommand(let id): id.path
         }
     }
 }
@@ -81,15 +45,6 @@ struct WidgetLayout: Codable, Equatable, Sendable {
     var zones = ["Europe/London", "Asia/Tokyo", "America/New_York"]
 
     var visible: [Slot] { hidden ? [] : slots }
-
-    func availableWidgets(_ available: (ExtensionCommandID) -> Bool) -> Self {
-        var layout = self
-        for slot in slots {
-            guard case .extensionCommand(let id) = slot.kind, !available(id) else { continue }
-            layout.remove(slot.kind)
-        }
-        return layout
-    }
 
     static func valid(_ layout: Self) -> Bool {
         let slots = layout.slots
@@ -169,22 +124,60 @@ struct WidgetLayout: Codable, Equatable, Sendable {
     }
 }
 
+extension WidgetLayout {
+    init(from decoder: any Decoder) throws {
+        struct SavedSlot: Decodable {
+            let kind: String
+            let span: Int
+        }
+        let saved = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        hidden = try saved.decode(Bool.self, forKey: .hidden)
+        hideTitles = try saved.decode(Bool.self, forKey: .hideTitles)
+        zones = try saved.decode([String].self, forKey: .zones)
+        guard restore(try saved.decode([SavedSlot].self, forKey: .slots).map { ($0.kind, $0.span) }) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .slots, in: saved, debugDescription: "Unknown card")
+        }
+    }
+
+    /// Fills an empty layout with saved cards. One that can no longer be drawn leaves its room to the
+    /// others; false for any other unknown card, which no version of the app has written.
+    private mutating func restore(_ saved: [(kind: String, span: Int)]) -> Bool {
+        var isMissingCards = false
+        for (name, span) in saved {
+            if let kind = LauncherWidget(rawValue: name) {
+                slots.append(Slot(kind: kind, span: span))
+            } else if name.hasPrefix(RetiredEntry.extensionCommandPrefix) {
+                isMissingCards = true
+            } else {
+                return false
+            }
+        }
+        if isMissingCards {
+            equalize()
+            if slots.isEmpty { hidden = false }
+        }
+        return true
+    }
+}
+
 extension WidgetLayout: SettingsFileValue {
     init?(settingsJSON json: SettingsFileJSON) {
         guard let items = json["cards"]?.items, items.count <= Self.limit,
             let hidden = json["hidden"]?.bool, let hideTitles = json["hideTitles"]?.bool,
             let zones = json["zones"].flatMap([String].init(settingsJSON:))
         else { return nil }
-        self.init()
+        var saved: [(kind: String, span: Int)] = []
         for item in items {
-            guard let key = item["id"]?.string, let kind = LauncherWidget(rawValue: key),
-                let width = item["span"]?.int
-            else { return nil }
-            slots.append(Slot(kind: kind, span: width))
+            guard let kind = item["id"]?.string, let span = item["span"]?.int else { return nil }
+            saved.append((kind, span))
         }
+        self.init()
         self.hidden = hidden
         self.hideTitles = hideTitles
         self.zones = zones
+        guard restore(saved) else { return nil }
         guard Self.valid(self) else { return nil }
     }
 

@@ -8,25 +8,13 @@ struct InlineArgument: Equatable {
     var options: [String] = []
     /// Never marked as owed: leaving it empty is an answer.
     var isOptional = false
-    var isSecure = false
-    var prompt: String?
-    var help: String?
 
-    func optionsMenu(value: Binding<String>, allowsClear: Bool = false) -> PopoverMenuContent? {
+    func optionsMenu(value: Binding<String>) -> PopoverMenuContent? {
         guard !options.isEmpty else { return nil }
-        var items = options.map { option in
+        let items = options.map { option in
             PopoverMenuItem(title: option, icon: .blank, isCurrent: value.wrappedValue == option) {
                 value.wrappedValue = option
             }
-        }
-        if allowsClear {
-            items.insert(
-                PopoverMenuItem(
-                    title: String(localized: "None"),
-                    icon: .blank, isCurrent: value.wrappedValue.isEmpty
-                ) {
-                    value.wrappedValue = ""
-                }, at: 0)
         }
         return PopoverMenuContent(header: title, items: items)
     }
@@ -124,8 +112,7 @@ private struct ArgumentFieldChrome: ViewModifier {
 
     private var help: String {
         if isOwed { return String(localized: "\(argument.title) — required") }
-        return argument.help
-            ?? (argument.isOptional ? String(localized: "\(argument.title) — optional") : argument.title)
+        return argument.isOptional ? String(localized: "\(argument.title) — optional") : argument.title
     }
 
     private var fill: Color {
@@ -168,12 +155,8 @@ private struct ArgumentField: View {
     }
     @ViewBuilder
     private var field: some View {
-        let prompt = Text(argument.prompt ?? argument.title).foregroundStyle(Theme.Colors.textTertiary)
-        if argument.isSecure {
-            SecureField(text: $text, prompt: prompt) { Text(argument.title) }
-        } else {
-            TextField(text: $text, prompt: prompt) { Text(argument.title) }
-        }
+        let prompt = Text(argument.title).foregroundStyle(Theme.Colors.textTertiary)
+        TextField(text: $text, prompt: prompt) { Text(argument.title) }
     }
 }
 
@@ -222,7 +205,7 @@ private struct ArgumentChoiceField: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(argument.title))
         .accessibilityValue(Text(text.isEmpty ? String(localized: "No value") : text))
-        .accessibilityHint(argument.help.map(Text.init(verbatim:)) ?? Text("Opens a list of choices"))
+        .accessibilityHint(Text("Opens a list of choices"))
         .accessibilityAddTraits(.isButton)
     }
 }

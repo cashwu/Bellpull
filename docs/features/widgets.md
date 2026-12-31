@@ -9,8 +9,6 @@
   content, they take selection.
 - `AppCore` owns `WidgetCoordinator`. The visible row drives work with SwiftUI tasks. The gallery
   uses fixed examples and can run in the Settings process without the launcher or live providers.
-  The eleven built-in cards work with Extensions disabled. Tinycast Dev also lists widgets
-  supplied by enabled native extensions.
 - A card cannot enable its source. Calendar, Notes and AI keep their own switches and access
   checks. A disabled card offers setup. Hiding note and chat titles also hides the named items in
   Actions. No message body appears on a card.
@@ -111,26 +109,6 @@ the URL cache. A single per-channel cache file holds the last forecast. Successf
 at least three hours and respect the server expiry. Revalidation uses the last modification time.
 A failed request retries after five minutes or on demand. Readings expire after six hours.
 
-### Extension lists in Tinycast Dev
-
-Build and pack [Hello](../development.md#developer-mode-for-extensions). In **Settings → Widgets**,
-add **Browse Sample Tasks**. The gallery reads each installed command’s title and shows sample
-text without launching the extension. The launcher displays up to three rows per column and
-four pages. Hover for the update time. Click the card or press Return to open the command.
-Use ⌘K for **Refresh** or **Retry**. Sign in and grant access from the command.
-
-A view command declares one optional list. The extension ID and command name identify the card
-across moves, changes to the display title and relaunches. Each refresh runs once with background
-permissions and a 30-second limit. The host validates at most twelve rows of plain text.
-A row carries no action or launch arguments. The foreground command fetches its live targets
-and handles any confirmation.
-
-Only visible cards refresh. The host cancels pending work when a card leaves the screen and keeps
-the latest result in memory between visits. A failed refresh clears the rows. Changing accounts
-or preferences, hiding or removing the card, disabling Extensions and uninstalling the package
-discard the display. Missing commands take no space. Disabling Extensions preserves placement.
-Uninstalling an extension removes its cards. Release shows only the built-in gallery.
-
 ### Flight Tracker
 
 In **Settings → Widgets**, enter a number such as `BA282`. Spaces and case are normalized on
@@ -153,8 +131,7 @@ The private ephemeral session has no URL cache. Search text never triggers a fli
 
 ## Verification
 
-`ExtensionWidgetTests` and `ExtensionSessionTests` cover widget lifetimes, malformed frames,
-late results and the packed Hello list. `WidgetTests` covers ordering, layout validation,
+`WidgetTests` covers ordering, layout validation,
 settings, selection, counters, forecast parsing,
 system media metadata, transport capabilities, progress and usage lifetime. `FlightTests` covers
 flight numbers, lookup responses, timing, route geometry, cache expiry and cancellation. `FormInputTests`
@@ -181,8 +158,7 @@ scratch content.
    that the status clears the corner icon and hover to read the full text. Replace a fourth card,
    undo, hide and restore the row, then relaunch. Hover over the first and last cards near a
    display edge. Check that labels stay on screen, including long track names and multi-line
-   details. Move between controls and dismiss the launcher. Check for lingering tags and repeat
-   with Extensions disabled.
+   details. Move between controls and dismiss the launcher. Check for lingering tags.
 5. Add Flight Tracker, click **Add a Flight** and enter `ba 282`. Check the 25% and 100%
    layouts. Open details, check the map and airport times, refresh, and use Escape to go
    back. Change the flight while a lookup is pending, then clear it and confirm setup returns.

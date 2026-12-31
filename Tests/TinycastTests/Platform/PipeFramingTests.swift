@@ -94,32 +94,17 @@ extension PlatformSuite {
 
         // MARK: Process links
 
-        private func echoingPeer(
-            maximumFrameBytes: Int = roleMaximumFrameBytes
-        ) async throws -> ProcessLink<Message, Message> {
+        private func echoingPeer() async throws -> ProcessLink<Message, Message> {
             let peer = try await NodeScript(
                 "Platform/process-link-peer.js", in: scratch, named: "process-link-peer")
             return try ProcessLink<Message, Message>.spawn(
-                peer.node, arguments: [peer.executable.path], maximumFrameBytes: maximumFrameBytes)
-        }
-
-        private func standardError(ofShell script: String) async throws -> [String] {
-            let errors = Pipe()
-            let link = try ProcessLink<Message, Message>.spawn(
-                URL(filePath: "/bin/sh"), arguments: ["-c", script], standardError: errors)
-            defer { withExtendedLifetime(link) {} }
-            var lines: [String] = []
-            for try await line in errors.fileHandleForReading.bytes.lines { lines.append(line) }
-            return lines
+                peer.node, arguments: [peer.executable.path])
         }
 
         @Test func theLinkDeliversLargeFramesInOrder() async throws {
             let link = try await echoingPeer()
             let (replies, reply) = AsyncStream.makeStream(of: Message.self)
-            link.onReceive = { message, bytes in
-                #expect(bytes == (try? JSONEncoder().encode(message).count))
-                reply.yield(message)
-            }
+            link.onReceive = { reply.yield($0) }
             link.onClose = { _ in reply.finish() }
             link.start()
             let messages = [Self.large, Message(text: "second")]
@@ -168,19 +153,6 @@ extension PlatformSuite {
             #expect(!link.isOpen)
         }
 
-        @Test func aLinksOwnMaximumBoundsWhatItSends() async throws {
-            let link = try await echoingPeer(maximumFrameBytes: 64)
-            let (closes, close) = AsyncStream.makeStream(of: (any Error)?.self)
-            link.onClose = { close.yield($0) }
-            link.start()
-            link.send(Self.long)
-
-            var iterator = closes.makeAsyncIterator()
-            let error = try #require(await iterator.next())
-            #expect(error != nil)
-            #expect(!link.isOpen)
-        }
-
         @Test func terminateEndsAChildThatStoppedAnswering() async throws {
             let link = try await echoingPeer()
             let (closes, close) = AsyncStream.makeStream(of: (any Error)?.self)
@@ -195,10 +167,6 @@ extension PlatformSuite {
             #expect(!link.isOpen)
         }
 
-        @Test func aChildsStandardErrorReachesThePipeItWasGiven() async throws {
-            #expect(try await standardError(ofShell: "echo diagnostic >&2") == ["diagnostic"])
-        }
-
         /// Counted by a shell, as Node opens pipes of its own.
         @Test func aSecondChildInheritsNoPipeOfTheFirst() async throws {
             let first = try await echoingPeer()
@@ -209,9 +177,17 @@ extension PlatformSuite {
                     [ -p /dev/fd/$fd ] && pipes=$((pipes + 1))
                     fd=$((fd + 1))
                 done
-                echo $pipes >&2
+                echo $pipes >"$0"
                 """
-            #expect(try await standardError(ofShell: countingPipes) == ["0"])
+            let count = scratch.url.appending(path: "pipes")
+            let second = try ProcessLink<Message, Message>.spawn(
+                URL(filePath: "/bin/sh"), arguments: ["-c", countingPipes, count.path])
+            let (closes, close) = AsyncStream.makeStream(of: (any Error)?.self)
+            second.onClose = { close.yield($0) }
+            second.start()
+            var iterator = closes.makeAsyncIterator()
+            _ = await iterator.next()
+            #expect(try String(contentsOf: count, encoding: .utf8) == "0\n")
         }
     }
 }

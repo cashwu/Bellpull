@@ -65,7 +65,7 @@ Two structural decisions in `EmojiGridView` are load-bearing, and both are about
 grid can realize.
 
 **Interaction lives on the row, never the cell.** Tap, double-tap, right-click and hover are attached
-once per `EmojiGridRowView`, through `gridRowInteraction`, which the extension grid shares. A fast scroll realizes every cell, and per-cell interaction
+once per `EmojiGridRowView`, through `gridRowInteraction`. A fast scroll realizes every cell, and per-cell interaction
 machinery (notably the `NSView`-backed right-click catcher) costs roughly **100 MB** at that scale,
 which lazy containers never release. Per-row keeps it bounded to the handful of visible rows, so the
 cell view stays pure content: no gestures, no overlays, no hover tracking. Hover is resolved by

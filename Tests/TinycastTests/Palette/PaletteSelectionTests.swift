@@ -194,8 +194,8 @@ extension PaletteSuite {
         }
 
         @Test func returningFromAPinnedCommandAccountsForTheWidgetRow() {
-            let id = ExtensionCommandID(extensionID: "hello", command: "greet").entryID
-            let command = entry(id, kind: .extensionCommand)
+            let id = RaycastExtensionCommandRef(extensionName: "hello", commandName: "greet").entryID
+            let command = entry(id, kind: .raycastCommand)
             let list = LauncherScreen.makeRows(
                 hasWidgets: true, card: nil, drafts: [], favorites: [.entry(command)], results: [], files: [],
                 fallbacks: [])
@@ -203,7 +203,7 @@ extension PaletteSuite {
             state.prepare(mode: .launcher)
             state.noteVisible(true)
             state.selection = list.entryStart
-            state.push(mode: .extensionCommand)
+            state.push(mode: .raycastCommand)
             state.query = "private"
             #expect(state.pop())
 

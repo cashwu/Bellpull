@@ -105,8 +105,7 @@ struct CloudSyncTests {
         let store = CloudSyncStateStore(directory: scratch.url)
         let session = CloudSyncSession(
             store: store, sources: [source], isEnabled: { _ in true }, onEvent: { _ in })
-        let command = ExtensionCommandID(extensionID: "hello", command: "greet")
-        let keys = ["com.apple.finder", command.entryID, "com.apple.Safari"]
+        let keys = ["com.apple.finder", "extension-command:hello/greet", "com.apple.Safari"]
         let payload = try #require(SyncPayload.encode(keys))
         let name = source.id.recordName(for: "favorites")
         let list = try CloudSyncRecordCodec.record(
@@ -322,16 +321,14 @@ struct CloudSyncTests {
         let hotKeys = HotKeyManager(defaults: scratch.defaults, center: FakeHotKeyCenter())
         let aliases = AliasStore(defaults: scratch.defaults)
         let keys = entryKeys(home: "/Users/a", snippets: "/Users/a/Snippets")
-        let command = ExtensionCommandID(extensionID: "hello", command: "greet")
-        let current = command.entryID
-        let unknown = "extension:hello/greet"
+        let current = AppleShortcut.entryID(for: UUID())
+        let unknown = "extension-command:hello/greet"
         let source = EntryShortcutSyncSource(
             aliases: aliases, hotKeys: hotKeys, rows: { [current] }, entryKeys: { keys })
         aliases.setAlias("old", for: unknown)
         aliases.setAlias("hello", for: current)
         let snapshot = try #require(await source.snapshot())
         #expect(Set(snapshot.keys) == [current])
-        #expect(SetupFeature.owner(of: .extensionCommand(command)) == .pane(.extensions))
         #expect(SyncSourceID(recordName: "extensions.unknown") == nil)
         #expect(SyncSettingScope.category(of: "extensions.showInLauncher") == nil)
 
@@ -351,14 +348,13 @@ struct CloudSyncTests {
         #expect(aliases.alias(for: current) == "hello")
     }
 
-    @Test @MainActor func extensionShortcutWithoutAnAliasSurvivesSync() async throws {
-        let scratch = try ScratchDefaults("extension-shortcut")
+    @Test @MainActor func aShortcutWithoutAnAliasSurvivesSync() async throws {
+        let scratch = try ScratchDefaults("unnamed-shortcut")
         let hotKeys = HotKeyManager(defaults: scratch.defaults, center: FakeHotKeyCenter())
         let aliases = AliasStore(defaults: scratch.defaults)
         let keys = entryKeys(home: "/Users/a", snippets: "/Users/a/Snippets")
-        let command = ExtensionCommandID(extensionID: "hello", command: "greet")
-        let action = HotKeyAction.extensionCommand(command)
-        let key = command.entryID
+        let action = HotKeyAction.appleShortcut(id: UUID())
+        let key = try #require(action.entryID)
         let source = EntryShortcutSyncSource(
             aliases: aliases, hotKeys: hotKeys, rows: { [key] }, entryKeys: { keys })
 

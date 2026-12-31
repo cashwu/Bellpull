@@ -458,7 +458,7 @@ stale habit stop overriding the alignment.
 
 `LauncherCoordinator.launch` records a visit for a list click, a result, a favorite by ⌘-digit or
 the ⌘K Open row. Global shortcuts, fallbacks and query-driven rows are excluded. A category listing
-or an extension view command records the visit without saving the search term.
+records the visit without saving the search term.
 
 `rank` reads the store and the clock once per pass through `snapshot()`. The memos key on the
 ranking, alias, visibility, favorites and shortcut revisions and the sensitivity, so a launch or
@@ -508,7 +508,7 @@ permission-aware failures. With the palette closed it targets the frontmost app,
 Quit All act on the same window a palette launch would have.
 
 System actions occupy their own launcher section and their own Settings pane. The empty-query publication
-order is applications, System Settings, extension commands, quicklinks, snippets, system actions, window commands, custom
+order is applications, System Settings, Raycast commands, quicklinks, Apple Shortcuts, snippets, system actions, window commands, custom
 commands, then built-in commands; the sectioned view filters in that same order so the visible rows remain
 identical to the flat selection index.
 Search, favorites, visibility and learned ranking work through the normal `AppEntry` path, and every
@@ -612,115 +612,6 @@ off, so a toggle can't leave the section and its commands out of step. See
 it as its own slice right after Quicklinks, re-reading on every launcher open. Only the name is indexed,
 and the entry id is keyed on the shortcut's UUID, so an alias or binding survives a rename in
 Shortcuts. See [apple-shortcuts.md](apple-shortcuts.md).
-
-## Extension commands
-
-**Enable Extensions** is local to this Mac and defaults to off.
-Release and public beta show only **Coming Soon** in Settings → Extensions. Settings search
-offers the pane itself. Tinycast Dev keeps the controls, search results and live logs described below.
-
-`ExtensionCoordinator` scans bundles off the main thread when extensions turn on, the launcher opens
-or the Extensions pane opens. It builds one `AppEntry.Kind.extensionCommand` row per command
-without launching the extension. These rows appear after System Settings.
-
-The row uses the command title. For the subtitle, Tinycast uses the saved live subtitle when available,
-then the command subtitle, then the extension name. A valid command PNG takes precedence over the
-bundle icon. Both use `EntryIcon.image`.
-
-The entry ID is `extension-command:<id>/<command>`, spelled and read only by `ExtensionCommandID`.
-Favorites, aliases, hiding and learned ranking key on it like every other row; the shortcut is
-`HotKeyAction.extensionCommand`, indexed in `boundExtensionCommandIDs`. Settings › Extensions lists
-the commands with the same alias field, recorder and checkbox as every launcher pane. Extensions carry
-their own switch, so `VisibilityStore` gates no category for them and `allowsHotKeyAction` follows
-`extensionsEnabled`: off removes the rows, unregisters the chords and stops every process.
-
-Each extension's page shows its permissions, preferences and Uninstall button. Menu bar commands
-have a visibility switch. Commands with a refresh interval have a background refresh switch. For a
-menu bar command, that switch is disabled while the item is hidden.
-
-Only the main app writes records to `extensions.json` and secrets to the Keychain. Settings
-sends changes through `ExtensionCall`. A command with a missing required preference can't run.
-If the user starts it, Tinycast opens the extension's page so they can fill it in.
-
-The Extensions pane shows the Mac's current app control setting. A grant can cover only
-selected apps. The host checks the target app without prompting before pasting or reading
-selected text. It returns `permissionOff` for denied access or Secure Input. An empty selection
-returns no text. A file paste rechecks the target and permission after staging and before posting.
-
-`ExtensionCoordinator.run` is the one funnel for a row, a shortcut and a link. A view command opens the
-`.extensionCommand` palette screen; a second press of its shortcut closes it. A no-view command closes
-the palette first, and its HUD shows only because the user started it. It opens the screen only to
-say that a permission is off. A status item draws its latest snapshot. When the menu closes,
-the worker finishes the selected action, including any open picker or sign-in dialog, then exits.
-Leaving the extension screen sends `stop(closed)`. Hiding the palette closes a
-Form or a command that has navigated immediately. Other screens follow Pop to Root Search.
-
-[Extension links](deeplinks.md#input) and commands from the same extension can supply named
-text and choice values. A foreground launch prompts for missing required values. A sibling
-command can also pass private context, which stays in the draft until the user submits or
-dismisses it. Tinycast rejects a sibling launch from a screen the user has left.
-A background launch cannot prompt or open a view.
-
-The main app owns power assertions declared by an installed extension. It releases them on expiry,
-when the watched app's last instance quits, when Extensions is turned off, or on uninstall. Closing
-or hiding the extension menu leaves its assertions active without a worker. One-shot reasons are
-retired on disable. Recurring schedules are evaluated again when Extensions is enabled.
-
-### The extension screen
-
-`ExtensionScreenView` draws the last render's tree:
-
-| Tree   | Drawn by              | Keys                                                              |
-| ------ | --------------------- | ----------------------------------------------------------------- |
-| List   | `ExtensionListView`   | ↑/↓ by row                                                        |
-| Grid   | `ExtensionGridView`   | Arrows by cell, through `PaletteGridGeometry`; one to eight columns |
-| Detail | `ExtensionDetailView` | None; it scrolls, and its links open only when they are `https`   |
-| Form   | `ExtensionFormView`   | Tab between fields, ⌘↵ for the first action, Escape to leave      |
-
-- **The rows and the drawing come from one tree**, `ExtensionScreenSession.ui(matching:)`. Tinycast
-  filters regular collections locally and passes custom searches to the extension. A command can
-  request a new query or highlight a loaded row by ID.
-- **⌘P opens a collection's filter.** Options may have groups, subtitles and icons. Changing the
-  selected option keeps the query. Back restores the option by ID. An empty screen shows
-  **Loading…** in the center during its first load. Cached rows stay visible during a refresh.
-- **Paged Lists and Grids load their first page on entry and when the search or filter changes.**
-  Reaching the end requests the next cursor once. Tinycast appends rows by stable ID and discards
-  pages from older searches or screens. Rows that stay visible during a refresh keep their actions
-  until the replacement arrives. On failure, Retry in the list or in ⌘K requests the same cursor. A
-  failed later page keeps the loaded rows, and a failed first page clears the previous search's rows.
-  Back reloads the pages needed to restore the saved selection and scroll.
-- **A List can preview its selected row.** Tinycast requests the row's Markdown and labeled metadata
-  as selection changes, then places the preview below the List when space is tight. Its actions join
-  ⌘K after the row's actions and apply to the item and query that produced the preview.
-- **Deferred images load when visible** in List rows, Grid cells and the Actions menu. Each command
-  can load four images at a time across those surfaces. Scrolling an image out of view or closing its
-  surface cancels the load. Symbols scale to fit their slot. Remote artwork requires the extension's
-  `network` permission. Fresh, cacheable remote previews can be reused after scrolling or reopening a
-  command. Tinycast keeps them in a bounded memory cache.
-- **The first action runs on ↵ and ⌘K lists them all.** In a Form, any action sends `submit` with every
-  field's value. A collection's empty state can show its own icon and offer an action through the
-  same keys and footer.
-- **A Form sends one submit at a time.** A successful reply resets the form to the latest defaults
-  and keeps edits made during the submit. A rejected reply keeps the draft and focuses and announces
-  the first applicable field error. Dropdowns submit the selected value, and date and time fields
-  submit calendar components.
-- **The highlight moves as the render arrives.** It follows its row by ID. With search handled by the
-  extension and previews off, a highlight on the first result stays at the top.
-- **Push saves the current screen and replace uses its stack position.** Escape dismisses a presented
-  control, then returns one screen at a time in the same worker, then closes the palette at the command
-  root. Back restores the query, highlighted row and scroll against the latest tree. A removed row
-  falls back to the closest remaining index. An ordinary List or Grid refresh keeps the query on
-  the current screen even when every result changes. Switching between a List and Grid with shared
-  item IDs keeps the query and follows the highlighted item if it is still in the results.
-- **An action can clear its collection query on success** while the same screen and query are still
-  current. The extension hears the new search text for a List or Grid that handles search.
-- **An action can return to launcher search** from any depth, including the first screen. The
-  launcher stays open and focuses its search field. Tinycast restores the query from the launcher's
-  own frame unless the action requests an empty search. A direct launch has no query to restore.
-  The extension receives only the outcome. A new action, navigation, an edited query or form draft,
-  or hiding the palette invalidates a pending return.
-- **Closing a command with a back stack releases its screens and stops the worker.** A process that
-  ends while its screen is visible leaves a Detail drawn by Tinycast.
 
 ## Custom commands
 

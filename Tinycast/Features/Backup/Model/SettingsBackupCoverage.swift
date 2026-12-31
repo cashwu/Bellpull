@@ -85,17 +85,7 @@ enum SettingsBackupCoverage {
     ]
 
     /// Keys kept out of a backup on purpose, each with the reason it has to stay out.
-    static var deliberatelyExcluded: [String: String] {
-        #if DEBUG
-            let reason = "Runs extensions without a signature check, so an import must not turn it on."
-            return shippedExclusions.merging([AppSettingsKey.extensionDeveloperMode.rawValue: reason]) { $1 }
-        #else
-            return shippedExclusions
-        #endif
-    }
-
-    private static let shippedExclusions: [String: String] = [
-        AppSettingsKey.extensionsEnabled.rawValue: "Running extensions requires local consent.",
+    static let deliberatelyExcluded: [String: String] = [
         AppSettingsKey.raycastExtensionsEnabled.rawValue:
             "Consent to run third-party JavaScript; an import must not grant it.",
         AppSettingsKey.raycastExtensionsShowInLauncher.rawValue:

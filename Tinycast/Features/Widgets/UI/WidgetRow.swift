@@ -1,11 +1,6 @@
 import SwiftUI
 
 extension LauncherWidget {
-    @MainActor func title(in extensions: ExtensionCoordinator) -> String {
-        guard case .extensionCommand(let id) = self else { return title }
-        return extensions.widgetTarget(id)?.command.title ?? title
-    }
-
     var symbol: String {
         switch self {
         case .weather: "cloud.sun.fill"
@@ -19,7 +14,6 @@ extension LauncherWidget {
         case .network: "arrow.up.arrow.down"
         case .memory: "memorychip"
         case .cpu: "cpu"
-        case .extensionCommand: "list.bullet"
         }
     }
 
@@ -33,7 +27,6 @@ extension LauncherWidget {
         case .flightTracker, .network: .blue
         case .memory: .purple
         case .cpu: .mint
-        case .extensionCommand: .indigo
         }
     }
 }
@@ -173,7 +166,7 @@ private struct WidgetCard: View {
         }
         .armedHover($hover)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(widgets.title(for: kind))
+        .accessibilityLabel(kind.title)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityAction(named: Text(widgets.primaryTitle(kind))) { widgets.activate(kind) }
     }
@@ -184,11 +177,6 @@ private struct WidgetCard: View {
             WidgetPlaceholder(kind: kind, status: setup.status)
         } else {
             switch kind {
-            case .extensionCommand(let id):
-                if let session = widgets.extensionWidget(id) {
-                    ExtensionWidgetCard(kind: kind, session: session, active: active)
-                        .id(ObjectIdentifier(session))
-                }
             case .weather: WeatherCard(active: active)
             case .flightTracker: FlightCard(span: slot.span)
             case .agenda: AgendaCard()

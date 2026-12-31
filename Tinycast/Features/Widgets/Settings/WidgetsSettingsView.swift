@@ -2,7 +2,6 @@ import SwiftUI
 
 struct WidgetsSettingsView: View {
     @Environment(AppSettings.self) private var settings
-    @Environment(ExtensionCoordinator.self) private var extensions
     @Environment(SettingsNavigationState.self) private var navigation
     @State private var undo: Edit?
 
@@ -11,17 +10,7 @@ struct WidgetsSettingsView: View {
         let after: WidgetLayout
     }
 
-    private var layout: WidgetLayout {
-        #if DEBUG
-            settings.widgetLayout
-        #else
-            settings.widgetLayout.availableWidgets { _ in false }
-        #endif
-    }
-
-    private var gallery: [LauncherWidget] {
-        LauncherWidget.builtIns + extensions.widgetIDs.map(LauncherWidget.extensionCommand)
-    }
+    private var layout: WidgetLayout { settings.widgetLayout }
 
     var body: some View {
         @Bindable var settings = settings
@@ -79,7 +68,7 @@ struct WidgetsSettingsView: View {
             }
             Section("Widget Gallery") {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 196), spacing: 12)], spacing: 16) {
-                    ForEach(gallery) { kind in
+                    ForEach(LauncherWidget.allCases) { kind in
                         galleryCard(kind)
                     }
                 }
@@ -88,9 +77,6 @@ struct WidgetsSettingsView: View {
         }
         .formStyle(.grouped)
         .settingsScrollTarget(.widgets)
-        #if DEBUG
-            .task(id: extensions.listingKey) { extensions.refresh() }
-        #endif
         .releasesFocusOnOutsideClick()
         .onChange(of: layout) {
             if undo?.after != layout { undo = nil }
@@ -133,7 +119,7 @@ struct WidgetsSettingsView: View {
             HStack {
                 IconTile(symbol: slot.kind.symbol, tint: slot.kind.tint)
                     .frame(width: 20, height: 20)
-                Text(slot.kind.title(in: extensions))
+                Text(slot.kind.title)
                 Spacer()
                 if !layout.sizes.isEmpty {
                     Picker(
@@ -185,7 +171,7 @@ struct WidgetsSettingsView: View {
                 if added {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint)
                 }
-                Text(kind.title(in: extensions)).fontWeight(.medium)
+                Text(kind.title).fontWeight(.medium)
                 Spacer(minLength: 2)
                 if added {
                     Button("Remove") { edit { $0.remove(kind) } }
@@ -194,7 +180,7 @@ struct WidgetsSettingsView: View {
                 } else {
                     Menu("Replace") {
                         ForEach(layout.slots) { slot in
-                            Button(slot.kind.title(in: extensions)) {
+                            Button(slot.kind.title) {
                                 edit { $0.add(kind, replacing: slot.kind) }
                             }
                         }
@@ -208,12 +194,11 @@ struct WidgetsSettingsView: View {
                 .lineLimit(2, reservesSpace: true)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(kind.title(in: extensions))
+        .accessibilityLabel(kind.title)
     }
 
     private func purpose(of kind: LauncherWidget) -> String {
         switch kind {
-        case .extensionCommand(let id): extensions.bundles[id.extensionID]?.manifest.name ?? id.extensionID
         case .weather: String(localized: "Hourly forecast for a city you choose.")
         case .flightTracker: String(localized: "Track a flight’s status, gate and arrival time.")
         case .agenda: String(localized: "See upcoming meetings and open their details.")

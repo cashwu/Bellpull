@@ -64,6 +64,23 @@ extension BackupSuite {
             #expect(preferences.defaults.object(forKey: removed) == nil)
         }
 
+        @Test @MainActor func aBackupWithARemovedExtensionCardRestoresItsOtherCards() throws {
+            let old = Data(
+                #"""
+                {"settings":{"showInMenuBar":false,"widgetLayout":{"slots":[
+                  {"kind":"extension-command:hello/tasks","span":6},{"kind":"agenda","span":6}],
+                  "hidden":false,"hideTitles":true,"zones":["Asia/Taipei"]}},
+                 "favoriteApps":["extension-command:hello/greet","com.apple.Safari"]}
+                """#.utf8)
+            let backup = try JSONDecoder().decode(SettingsBackup.self, from: old)
+            let preferences = try ScratchDefaults("removed-extension-card")
+            let settings = AppSettings(defaults: preferences.defaults, domain: preferences.name)
+            #expect(SettingsBackup().applySettings(try #require(backup.settings), to: settings) == 2)
+            #expect(settings.widgetLayout.slots == [.init(kind: .agenda, span: 12)])
+            #expect(settings.widgetLayout.zones == ["Asia/Taipei"])
+            #expect(backup.favoriteApps?.last == "com.apple.Safari")
+        }
+
         @Test @MainActor func reviewSeparatesConsentPermissionsAndOptionalResults() throws {
             let preferences = try ScratchDefaults("import-review")
             let settings = AppSettings(defaults: preferences.defaults, domain: preferences.name)
@@ -130,8 +147,7 @@ extension BackupSuite {
 
         @Test(arguments: [
             AppSettingsKey.snippetsEnabled, .calendarEnabled, .autoJoinMeetings,
-            .cameraPreview, .quickActionsEnabled, .allowedDeepLinks, .extensionsEnabled,
-            .extensionDeveloperMode, .screenshotsEnabled
+            .cameraPreview, .quickActionsEnabled, .allowedDeepLinks, .screenshotsEnabled
         ])
         func capabilityGrantsStayOutOfBackups(_ key: AppSettingsKey) {
             #expect(SettingsBackupCoverage.deliberatelyExcluded[key.rawValue] != nil)

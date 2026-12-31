@@ -6,7 +6,6 @@ import SwiftUI
 @MainActor
 enum TinycastLaunch {
     static func main() {
-        if ProcessRole.current == .colorSampler { return ExtensionColorSampler.run() }
         // A test host starts no app, so no suite ever runs under its hotkeys, monitors or prefs.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else {
             return NSApplication.shared.run()

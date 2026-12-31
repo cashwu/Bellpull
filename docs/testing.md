@@ -116,8 +116,7 @@ and snippets.
 - The Settings tests check the child process lifetime and change Emoji through a synced
   folder in the temporary home, as another Mac would. Verify the controls inside the Settings window in the manual sweep.
 - Quicklinks and outside links use `tinycast-dev-e2e://`. The custom command prints its arguments
-  and appends them to a file in the temporary home. The extension argument test uses a manifest
-  alone. The [packed Hello test](#packed-hello-extension) drives a running extension.
+  and appends them to a file in the temporary home.
 - Snippets expand into a test note. The emoji test checks the selected tone without pasting.
   Notes cancels Move to Trash. The store tests cover actual removal with an injected Trash folder.
 - Tab opens Quick AI with an empty query. A second Tab carries the unsent draft back to search
@@ -140,16 +139,6 @@ The parent suite serializes keyboard use and gates desktop access. Follow
 `@Test(arguments: Launch.palettes)` with `EndToEnd.run`. Wait for the relevant control or
 value before the next action. The delayed reset test waits through the shortest real timeout
 because reopening sooner cancels the reset.
-
-### Packed Hello extension
-
-The integration cases in `ExtensionSessionTests`, `ExtensionHostCallTests` and
-`ExtensionSignatureTests` need a packed `hello.tcext`. The UI case in
-`ExtensionNavigationTests` uses the same bundle. The launcher widget case needs Hello 1.10.0
-or later. Run `swift run tinycast build hello` and `swift run tinycast pack hello`
-in `tinycast-extensions` to create `extensions/hello/.build/hello.tcext`. Pass the absolute
-path as `TINYCAST_TEST_HELLO_BUNDLE` to SwiftPM or `TEST_RUNNER_TINYCAST_TEST_HELLO_BUNDLE`
-to `xcodebuild`. These cases skip when the variable is absent.
 
 ### Writing a suite
 
@@ -295,9 +284,8 @@ Completion checks use bounded state waits; exclusion windows and intentional tim
 observation delays.
 
 `MCPOAuthTests` runs `Fixtures/MCP/mcp-oauth-stub.js` with `node`, one stub per test on a loopback
-port the stub picks and announces, so those tests run in parallel. `CallbackListenerTests` shares
-the callback on `127.0.0.1:4962` with extension authorization. Each test releases the port
-before the next runs. Each stub removes its own Keychain scope when it stops.
+port the stub picks and announces, so those tests run in parallel. `CallbackListenerTests` uses
+the callback on `127.0.0.1:4962`. Each test releases the port before the next runs. Each stub removes its own Keychain scope when it stops.
 
 ### Purity checks
 
@@ -372,9 +360,8 @@ instrument then shows an interval that never closes.
 Measure before optimising, and measure the same way twice. For cold launch: quit fully, relaunch, time
 it three times, take the median.
 
-Aim for about 100 MB of RAM or less with Extensions off. With Extensions on, usage varies by
-workload. For 30–40 installed extensions, the rough target is under 350 MB total. Keep memory as
-low as possible after the palette closes, ideally back at baseline.
+Aim for about 100 MB of RAM or less with Raycast Extensions off. Keep memory as low as possible
+after the palette closes, ideally back at baseline.
 
 ### Recorded baselines
 
@@ -534,31 +521,13 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
   the app. Run a layout with both editors. The excluded one must never launch or gain focus.
   Enter a Room with both and verify that other windows stay visible.
 - Check Return and ⌥↵ in TextEdit, Chrome and a sandboxed app's Open or Save panel. Verify each
-  shortcut inserts once in the intended field. Check emoji, files and extension text and file
+  shortcut inserts once in the intended field. Check emoji, files and Raycast extension text and file
   pastes. Change focus or quit the target during the delay. No other app should receive a paste.
 - A text, link, image and file row each drag into another app; a click still selects, a double
   click still pastes, and a right click still opens ⌘K
 
 ### Launcher and icons
 
-- Start device sign-in from a packed extension with a test issuer. Verify the code stays visible
-  when you open the verification page. Cancel with Escape and check that polling stops. Approve
-  a fresh request, close the command and let a background worker refresh without a prompt.
-  Sign out and check that reopening the command requires a new sign-in.
-- Open a packed extension with a slow first load. Check that only the centered puzzle piece
-  and **Loading…** appear. Reopen with cached rows and verify they stay visible during refresh.
-  The header should show no spinner in either case.
-- Open a packed List with a saved filter other than the first option. Check the first search
-  or page request and the filter value. Change the choice, open a detail and go Back. Reopen
-  the command with that choice removed and check for one request using the first option.
-- Select a valid image and a corrupt image in Finder. Run a packed extension that converts
-  each selected file, then repeat with the file picker. Check that one succeeds, the other
-  reports a failure and both originals are unchanged. Cancel a new selection and verify the
-  previous targets still work. Select 65 items and check that the command explains the limit.
-- Run Open With on a temporary file from a filtered extension list. Check that the default app
-  is marked. Press Escape and verify the query and row stay selected. Press Return again, use
-  the arrows to choose another app and press Return. Verify the file opens there and the default
-  stays unchanged.
 - For the optional widget row, follow the [widget sweep](features/widgets.md#verification).
 
 - Every installed app appears; Settings panes appear under System Settings; running apps show the dot
@@ -566,9 +535,6 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
   even with the scrollbar thumb dragged from end to end in under a second
 - An app removed since the last open drops out after a reopen
 - Learned ranking still surfaces your habitual result for a short query
-- Return from a packed extension row and a nested Form. Try keeping and clearing the launcher
-  query, then type without clicking. Verify the command stops and its visit saves no search term.
-  A delayed return after Back or reopening the palette must leave the active screen alone.
 - An application row drags onto the Dock and into a Finder window as a copy, never a move, and a
   landed drop hides the palette; a click still launches; no other kind of row drags
 - With two copies of one app indexed (same bundle ID, different folders), ↵ on each opens that
@@ -982,11 +948,6 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
   `tinycast-dev://`
 - Type into a quicklink's and a custom command's argument fields, then ⇧⌘C: the link carries the
   values, and opening it fills the same fields
-- Copy an extension command link with text, a choice and a secure field filled. Open it in a
-  fresh Dev process. Only text and choice travel in the URL, and the launcher asks for the secure
-  field again. Try an invalid choice and check that no consent dialog appears.
-- Remove a developer link while the consent dialog is open. Always Allow must leave the worker
-  stopped and the allowance list unchanged.
 - Right-click a shortcut field in Settings (a command, a quicklink): Copy
   Deeplink copies its link. The onboarding shortcut keys and General's App Launcher field offer no menu
 - The note switcher's link button, and Copy Deeplink in the AI Chat sidebar and window menu, copy a

@@ -12,16 +12,9 @@ struct PaletteFrame: Equatable {
 @MainActor
 @Observable
 final class PaletteState {
-    struct ExtensionArgumentDraft {
-        let entryID: String
-        var values: [String: String] = [:]
-        let launchContext: String?
-    }
-
     var mode: PaletteMode = .launcher {
         didSet {
             restoredRow = nil
-            if oldValue != mode { clearExtensionArguments() }
         }
     }
     /// The screens below `mode`, innermost last: a summon starts a new one, navigating pushes on.
@@ -29,10 +22,7 @@ final class PaletteState {
     var query: String = "" {
         didSet {
             restoredRow = nil
-            if oldValue != query {
-                queryGeneration &+= 1
-                clearExtensionArguments()
-            }
+            if oldValue != query { queryGeneration &+= 1 }
         }
     }
     private(set) var queryGeneration: UInt64 = 0
@@ -82,7 +72,6 @@ final class PaletteState {
     var pasteTarget: PasteTarget?
     /// Values typed into a row's inline argument fields, keyed by `argumentKey`.
     var commandArguments: [String: String] = [:]
-    var extensionArgumentDraft: ExtensionArgumentDraft?
     /// Set when the palette opens to fill one row's fields; the header focuses the first empty one.
     var pendingArgumentEntryID: String?
     /// The row a shortcut opened root search onto, listed alone while the query is its name.
@@ -93,12 +82,8 @@ final class PaletteState {
     @ObservationIgnored private var commandHoldTask: Task<Void, Never>?
     /// Set by a chord: the numbering stays hidden until ⌘ is let go.
     @ObservationIgnored private var commandChorded = false
-    /// Set by the extension screen, whose one mode draws a Form as well as everything else.
-    var showsExtensionForm = false
     /// True while a form fills the screen: the search field is hidden and the fields own the keys.
-    var showsForm: Bool {
-        mode.isNativeEditor || (mode == .extensionCommand && showsExtensionForm)
-    }
+    var showsForm: Bool { mode.isNativeEditor }
     /// True while a form field owns the keyboard, so the palette's own text keys stay out of it.
     private(set) var isEditingField = false
     /// True while a control inside a Raycast form has a list open, which owns the arrows and ↵ whole.
@@ -121,25 +106,7 @@ final class PaletteState {
 
     func noteVisible(_ visible: Bool) {
         isVisible = visible
-        if visible {
-            isPoppedToRoot = false
-        } else {
-            clearExtensionArguments()
-        }
-    }
-
-    func extensionDraft(for entryID: String) -> ExtensionArgumentDraft? {
-        guard extensionArgumentDraft?.entryID == entryID else { return nil }
-        return extensionArgumentDraft
-    }
-
-    func clearExtensionArguments() {
-        guard let draft = extensionArgumentDraft else { return }
-        extensionArgumentDraft = nil
-        if argumentEntryID == draft.entryID {
-            argumentEntryID = nil
-            pendingArgumentEntryID = nil
-        }
+        if visible { isPoppedToRoot = false }
     }
 
     /// Reopened in time, a query is selected to be typed over; a form's field holds text to keep.
@@ -156,12 +123,6 @@ final class PaletteState {
         selectedWidget = nil
         backStack.removeAll()
         replace(mode: mode)
-    }
-
-    func returnToLauncher(clearQuery: Bool) {
-        let original = clearQuery ? nil : backStack.last(where: { $0.mode == .launcher })?.query
-        prepare(mode: .launcher)
-        if let original, !original.isEmpty { rewriteQuery(original) }
     }
 
     /// A disabled screen can also be underneath a second command opened by shortcut.
@@ -243,7 +204,6 @@ final class PaletteState {
         isEditingField = false
         isControlListOpen = false
         commandArguments = [:]
-        extensionArgumentDraft = nil
         pendingArgumentEntryID = nil
         argumentEntryID = nil
         clipboardFilter = .all

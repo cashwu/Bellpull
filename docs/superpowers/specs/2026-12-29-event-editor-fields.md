@@ -43,7 +43,7 @@
 | `CalendarStore` | 新增 `eventCalendars`、`eventCalendar(for:)`；`createEvent` 改為回傳 `EventCreation`；選過的行事曆存在 `UserDefaults` 的 `lastEventCalendar` |
 | `EventEditorSession` | 新增欄位；Tab 只經過顯示中的欄位 |
 | `EventEditorView`、`CalendarCoordinator` | 新欄位與錯誤訊息 |
-| `ExtensionFormDateInput` | 從 `private` 改為模組內可用，並能指定時區與日曆，供日期欄位共用 |
+| `FormDateInput` | 日期與時間欄位的輸入元件，能指定時區與日曆 |
 
 `lastEventCalendar` 是新的 key，官方版不讀取，不需要遷移。
 

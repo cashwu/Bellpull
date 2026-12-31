@@ -29,7 +29,6 @@ app 的介面只支援英文（`en`）與繁體中文（`zh-Hant`）。繁中譯
 以下文字由上游寫死為英文，不在字串目錄中，選繁中時仍顯示英文。翻譯它們需要修改上游的程式碼，這次不改：
 
 - 計算機答案下方的單位名稱，例如 Kilometers、Celsius（`CalcUnitCatalog.swift`）。
-- 設定的延伸功能頁的 Developer Mode 區段（`ExtensionsSettingsView.swift`）。
 
 ## 行為規則
 
@@ -182,7 +181,7 @@ xcodebuild clean -project Tinycast.xcodeproj -scheme Tinycast -destination "plat
 | access／permission | 取用、取用權限／權限 | access 當動詞時譯為取用，當名詞時譯為取用權限 |
 | library | 文字片段庫，或依語意改寫 | 只有文字片段的畫面標題譯為文字片段庫，其他句子不譯出 library（例如「已存在」） |
 | database | 資料庫 | 只用於真正的 database，不用來譯 library |
-| Restart | 重新啟動 | macOS 用詞的例外：macOS 重新啟動電腦時稱為「重新開機」，但系統動作和延伸功能的程序重啟共用同一個 key，只能有一種譯法 |
+| Restart | 重新啟動 | macOS 用詞的例外：macOS 重新啟動電腦時稱為「重新開機」；沿用這個譯法 |
 | Activate（選單項目） | 執行 | |
 | X of Y（進度、用量） | X／Y | |
 | argument／variable／placeholder | 參數／變數／預留位置 | |

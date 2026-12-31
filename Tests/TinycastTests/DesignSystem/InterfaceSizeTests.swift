@@ -62,9 +62,6 @@ extension DesignSystemSuite {
             Length("radius.codeBlock", \.radius.codeBlock, Theme.Radius.codeBlock),
             Length("radius.keyCap", \.radius.keyCap, Theme.Radius.keyCap),
             Length("size.panelWidth", \.size.panelWidth, Theme.Size.panelWidth),
-            Length(
-                "size.extensionPreviewPaneMinimumWidth",
-                \.size.extensionPreviewPaneMinimumWidth, Theme.Size.extensionPreviewPaneMinimumWidth),
             Length("size.panelHeight", \.size.panelHeight, Theme.Size.panelHeight),
             Length("size.headerHeight", \.size.headerHeight, Theme.Size.headerHeight),
             Length("size.headerIconSlot", \.size.headerIconSlot, Theme.Size.headerIconSlot),
@@ -115,9 +112,6 @@ extension DesignSystemSuite {
                 "size.clipboardPreviewPixel", \.size.clipboardPreviewPixel, Theme.Size.clipboardPreviewPixel),
             Length("size.emojiCell", \.size.emojiCell, Theme.Size.emojiCell),
             Length("size.emojiGridInset", \.size.emojiGridInset, Theme.Size.emojiGridInset),
-            Length(
-                "size.extensionGridCellMaxHeight", \.size.extensionGridCellMaxHeight,
-                Theme.Size.extensionGridCellMaxHeight),
             Length("size.markdownListMarker", \.size.markdownListMarker, Theme.Size.markdownListMarker),
             Length("size.markdownQuoteBar", \.size.markdownQuoteBar, Theme.Size.markdownQuoteBar),
             Length("size.chatMessageAction", \.size.chatMessageAction, Theme.Size.chatMessageAction),

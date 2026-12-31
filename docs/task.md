@@ -765,27 +765,7 @@
 
 ### 改名為 Bellpull
 
-共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）與 T7（移除 `settings.json` 鏡像與其他隱藏的入口）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)。建議順序是 T8、T9、T13 與 `FS-T9` → T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
-
-- [ ] **BP-T8** 移除原生延伸功能
-  - 狀態：可開工；必要
-  - 來源：盤點時發現它在日常版本不能執行；使用者決定移除，等上游的 SDK 出來再評估加回（2026-12-31）
-  - 目的：移除一個不能用的設定頁，並少維護約 14,900 行程式碼與 7,900 行測試
-  - 現況：
-    - 執行前要驗證 Developer ID 簽章，而且簽章的團隊必須等於 `Info.plist` 的 `TinycastExtensionsTeamID`。這個 repo 沒有這個鍵，所以 Release 版一律拒絕；只有 Debug 版能執行開發者自己連結的 bundle
-    - 這台 Mac 沒有安裝任何原生延伸功能；Raycast 延伸功能是另一套，不受影響
-    - 先前決定兩者並存（[設計](superpowers/specs/2026-12-26-raycast-extensions.md)），理由之一是移除會讓每次合併上游都衝突，這個理由已不成立
-  - 範圍：
-    - `Features/Extensions/`、它的測試、設定頁、設定搜尋項目、只有它使用的字串與翻譯
-    - 牽連的地方：小工具（`ExtensionWidgetSession`）、快速鍵、深層連結、資料夾同步的 `ExtensionCommandID`；行事曆使用的 `ExtensionFormDateInput` 要搬走並保留
-  - 注意：
-    - 深層連結 `tinycast://extensions/…` 由 Raycast 延伸功能使用，要保留
-    - 小工具版面若存有原生延伸功能的項目，移除後仍要能讀取，其他小工具不能遺失
-  - 移除後要加回來：從上游當時的版本複製整個功能再調整，不必保留現在的程式碼（舊版也留在 git 歷史）。要處理改名後的識別字、重新接上小工具與快速鍵等入口，並決定信任哪個簽章團隊；同時保留上游的版權聲明，SDK 若另外發布，先確認它的授權
-  - 依賴：BP-T2
-  - 驗收：
-    - 單元測試：含原生延伸功能項目的小工具版面、快速鍵與同步資料都能讀取，其他內容不遺失
-    - Raycast 延伸功能的執行、設定與 `tinycast://extensions/…` 連結，以及行事曆新增事件的日期輸入都和移除前相同
+共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）、T7（移除 `settings.json` 鏡像與其他隱藏的入口）與 T8（移除原生延伸功能）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)。建議順序是 T9、T13 與 `FS-T9` → T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
 
 - [ ] **BP-T9** 匯率改用自己選的來源，不再連到上游伺服器
   - 狀態：可開工；必要
@@ -853,7 +833,7 @@
   - 現況（換 ID 後不會自動帶過來的內容）：
     - 偏好設定：`com.abueammar.tinycast` 的 `UserDefaults`
     - `~/Library/Application Support/com.abueammar.tinycast/`：剪貼簿、AI 聊天、快速連結、排名、截圖文字、Raycast 延伸功能與它們的資料；SQLite 要連同 `-wal` 一起搬
-    - 鑰匙圈：`<bundle ID>.ai-api-keys`、`ai-request-headers`、`mcp-secrets`、`installed-ai-environment`、`extension-secrets`
+    - 鑰匙圈：`<bundle ID>.ai-api-keys`、`ai-request-headers`、`mcp-secrets`、`installed-ai-environment`
     - 同步資料夾中的 `<bundle ID>/`：名稱不同的 Mac 彼此看不到；`Notes` 與 `Snippets` 不受影響
     - 隱私權限、登入時打開：macOS 依 bundle ID 記錄，要重新授予與開啟
     - `~/.config/tinycast/`、快取可以不搬

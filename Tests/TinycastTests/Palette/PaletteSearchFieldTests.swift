@@ -116,7 +116,7 @@ private struct HeaderFields: View {
             InlineArgumentFields(
                 arguments: [
                     InlineArgument(id: "name", title: "Name"),
-                    InlineArgument(id: "code", title: "Code", isSecure: true)
+                    InlineArgument(id: "code", title: "Code")
                 ],
                 symbol: nil, tint: nil, value: { _ in .constant("") },
                 focused: $focused, openOptions: { _ in }, onSubmit: {})

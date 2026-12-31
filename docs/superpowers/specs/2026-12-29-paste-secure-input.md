@@ -16,10 +16,9 @@
 
 ## 和上游文件的差異
 
-上游的 [clipboard.md](../../features/clipboard.md) 與 [launcher.md](../../features/launcher.md) 不修改，以下以本文件為準：
+[clipboard.md](../../features/clipboard.md) 還沒更新，以下以本文件為準：
 
-- 它寫明貼上前檢查 app 的控制權限與安全輸入；fork 只檢查控制權限。合併上游時，`Paster.canSendCommand` 與 `Paster.postCommand` 要保留這個行為。
-- launcher.md 寫明延伸功能貼上或讀取選取的文字時，遇到安全輸入會回傳 `permissionOff`；fork 只有讀取選取的文字時才回傳，貼上照常進行。
+- 它寫明貼上前檢查 app 的控制權限與安全輸入；實際只檢查控制權限（`Paster.canSendCommand` 與 `Paster.postCommand`）。
 
 ## 行為規則
 

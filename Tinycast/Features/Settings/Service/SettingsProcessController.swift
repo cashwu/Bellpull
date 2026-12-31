@@ -54,7 +54,7 @@ final class SettingsProcessController {
             return
         }
         let mirror = core.makeSharedStateMirror { [weak link] in link?.send(.changed($0)) }
-        link.onReceive = { [weak self] message, _ in self?.receive(message) }
+        link.onReceive = { [weak self] message in self?.receive(message) }
         link.onClose = { [weak self] error in self?.didClose(error: error) }
         self.link = link
         self.mirror = mirror
@@ -244,17 +244,12 @@ final class SettingsProcessController {
                 switch call {
                 case .mcp(let call): reply = try await performMCP(call)
                 case .backup(let call): reply = try await performBackup(call, id: id)
-                case .extensions(let call): reply = try performExtensions(call)
                 case .raycastExtensions(let call):
                     await core.raycastExtensionCoordinator.settleSwitch()
                     let result = try await core.raycastExtensions.perform(call, settings: core.settings) {
                         [weak link] in link?.send(.raycastExtensionProgress(id, $0))
                     }
                     reply = .raycastExtensions(result)
-                #if DEBUG
-                    case .extensionLog(let extensionID):
-                        reply = .extensionLog(core.extensions.developerLog(for: extensionID))
-                #endif
                 }
             } catch is CancellationError {
                 reply = .cancelled
@@ -265,11 +260,8 @@ final class SettingsProcessController {
             guard self.link === link, !isClosing else { return }
             mirror?.flush()
             switch call {
-            case .mcp, .extensions, .raycastExtensions: send(makeStatus())
+            case .mcp, .raycastExtensions: send(makeStatus())
             case .backup: break
-            #if DEBUG
-                case .extensionLog: break
-            #endif
             }
             link.send(.reply(id, reply))
         }
@@ -292,16 +284,6 @@ final class SettingsProcessController {
             try coordinator.remove(id)
         }
         return .mcp(nil)
-    }
-
-    private func performExtensions(_ call: ExtensionCall) throws -> SettingsWire.Reply {
-        switch call {
-        case .save(let id, let record, let secrets):
-            try core.extensionCoordinator.saveSettings(record, secrets: secrets, for: id)
-        case .uninstall(let id):
-            try core.extensionCoordinator.uninstall(id)
-        }
-        return .extensions
     }
 
     private func performBackup(_ call: BackupSettingsCall, id: UUID) async throws -> SettingsWire.Reply {
@@ -398,7 +380,6 @@ final class SettingsProcessController {
                     ($0.id, core.mcpCoordinator.status(of: $0.id))
                 }),
             mcpAuthentication: core.mcpOAuth.statuses,
-            extensions: core.installedExtensions.records,
             raycastExtensions: core.raycastExtensions.settingsStatus
         )
     }

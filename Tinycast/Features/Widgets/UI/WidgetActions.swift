@@ -59,7 +59,6 @@ extension WidgetCoordinator {
             return setup.tab == .widgets ? setup.status.detail : setup.tab.title
         }
         switch kind {
-        case .extensionCommand: return title(for: kind)
         case .weather:
             if weatherFailed { return String(localized: "Retry") }
             return capacity(kind) == 1 ? String(localized: "Next Hour") : String(localized: "Next Page")
@@ -97,9 +96,6 @@ extension WidgetCoordinator {
                 setup.tab, revealing: kind == .flightTracker ? .section(.widgetsFlightTracker) : nil)
         }
         switch kind {
-        case .extensionCommand(let id):
-            guard core.extensionCoordinator.widgetTarget(id) != nil else { return }
-            core.extensionCoordinator.run(id)
         case .weather:
             if weatherFailed { retryLoad(kind) } else { page(kind, by: 1) }
         case .flightTracker: performFlightAction(flightAction)
@@ -181,7 +177,6 @@ extension WidgetCoordinator {
         let place: WeatherPlace?
         let flight: FlightNumber?
         let player: PlayerService.Target?
-        let widgetSession: ObjectIdentifier?
     }
 
     func menuSource(_ kind: LauncherWidget) -> MenuSource {
@@ -190,13 +185,7 @@ extension WidgetCoordinator {
             folder: kind == .notes ? notesFolder : nil,
             place: kind == .weather ? settings.weatherPlace : nil,
             flight: kind == .flightTracker ? flightNumber : nil,
-            player: kind == .nowPlaying ? player.target : nil,
-            widgetSession: widgetSessionID(kind))
-    }
-
-    private func widgetSessionID(_ kind: LauncherWidget) -> ObjectIdentifier? {
-        guard case .extensionCommand(let id) = kind else { return nil }
-        return extensionWidget(id).map(ObjectIdentifier.init)
+            player: kind == .nowPlaying ? player.target : nil)
     }
 
     func actions(_ kind: LauncherWidget) -> PopoverMenuContent {
@@ -232,11 +221,6 @@ extension WidgetCoordinator {
         }
         if source.setup == nil {
             switch kind {
-            case .extensionCommand(let id):
-                let label =
-                    extensionWidget(id)?.failed == true
-                    ? String(localized: "Retry") : String(localized: "Refresh")
-                add(label, "arrow.clockwise") { self.extensionWidget(id)?.refresh() }
             case .flightTracker:
                 if flightTarget != .retry {
                     add(String(localized: "Refresh"), "arrow.clockwise") { self.refreshFlight() }
@@ -295,19 +279,17 @@ extension WidgetCoordinator {
             self.showSettings()
         }
         if let index = layout.index(of: kind) {
-            let stored = settings.widgetLayout
-            if index > 0, let left = stored.index(of: layout.slots[index - 1].kind) {
+            if index > 0 {
                 add(String(localized: "Move Left"), "arrow.left") {
-                    self.settings.widgetLayout.move(kind, to: left)
+                    self.settings.widgetLayout.move(kind, to: index - 1)
                 }
             }
-            if index + 1 < layout.slots.count, let right = stored.index(of: layout.slots[index + 1].kind) {
+            if index + 1 < layout.slots.count {
                 add(String(localized: "Move Right"), "arrow.right") {
-                    self.settings.widgetLayout.move(kind, to: right)
+                    self.settings.widgetLayout.move(kind, to: index + 1)
                 }
             }
-            for width in layout.sizes
-            where layout.slots.count == stored.slots.count && width != layout.slots[index].span {
+            for width in layout.sizes where width != layout.slots[index].span {
                 let grow = width == layout.size(for: kind, step: 1)
                 let shrink = width == layout.size(for: kind, step: -1)
                 add(
@@ -319,6 +301,6 @@ extension WidgetCoordinator {
             }
         }
         add(String(localized: "Remove Widget"), "minus.circle") { self.settings.widgetLayout.remove(kind) }
-        return PopoverMenuContent(header: title(for: kind), items: items)
+        return PopoverMenuContent(header: kind.title, items: items)
     }
 }

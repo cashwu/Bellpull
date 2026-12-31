@@ -2,13 +2,6 @@ import SwiftUI
 import SyntaxHighlighting
 
 enum MarkdownSyntax {
-    static func highlighted(_ text: String, language: String?) -> AttributedString {
-        guard let language else { return AttributedString(text) }
-        let body = NSMutableAttributedString(string: text)
-        highlight(body, language: language)
-        return AttributedString(body)
-    }
-
     static func highlight(_ body: NSMutableAttributedString, language: String?) {
         var inks: [SyntaxKind: NSColor] = [:]
         for token in SyntaxHighlighter.tokens(in: body.string, language: language) {

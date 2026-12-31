@@ -25,7 +25,6 @@ enum EndToEnd {
     static let testCommandEscape = ProcessInfo.processInfo.environment["TINYCAST_TEST_COMMAND_ESCAPE"] == "1"
     static let testClipboard = ProcessInfo.processInfo.environment["TINYCAST_TEST_CLIPBOARD"] == "1"
     static let testSafari = ProcessInfo.processInfo.environment["TINYCAST_TEST_SAFARI"] == "1"
-    static let helloPath = ProcessInfo.processInfo.environment["TINYCAST_TEST_HELLO_BUNDLE"]
 
     static var isSelected: Bool {
         #if SWIFT_PACKAGE
@@ -189,7 +188,6 @@ enum EndToEnd {
                 if testCommandEscape { environment["TEST_RUNNER_TINYCAST_TEST_COMMAND_ESCAPE"] = "1" }
                 if testClipboard { environment["TEST_RUNNER_TINYCAST_TEST_CLIPBOARD"] = "1" }
                 if testSafari { environment["TEST_RUNNER_TINYCAST_TEST_SAFARI"] = "1" }
-                if let helloPath { environment["TEST_RUNNER_TINYCAST_TEST_HELLO_BUNDLE"] = helloPath }
                 process.environment = environment
             }
             process.standardOutput = output

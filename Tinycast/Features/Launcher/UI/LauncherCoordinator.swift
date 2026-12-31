@@ -65,16 +65,10 @@ final class LauncherCoordinator {
         // Recording the visit can move this row before the user returns to the launcher.
         core.palette.launchingEntryID = app.id
         defer { core.palette.launchingEntryID = nil }
-        let extensionCommand = app.kind == .extensionCommand ? ExtensionCommandID(entryID: app.id) : nil
         // A category word is no search for the row: learning it would rank the row under "s".
         if !CommandCatalog.isQueryDriven(app) {
             let term = searchQuery.flatMap { query -> String? in
-                if let extensionCommand,
-                    core.extensionCoordinator.command(for: extensionCommand)?.mode == .view
-                {
-                    return nil
-                }
-                return AppEntry.Kind.matching(by: LauncherOrder.CategoryQuery(query)).contains(app.kind)
+                AppEntry.Kind.matching(by: LauncherOrder.CategoryQuery(query)).contains(app.kind)
                     ? nil : query
             }
             ranking.visit(itemKey: app.preferenceKey, query: term)
@@ -154,13 +148,6 @@ final class LauncherCoordinator {
             return
         }
         // Before the palette hides: a view command opens its screen over this one.
-        if app.kind == .extensionCommand {
-            guard let id = extensionCommand else { return }
-            let draft = core.palette.extensionDraft(for: app.id)
-            core.extensionCoordinator.run(
-                id, arguments: draft?.values ?? [:], launchContext: draft?.launchContext)
-            return
-        }
         if app.kind == .raycastCommand {
             core.raycastExtensionCoordinator.runExtensionCommand(app, arguments: arguments)
             return
@@ -177,7 +164,7 @@ final class LauncherCoordinator {
             guard let snippetID = StoredSnippet.id(fromEntryID: app.id) else { return }
             snippetCoordinator.expandSnippet(id: snippetID, target: previous)
         case .command, .quickAction, .chatPreset, .customCommand, .systemAction, .windowCommand,
-            .windowLayout, .windowRoom, .quicklink, .appleShortcut, .extensionCommand, .raycastCommand,
+            .windowLayout, .windowRoom, .quicklink, .appleShortcut, .raycastCommand,
             .meeting:
             break  // handled above
         }
@@ -335,13 +322,6 @@ final class LauncherCoordinator {
     }
 
     func deepLink(for app: AppEntry) -> URL? {
-        if app.kind == .extensionCommand, let draft = core.palette.extensionDraft(for: app.id) {
-            guard let id = ExtensionCommandID(entryID: app.id),
-                let command = core.extensionCoordinator.command(for: id)
-            else { return nil }
-            return core.deepLinkCoordinator.url(
-                forEntryID: app.id, values: command.linkArguments(in: draft.values))
-        }
         if app.kind == .raycastCommand {
             return RaycastExtensionCoordinator.deepLink(
                 forEntryID: app.id, arguments: argumentValues(for: app))

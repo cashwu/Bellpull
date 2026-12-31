@@ -48,11 +48,6 @@ struct DialogView: View {
 
                 switch request.accessory {
                 case .volume(let volume): VolumeSlider(state: volume)
-                case .applications(let choice):
-                    DialogOptionList(
-                        options: choice.names, choice: choice.selection, defaultIndex: choice.defaultIndex,
-                        isFocused: true, onPick: { choice.selection = $0 },
-                        onSubmit: { onChoose(request.defaultIndex) })
                 case .snippetArguments(let arguments):
                     SnippetArgumentFields(
                         state: arguments, onSubmit: { onChoose(request.defaultIndex) })
@@ -189,7 +184,6 @@ struct DialogOptionList: View {
     @Environment(\.metrics) private var metrics
     let options: [String]
     let choice: Int
-    var defaultIndex: Int?
     let isFocused: Bool
     let onPick: (Int) -> Void
     let onSubmit: () -> Void
@@ -201,7 +195,7 @@ struct DialogOptionList: View {
                     ForEach(options.indices, id: \.self) { option in
                         DialogOptionRow(
                             title: options[option], isChosen: option == choice,
-                            isDefault: option == defaultIndex, isFocused: isFocused,
+                            isFocused: isFocused,
                             onPick: { onPick(option) },
                             onSubmit: onSubmit
                         )
@@ -227,7 +221,6 @@ private struct DialogOptionRow: View {
     @Environment(\.metrics) private var metrics
     let title: String
     let isChosen: Bool
-    let isDefault: Bool
     let isFocused: Bool
     let onPick: () -> Void
     let onSubmit: () -> Void
@@ -247,12 +240,6 @@ private struct DialogOptionRow: View {
                     .foregroundStyle(Theme.Colors.textPrimary)
                     .lineLimit(1)
                 Spacer(minLength: metrics.spacing.sm)
-                if isDefault {
-                    Text("Default")
-                        .font(metrics.typography.rowTrailing)
-                        .foregroundStyle(Theme.Colors.textSecondary)
-                        .fixedSize()
-                }
                 if isChosen {
                     SymbolImage(name: "checkmark", size: metrics.scaled(Theme.Typography.menuSymbolSize))
                         .fontWeight(.semibold)
@@ -271,7 +258,6 @@ private struct DialogOptionRow: View {
         .simultaneousGesture(TapGesture(count: 2).onEnded(onSubmit))
         .onHover { hovered = $0 }
         .accessibilityLabel(title)
-        .accessibilityValue(isDefault ? String(localized: "Default") : "")
         .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
     }
 }

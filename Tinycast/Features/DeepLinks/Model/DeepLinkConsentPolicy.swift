@@ -37,7 +37,7 @@ enum DeepLinkConsentPolicy {
             false
         case .dictation, .app, .customCommand, .systemAction, .windowCommand, .windowLayout,
             .windowRoom, .customWindowSize, .quicklink, .quickAction, .chatPreset, .appleShortcut,
-            .extensionCommand, .raycastCommand, .snippet:
+            .raycastCommand, .snippet:
             true
         }
     }

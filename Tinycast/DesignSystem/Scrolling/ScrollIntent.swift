@@ -9,7 +9,6 @@ struct ScrollIntent: Equatable {
         case follow
         /// Landing past the first row: centre it, so the rows above it stay in view.
         case center
-        case restoreRow(String)
     }
 
     var kind: Kind

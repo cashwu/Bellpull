@@ -105,24 +105,17 @@ its pins and [Search Quicklinks](quicklinks.md) lands on the row a prompt names.
 | `.snippets`            | `SnippetsScreen`            | `SnippetsList` + preview (see [snippets.md](snippets.md#search-snippets))                                |
 | `.snippetEditor`       | `SnippetEditorScreen`       | `SnippetEditorView` (see [snippets.md](snippets.md#launcher-editor))                                     |
 | `.dictionary`          | `DictionaryScreen`          | `DictionaryEntryView` (see [dictionary.md](dictionary.md))                                               |
-| `.extensionCommand`    | `ExtensionScreen`           | `ExtensionScreenView` (see [launcher.md](launcher.md#extension-commands))                                |
 
 **Tab rings the three surfaces a reader opens directly: launcher → AI chat → clipboard → launcher**,
-unless the screen claims it through `tab(at:backwards:)` (native editors and an extension's Form walk
-their own fields), or
-the selected row declares arguments, in which case it walks those fields first (see
+unless the screen claims it through `tab(at:backwards:)` (native editors and a Raycast form
+walk their own fields), or the selected row declares arguments, in which case it walks those fields first (see
 below); every other mode stays off the ring, and is reached by a command or a global hotkey, with
 Uninstall only from a launcher app's Actions menu, scoped to that app. Chat is skipped whole when
 `aiEnabled` is off, which leaves the launcher ↔ clipboard flip the ring replaced.
 
-**`PaletteState.showsForm` says a form owns the keyboard.** A native editor is a mode of its own, but an
-extension draws a List and a Form inside one mode, so `ExtensionCoordinator` sets `showsExtensionForm`
-whenever the tree becomes a Form or stops being one.
-
-Extension forms place each field title above its control. The grid uses two columns by default
-and accepts an author’s request for up to four. It wraps in declaration order and narrows to
-fit the available space. Separators span the full width. Field IDs keep the draft and keyboard
-focus attached to their controls as the grid changes.
+**`PaletteState.showsForm` says a native editor's form owns the keyboard.** Every native editor is a mode of
+its own, so the mode alone answers it. A Raycast form is not one: its screen walks the fields itself through
+`tab(at:backwards:)`.
 
 ### Navigation
 
@@ -146,10 +139,6 @@ search results and suggestions.
 | `push(mode:)`              | open over the current screen; replace a transient native editor instead    |
 | `pushCarryingQuery(mode:)` | the same step, with the query and row kept: Tab's hop into the ring        |
 | `pop()`                    | restore the screen underneath; `false` when this one is the root           |
-
-An extension action can finish its command with the palette still open. `returnToLauncher(clearQuery:)`
-prepares a fresh root and can restore the last launcher frame's query with the caret at the end.
-It leaves the window and its close timer alone.
 
 `pop()` bumps `followToken` so the list follows the restored selection. On a return to the launcher,
 the palette finds the saved ID in the current rows. If the entry disappeared, the launcher uses
@@ -223,10 +212,9 @@ a third screen; ringing round forever therefore never grows the stack past two.
 
 ### Inline row arguments
 
-A selected row can declare arguments in the header beside the search field. Quicklinks, custom
-commands and extension commands provide their own strips through their respective
-`QuicklinkArgumentsAccessory`, `CustomCommandArgumentsAccessory` and `ExtensionArgumentsAccessory`.
-All three draw `DesignSystem/InlineArgumentFields`. The palette gets its inputs from
+A selected row can declare arguments in the header beside the search field. Quicklinks and custom
+commands provide their own strips through `QuicklinkArgumentsAccessory` and
+`CustomCommandArgumentsAccessory`. Both draw `DesignSystem/InlineArgumentFields`. The palette gets its inputs from
 `PaletteScreen.headerAccessory(at:focus:)`, which returns a `PaletteHeaderAccessory` with
 a width, the field names in Tab order, the first field still owed a value, a menu for a field that is
 chosen rather than typed, and an opaque view. That costs the header its one simple rule, so it holds
@@ -260,11 +248,10 @@ these invariants:
   field is empty and submit when it has a value.
 
 Quicklinks and custom commands keep typed values in `PaletteState.commandArguments`, indexed by
-`PaletteState.argumentKey(entryID, field)`. Extension arguments use a draft for one command.
-Submitting it, changing the query or closing the palette clears the draft.
+`PaletteState.argumentKey(entryID, field)`.
 
 `PaletteState.pendingArgumentEntryID` lets shortcuts focus the first missing field. A quicklink
-shows its own screen. Custom and extension commands set `argumentEntryID` to put the command
+shows its own screen. Custom commands set `argumentEntryID` to put the command
 alone in root search. Both writes follow `showPalette` because `prepare` clears them.
 
 With an empty query, the optional [widget row](widgets.md) precedes the
@@ -475,7 +462,7 @@ responder, so neither of the other two paths would fire.
 AppKit tracks the I-beam over the field editor's visible rectangle. This can extend beyond
 a borderless field, leaving the I-beam over a drag handle or the results after the pointer
 leaves the field. `PaletteSearchField`, `FormTextInput` and `FormTextArea` use `clipsToBounds`.
-SwiftUI clips the inline arguments, menu search and secure extension form inputs before adding
+SwiftUI clips the inline arguments and menu search before adding
 padding. Search and inline arguments also use `pointerStyle(.horizontalText)` so each still
 shows the I-beam while the other has focus. The pointer style stays inside the field, leaving
 the surrounding drag handles and the hidden search area on forms free to use the arrow.
@@ -506,17 +493,6 @@ every arrow key and needs the row count alone. Every open path goes through `ope
 and states where the highlight starts: the first row, except the pop-up-shaped menus (the type
 filter, the dictionary selector, the AI model and effort menus), which open on the choice
 they already hold.
-
-An extension's action menu keeps its sections, disabled rows and destructive tint. Right or Return
-on a submenu opens that level in the same window. Left or the Back control returns to its parent.
-Escape clears a search before going back. Search applies to the open level. When a render changes
-the actions, the palette resolves the submenu path against the current tree.
-
-Direct extension shortcuts use a printable ASCII key with Command or Control. The palette keeps
-navigation, app and text-editing chords. With Shift held, the shifted character can also name a
-shortcut. A shortcut on the base key takes precedence when both are available. The first enabled
-action with an available chord shows it in the Actions menu and can run from the selected row or its
-current preview.
 
 **The palette window consumes a click-away press through its release.** While a menu is open,
 `PalettePanel` dismisses it on either mouse button's press and consumes the matching drag and release

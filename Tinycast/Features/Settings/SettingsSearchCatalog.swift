@@ -119,7 +119,7 @@ enum SettingsSearchCatalog {
         general + applications + systemSettings + systemActions + commands + quicklinks
         + appleShortcuts + fallbacks + widgets + clipboard + permissions + snippets + fileSearch + screenshots
         + windowManagement
-        + navigation + notes + calendar + emoji + ai + chatPresets + quickActions + dictation + extensions
+        + navigation + notes + calendar + emoji + ai + chatPresets + quickActions + dictation
         + raycastExtensions + backup + about
 
     private static let general: [SettingsSearchEntry] = [
@@ -357,21 +357,6 @@ enum SettingsSearchCatalog {
                 "new", "persona", "instructions", "system prompt", "alias", "shortcut", "opens in", "quick ai"
             ]),
         .init(.chatPresets, "Subtitles from Finder", keywords: ["srt", "vtt", "services", "summarize"])
-    ]
-
-    private static let extensions: [SettingsSearchEntry] =
-        [
-            .init(pane: .extensions, keywords: ["plugins", "add-ons", "store"])
-        ] + ExtensionsSettingsView.searchRows
-
-    static let extensionRows: [SettingsSearchEntry] = [
-        .init(.extensionsExtensions, "Enable Extensions", keywords: ["plugins", "add-ons"]),
-        .init(
-            group: .extensionsInstalled, "Installed extensions",
-            keywords: ["preferences", "permissions", "uninstall", "menu bar", "background", "update"]),
-        .init(
-            group: .extensionsCommands, "Aliases and shortcuts",
-            keywords: ["alias", "hotkey", "hide"])
     ]
 
     private static let raycastExtensions: [SettingsSearchEntry] = [

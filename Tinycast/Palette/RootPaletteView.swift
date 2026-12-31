@@ -141,8 +141,6 @@ struct RootPaletteView: View {
                 vm: vm, openActions: openActions, metrics: metrics)
         case .dictionary:
             return DictionaryScreen(session: dictionary, core: core, vm: vm)
-        case .extensionCommand:
-            return extensionScreen
         case .raycastCommand:
             return RaycastExtensionCommandScreen(
                 screen: raycastScreen, extensions: raycastExtensions, vm: vm, openActions: openActions,
@@ -160,14 +158,6 @@ struct RootPaletteView: View {
     }
 
     private var menuOpen: Bool { openMenu != nil }
-
-    private var extensionScreen: ExtensionScreen {
-        ExtensionScreen(
-            coordinator: core.extensionCoordinator, vm: vm, openMenuCorner: menuCorner,
-            openInputMenu: openInputOptions, openActions: openActions,
-            refreshActions: { refreshMenu(.actions) },
-            scrollToFollow: followExtensionSelection)
-    }
 
     private var raycastScreen: RaycastExtensionScreen {
         guard vm.mode == .raycastCommand, case .rendered(let tree) = raycastExtensions.state else {
@@ -301,9 +291,6 @@ struct RootPaletteView: View {
             return headerMenu(emojiCategoryContent, width: metrics.size.emojiCategoryMenuWidth)
         case .dictionaryScope:
             return headerMenu(dictionaryScopeContent, width: metrics.size.fileSearchFilterMenuWidth)
-        case .extensionFilter:
-            guard let content = extensionScreen.filterMenu(metrics: metrics) else { return nil }
-            return headerMenu(content, width: metrics.size.menuWidth)
         case .raycastAccessory:
             return raycastCommandScreen?.searchAccessoryMenu(
                 searchQuery: ActionMenuSearchQuery(vm.menuQuery),
@@ -501,7 +488,6 @@ struct RootPaletteView: View {
             }
             // A narrower list means the old index points at a different row, or at none.
             .onChange(of: vm.clipboardFilter) { land(restoringSelection: true) }
-            .onChange(of: extensionScreen.filter) { refreshMenu(.extensionFilter) }
             // The filter is part of the query, so narrowing re-runs it rather than thinning rows.
             .onChange(of: vm.fileSearchFilter) {
                 land()
@@ -534,12 +520,11 @@ struct RootPaletteView: View {
                 if vm.mode != .switchWindows { windowSwitch.reset() }
                 if vm.mode != .meetingDetails { calendarStore.clearDetails() }
                 if vm.mode != .rooms, vm.mode != .roomWindows { core.roomCoordinator.screensDidClose() }
-                if vm.mode != .extensionCommand { core.extensionCoordinator.closeScreen() }
             }
             // `prepare` may change nothing else, so this still lands the list as freshly opened.
             .onChange(of: vm.resetToken) {
                 if menuOpen { closeMenus() }
-                land(restoringSelection: vm.mode == .extensionCommand)
+                land()
             }
             .modifier(
                 FormChordObserver { chord in
@@ -935,9 +920,6 @@ struct RootPaletteView: View {
                     help: String(localized: "Dictionary or thesaurus  ⌘P"),
                     action: toggleDictionaryScope)
             }
-            if !isCollapsed, vm.mode == .extensionCommand {
-                extensionFilterButton
-            }
             if !isCollapsed, let command = raycastCommandScreen, let accessory = command.searchAccessory {
                 headerGutter(width: metrics.spacing.md)
                 command.searchAccessoryButton(
@@ -1036,9 +1018,6 @@ struct RootPaletteView: View {
     private var searchPrompt: String {
         // Squeezed to the caret, the field has no room for a prompt; beside one it keeps it.
         if headerAccessory?.placement == .afterQuery, vm.mode != .ai { return "" }
-        if vm.mode == .extensionCommand, let prompt = core.extensionCoordinator.searchPrompt {
-            return prompt
-        }
         if vm.mode == .raycastCommand, let prompt = raycastScreen.searchPlaceholder { return prompt }
         return vm.mode.placeholder
     }
@@ -1178,25 +1157,6 @@ struct RootPaletteView: View {
         open(.fileSearchFilter, highlighting: active)
     }
 
-    @ViewBuilder
-    private var extensionFilterButton: some View {
-        if let button = extensionScreen.filterButton(
-            isOpen: openMenu == .extensionFilter, metrics: metrics, action: toggleExtensionFilter
-        ) {
-            headerGutter(width: metrics.spacing.md)
-            button
-        }
-    }
-
-    private func toggleExtensionFilter() {
-        if openMenu == .extensionFilter {
-            closeMenus()
-            return
-        }
-        guard let active = extensionScreen.filterIndex else { return }
-        open(.extensionFilter, highlighting: active)
-    }
-
     private func toggleRaycastAccessory() {
         if openMenu == .raycastAccessory {
             closeMenus()
@@ -1213,14 +1173,11 @@ struct RootPaletteView: View {
             toggleRaycastAccessory()
             return true
         }
-        switch PaletteFilterAction.resolve(
-            collapsed: isCollapsed, mode: vm.mode, hasExtensionFilter: extensionScreen.filter != nil)
-        {
+        switch PaletteFilterAction.resolve(collapsed: isCollapsed, mode: vm.mode) {
         case .clipboardFilter: toggleClipboardFilter()
         case .fileSearchFilter: toggleFileSearchFilter()
         case .emojiCategory: toggleEmojiCategory()
         case .dictionaryScope: toggleDictionaryScope()
-        case .extensionFilter: toggleExtensionFilter()
         case .aiModel: toggleAIModel()
         case .ignored: return false
         }
@@ -1486,7 +1443,7 @@ struct RootPaletteView: View {
         case .actions: .bottomTrailing
         case .argumentOptions: .belowHeaderTrailing
         case .inputOptions(let corner): corner
-        case .clipboardFilter, .fileSearchFilter, .emojiCategory, .dictionaryScope, .extensionFilter,
+        case .clipboardFilter, .fileSearchFilter, .emojiCategory, .dictionaryScope,
             .raycastAccessory, .aiModel,
             .aiReasoning, .aiAttachments:
             .belowHeaderTrailing
@@ -1507,18 +1464,8 @@ struct RootPaletteView: View {
         }
         let landing = restored.map { min($0, max(screen.rows.count - 1, 0)) } ?? screen.landingSelection
         vm.selection = landing
-        if restored != nil, vm.mode == .extensionCommand { return followExtensionSelection() }
         let top = landing == 0 || vm.mode == .launcher
         scroll = ScrollIntent(kind: restored != nil ? .follow : top ? .top : .center)
-    }
-
-    private func followExtensionSelection() {
-        let anchor = core.extensionCoordinator.shown?.screen.scrollToRestore
-        if case .item(let id)? = anchor {
-            scroll = ScrollIntent(kind: .restoreRow(id))
-        } else {
-            scroll = ScrollIntent(kind: .follow)
-        }
     }
 
     private func move(_ delta: Int, in screen: any PaletteScreen) {
@@ -1596,10 +1543,6 @@ struct RootPaletteView: View {
         guard content.isSelectable(index) else { return }
         if let id = content.submenuID(index), openMenu == .actions {
             enterSubmenu(id)
-            return
-        }
-        if case .inputOptions = openMenu, inputOptions?.keepsOpen == true {
-            content.activate(index)
             return
         }
         // Close first: an action opening a window must find the palette key, or nothing hides it.
@@ -1729,20 +1672,13 @@ struct RootPaletteView: View {
     /// Never promises a step the click does not take: a root screen closes rather than backs.
     private var backHelp: String {
         let canGoBack =
-            if vm.mode == .extensionCommand, let screen = core.extensionCoordinator.shown?.screen,
-                screen.usesNavigation
-            {
-                screen.canGoBack
-            } else {
-                vm.canGoBack || (vm.mode == .raycastCommand && raycastExtensions.navigationDepth > 1)
-            }
+            vm.canGoBack || (vm.mode == .raycastCommand && raycastExtensions.navigationDepth > 1)
         return canGoBack
             ? String(localized: "Esc to go back or ⌘ Esc to go to root search")
             : String(localized: "Esc to close or ⌘ Esc to go to root search")
     }
 
     private func goBack() {
-        if vm.mode == .extensionCommand, core.extensionCoordinator.backOrCloseScreen() { return }
         if vm.mode == .raycastCommand {
             core.raycastExtensionCoordinator.exitExtensionScreen()
             return
@@ -1789,7 +1725,6 @@ private enum OpenMenu: Equatable {
     case fileSearchFilter
     case emojiCategory
     case dictionaryScope
-    case extensionFilter
     case raycastAccessory
     case aiModel
     case aiReasoning

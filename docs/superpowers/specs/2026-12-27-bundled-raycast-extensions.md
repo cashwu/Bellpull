@@ -32,7 +32,7 @@
 ## 不做
 
 - **移除 Raycast Store、GitHub、本機 Raycast 與資料夾等安裝方式**：使用者要逐步移除，還沒內建的 extension 仍需要它們。
-- **改寫成原生功能或原生 extension**：這次只換來源，仍由既有的 JS runtime 執行。
+- **改寫成原生功能**：這次只換來源，仍由既有的 JS runtime 執行。
 - **打包 Tinycast 時建置 extension**：需要 npm 與網路，Safari 還要編譯 Swift（實測約 3 分鐘）。
 - **停用或移除單一內建 extension**：使用者決定。不想看到的指令可以用既有的方式個別隱藏。
 - **自動檢查內建 extension 的新版本**：要更新時重新給 GitHub 網址即可。
@@ -199,7 +199,6 @@ node Scripts/raycast-extension.js build <name>
 - 資料、偏好設定與 `supportPath` 以名稱為 key，不在安裝資料夾內。
 - 備份、`settings.json` 與資料夾同步都不含已安裝的 extension。
 - 快速切換開關時不會同時部署兩次：`RaycastExtensionCoordinator.applyEnabled` 會等前一次切換完成。
-- 上游的原生 extension 使用不同的目錄與識別碼。
 
 ## 驗收範例
 
@@ -257,7 +256,3 @@ node Scripts/raycast-extension.js build <name>
 其他：
 
 - HUD 的顯示（R6）沒有自動測試；單元測試只驗證部署結果列出失敗的名稱。
-
-## 合併上游時的檢查
-
-- `Tinycast.xcodeproj` 的 `explicitFolders`、`Package.swift` 的 `resources` 與 `.gitignore` 的例外仍在。

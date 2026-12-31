@@ -67,7 +67,5 @@ struct MainAppStatus: Codable, Equatable, Sendable {
     var dictationModels = DictationModels()
     var mcpStatuses: [UUID: MCPServerStatus] = [:]
     var mcpAuthentication: [UUID: MCPOAuthManager.Status] = [:]
-    /// Nil until the main app has sent them, so a page never opens on defaults and saves those.
-    var extensions: [String: ExtensionRecord]?
     var raycastExtensions = RaycastExtensions()
 }

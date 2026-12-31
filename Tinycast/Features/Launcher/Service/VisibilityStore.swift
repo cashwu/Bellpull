@@ -92,7 +92,7 @@ final class VisibilityStore {
         case .systemAction: isKindEnabled(.systemAction)
         case .command(let id): id.owner == nil ? isKindEnabled(.command) : true
         case .togglePalette, .dictation, .quickAction, .chatPreset, .customCommand, .windowCommand,
-            .customWindowSize, .windowLayout, .windowRoom, .quicklink, .appleShortcut, .extensionCommand,
+            .customWindowSize, .windowLayout, .windowRoom, .quicklink, .appleShortcut,
             .raycastCommand, .snippet:
             true
         }

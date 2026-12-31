@@ -180,8 +180,7 @@ Use `@Observable` for UI state rather than `ObservableObject` or `@Published`:
 
 ## Performance and memory
 
-- **Memory.** Aim for about 100 MB of RAM or less with Extensions off. With Extensions on, usage
-  varies by workload. For 30–40 installed extensions, the rough target is under 350 MB total. Keep
+- **Memory.** Aim for about 100 MB of RAM or less with Raycast Extensions off. Keep
   memory as low as possible after the palette closes, ideally back at baseline.
 - Keep launch work small. Defer optional work until first use when possible. Preserve the order of
   startup operations that depend on one another.

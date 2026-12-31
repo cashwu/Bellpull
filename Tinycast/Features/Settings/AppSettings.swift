@@ -669,18 +669,6 @@ final class AppSettings {
         didSet { defaults.set(appleShortcutsEnabled, forKey: Key.appleShortcutsEnabled.rawValue) }
     }
 
-    #if DEBUG
-        /// Runs the bundles in `ExtensionBundle.developerFolder` without the Store or a signature check.
-        var extensionDeveloperMode: Bool {
-            didSet { defaults.set(extensionDeveloperMode, forKey: Key.extensionDeveloperMode.rawValue) }
-        }
-    #endif
-
-    /// Off means no extension process, schedule or index fetch.
-    var extensionsEnabled: Bool {
-        didSet { defaults.set(extensionsEnabled, forKey: Key.extensionsEnabled.rawValue) }
-    }
-
     /// Consent to run third-party JavaScript: it confirms, defaults off, rides no backup.
     var raycastExtensionsEnabled: Bool {
         didSet {
@@ -853,10 +841,6 @@ final class AppSettings {
         case .quicklinkPassesSelectedText: adopt(\.quicklinkPassesSelectedText, from: stored)
         case .quicklinkConfirmsBeforeDelete: adopt(\.quicklinkConfirmsBeforeDelete, from: stored)
         case .appleShortcutsEnabled: adopt(\.appleShortcutsEnabled, from: stored)
-        case .extensionsEnabled: adopt(\.extensionsEnabled, from: stored)
-        #if DEBUG
-            case .extensionDeveloperMode: adopt(\.extensionDeveloperMode, from: stored)
-        #endif
         case .raycastExtensionsEnabled: adopt(\.raycastExtensionsEnabled, from: stored)
         case .raycastExtensionsShowInLauncher: adopt(\.raycastExtensionsShowInLauncher, from: stored)
         case .raycastExtensionPackageManager: adopt(\.raycastExtensionPackageManager, from: stored)
@@ -1164,10 +1148,6 @@ final class AppSettings {
             defaults.object(forKey: Key.quicklinksShowInLauncher.rawValue) == nil
             || defaults.bool(forKey: Key.quicklinksShowInLauncher.rawValue)
         appleShortcutsEnabled = defaults.bool(forKey: Key.appleShortcutsEnabled.rawValue)
-        extensionsEnabled = defaults.bool(forKey: Key.extensionsEnabled.rawValue)
-        #if DEBUG
-            extensionDeveloperMode = defaults.bool(forKey: Key.extensionDeveloperMode.rawValue)
-        #endif
         // Opt-in: until it is asked for, nothing about Raycast extensions is loaded.
         raycastExtensionsEnabled = defaults.bool(forKey: Key.raycastExtensionsEnabled.rawValue)
         raycastExtensionsShowInLauncher =

@@ -92,8 +92,6 @@ final class AppCore {
 
     /// Set when a layout editor should open with Settings; the pane consumes it.
     var pendingWindowLayoutEdit: WindowLayoutEditRequest?
-    /// The extension whose page should open with Settings; the pane consumes it.
-    var pendingExtensionEdit: String?
     /// The Raycast Store listing a link asked for; the pane consumes it.
     var pendingRaycastStoreInstall: RaycastExtensionDeepLink.StoreInstall?
 
@@ -384,95 +382,6 @@ final class AppCore {
         paletteCoordinator: paletteCoordinator, settingsCoordinator: settingsCoordinator,
         core: self)
 
-    /// Main app only: Settings reads the records through `MainAppStatus`.
-    @ObservationIgnored private(set) lazy var installedExtensions = InstalledExtensionStore()
-    @ObservationIgnored private lazy var extensionFiles = ExtensionFileAccess(
-        installed: installedExtensions,
-        confirmTrash: { [unowned self] url in
-            await dialogs.confirm(
-                title: String(localized: "Move “\(url.lastPathComponent)” to Trash?"), message: url.path,
-                symbol: "trash", tone: .danger, confirmTitle: String(localized: "Move to Trash"),
-                confirmRole: .destructive)
-        },
-        chooseApplication: { [unowned self] file, names, defaultIndex in
-            await dialogs.chooseApplication(for: file, names: names, defaultIndex: defaultIndex)
-        })
-    @ObservationIgnored private(set) lazy var extensionAuthorization = ExtensionAuthorizationManager(
-        installed: installedExtensions,
-        presentDeviceCode: { [unowned self] code, url, onCancel in
-            dialogs.presentDeviceCode(code, at: url, onCancel: onCancel)
-        }
-    ) { [weak self] id in
-        self?.extensionCoordinator.clearSnapshots(for: id)
-    }
-    @ObservationIgnored private lazy var extensionClipboard = ExtensionClipboard(
-        pasteboard: .general, directory: AppPaths.caches().appending(path: "ExtensionClipboard"))
-    /// Main app only: Settings' process reads the switches but never runs an extension.
-    @ObservationIgnored private(set) lazy var extensions: ExtensionManager = ExtensionManager(
-        installed: installedExtensions,
-        snapshots: extensionSnapshots,
-        hostCalls: ExtensionHostCallRunner(
-            closePalette: { [unowned self] in paletteCoordinator.hidePalette() },
-            openPermissionSettings: { [unowned self] in
-                paletteCoordinator.hidePalette(restoreFocus: false)
-                settingsCoordinator.showSettings(tab: .permissions)
-            },
-            openSettings: { [unowned self] in openExtensionSettings($0) },
-            launch: { [unowned self] in
-                extensionCoordinator.launch($0, arguments: $1, context: $2, inBackground: $3)
-            },
-            setSubtitle: { [unowned self] in extensionCoordinator.setSubtitle($1, for: $0) },
-            invalidateMenuBar: { [unowned self] in extensionCoordinator.invalidateMenuBarSnapshot($0) },
-            showMessage: { [unowned self] in showMessage($0) },
-            presentConfirmation: { [unowned self] title, message, destructiveLabel, onChoice in
-                dialogs.presentDestructiveConfirmation(
-                    title: title, message: message, destructiveLabel: destructiveLabel, onChoice: onChoice)
-            },
-            presentToast: { [unowned self] toast, announce, onDismiss in
-                let id = UUID()
-                messageHUD.showToast(toast, id: id, announce: announce, onDismiss: onDismiss)
-                return { [unowned self] in messageHUD.dismissToast(id) }
-            },
-            deadlines: extensionDeadlines,
-            power: extensionPower,
-            authorization: extensionAuthorization,
-            files: extensionFiles,
-            pasteTarget: { [unowned self] in paletteCoordinator.pasteTarget },
-            paste: { [unowned self] in extensionCoordinator.paste($0, into: $1) },
-            selectedText: { [unowned self] in extensionCoordinator.selectedText },
-            clipboard: extensionClipboard,
-            filePasteTarget: { [unowned self] in extensionCoordinator.filePasteTarget(for: $0, action: $1) },
-            processes: ExtensionProcessController(
-                protectedProcessIDs: { [weak self] in self?.extensions.workerProcessIdentifiers ?? [] },
-                confirm: { [unowned self] title, targets, action in
-                    await dialogs.choose(
-                        title: title, message: targets, symbol: nil, tone: .danger,
-                        options: [
-                            DialogAction(title: action, role: .destructive),
-                            DialogAction(title: String(localized: "Cancel"), role: .cancel)
-                        ],
-                        defaultIndex: 1) == 0
-                })),
-        openSettings: { [unowned self] in openExtensionSettings($0) },
-        showMessage: { [unowned self] in showMessage($0, tone: $1) })
-    /// Both processes read the launcher subtitles; only the main app writes.
-    @ObservationIgnored private(set) lazy var extensionSnapshots = ExtensionSnapshotStore(
-        readOnly: ProcessRole.current == .settings)
-    @ObservationIgnored private(set) lazy var extensionDeadlines = ExtensionDeadlineScheduler { [weak self] in
-        self?.extensionCoordinator.updateCountdowns()
-    }
-    @ObservationIgnored private(set) lazy var extensionPower: ExtensionPowerScheduler = {
-        let power = ExtensionPowerScheduler(
-            runningBundleIDs: { [runningApps] in runningApps.runningBundleIDs })
-        runningApps.onBundleIDsChange = { [weak power] in power?.reconcile() }
-        return power
-    }()
-    /// Both processes: Settings lists the commands, and only the main app runs them.
-    @ObservationIgnored private(set) lazy var extensionCoordinator = ExtensionCoordinator(
-        settings: settings, appIndex: appIndex, palette: palette,
-        paletteCoordinator: paletteCoordinator, files: extensionFiles, quickLook: windowController.quickLook,
-        core: self)
-
     @ObservationIgnored private lazy var windowController = PaletteWindowController(core: self)
     /// Every pill shares this panel, so a later one replaces the earlier rather than stacking.
     @ObservationIgnored private lazy var pillPresenter = HUDPresenter(
@@ -576,7 +485,6 @@ final class AppCore {
             appleShortcutCoordinator.applyPresence()
             paletteCoordinator.onLauncherShown = { [weak self] in
                 self?.appleShortcutCoordinator.refresh()
-                self?.extensionCoordinator.refresh()
             }
             paletteCoordinator.onScreenOpening = { [weak self] mode in
                 switch mode {
@@ -589,8 +497,6 @@ final class AppCore {
                 }
             }
             calendarCoordinator.applyEnabled()
-            if settings.extensionsEnabled { extensionCoordinator.applySettings() }
-            extensionClipboard.startCleanup()
             raycastExtensions.start(appIndex: appIndex, coordinator: raycastExtensionCoordinator)
             raycastExtensions.onDidUninstall = { [weak self] entryIDs in
                 self?.raycastExtensionCoordinator.removeExtensionReferences(entryIDs: entryIDs)
@@ -635,7 +541,6 @@ final class AppCore {
             hotKeys.onRunAppleShortcut = { [weak self] id in
                 self?.appleShortcutCoordinator.run(id: id)
             }
-            hotKeys.onRunExtensionCommand = { [weak self] id in self?.extensionCoordinator.run(id) }
             hotKeys.onRunRaycastCommand = { [weak self] entryID in
                 self?.raycastExtensionCoordinator.runExtensionCommand(entryID: entryID)
             }
@@ -787,7 +692,6 @@ final class AppCore {
             return settings.quicklinksEnabled && quicklinks.quicklink(id: id)?.isEnabled == true
         case .chatPreset(let id): return settings.aiEnabled && chatPresets.preset(id: id) != nil
         case .appleShortcut: return settings.appleShortcutsEnabled
-        case .extensionCommand: return settings.extensionsEnabled
         case .raycastCommand: return settings.raycastExtensionsEnabled
         case .togglePalette, .app, .settingsPane, .systemAction: return true
         }
@@ -819,8 +723,6 @@ final class AppCore {
                 ?? (settings.aiEnabled ? nil : String(localized: "Chat Preset"))
         case .appleShortcut(let id):
             return appleShortcutCoordinator.name(of: id)
-        case .extensionCommand(let id):
-            return extensionCoordinator.name(of: id)
         case .raycastCommand(let entryID):
             return appIndex.apps.first { $0.kind == .raycastCommand && $0.id == entryID }?.name
                 ?? mainApp?.raycastExtensions.commandTitle(forEntryID: entryID)
@@ -893,7 +795,6 @@ final class AppCore {
         emojiIndex.stop()
         // Caps Lock first: its remap is the one teardown that outlives the process.
         hyperKey.prepareForTermination()
-        extensionPower.stop()
         raycastExtensions.prepareForTermination()
         windowLayoutCoordinator.prepareForTermination()
         roomCoordinator.prepareForTermination()
@@ -1050,7 +951,6 @@ final class AppCore {
         track({ _ = $0.aiEnabled }, reproject: { $0.aiChatCoordinator.applyEnabled() })
         track({ _ = $0.aiEnabled }, reproject: { $0.planUsageCoordinator.applyEnabled() })
         track({ _ = $0.widgetLayout }) { core in
-            core.extensionCoordinator.applyWidgets()
             core.widgets.layoutChanged()
             core.planUsageCoordinator.applyEnabled()
         }
@@ -1122,26 +1022,12 @@ final class AppCore {
             reproject: { _ = $0.applyInstalledAILifecycle() })
         track({ _ = $0.notesFolder }, reproject: { $0.applyNotesFolder() })
         track(
-            extensionCoordinator, { _ = $0.listingKey },
-            reproject: { $0.extensionCoordinator.applySettings() })
-        track(
-            installedExtensions, { _ = $0.records },
-            reproject: { $0.extensionCoordinator.applyBackground() })
-        track(
-            extensionCoordinator, { _ = $0.bundles },
-            reproject: { $0.extensionCoordinator.applyBackground() })
-        track(
             { _ = $0.raycastExtensionsEnabled },
             reproject: { $0.raycastExtensionCoordinator.applyEnabled() })
         track(
             { _ = $0.raycastExtensionsShowInLauncher },
             reproject: { $0.raycastExtensionCoordinator.applyLauncherPresence() })
         trackChatRoute()
-    }
-
-    private func openExtensionSettings(_ extensionID: String) {
-        paletteCoordinator.hidePalette(restoreFocus: false)
-        settingsCoordinator.showSettings(tab: .extensions, handoff: .editExtension(id: extensionID))
     }
 
     /// `.system` resolves to `nil`, so AppKit follows macOS with nothing polling.

@@ -12,6 +12,5 @@ struct SettingsRequest: Codable, Sendable {
 enum SettingsHandoff: Codable, Sendable {
     case backupReport(BackupReport)
     case editWindowLayout(WindowLayoutEditRequest)
-    case editExtension(id: String)
     case installRaycastExtension(RaycastExtensionDeepLink.StoreInstall)
 }

@@ -405,38 +405,69 @@ struct RaycastExtensionManagerTests {
         try await Task.sleep(for: .milliseconds(200))
         await manager.uninstall(try #require(manager.extensionNamed("hello")))
         try await Task.sleep(for: .milliseconds(200))
-        #expect(manager.backgroundInfo(extension: "hello", command: "tick") == RaycastExtensionCommandMetadata())
+        #expect(
+            manager.backgroundInfo(extension: "hello", command: "tick") == RaycastExtensionCommandMetadata())
     }
 
     // MARK: - Shortcuts
 
-    @Test("E7, E19: same-named commands keep a shortcut each, across launches")
+    @Test("E7: removing one extension leaves a same-named command's shortcut in the other")
     func shortcutsStayApart() throws {
-        let raycast = HotKeyAction.raycastCommand(entryID: "raycast-extension:hello/greet")
-        let native = HotKeyAction.extensionCommand(ExtensionCommandID(extensionID: "hello", command: "greet"))
-        func shortcut(_ key: Int) -> KeyShortcut {
-            KeyShortcut(carbonKeyCode: key, carbonModifiers: cmdKey | optionKey)
+        let hello = "raycast-extension:hello/greet"
+        let other = "raycast-extension:other/greet"
+        let center = FakeHotKeyCenter()
+        let hotKeys = shortcuts(center)
+        var ran: [String] = []
+        hotKeys.onRunRaycastCommand = { ran.append($0) }
+        bind([hello: kVK_ANSI_G, other: kVK_ANSI_H], in: hotKeys)
+        for entryID in [hello, other] {
+            try #require(center.entries[HotKeyAction.raycastCommand(entryID: entryID).defaultsKey]).tap()
         }
-        let first = HotKeyManager(defaults: preferences.defaults, center: FakeHotKeyCenter())
-        first.setBinding(.combo(shortcut(kVK_ANSI_G)), for: raycast)
-        first.setBinding(.combo(shortcut(kVK_ANSI_H)), for: native)
+        #expect(ran == [hello, other])
+
+        RaycastExtensionCoordinator.removeReferences(
+            to: [hello], hotKeys: hotKeys,
+            ranking: LauncherRankingStore(fileURL: scratch.url.appending(path: "ranking.json")),
+            favorites: FavoritesStore(defaults: preferences.defaults),
+            visibility: VisibilityStore(defaults: preferences.defaults),
+            aliases: AliasStore(defaults: preferences.defaults))
+        #expect(Set(center.entries.keys) == [HotKeyAction.raycastCommand(entryID: other).defaultsKey])
+        #expect(hotKeys.boundRaycastCommandEntryIDs == [other])
+    }
+
+    @Test("E19: a relaunch with the feature off keeps the shortcut and the alias for when it is back on")
+    func shortcutsOutliveAnOffRelaunch() throws {
+        let entryID = "raycast-extension:hello/greet"
+        let key = HotKeyAction.raycastCommand(entryID: entryID).defaultsKey
+        bind([entryID: kVK_ANSI_G], in: shortcuts(FakeHotKeyCenter()))
+        AliasStore(defaults: preferences.defaults).setAlias("hi", for: entryID)
 
         let center = FakeHotKeyCenter()
-        let hotKeys = HotKeyManager(defaults: preferences.defaults, center: center)
-        var ran: [String] = []
-        hotKeys.onRunRaycastCommand = { ran.append("raycast \($0)") }
-        hotKeys.onRunExtensionCommand = { ran.append("native \($0.entryID)") }
+        let hotKeys = shortcuts(center)
+        var isOn = false
+        hotKeys.allowsAction = { _ in isOn }
         hotKeys.load(
             customCommandIDs: [], quicklinkIDs: [], windowLayoutIDs: [], windowRoomIDs: [],
             customWindowSizeIDs: [], quickActionIDs: [])
         hotKeys.activate()
-        try #require(center.entries[raycast.defaultsKey]).tap()
-        try #require(center.entries[native.defaultsKey]).tap()
-        #expect(ran == ["raycast raycast-extension:hello/greet", "native extension-command:hello/greet"])
+        #expect(center.entries[key] == nil)
 
-        hotKeys.setBinding(nil, for: raycast)
-        #expect(center.entries[raycast.defaultsKey] == nil)
-        #expect(center.entries[native.defaultsKey] != nil)
-        #expect(hotKeys.boundRaycastCommandEntryIDs.isEmpty)
+        isOn = true
+        hotKeys.applyAllowance()
+        #expect(center.entries[key] != nil)
+        #expect(AliasStore(defaults: preferences.defaults).alias(for: entryID) == "hi")
+    }
+
+    private func shortcuts(_ center: FakeHotKeyCenter) -> HotKeyManager {
+        HotKeyManager(defaults: preferences.defaults, center: center)
+    }
+
+    private func bind(_ keys: [String: Int], in hotKeys: HotKeyManager) {
+        hotKeys.activate()
+        for (entryID, key) in keys {
+            hotKeys.setBinding(
+                .combo(KeyShortcut(carbonKeyCode: key, carbonModifiers: cmdKey | optionKey)),
+                for: .raycastCommand(entryID: entryID))
+        }
     }
 }

@@ -59,9 +59,6 @@ struct InterfaceMetrics: Equatable, Sendable {
         let scale: CGFloat
 
         var panelWidth: CGFloat { scaledPoints(Theme.Size.panelWidth, scale) }
-        var extensionPreviewPaneMinimumWidth: CGFloat {
-            scaledPoints(Theme.Size.extensionPreviewPaneMinimumWidth, scale)
-        }
         var panelHeight: CGFloat { scaledPoints(Theme.Size.panelHeight, scale) }
         var headerHeight: CGFloat { scaledPoints(Theme.Size.headerHeight, scale) }
         var headerIconSlot: CGFloat { scaledPoints(Theme.Size.headerIconSlot, scale) }
@@ -107,7 +104,6 @@ struct InterfaceMetrics: Equatable, Sendable {
         var clipboardPreviewPixel: CGFloat { scaledPoints(Theme.Size.clipboardPreviewPixel, scale) }
         var emojiGridInset: CGFloat { scaledPoints(Theme.Size.emojiGridInset, scale) }
         var screenshotCellHeight: CGFloat { scaledPoints(Theme.Size.screenshotCellHeight, scale) }
-        var extensionGridCellMaxHeight: CGFloat { scaledPoints(Theme.Size.extensionGridCellMaxHeight, scale) }
         var emojiCell: CGFloat { scaledPoints(Theme.Size.emojiCell, scale) }
 
         var markdownListMarker: CGFloat { scaledPoints(Theme.Size.markdownListMarker, scale) }
@@ -172,7 +168,6 @@ struct InterfaceMetrics: Equatable, Sendable {
         var heroKeyCap: Font { font(Theme.Typography.heroKeyCap, .body) }
         var markdownHeading1: Font { font(Theme.Typography.markdownHeading1, .title2, .semibold) }
         var markdownHeading2: Font { font(Theme.Typography.markdownHeading2, .title3, .semibold) }
-        var markdownHeading3: Font { font(Theme.Typography.markdownHeading3, .headline) }
         var code: Font {
             scale == 1
                 ? Theme.Typography.code

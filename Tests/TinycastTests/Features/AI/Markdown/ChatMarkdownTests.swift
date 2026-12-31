@@ -36,6 +36,16 @@ extension AISuite {
             A final paragraph.
             """
 
+        @Test func codeColorsDoNotChangeTheTextOrPlainCode() {
+            let source = "let title = \"🧭\""
+            for (language, isColored) in [("swift", true), (nil, false)] as [(String?, Bool)] {
+                let body = NSMutableAttributedString(string: source)
+                MarkdownSyntax.highlight(body, language: language)
+                #expect(body.string == source)
+                #expect((body.attribute(.foregroundColor, at: 0, effectiveRange: nil) != nil) == isColored)
+            }
+        }
+
         private enum SearchReply: CaseIterable {
             case formatted, withFormulas, streaming
 
