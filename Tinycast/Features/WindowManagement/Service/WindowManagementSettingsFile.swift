@@ -1,6 +1,6 @@
 import Foundation
 
-/// Window management's shortcuts, aliases and lists in settings.json, each kept with its record.
+/// Window management's shortcuts, aliases and lists in the settings format, each kept with its record.
 @MainActor
 struct WindowManagementSettingsFile {
     let sizes: CustomWindowSizeStore

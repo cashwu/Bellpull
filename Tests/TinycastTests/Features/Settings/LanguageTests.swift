@@ -70,8 +70,6 @@ extension SettingsSuite {
             ContextualLabel(key: "system-actions-empty", source: "Nothing here yet."),
             ContextualLabel(key: "commands-empty", source: "Nothing here yet."),
             ContextualLabel(key: "apple-shortcuts-empty", source: "Nothing here yet."),
-            ContextualLabel(key: "snippets-use-default-folder", source: "Use Default"),
-            ContextualLabel(key: "notes-use-default-folder", source: "Use Default"),
             ContextualLabel(key: "dictation-model-installed", source: "Installed", overrides: installed),
             ContextualLabel(key: "dictation-language-auto", source: "Auto"),
             ContextualLabel(key: "ai-installed-tools", source: "Installed", overrides: installed),

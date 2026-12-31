@@ -11,12 +11,10 @@ extension AppCore {
             showMessage: { [unowned self] in showMessage($0, tone: .neutral) })
     }
 
-    /// The folder carries what settings.json mirrors, and two ways of syncing it would undo each other.
-    /// At launch this runs before the first scan, which starts the mirror, and before Settings can open:
-    /// with syncing stopped by then, the file would still be applied.
-    func retireSettingsFileForFolderSync() {
+    /// Records still waiting for their app would replace what the folder says of it. At launch this runs
+    /// before the first scan, which applies them.
+    func discardWaitingRecordsForFolderSync() {
         guard folderSyncCoordinator.hasChosenFolder else { return }
-        if settings.settingsFileEnabled { stopSettingsFile() }
         settingsBindings.launcher.discardWaiting()
     }
 

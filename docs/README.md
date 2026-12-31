@@ -47,5 +47,5 @@ open with an `## Invariants` section; read it before changing anything in that a
 [custom commands](features/custom-commands.md) ·
 [uninstall](features/uninstall.md) ·
 [backup](features/backup.md) ·
-[settings file](features/settings-file.md) ·
+[settings format](features/settings-file.md) ·
 [iCloud sync](features/icloud-sync.md)

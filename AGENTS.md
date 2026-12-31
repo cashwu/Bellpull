@@ -54,8 +54,6 @@ tinycast/
 以下功能預定移除，範圍與狀態見 [docs/task.md](docs/task.md)；標示「待釐清」的，先由使用者確認才能動工。移除之前保持停用或隱藏，設定搜尋也不列出；移除某一項時，同時刪掉這裡的對應規則。
 
 - **iCloud 同步**：`CloudSyncCoordinator.start()` 呼叫 `CloudSyncAvailability.keepsSyncOn`，沒有 iCloud 權限時關閉開關；`SettingsSection.tabs` 不列出它的設定頁。原因：本機憑證拿不到 iCloud 權限，而且啟動時的接線沒有測試。
-- **備份頁的 Not Included 與 Settings File**：前者（`BackupSettingsView.offersExclusions`）不顯示；後者（`offersSettingsFile`）只在 `settings.json` 鏡像仍開著時顯示，讓使用者能關閉它。原因：偏好設定由資料夾同步（[設計](docs/superpowers/specs/2026-12-26-folder-sync-settings.md)），同一份設定不能有兩套同步。
-- **筆記與文字片段選擇資料夾**：`NotesSettingsView.offersFolder`、`SnippetsSettingsView.offersFolderChoice`；`notes.folder` 與 `snippets.folder` 不透過資料夾同步。原因：選了同步資料夾時，兩者固定放在其中（[設計](docs/superpowers/specs/2026-12-26-content-in-sync-folder.md)）。
 
 ## 開發流程
 
@@ -74,7 +72,7 @@ tinycast/
 - **Model 保持純粹**：`Model/`、`Sources/`、package，以及 `.swiftlint.yml` 的 `model_purity` 列出的檔案不 import AppKit、SwiftUI、Cocoa；時鐘、匯率等環境輸入用注入的，這樣才能獨立測試。
 - **嚴格並行檢查**：遵守 Swift 6 strict concurrency，不為了通過編譯關閉檢查。耗時工作離開 main actor；每個 task 要有擁有者並處理取消，`await` 之後重新確認狀態是否還有效。
 - **保護使用者資料**：安裝版目前仍和官方版 Tinycast 共用 bundle ID、設定與資料，升級時不能遺失。持久化資料依 `Bundle.main.bundleIdentifier` 分開，讓開發用的 `Tinycast Dev` 碰不到日常資料。需要資料遷移時先說明做法，並把移除條件記在該功能的設計文件。
-- **設定項目**：新增偏好設定時，分別決定要不要進備份與 `settings.json`；加入 `settings.json` 的設定也會透過資料夾同步到其他 Mac，各台不同的位置要在 `SettingsFolderSyncSource` 排除。備份與 `settings.json` 都不能用來授予權限，使用者內容和這台電腦專屬的狀態不寫進 `settings.json`。新增的設定頁要列在 `SettingsSection.tabs`，漏列時頁面不會出現，測試也不會失敗（[backup.md](docs/features/backup.md)、[settings-file.md](docs/features/settings-file.md)）。
+- **設定項目**：新增偏好設定時，分別決定要不要進備份與資料夾同步；加入 `SettingsFileKey` 的設定會同步到其他 Mac，所以使用者內容、這台電腦專屬的狀態與各台不同的位置（例如筆記與文字片段的資料夾）不能加入。備份與同步都不能用來授予權限。新增的設定頁要列在 `SettingsSection.tabs`，漏列時頁面不會出現，測試也不會失敗（[backup.md](docs/features/backup.md)、[settings-file.md](docs/features/settings-file.md)）。
 - **網路**：使用私有的 `.ephemeral` session 並設 `urlCache = nil`，不用 `URLSession.shared`。
 - **介面**：設計數值用 `Theme.swift`。詢問用 `DialogController`，回報用 `HUDPresenter`，設定頁用 SwiftUI 的 `confirmationDialog` 或 `alert`；不用 `NSAlert`。不修改 `DesignSystem/Scrolling/` 的 `EdgeDissolve.swift` 與 `ThinScrollbar.swift`。
 - **啟動器分類**：區段與顯示分類依 `AppEntry.Kind`，不從 entry ID 推斷。

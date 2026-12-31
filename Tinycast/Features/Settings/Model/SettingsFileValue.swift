@@ -1,6 +1,6 @@
 import Foundation
 
-/// A value settings.json holds; `nil` from the initializer rejects a value rather than guessing.
+/// A value the settings format holds; `nil` from the initializer rejects a value rather than guessing.
 protocol SettingsFileValue: Equatable {
     init?(settingsJSON: SettingsFileJSON)
     var settingsJSON: SettingsFileJSON { get }

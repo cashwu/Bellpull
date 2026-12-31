@@ -8,7 +8,7 @@ A palette sub-screen (reached like Clipboard / Calculator History) presenting a 
   and compact bar, pauses its shortcut and closes the picker. The saved shortcut, search
   visibility, compact bar position, pins, history and appearance survive. Clearing the command's
   checkbox alone hides it from search and keeps its shortcut active.
-- The switch is local to each Mac. Settings backups and `emoji.enabled` in `settings.json` carry
+- iCloud Sync leaves the switch to each Mac. Settings backups and folder sync (`emoji.enabled`) carry
   the choice. Imported or synced shortcuts can suggest setup when the switch is off.
 - **`Model/` stays Foundation-only.** Lint guards the import boundary. `EmojiTests` checks the
   catalog, grid geometry, generated dataset and the keyword packs bundled with the app.

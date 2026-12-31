@@ -38,7 +38,6 @@ enum SettingsAction: Codable, Sendable {
     case refreshInstalledAI(InstalledAIKind)
     case installedAILaunchChanged(InstalledAIKind)
     case discardUnsavedMCPServer(UUID)
-    case setSettingsFile(SettingsFileChange)
     case setRaycastExtensionAppearance(String, RaycastExtensionAppearance?)
     case setRaycastExtensionBackground(RaycastExtensionCommandRef, Bool)
     case setRaycastExtensionMenuBar(RaycastExtensionCommandRef, Bool)
@@ -52,10 +51,4 @@ enum SettingsAction: Codable, Sendable {
         default: false
         }
     }
-}
-
-/// What the Backup pane decided about the settings file, after asking in its own window.
-enum SettingsFileChange: Codable, Sendable {
-    case stop
-    case start(importing: Bool)
 }

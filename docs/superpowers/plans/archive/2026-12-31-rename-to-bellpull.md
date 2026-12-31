@@ -71,3 +71,24 @@
     - `.tinycast` 備份若含有這個指令的快捷鍵，還原時不套用，並計入匯入報告的「Shortcuts with missing targets」
     - 先前從 Raycast 匯入的剪貼簿、文字片段與快速連結不受影響
   - 驗收：完整驗證通過；`.tinycast` 備份的匯出與匯入不變；看過歡迎導覽的使用者不會再看到一次
+
+- [x] **BP-T7** 移除 `settings.json` 鏡像與其他隱藏的入口
+  - 狀態：完成；選做
+  - 來源：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）
+  - 目的：偏好設定只剩資料夾同步與備份兩條路；使用者看不到差別
+  - 使用者的決定（2026-12-31）：
+    - 不等其他 Mac 的狀態就移除鏡像。仍開著鏡像的 Mac 更新後保留全部偏好設定，只是不再讀寫 `settings.json`
+    - 沒選同步資料夾、但以前自訂過筆記或文字片段位置的 Mac，繼續使用已存的位置，介面中不能改
+  - 範圍：
+    - [x] `SettingsFileRepository`、`SettingsFileMonitor`、`settingsFileEnabled`、`AppPaths.settingsFile` 與 `AppCore` 的接線
+    - [x] 備份頁的 Not Included 與 Settings File 區段、`BackupExclusion`
+    - [x] 筆記與文字片段選擇資料夾的按鈕與方法，以及只有鏡像使用的 `notes.folder`、`snippets.folder`
+    - [x] 只供它們使用的翻譯
+  - 不含：資料夾同步使用的設定格式（`SettingsFileKey`、`SettingsFileFormat` 等）；其中資料夾同步不使用的部分由 `FS-T9` 移除
+  - 依賴：BP-T2
+  - 舊資料：
+    - `settings.json` 與舊的 `settingsFileEnabled` 偏好值留在磁碟上，不再讀取
+    - 等待清單（`launcherWaitingRecords`）在選了同步資料夾時仍會丟棄（[R31](../../specs/2026-12-26-folder-sync-settings.md#行為規則)）
+    - 舊版發布到同步資料夾的 `notes.folder` 與 `snippets.folder` 原樣保留，不套用
+  - 驗收：完整驗證通過；資料夾同步、備份、筆記與文字片段的位置都和移除前相同
+  - end-to-end 測試：原本用 `settings.json` 從外部改設定的三個案例，改由同步資料夾中的另一台 Mac 改；另外改寫 E65

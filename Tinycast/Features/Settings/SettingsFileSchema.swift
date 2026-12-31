@@ -1,7 +1,7 @@
 import DictationCore
 import Foundation
 
-/// Where each settings.json key lives; exhaustive, so a new key fails to build until it is bound.
+/// Where each synced setting lives; exhaustive, so a new key fails to build until it is bound.
 @MainActor
 enum SettingsFileSchema {
     static func bindings(
@@ -109,7 +109,6 @@ enum SettingsFileSchema {
         case .notesRendersMarkdown: return bind(settings, \.notesRendersMarkdown)
         case .notesShowsFormattingBar: return bind(settings, \.notesShowsFormattingBar)
         case .notesShowsInMenuBar: return bind(settings, \.notesShowsInMenuBar)
-        case .notesFolder: return bind(settings, \.notesFolder, accept: folder)
         case .notesCommands: return launcher.commandsBinding(for: key, owner: .notes)
         case .dictationMode: return bind(settings, \.dictationMode)
         case .dictationShortcut:
@@ -127,7 +126,6 @@ enum SettingsFileSchema {
                 return DictationLanguage(rawValue: language) == nil ? nil : .some(language)
             }
         case .snippetsShowInLauncher: return bind(settings, \.snippetsShowInLauncher)
-        case .snippetsFolder: return bind(settings, \.snippetsFolder, accept: folder)
         case .snippetDefaultAction: return bind(settings, \.snippetDefaultAction)
         case .snippetsCommands: return launcher.commandsBinding(for: key, owner: .snippets)
         case .navigationEnabled: return bind(settings, \.navigationEnabled)
@@ -176,12 +174,6 @@ enum SettingsFileSchema {
         case .hideCurrentEvent: return bind(settings, \.hideCurrentEvent)
         case .calendarCommands: return launcher.commandsBinding(for: key, owner: .calendar)
         }
-    }
-
-    /// A folder is absolute or under `~/`; null puts it back in Application Support.
-    private static func folder(_ path: String?) -> String?? {
-        guard let path else { return .some(nil) }
-        return AppPaths.isFolderPath(path) ? path : nil
     }
 }
 

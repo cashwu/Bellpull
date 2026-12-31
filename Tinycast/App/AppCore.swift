@@ -34,8 +34,6 @@ final class AppCore {
     let spaceSwitcher = SpaceSwitcher()
     let inputSourceSwitcher = InputSourceSwitcher()
     let settings: AppSettings
-    /// Mirrors settings into settings.json; nil while the Backup pane's switch is off.
-    @ObservationIgnored private var settingsFile: SettingsFileRepository?
     @ObservationIgnored private(set) lazy var settingsBindings = makeSettingsBindings()
     @ObservationIgnored private var appearanceObservation: NSKeyValueObservation?
     /// The last verdict `trackChatRoute` acted on; nil until it has read one.
@@ -533,7 +531,7 @@ final class AppCore {
             dictationAudioDucker.recover()
             load()
             loadHotKeys()
-            retireSettingsFileForFolderSync()
+            discardWaitingRecordsForFolderSync()
             contentFolders.start()
             pinnedEmoji.onPersistenceFailure = { [weak self] in
                 self?.showMessage(String(localized: "Couldn't save Emoji & Symbols pins"), tone: .danger)
@@ -649,13 +647,7 @@ final class AppCore {
                 for bundleID in hotKeys.removeAppBindings(where: appIndex.isUninstalled) {
                     folderSyncCoordinator.appWasRemoved(bundleID, clearing: [.hotKeys])
                 }
-                // After the first scan, so the file's apps and panes have entries to match.
-                if settings.settingsFileEnabled, settingsFile == nil {
-                    startSettingsFile(importing: true)
-                } else {
-                    let issues = settingsBindings.launcher.applyInstalled()
-                    if settingsFile != nil { reportSettingsFileIssues(issues) }
-                }
+                _ = settingsBindings.launcher.applyInstalled()
                 cloudSyncCoordinator.appIndexDidScan()
                 folderSyncCoordinator.appIndexDidScan()
             }
@@ -893,7 +885,6 @@ final class AppCore {
 
     func prepareForTermination() {
         if settings.dictationEnabled { dictationCoordinator.prepareForTermination() }
-        settingsFile?.flush()
         cloudSyncCoordinator.flush()
         folderSyncCoordinator.prepareForTermination()
         contentFolders.stop()
@@ -993,7 +984,7 @@ final class AppCore {
         track(
             { _ = $0.folderSyncFolder },
             reproject: {
-                $0.retireSettingsFileForFolderSync()
+                $0.discardWaitingRecordsForFolderSync()
                 $0.folderSyncCoordinator.applyFolder()
             })
         track(
@@ -1114,7 +1105,7 @@ final class AppCore {
             reproject: { $0.snippetCoordinator.applySnippetsLauncherPresence() })
         track({ _ = $0.language }, reproject: { $0.offerLanguageRelaunch() })
         track({ _ = $0.interfaceSize }, reproject: { $0.windowController.applyInterfaceSize() })
-        // Settings panes did these on change; settings.json can change them with no pane open.
+        // Settings panes did these on change; folder sync can change them with no pane open.
         track(
             { _ = $0.clipboardRetention },
             reproject: { $0.clipboardCoordinator.applyRetention($0.settings.clipboardRetention) })
@@ -1271,26 +1262,7 @@ final class AppCore {
         appIndex.setWindowCommandsVisible(visible)
     }
 
-    // MARK: - Settings file
-
-    /// Mirrors settings into settings.json from now on; `importing` applies the file's own first.
-    func startSettingsFile(importing: Bool) {
-        guard settingsFile == nil, !folderSyncCoordinator.hasChosenFolder else { return }
-        let file = SettingsFileRepository(
-            fileURL: AppPaths.settingsFile(), bindings: settingsBindings.bindings,
-            commit: settingsBindings.commit)
-        file.onIssues = { [weak self] issues in self?.reportSettingsFileIssues(issues) }
-        settingsFile = file
-        settings.settingsFileEnabled = true
-        file.start(importing: importing)
-    }
-
-    /// Stops the mirror; the file stays on disk as last written.
-    func stopSettingsFile() {
-        settingsFile?.flush()
-        settingsFile = nil
-        settings.settingsFileEnabled = false
-    }
+    // MARK: - Settings bindings
 
     private func makeSettingsBindings() -> SettingsBindingSet {
         let shortcuts = HotKeySettingsFile(hotKeys: hotKeys)
@@ -1304,11 +1276,6 @@ final class AppCore {
                 sizes: customWindowSizes, layouts: windowLayouts, rooms: rooms, aliases: aliases,
                 shortcuts: shortcuts))
         return SettingsBindingSet(bindings: bindings, commit: shortcuts.commit, launcher: launcher)
-    }
-
-    private func reportSettingsFileIssues(_ issues: [SettingsFileIssue]) {
-        guard let summary = SettingsFileIssue.summary(issues) else { return }
-        showMessage(summary, tone: .danger)
     }
 
     // MARK: - Dialogs, routed here so `dialogs` stays the single owner

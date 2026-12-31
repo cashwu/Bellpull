@@ -20,7 +20,6 @@ app 的介面只支援英文（`en`）與繁體中文（`zh-Hant`）。繁中譯
 | 上游文件 | 上游的描述 | fork |
 |---|---|---|
 | [standards.md](../../standards.md#localization) | 支援英文與八種翻譯，包含簡中 | 只有英文與繁中 |
-| [settings-file.md](../../features/settings-file.md) | `general.language` 有九個值 | 只接受 `"en"` 與 `"zh-Hant"` |
 | [emoji.md](../../features/emoji.md) | 表情符號關鍵字有八種語言，`zh-CN` 使用 `zh-Hans` | 只有 `zh-Hant`；其他語言只搜尋英文關鍵字 |
 
 聽寫與快速動作可選的語言是辨識或翻譯的對象，不是介面語言，不受影響。辨識其他 app 在地化名稱的邏輯（[launcher.md](../../features/launcher.md) 的 `SystemLanguages`）也不變，仍會讀取簡中與其他語言的名稱。
@@ -36,7 +35,7 @@ app 的介面只支援英文（`en`）與繁體中文（`zh-Hant`）。繁中譯
 
 - **第一次啟動**：依系統的第一個偏好語言決定。繁中（`zh-Hant`、`zh-TW`、`zh-HK`，不分地區）使用繁中，其他語言一律使用英文，不看第二個以後的偏好語言。
 - **已儲存的語言被移除**：以英文啟動，啟動時把儲存的值改寫為 `en`。已儲存 `zh-Hans` 也是如此，即使系統語言是繁中；要用繁中時在設定的「一般」頁選擇「繁體中文」，重新啟動後生效。原因：系統的語言比對不會用繁中代替簡中，而已儲存的選擇優先於系統語言。
-- **`settings.json` 的 `general.language`**：已移除的語言和其他無效值的處理相同，會提示這個設定的值無法使用，並保留這台 Mac 目前的語言；檔案中的其他設定照常套用。地區寫法（例如 `zh-TW`）也不接受。
+- **同步來的 `general.language`**：已移除的語言和其他無效值的處理相同，寫入 log，並保留這台 Mac 目前的語言；其他設定照常套用。地區寫法（例如 `zh-TW`）也不接受。
 - **備份檔**：其中的語言已移除時略過這一項，保留目前的語言，其他設定照常還原。
 - **表情符號搜尋**：繁中關鍵字由 `Scripts/gen-emoji.js` 從 CLDR 的 `zh-Hant` 資料產生，不手改。
 
@@ -200,7 +199,7 @@ xcodebuild clean -project Tinycast.xcodeproj -scheme Tinycast -destination "plat
 | E3 | 第一次啟動，系統語言依序是 `it-IT`、`zh-Hant-TW` | 使用英文 |
 | E4 | 已儲存 `de`，系統語言是繁中 | 以英文啟動，不當機，之後可以改選繁中 |
 | E5 | 已儲存 `zh-Hans`，系統語言是繁中 | 同 E4 |
-| E6 | `settings.json` 的 `general.language` 是 `"de"` 或 `"zh-Hans"` | 值被拒絕，保留目前的語言 |
+| E6 | 同步來的 `general.language` 是 `"de"` 或 `"zh-Hans"` | 值被拒絕，保留目前的語言 |
 | E7 | 系統語言是繁中，在表情符號搜尋輸入「貓」或 `cat` | 都找得到 🐱 |
 | E8 | 檢查建置出的 app 與計算機的 bundle | 只有英文與繁中的資源 |
 | E9 | 介面是繁中（E10–E18、E20–E23 相同），在啟動器選取快速連結 maps，打開動作選單，輸入 `edi` | 出現「編輯快速連結」，並預先選取它 |

@@ -206,43 +206,6 @@ enum BackupActions {
         return String(localized: "Applied \(parts.formatted(.list(type: .and))).")
     }
 
-    // MARK: - Settings file
-
-    static var settingsFilePath: String {
-        (AppPaths.settingsFile().path as NSString).abbreviatingWithTildeInPath
-    }
-
-    /// Turning the mirror on over a file that already exists asks which side wins; nil is Cancel.
-    static func settingsFileChange(enabling enabled: Bool, core: AppCore) async -> SettingsFileChange? {
-        guard enabled else { return .stop }
-        guard FileManager.default.fileExists(atPath: AppPaths.settingsFile().path) else {
-            return .start(importing: false)
-        }
-        let choice = await core.choose(
-            title: String(localized: "Import the existing settings file?"),
-            message: String(
-                localized: """
-                    \(settingsFilePath) already exists. Import applies its settings here; Replace \
-                    overwrites it with the current ones.
-                    """),
-            symbol: importSymbol,
-            options: [
-                DialogAction(title: String(localized: "Import")),
-                DialogAction(title: String(localized: "Replace"), role: .destructive),
-                DialogAction(title: String(localized: "Cancel"), role: .cancel)
-            ],
-            defaultIndex: 0)
-        switch choice {
-        case 0: return .start(importing: true)
-        case 1: return .start(importing: false)
-        default: return nil
-        }
-    }
-
-    static func revealSettingsFile() {
-        AppLauncher.showInFinder(AppPaths.settingsFile())
-    }
-
     static func confirmExecutableImport(
         core: AppCore, commands: Int, shortcuts: Int
     ) async

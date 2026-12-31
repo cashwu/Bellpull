@@ -17,7 +17,7 @@ protocol FolderSyncSource: AnyObject {
     func canHold(_ key: String) -> Bool
     /// Whether every key it can hold always has a value, so one read for the first time is no edit.
     var isAlwaysSet: Bool { get }
-    /// Whether it now holds what settings.json names too, which an earlier version of it never recorded.
+    /// Whether it now holds what `SettingsFileKey` names too, which an earlier version of it never recorded.
     var isWidened: Bool { get }
     /// What `key` belongs to, for a source of what is attached to other items.
     func ownerKind(of key: String) -> FolderSyncOwners.Kind?
@@ -57,7 +57,7 @@ struct FolderSyncOwners {
         case installed
         /// A chat preset: with AI off since launch, or its file unreadable, none can be found.
         case switchable
-        /// Everything else settings.json names: commands, system actions and window management.
+        /// Everything else `SettingsFileKey` names: commands, system actions and window management.
         case builtIn
 
         /// Whether it can go and return by itself, so what is first read after that is no edit.
@@ -69,7 +69,7 @@ struct FolderSyncOwners {
         }
     }
 
-    /// Where the items settings.json names are found.
+    /// Where the items `SettingsFileKey` names are found.
     struct SettingsItems {
         let layouts: WindowLayoutStore
         let rooms: RoomStore

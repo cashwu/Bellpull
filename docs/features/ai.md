@@ -1129,10 +1129,11 @@ shows while the chat's route is Apple Intelligence.
 
 A plain chat started after a preset chat, in the same state, goes back to every tool server on.
 ⌘N in an empty chat drops the preset picked in it, and the window's open policy never replaces an
-empty chat that has one. Presets live outside `UserDefaults` and so never travel in a settings backup
-or `settings.json`, for the reason the system prompt stays out of backups: standing instructions must
-not arrive on another Mac unread. [iCloud Sync](icloud-sync.md) is the exception the user turns on:
-presets, the system prompt, chats and their retention reach only that user's own Macs, and a chat's
+empty chat that has one. Presets live outside `UserDefaults` and so never travel in a settings backup,
+for the reason the system prompt stays out of backups: standing instructions must not arrive on
+another Mac unread. The two syncs are the exceptions the user turns on, and reach only that user's
+own Macs. [Folder sync](../superpowers/specs/2026-12-24-folder-sync.md) carries presets, the system
+prompt and how long chats are kept; [iCloud Sync](icloud-sync.md) also carries the chats, and a chat's
 attachments stay on the Mac they were added on.
 
 ## Settings and backup boundary
@@ -1206,4 +1207,4 @@ Mac, and no other AI setting travels.
 `aiShownModels` and `aiDisabledRoutes` name this Mac's own tools, connections and their models, which
 another Mac may not have. `aiInstalledOverrides` names a command to run and the variables to run it
 with, and an import must never decide which program a Mac launches. None of the three has a
-`settings.json` key, for the same reasons: they are machine state, and the last grants a capability.
+`SettingsFileKey`, for the same reasons: they are machine state, and the last grants a capability.

@@ -732,11 +732,6 @@ final class AppSettings {
         }
     }
 
-    /// Whether settings.json mirrors these settings; `AppCore` starts and stops the mirror.
-    var settingsFileEnabled: Bool {
-        didSet { defaults.set(settingsFileEnabled, forKey: Key.settingsFileEnabled.rawValue) }
-    }
-
     /// Sends this Mac's data to iCloud, so only the iCloud Sync pane may turn it on.
     var iCloudSyncEnabled: Bool {
         didSet { defaults.set(iCloudSyncEnabled, forKey: Key.iCloudSyncEnabled.rawValue) }
@@ -894,7 +889,6 @@ final class AppSettings {
         case .dictationPlaysSounds: adopt(\.dictationPlaysSounds, from: stored)
         case .dictationIdleRelease: adopt(\.dictationIdleRelease, from: stored)
         case .dictationLanguage: adopt(\.dictationLanguage, from: stored)
-        case .settingsFileEnabled: adopt(\.settingsFileEnabled, from: stored)
         case .iCloudSyncEnabled: adopt(\.iCloudSyncEnabled, from: stored)
         case .iCloudSyncDisabledCategories: adopt(\.iCloudSyncDisabledCategories, from: stored)
         case .iCloudSyncOptedInCategories: adopt(\.iCloudSyncOptedInCategories, from: stored)
@@ -1190,7 +1184,6 @@ final class AppSettings {
         quicklinkConfirmsBeforeDelete =
             defaults.object(forKey: Key.quicklinkConfirmsBeforeDelete.rawValue) == nil
             || defaults.bool(forKey: Key.quicklinkConfirmsBeforeDelete.rawValue)
-        settingsFileEnabled = defaults.bool(forKey: Key.settingsFileEnabled.rawValue)
         iCloudSyncEnabled = defaults.bool(forKey: Key.iCloudSyncEnabled.rawValue)
         iCloudSyncDisabledCategories = Set(
             (defaults.stringArray(forKey: Key.iCloudSyncDisabledCategories.rawValue) ?? [])

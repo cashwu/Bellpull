@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-/// Window management's lists as settings.json spells them, each record with its shortcut and alias.
+/// Window management's lists as the settings format spells them, each record with its shortcut and alias.
 enum WindowManagementFileFormat {
     /// Each command's text, nil for `null`; a wrong-typed one has no entry and keeps its own.
     typealias CommandTexts = (texts: [WindowCommand.ID: String?], problems: [String])

@@ -48,7 +48,32 @@ extension FolderSyncSuite {
             }
         }
 
-        @Test("R23: every settings.json key syncs once, apart from what the shortcut sources carry")
+        @Test(
+            "E102: a folder an earlier version published is kept, and never used here",
+            arguments: ["notes", "snippets"])
+        func anotherMacsPlaceIsKeptAndIgnored(_ section: String) async throws {
+            let macs = try await ThreeMacs.joined(syncsSettings: true)
+            macs.b.settings.notesFolder = "~/B/Notes"
+            macs.b.settings.snippetsFolder = "~/B/Snippets"
+            macs.a.at(10)
+            macs.a.settings.appearance = .dark
+            await macs.a.sync()
+            var document = try macs.shared.document(of: macs.a)
+            let place = FolderSyncItem(
+                source: .settings, key: "\(section).folder",
+                stamp: .edit(at: macs.a.time, after: nil, by: document.deviceID),
+                payload: Data(#"{"\#(section)":{"folder":"~/A"}}"#.utf8))
+            document.items.append(place)
+            try document.encoded().write(to: macs.shared.file(of: macs.a))
+            macs.b.at(11)
+            await macs.b.sync()
+            #expect(macs.b.settings.appearance == .dark)
+            #expect(macs.b.settings.notesFolder == "~/B/Notes")
+            #expect(macs.b.settings.snippetsFolder == "~/B/Snippets")
+            #expect(try macs.shared.document(of: macs.b).items.contains(place))
+        }
+
+        @Test("R23: every setting syncs once, apart from what the shortcut sources carry")
         func everyKeySyncsOnce() async throws {
             let macs = try await ThreeMacs.joined(syncsSettings: true)
             let keys = Set(
@@ -62,7 +87,7 @@ extension FolderSyncSuite {
                     "screenshots.commands", "notes.commands",
                     "snippets.commands", "navigation.commands", "windowManagement.shortcuts",
                     "windowManagement.aliases", "windowManagement.commands", "clipboard.commands",
-                    "emoji.commands", "calendar.commands", "notes.folder", "snippets.folder"
+                    "emoji.commands", "calendar.commands"
                 ])
         }
 

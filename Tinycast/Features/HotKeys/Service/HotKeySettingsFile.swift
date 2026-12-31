@@ -1,6 +1,6 @@
 import Foundation
 
-/// Shortcuts as settings.json spells them, applied through `HotKeyManager` and its conflict rules.
+/// Shortcuts as the settings format spells them, applied through `HotKeyManager` and its conflict rules.
 @MainActor
 final class HotKeySettingsFile {
     struct Wanted {

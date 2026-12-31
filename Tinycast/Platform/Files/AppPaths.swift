@@ -14,16 +14,6 @@ enum AppPaths {
         root(.applicationSupportDirectory, bundleID: bundleID)
     }
 
-    /// `~/.config/tinycast/settings.json`; another channel suffixes the folder, as `tinycast-dev`.
-    static func settingsFile(
-        bundleID: String = Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast"
-    ) -> URL {
-        FileManager.default.homeDirectoryForCurrentUser
-            .appending(path: ".config", directoryHint: .isDirectory)
-            .appending(path: configFolderName(bundleID: bundleID), directoryHint: .isDirectory)
-            .appending(path: "settings.json", directoryHint: .notDirectory)
-    }
-
     /// Snippets or Notes: the folder the user chose, else its home in Application Support.
     static func contentFolder(
         _ chosen: String?, named name: String,
@@ -52,13 +42,6 @@ enum AppPaths {
     /// Absolute, or under `~/`, so the same path means the same folder on every Mac.
     static func isFolderPath(_ path: String) -> Bool {
         path.hasPrefix("/") || path.hasPrefix("~/")
-    }
-
-    private static func configFolderName(bundleID: String) -> String {
-        let stable = "com.abueammar.tinycast"
-        if bundleID == stable { return "tinycast" }
-        guard bundleID.hasPrefix(stable + ".") else { return bundleID }
-        return "tinycast-" + bundleID.dropFirst(stable.count + 1)
     }
 
     private static func root(

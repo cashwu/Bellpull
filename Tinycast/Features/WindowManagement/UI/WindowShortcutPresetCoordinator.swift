@@ -32,7 +32,7 @@ final class WindowShortcutPresetCoordinator {
                     message: replacementMessage(plan.overwritten, preset: preset),
                     symbol: "keyboard", confirmTitle: String(localized: "Replace"))
             else { return }
-            // A settings.json reload can rebind while the dialog waits; never replace an unseen key.
+            // A folder sync can rebind while the dialog waits; never replace an unseen key.
             current = currentBindings()
             plan = WindowShortcutPresetPlan(preset: preset, current: current)
             guard Set(plan.overwritten).isSubset(of: confirmed) else { return await apply(preset) }

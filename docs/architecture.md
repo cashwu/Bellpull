@@ -47,8 +47,7 @@ test suites and the purity check in `./Scripts/lint.sh` are what hold them apart
 │ SecureInputMonitor · RunningAppsMonitor ·                                  │
 │ CalendarStore · MeetingLauncher · MeetingClock · CameraSession ·           │
 │ AXMenuAccess · WindowZOrder · WindowSwitchSweep ·                          │
-│ AppleShortcutRunner · SettingsFileRepository · SettingsFileMonitor ·       │
-│ WindowManagementSettingsFile                                               │
+│ AppleShortcutRunner · WindowManagementSettingsFile                         │
 └──────────────────────────────────┬─────────────────────────────────────────┘
                                    │ published through
 ┌─ OBSERVABLE STATE ───────────────▼─────────────────────────────────────────┐
@@ -276,7 +275,7 @@ and nothing is copied.
   and `AppSettings.reload()` switches over every `AppSettingsKey`, so a new key fails to build until it
   is adopted.
 - **Work only the main app can do** goes as a `SettingsAction`: the palette editors, rooms, running a
-  layout, iCloud Sync, the file index, dictation models, and the settings file. MCP
+  layout, iCloud Sync, the file index and dictation models. MCP
   edits, authentication, backup operations and an extension's settings use the same request and reply
   lifecycle. Losing the
   connection finishes all pending requests. Status comes back as `MainAppStatus`, rebuilt under
@@ -350,7 +349,7 @@ Tinycast/
     …               one directory per feature
     Settings/       SettingsCoordinator, its window and process controllers, the main app link,
                     the root/sidebar/detail views, the chrome, SettingsComponents,
-                    navigation types, SettingsTab, AppSettings, AppSettingsKey, the settings file
+                    navigation types, SettingsTab, AppSettings, AppSettingsKey, the settings format
                     (Model/, Service/, SettingsFileSchema), and Panes/ for cross-feature settings
 Helpers/            ClipboardTextHelper/, DictationHelper/ and FileIndexHelper/
 Sources/            DictationCore/, FileIndexing/ and ProcessIO/

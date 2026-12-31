@@ -1,7 +1,7 @@
 import Foundation
 import OSLog
 
-/// Aliases and hotkeys of content rows, which settings.json leaves out.
+/// Aliases and hotkeys of content rows, which `SettingsFileKey` leaves out.
 @MainActor
 final class EntryShortcutSyncSource: SyncSource {
     private struct Shortcut: Codable, Equatable {

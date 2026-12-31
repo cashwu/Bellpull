@@ -35,11 +35,13 @@ Each app channel owns a separate library:
 ~/Library/Application Support/<bundle-id>/Snippets/
 ```
 
-**Snippets Folder** in the Snippets pane, or `snippets.folder` in the [settings file](settings-file.md),
-points the library at another folder, absolute or under `~/`, as it is: nothing moves out of the old one.
+With a synced folder chosen, snippets are kept in its `Snippets` subfolder, and `ContentFolderCoordinator`
+brings them there ([design](../superpowers/specs/2026-12-26-content-in-sync-folder.md)). Without one, the
+folder saved in `snippetsFolder` is used: the synced one after sync stops, or one chosen in an earlier
+version. Nothing in the app chooses another.
 `AppPaths.contentFolder` resolves it once, so a folder that is a symlink lists like any other, and
-`SnippetsStore.relocate` stops, swaps and reloads. The folder is excluded from backups, since it names
-a place on this Mac.
+`SnippetsStore.relocate` stops, swaps and reloads. The folder is excluded from backups and never
+synced, since it names a place on this Mac.
 
 Debug (`com.abueammar.tinycast.dev`), beta, and stable therefore never share snippet files. The storage
 root and bundle identifier are injectable, so `SnippetsTests` uses its own temporary libraries.

@@ -151,7 +151,7 @@ struct HyperKeyPicker<Label: View>: View {
     @ViewBuilder let label: Label
     @Environment(AppSettings.self) private var settings
 
-    /// Only a choice made here resets Quick Press: settings.json may set both keys at once.
+    /// Only a choice made here resets Quick Press: folder sync may set both at once.
     private var hyperKeySelection: Binding<HyperKeyPhysicalKey> {
         Binding(
             get: { settings.hyperKey },

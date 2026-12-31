@@ -4,16 +4,16 @@ import Testing
 @testable import Tinycast
 
 extension FolderSyncSuite {
-    /// What `AppCore` puts together to sync preferences, and to retire the settings.json mirror.
+    /// What `AppCore` puts together to sync preferences.
     @Suite("In the app")
     @MainActor
     struct FolderSyncWiringTests {
         private let app = "com.example.app"
 
         @Test(
-            "E72: a record the mirror left waiting never replaces what the folder has",
+            "E72: a record left waiting for its app never replaces what the folder has",
             arguments: [true, false])
-        func aRecordTheMirrorLeftIsNeverApplied(isRelaunched: Bool) async throws {
+        func aRecordLeftWaitingIsNeverApplied(isRelaunched: Bool) async throws {
             let shared = try SharedFolder()
             let a = try await FolderSyncMac("A", in: shared, syncsSettings: true)
             let b = try await FolderSyncMac("B", in: shared, syncsSettings: true)
@@ -55,7 +55,7 @@ extension FolderSyncSuite {
         }
 
         @Test(
-            "R31: only a folder that can sync retires the mirror",
+            "R31: only a folder that can sync discards what waits",
             arguments: [(nil, false), ("", false), ("Synced", false), ("/Synced", true), ("~/Synced", true)])
         func onlyAUsableFolderCounts(_ path: String?, _ isChosen: Bool) async throws {
             let mac = try await FolderSyncMac("A", in: SharedFolder())

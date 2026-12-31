@@ -645,7 +645,7 @@ extension FolderSyncSuite {
 
         // MARK: The setting
 
-        @Test("E30, R22: the folder is remembered, but not in backups or settings.json")
+        @Test("E30, R22: the folder is remembered, but not in backups or the settings format")
         func theFolderStaysOnThisMac() throws {
             let preferences = try ScratchDefaults("folder-sync-setting")
             func settings() -> AppSettings {

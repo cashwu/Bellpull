@@ -144,9 +144,7 @@ extension SettingsAnchor {
     static let iCloudSyncData = Self(tab: .iCloudSync, title: "iCloud Data")
     static let backupReport = Self(tab: .backup, title: "Import Summary")
     static let backupExport = Self(tab: .backup, title: "Export")
-    static let backupNotIncluded = Self(tab: .backup, title: "Not Included")
     static let backupImport = Self(tab: .backup, title: "Import")
-    static let backupSettingsFile = Self(tab: .backup, title: "Settings File")
     static let backupFolderSync = Self(tab: .backup, title: "Folder Sync")
 
     static let aboutAbout = Self(tab: .about, title: "About")

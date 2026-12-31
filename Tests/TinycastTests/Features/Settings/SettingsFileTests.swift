@@ -1,12 +1,11 @@
 import Foundation
-import Observation
 import Testing
 
 @testable import Tinycast
 
 extension SettingsSuite {
     @MainActor
-    @Suite("Settings File")
+    @Suite("Settings Format")
     struct SettingsFileTests {
         @Test(arguments: SettingsFileKey.allCases)
         func eachKeyHasOneSectionAndOneName(_ key: SettingsFileKey) {
@@ -168,160 +167,13 @@ extension SettingsSuite {
 
         @Test(arguments: [
             (
-                [SettingsFileIssue.unknownSetting("a.b"), .unwritable],
-                "settings.json: unknown setting “a.b” (+1 more)"
+                [SettingsFileIssue.unknownSetting("a.b"), .notAnObject("c")],
+                "unknown setting “a.b” (+1 more)"
             ),
             ([], nil)
         ])
         func summaryShowsTheFirstIssueAndCountsTheRest(_ issues: [SettingsFileIssue], _ expected: String?) {
             #expect(SettingsFileIssue.summary(issues) == expected)
-        }
-
-        @Test func importCreatesAMissingFileAndItsParent() throws {
-            let mirror = try Mirror()
-            mirror.settings.seconds = 15
-            mirror.repository.start(importing: true)
-            #expect(try mirror.contents.contains(#""popToRootSeconds": 15"#))
-        }
-
-        @Test func partialImportPreservesOmittedValuesAndTheOriginalFile() throws {
-            let edited = #"{"general": {"showInMenuBar": false, "popToRootSeconds": 30}}"#
-            let mirror = try Mirror(text: edited)
-            mirror.settings.scopes = ["/Custom"]
-            var issues: [[SettingsFileIssue]] = []
-            mirror.repository.onIssues = { issues.append($0) }
-
-            mirror.repository.start(importing: true)
-
-            #expect(!mirror.settings.shows)
-            #expect(mirror.settings.seconds == 30)
-            #expect(mirror.settings.scopes == ["/Custom"])
-            #expect(try mirror.contents == edited)
-            #expect(issues.isEmpty)
-        }
-
-        @Test(.timeLimit(.minutes(1)))
-        func monitorRoundTripsExternalEditsAndLocalSaves() async throws {
-            var imports = 0
-            let mirror = try Mirror(
-                text: #"{"general": {"showInMenuBar": false, "popToRootSeconds": 30}}"#,
-                commit: {
-                    imports += 1
-                    return []
-                })
-            var issues: [[SettingsFileIssue]] = []
-            mirror.repository.onIssues = { issues.append($0) }
-            mirror.repository.start(importing: true)
-            var reloads = mirror.monitorReloads().makeAsyncIterator()
-
-            try mirror.write(#"{"general": {"showInMenuBar": false, "popToRootSeconds": 999}}"#)
-            _ = try #require(await reloads.next())
-
-            #expect(mirror.settings.seconds == 30)
-            #expect(issues.last == [.invalidValue(.popToRootTimeout)])
-
-            try mirror.write(#"{"general": {"popToRootSeconds": 45}}"#)
-            _ = try #require(await reloads.next())
-
-            #expect(mirror.settings.seconds == 45)
-            #expect(!mirror.settings.shows)
-
-            let issuesBeforeSaving = issues
-            let importsBeforeSaving = imports
-            mirror.settings.seconds = 60
-            _ = try #require(await reloads.next())
-
-            let contents = try mirror.contents
-            #expect(contents.contains(#""popToRootSeconds": 60"#))
-            #expect(contents.contains(#""searchScopes""#))
-            #expect(imports == importsBeforeSaving)
-            #expect(issues == issuesBeforeSaving)
-            #expect(mirror.settings.seconds == 60)
-            #expect(!mirror.settings.shows)
-        }
-
-        @Test(.timeLimit(.minutes(1)))
-        func flushWritesWhileTheDebounceIsStillPending() async throws {
-            let pending = AsyncStream<Duration>.makeStream()
-            let release = AsyncStream<Void>.makeStream()
-            let mirror = try Mirror(
-                text: #"{"general": {"showInMenuBar": false, "popToRootSeconds": 60}}"#,
-                waitBeforeSave: { delay in
-                    pending.continuation.yield(delay)
-                    var values = release.stream.makeAsyncIterator()
-                    _ = await values.next()
-                })
-            defer { release.continuation.finish() }
-            mirror.repository.start(importing: true)
-            var delays = pending.stream.makeAsyncIterator()
-
-            mirror.settings.inputSource = "ABC"
-            let delay = try #require(await delays.next())
-            #expect(delay == .milliseconds(300))
-            #expect(try !mirror.contents.contains(#""ABC""#))
-
-            mirror.repository.flush()
-
-            #expect(try mirror.contents.contains(#""ABC""#))
-        }
-
-        @Test func importCommitsAfterWritingTheBindingsAndReportsCommitIssues() throws {
-            let settings = BoundSettings()
-            var showsAtCommit: Bool?
-            let issue = SettingsFileIssue.invalidEntry(.showInMenuBar, "moved")
-            let mirror = try Mirror(
-                text: #"{"general": {"showInMenuBar": false}}"#, settings: settings,
-                commit: {
-                    showsAtCommit = settings.shows
-                    return [issue]
-                })
-            var issues: [[SettingsFileIssue]] = []
-            mirror.repository.onIssues = { issues.append($0) }
-
-            mirror.repository.start(importing: true)
-
-            #expect(showsAtCommit == false)
-            #expect(issues == [[issue]])
-        }
-
-        @Test func replaceWritesCurrentSettingsWithoutImporting() throws {
-            let mirror = try Mirror(text: #"{"general": {"popToRootSeconds": 30}}"#)
-
-            mirror.repository.start(importing: false)
-
-            #expect(mirror.settings.seconds == 0)
-            #expect(try mirror.contents.contains(#""popToRootSeconds": 0"#))
-        }
-
-        @Test func importReportsAnUnreadableFileAndPreservesIt() throws {
-            let mirror = try Mirror(text: "{}")
-            try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: mirror.file.path)
-            var issues: [[SettingsFileIssue]] = []
-            mirror.repository.onIssues = { issues.append($0) }
-
-            mirror.repository.start(importing: true)
-
-            try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: mirror.file.path)
-            #expect(issues == [[.unreadable]])
-            #expect(try mirror.contents == "{}")
-        }
-
-        @Test func replacingThroughASymlinkKeepsTheLinkAndWritesItsTarget() throws {
-            let mirror = try Mirror()
-            let target = try ScratchDirectory("settings-target")
-            let targetFile = target.url.appending(path: "settings.json")
-            try Data("{}".utf8).write(to: targetFile)
-            try FileManager.default.createDirectory(
-                at: mirror.file.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try FileManager.default.createSymbolicLink(at: mirror.file, withDestinationURL: targetFile)
-            mirror.settings.seconds = 15
-
-            mirror.repository.start(importing: false)
-
-            let attributes = try FileManager.default.attributesOfItem(atPath: mirror.file.path)
-            #expect(attributes[.type] as? FileAttributeType == .typeSymbolicLink)
-            let contents = try String(contentsOf: targetFile, encoding: .utf8)
-            #expect(contents.contains(#""popToRootSeconds": 15"#))
         }
 
         @Test func notesDefaultToApplicationSupport() throws {
@@ -371,15 +223,6 @@ extension SettingsSuite {
                     == "~/Dotfiles/snippets")
         }
 
-        @Test(arguments: [
-            ("com.abueammar.tinycast", "tinycast"), ("com.abueammar.tinycast.dev", "tinycast-dev"),
-            ("com.abueammar.tinycast.beta", "tinycast-beta"), ("org.example.cast", "org.example.cast")
-        ])
-        func bundleIDsDetermineTheSettingsPath(_ bundleID: String, _ folder: String) {
-            #expect(
-                AppPaths.settingsFile(bundleID: bundleID).path.hasSuffix("/.config/\(folder)/settings.json"))
-        }
-
         private static let values: [SettingsFileKey: SettingsFileJSON] = [
             .windowShortcuts: .object([]),
             .autoSwitchInputSource: .null,
@@ -404,65 +247,6 @@ extension SettingsSuite {
                 case .week: 7
                 case .forever: "forever"
                 }
-            }
-        }
-
-        @Observable
-        fileprivate final class BoundSettings {
-            var shows = true
-            var seconds = 0
-            var inputSource: String?
-            var scopes = ["/Applications"]
-        }
-
-        @MainActor
-        private final class Mirror {
-            private let scratch: ScratchDirectory
-            let file: URL
-            let settings: BoundSettings
-            let repository: SettingsFileRepository
-
-            init(
-                text: String? = nil, settings: BoundSettings = BoundSettings(),
-                waitBeforeSave: (@MainActor (Duration) async throws -> Void)? = nil,
-                commit: @escaping () -> [SettingsFileIssue] = { [] }
-            ) throws {
-                scratch = try ScratchDirectory("settings-file")
-                file = scratch.url.appending(path: "config/settings.json")
-                self.settings = settings
-                let bindings = [
-                    SettingsFileBinding(.showInMenuBar, settings, \.shows),
-                    SettingsFileBinding(.popToRootTimeout, settings, \.seconds) {
-                        (0...90).contains($0) ? $0 : nil
-                    },
-                    SettingsFileBinding(.autoSwitchInputSource, settings, \.inputSource),
-                    SettingsFileBinding(.searchScopes, settings, \.scopes)
-                ]
-                if let waitBeforeSave {
-                    repository = SettingsFileRepository(
-                        fileURL: file, bindings: bindings, waitBeforeSave: waitBeforeSave, commit: commit)
-                } else {
-                    repository = SettingsFileRepository(fileURL: file, bindings: bindings, commit: commit)
-                }
-                if let text {
-                    try FileManager.default.createDirectory(
-                        at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-                    try write(text)
-                }
-            }
-
-            func write(_ text: String) throws {
-                try Data(text.utf8).write(to: file, options: .atomic)
-            }
-
-            var contents: String {
-                get throws { try String(contentsOf: file, encoding: .utf8) }
-            }
-
-            func monitorReloads() -> AsyncStream<Void> {
-                let reloads = AsyncStream<Void>.makeStream()
-                repository.onMonitorEventHandled = { reloads.continuation.yield(()) }
-                return reloads.stream
             }
         }
     }

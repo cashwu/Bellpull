@@ -6,8 +6,7 @@ Export and import of Tinycast's own data as a single `.tinycast` file. The featu
 A backup carries one independently selectable category per feature with data of its own, ticked on
 export and again on import: **Settings & Shortcuts**, **Clipboard History**, **Snippets**, **Notes**,
 **Quicklinks**, **Custom Commands**, **Window Management** and **Launcher Learning**. What never
-travels is listed below them under **Not Included**, each with its reason, so no feature looks
-forgotten.
+travels is listed under Invariants.
 
 ## Invariants
 
@@ -39,8 +38,7 @@ forgotten.
 - **Custom quick actions, chat presets, AI chat history, MCP servers, dictation, Keychain material
   and anything in `Caches` never travel.** A custom action and a preset follow their own features'
   invariants ([quick-actions.md](quick-actions.md), [ai.md](ai.md)); chat history and API keys stay
-  on the Mac that had them; a cache regenerates on its own. `BackupExclusion` lists each in the
-  pane, so the rule is visible rather than a silent gap.
+  on the Mac that had them; a cache regenerates on its own.
 - **`BackupCategory` names every category, and its `descriptor` switch is exhaustive.** A new case
   fails to build until it names a label, a symbol, a tint, a bundle subpath (its JSON file or its
   directory) and a count noun, the same bargain `AppEntry.Kind` makes, and why the bundle layout is
@@ -51,7 +49,6 @@ forgotten.
 | File                                                      | Role                                                                                   |
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `Model/BackupCategory.swift`                              | The categories and the descriptor every one of them must name                          |
-| `Model/BackupExclusion.swift`                             | What never travels, with the reason the pane shows under Not Included                  |
 | `Model/BackupManifest.swift`                              | The table of contents, the format constant and its guard                               |
 | `Model/BackupBundle.swift`                                | The payload directory's layout and part-by-part encode/decode                          |
 | `Model/BackupArchive.swift`                               | Directory ⇄ `.tinycast`; the only file importing `AppleArchive`                        |
@@ -62,9 +59,9 @@ forgotten.
 | `Service/BackupComposer.swift`                            | Stores → staging; `plan` on main, `write` off it                                       |
 | `Service/BackupApplier.swift`                             | Staging → stores, returning a per-category summary                                     |
 | `Service/SettingsBackup+Stores.swift`                     | Live stores ⇄ `SettingsBackup`: `gather` and the field-by-field `apply`                |
-| `Service/BackupActions.swift`                             | The effectful half: file pickers, the archive calls, dialogs, the settings-file switch |
+| `Service/BackupActions.swift`                             | The effectful half: file pickers, the archive calls and dialogs                          |
 | `Settings/BackupCategorySelection.swift`                  | The category checkboxes, on both halves of the pane                                    |
-| `Settings/BackupSettingsView.swift`                       | The pane, which also holds the [settings file](settings-file.md) switch                |
+| `Settings/BackupSettingsView.swift`                       | The pane, which also holds the Folder Sync section                                     |
 
 ## Inside the file
 

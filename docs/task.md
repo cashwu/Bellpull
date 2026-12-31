@@ -369,7 +369,7 @@
   - 現況：逾時固定 60 秒（`PasteSequence.idleTimeout`），沒有重設指令
   - 開工前要確認：
     - 要加入哪幾項：重設指令、可調逾時、貼上後換行
-    - 選項放在哪裡，是否進備份與 `settings.json`
+    - 選項放在哪裡，是否進備份與資料夾同步
   - 依賴：無
 - [ ] **CB-T6** 分享項目
   - 狀態：待釐清；選做
@@ -732,6 +732,7 @@
     - 測試 `queuedSavesCannotReadFromAReplacementFolder` 更換資料夾的步驟，和已刪除的偶發失敗測試相同，會隨這個 task 移除
   - 範圍：
     - 把上述共用型別移出 `Features/CloudSync/`，只保留還有人使用的部分
+    - 移除資料夾同步不使用的設定格式程式碼：`SettingsFileFormat.parse` 回報的 `issues`、`SettingsFileKey.removedPaths`，以及快捷鍵、別名與啟動器項目的寫入（`HotKeySettingsFile`、`LauncherSettingsFile`）。其中 `issues` 目前只剩測試使用，其餘還有 iCloud 同步使用；資料夾同步仍用到的部分保留
     - 移除 CloudKit 的連線、狀態、設定頁與 `AppCore` 的組裝，以及只供 iCloud 使用的同步來源與測試；資料夾同步仍在用的來源保留
     - 移除 `TinycastCloud.entitlements`、`Config/CloudKit/` 與 CloudKit 腳本，以及只供它使用的翻譯與設定搜尋項目
     - 同步 `AGENTS.md`、`README.md`、`tdd.md` 與術語表
@@ -764,20 +765,7 @@
 
 ### 改名為 Bellpull
 
-共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）與 T6（移除 Raycast 匯出檔的匯入）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)。建議順序是 T7～T9、T13 與 `FS-T9` → T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
-
-- [ ] **BP-T7** 移除 `settings.json` 鏡像與其他隱藏的入口
-  - 狀態：待釐清；選做
-  - 來源：共同背景
-  - 目的：偏好設定只剩資料夾同步與備份兩條路
-  - 現況：
-    - `SettingsFileKey`、`SettingsFileFormat`、`SettingsFileBinding`、`SettingsFileJSON`、`SettingsFileSchema` 等也由資料夾同步使用，只能移除檔案鏡像本身（`SettingsFileRepository`、`SettingsFileMonitor` 與 `AppCore` 的接線）
-    - 這台 Mac 的鏡像已經關閉；選了同步資料夾的 Mac 會自動關閉它
-  - 範圍：檔案鏡像、備份頁的 Not Included 與 Settings File 區段、筆記與文字片段選擇資料夾的入口（`offersFolder`、`offersFolderChoice`）
-  - 開工前要確認：
-    - 其他 Mac 是否仍開著鏡像（`defaults read com.abueammar.tinycast settingsFileEnabled`）
-    - 沒選同步資料夾、但自訂過筆記或文字片段位置的情況是否還要支援
-  - 依賴：BP-T2
+共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）與 T7（移除 `settings.json` 鏡像與其他隱藏的入口）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)。建議順序是 T8、T9、T13 與 `FS-T9` → T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
 
 - [ ] **BP-T8** 移除原生延伸功能
   - 狀態：可開工；必要
@@ -824,12 +812,12 @@
   - 目的：不再把航班編號送到上游的伺服器，也不留一個隨時可能失效的小工具
   - 範圍：
     - `Flight*` 的 model、service、設定與畫面（約 1,000 行，另有 370 行測試）；`PaletteMode.flightDetails`、小工具動作選單、設定頁的 Flight Tracker 區段與設定搜尋項目
-    - 設定鍵 `widgetFlight`，包括 `settings.json`、資料夾同步與備份的對應
+    - 設定鍵 `widgetFlight`，包括資料夾同步與備份的對應
     - 只有航班使用的字串與翻譯；`docs/features/widgets.md`
   - 注意：小工具版面以名稱儲存，直接刪掉 `flightTracker` 會讓含有它的版面整份讀取失敗。讀取時要略過不認得的項目，並重新分配寬度
   - 依賴：BP-T2
   - 驗收：
-    - 單元測試：含航班的舊版面讀取後，其他小工具、順序與世界時鐘的時區都還在；舊的 `settings.json`、備份與同步資料含航班設定時不會出錯
+    - 單元測試：含航班的舊版面讀取後，其他小工具、順序與世界時鐘的時區都還在；舊的備份與同步資料含航班設定時不會出錯
     - 程式碼中不再有 `tinycast.dev/api/v1/flights`
 
 - [ ] **BP-T10** app 名稱、介面文字與品牌色改為 Bellpull

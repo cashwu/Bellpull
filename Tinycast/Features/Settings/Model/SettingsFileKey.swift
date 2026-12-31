@@ -1,8 +1,8 @@
 import Foundation
 
-/// Every key settings.json holds, in the order the file lists them; the raw value is its path.
+/// Every setting that can sync, in the order the format lists them; the raw value is its path.
 enum SettingsFileKey: String, CaseIterable, Sendable {
-    // Spelled out, so renaming a case can never rename a key in someone's file.
+    // Spelled out, so renaming a case can never rename a key in a synced folder.
     case launcherShortcut = "general.launcherShortcut"
     case showInMenuBar = "general.showInMenuBar"
     case popToRootTimeout = "general.popToRootSeconds"
@@ -86,10 +86,8 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case notesRendersMarkdown = "notes.rendersMarkdown"
     case notesShowsFormattingBar = "notes.showsFormattingBar"
     case notesShowsInMenuBar = "notes.showsInMenuBar"
-    case notesFolder = "notes.folder"
     case notesCommands = "notes.commands"
     case snippetsShowInLauncher = "snippets.showInLauncher"
-    case snippetsFolder = "snippets.folder"
     case snippetDefaultAction = "snippets.defaultAction"
     case snippetsCommands = "snippets.commands"
     case navigationEnabled = "navigation.enabled"
@@ -137,7 +135,7 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
 
     var name: String { String(rawValue.drop { $0 != "." }.dropFirst()) }
 
-    /// Every section, in file order.
+    /// Every section, in the format's order.
     static let sections: [String] = allCases.reduce(into: []) { sections, key in
         if sections.last != key.section { sections.append(key.section) }
     }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// settings.json's text: a printer that keeps the file's order, and a parser that reports.
+/// Settings as JSON text: a printer that keeps the keys' order, and a parser that reports.
 enum SettingsFileFormat {
     struct Parsed: Equatable {
         var values: [SettingsFileKey: SettingsFileJSON]
@@ -25,7 +25,7 @@ enum SettingsFileFormat {
         return Data((text(.object(sections), indent: 0) + "\n").utf8)
     }
 
-    /// Throws only when nothing in the file can be trusted; a single bad key is an issue instead.
+    /// Throws only when nothing in the text can be trusted; a single bad key is an issue instead.
     static func parse(_ data: Data) throws(SettingsFileIssue) -> Parsed {
         let object: Any
         do {

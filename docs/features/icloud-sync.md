@@ -83,7 +83,7 @@ an intact folder can sync the deletion of its last file.
   A copied file is a path and stays home, and recognized text is each Mac's own. When
   `ClipboardStore` rebuilds an unreadable database it sets `wasRebuilt`, and both categories join
   again rather than reading the empty file as deletions.
-- **`iCloudSyncEnabled` and the category choices never ride a backup or `settings.json`.** Sync
+- **`iCloudSyncEnabled` and the category choices never ride a backup or folder sync.** Sync
   sends this Mac's data off it, so only the pane may turn it on.
 
 ## What syncs
@@ -100,7 +100,7 @@ an intact folder can sync the deletion of its last file.
 | General | Open at Login · Show in Menu Bar · Appearance · Interface Size · Window Mode | one setting each                                                      |
 | Always  | Hotkeys & Aliases                                                            | every `*.commands`, app, pane and action record, plus content rows'   |
 | Always  | Favorites & Fallback Order                                                   | both lists                                                            |
-| Always  | Other Settings                                                               | every other `settings.json` key `SyncSettingScope` doesn't keep local |
+| Always  | Other Settings                                                               | every other `SettingsFileKey` `SyncSettingScope` doesn't keep local   |
 
 Never: copied files, custom commands, search ranking and frecency, credentials, and
 Mac-specific settings (feature switches, folders, language, search scopes, palette position).

@@ -127,16 +127,6 @@
         }
       }
     },
-    "%@ already exists. Import applies its settings here; Replace overwrites it with the current ones." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」已存在。「匯入」會在此套用其設定；「取代」會用目前的設定覆寫它。"
-          }
-        }
-      }
-    },
     "%@ and %lld more" : {
       "localizations" : {
         "en" : {
@@ -3744,16 +3734,6 @@
         }
       }
     },
-    "A server runs code and depends on credentials saved on this Mac." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "伺服器會執行程式碼，並依賴儲存在這台 Mac 上的憑證。"
-          }
-        }
-      }
-    },
     "A shortcut whose app or item isn't on a Mac yet waits until it is, and one that clashes there keeps that Mac's choice." : {
       "localizations" : {
         "zh-Hant" : {
@@ -5012,16 +4992,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "某個 App 或網頁請求 Tinycast 執行此項。請只允許你信任的連結。"
-          }
-        }
-      }
-    },
-    "An import must never change what an action does to your text." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "匯入絕不能改變動作對你的文字所做的處理。"
           }
         }
       }
@@ -7406,26 +7376,6 @@
         }
       }
     },
-    "Choose the folder your notes are kept in." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選擇存放筆記的資料夾。"
-          }
-        }
-      }
-    },
-    "Choose the folder your snippets are kept in." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選擇存放文字片段的資料夾。"
-          }
-        }
-      }
-    },
     "Choose the output volume." : {
       "localizations" : {
         "zh-Hant" : {
@@ -8616,16 +8566,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "對話"
-          }
-        }
-      }
-    },
-    "Conversations stay on the Mac that had them." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "對話會保留在曾使用它們的那台 Mac 上。"
           }
         }
       }
@@ -13807,7 +13747,7 @@
       }
     },
     "Import" : {
-      "comment" : "Button and dialog action: import a backup or settings file (verb)",
+      "comment" : "Button and dialog action: import a backup or other items (verb)",
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
@@ -13967,16 +13907,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「匯入」會讀取包含 Raycast 腳本指令的資料夾。"
-          }
-        }
-      }
-    },
-    "Import the existing settings file?" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要匯入現有的設定檔嗎？"
           }
         }
       }
@@ -15044,16 +14974,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "讓你的 Mac 保持喚醒"
-          }
-        }
-      }
-    },
-    "Kept in this Mac's Keychain and never written to a file." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "儲存在這台 Mac 的鑰匙圈中，絕不會寫入檔案。"
           }
         }
       }
@@ -16344,16 +16264,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "模型"
-          }
-        }
-      }
-    },
-    "Models and microphone access belong to this Mac." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模型和麥克風取用權限屬於這台 Mac。"
           }
         }
       }
@@ -18178,16 +18088,6 @@
         }
       }
     },
-    "Not Included" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不包含"
-          }
-        }
-      }
-    },
     "Not installed on this Mac, so folders open in the built-in Terminal." : {
       "localizations" : {
         "zh-Hant" : {
@@ -18317,16 +18217,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "筆記"
-          }
-        }
-      }
-    },
-    "Notes Folder" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "筆記資料夾"
           }
         }
       }
@@ -21678,7 +21568,7 @@
       }
     },
     "Replace" : {
-      "comment" : "Dialog action: overwrite the existing settings file; also a Quick Action result button",
+      "comment" : "Dialog action: replace the current shortcuts; also a Quick Action result button and a widget menu",
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
@@ -23613,26 +23503,6 @@
         }
       }
     },
-    "Settings File" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定檔"
-          }
-        }
-      }
-    },
-    "Settings changed here are written to the file, and edits to it apply here." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在此處變更的設定會寫入該檔案，對該檔案的編輯也會套用到此處。"
-          }
-        }
-      }
-    },
     "Settings…" : {
       "localizations" : {
         "zh-Hant" : {
@@ -24678,16 +24548,6 @@
         }
       }
     },
-    "Standing instructions must never arrive on another Mac unread." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "常駐指示絕不能未經閱讀就送到另一台 Mac。"
-          }
-        }
-      }
-    },
     "Start" : {
       "comment" : "Field in the Create Event form",
       "localizations" : {
@@ -25179,16 +25039,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "同步內容與快速鍵，並可在每台 Mac 上分別選擇要啟用的功能。"
-          }
-        }
-      }
-    },
-    "Sync settings file" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "同步設定檔"
           }
         }
       }
@@ -29918,7 +29768,7 @@
       }
     },
     "app “%@”" : {
-      "comment" : "Lowercase, follows “settings.json: key:” in an error; %@ is an identifier",
+      "comment" : "Lowercase, follows the setting's key in a log line; %@ is an identifier",
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
@@ -29988,7 +29838,7 @@
       }
     },
     "command “%@”" : {
-      "comment" : "Lowercase, follows “settings.json: key:” in an error; %@ is an identifier",
+      "comment" : "Lowercase, follows the setting's key in a log line; %@ is an identifier",
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
@@ -30021,26 +29871,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這裡還沒有內容。"
-          }
-        }
-      }
-    },
-    "couldn't be read" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法讀取"
-          }
-        }
-      }
-    },
-    "couldn't be saved" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法儲存"
           }
         }
       }
@@ -30482,22 +30312,6 @@
         }
       }
     },
-    "notes-use-default-folder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use Default"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用預設值"
-          }
-        }
-      }
-    },
     "owner/repo, or a link to the extension's folder" : {
       "localizations" : {
         "zh-Hant" : {
@@ -30580,7 +30394,7 @@
       }
     },
     "settings pane “%@”" : {
-      "comment" : "Lowercase, follows “settings.json: key:” in an error; %@ is an identifier",
+      "comment" : "Lowercase, follows the setting's key in a log line; %@ is an identifier",
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
@@ -30590,58 +30404,8 @@
         }
       }
     },
-    "settings.json: %@ (+%lld more)" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "settings.json: %@ (+%lld more)"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "settings.json: %@ (+%lld more)"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hant" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "settings.json：%@（另有 %lld 項）"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "snippets-use-default-folder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use Default"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用預設值"
-          }
-        }
-      }
-    },
     "system action “%@”" : {
-      "comment" : "Lowercase, follows “settings.json: key:” in an error; %@ is an identifier",
+      "comment" : "Lowercase, follows the setting's key in a log line; %@ is an identifier",
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {

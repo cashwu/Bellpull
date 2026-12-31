@@ -218,10 +218,6 @@ final class SettingsProcessController {
         case .discardUnsavedMCPServer(let id):
             core.mcpCoordinator.discardUnsaved(id)
             unsavedMCPServers.remove(id)
-        case .setSettingsFile(.stop):
-            core.stopSettingsFile()
-        case .setSettingsFile(.start(let importing)):
-            core.startSettingsFile(importing: importing)
         case .setRaycastExtensionAppearance(let name, let appearance):
             core.raycastExtensions.setAppearance(appearance, for: name)
         case .setRaycastExtensionBackground(let reference, let enabled):

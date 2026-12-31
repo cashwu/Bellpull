@@ -1,6 +1,6 @@
 import Foundation
 
-/// A launcher item's row as settings.json spells it: shortcut, alias and launcher visibility.
+/// A launcher item's row as the settings format spells it: shortcut, alias and launcher visibility.
 enum LauncherFileFormat {
     struct Record: Codable, Equatable, Sendable {
         var shortcut: String?

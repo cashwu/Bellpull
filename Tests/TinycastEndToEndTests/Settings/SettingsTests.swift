@@ -25,26 +25,36 @@ extension DesktopTests {
 
         @Test(arguments: Launch.palettes)
         func turningOffEmojiClosesThePickerAndSurvivesRelaunch(_ layout: Launch) async throws {
-            try await EndToEnd.run(layout, preferences: ["settingsFileEnabled": "YES"]) { desktop in
-                let file = desktop.home.appending(path: ".config/tinycast-dev.e2e/settings.json")
+            try await EndToEnd.run(
+                layout, saved: { ["folderSyncFolder": SyncedMac.folder(in: $0).path] },
+                prepare: SyncedMac.makeFolder
+            ) { desktop in
+                let other = SyncedMac(home: desktop.home)
                 let name = "Search Emoji & Symbols"
                 try desktop.launch(name)
                 try desktop.search("emoji").requireText("")
-                try await waitFor { FileManager.default.fileExists(atPath: file.path) }
-                try Data(#"{"emoji":{"enabled":false}}"#.utf8).write(to: file, options: .atomic)
+                try await other.waitUntilJoined()
+                try other.set("emoji.enabled", to: false)
                 try desktop.search("emoji").requireGone()
                 try desktop.search().requireText("")
                 desktop.app.typeText(name)
                 try desktop.app.staticTexts["Run Shell Command"].firstMatch.requireVisible()
                 try desktop.app.staticTexts[name].requireGone()
 
-                // Leave the saved switch as the only source of the value at launch.
-                try Data("{}".utf8).write(to: file, options: .atomic)
+                // Without the folder, the saved switch is the only source of the value at launch.
+                desktop.app.terminate()
+                try await waitFor { instances.isEmpty }
+                #expect(EndToEnd.savedPreference("emojiEnabled") as? Bool == false)
+                let folder = SyncedMac.folder(in: desktop.home)
+                let away = desktop.home.appending(path: "Away", directoryHint: .isDirectory)
+                try FileManager.default.moveItem(at: folder, to: away)
                 try desktop.relaunch()
                 desktop.app.typeText(name)
                 try desktop.app.staticTexts["Run Shell Command"].firstMatch.requireVisible()
                 try desktop.app.staticTexts[name].requireGone()
-                try Data(#"{"emoji":{"enabled":true}}"#.utf8).write(to: file, options: .atomic)
+
+                try FileManager.default.moveItem(at: away, to: folder)
+                try other.set("emoji.enabled", to: true)
                 try desktop.app.staticTexts[name].requireVisible()
                 desktop.key(.return)
                 try desktop.search("emoji").requireText("")

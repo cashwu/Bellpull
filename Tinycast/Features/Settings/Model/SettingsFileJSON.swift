@@ -1,6 +1,6 @@
 import Foundation
 
-/// settings.json as a tree whose objects keep their key order, so the file reads top to bottom.
+/// Settings as a JSON tree whose objects keep their key order, so equal values print equal text.
 enum SettingsFileJSON: Equatable, Sendable {
     case null
     case bool(Bool)

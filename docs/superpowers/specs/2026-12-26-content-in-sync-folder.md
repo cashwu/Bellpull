@@ -17,7 +17,6 @@
 ## 不做
 
 - **逐檔合併筆記與文字片段**：檔案仍由 Synology Drive 之類的工具傳送。原因：它們本來就是資料夾中的檔案。
-- **刪除上游選位置的程式碼**：只隱藏入口。原因：上游常改，刪掉後每次合併都會衝突。
 - **帶入 Tinycast 不會列出的檔案**：例如圖片、子資料夾與隱藏檔，留在原處。
 - **帶入 symlink**：留在原處。原因：連結的目標可能在資料夾外，在其他 Mac 上也不存在。
 - **詢問是否帶入，或顯示進度**：通常不到一秒完成，失敗時才提示。
@@ -48,7 +47,7 @@
 - **R32 位置**：
   - 選了同步資料夾時，筆記在 `<同步資料夾>/Notes`，文字片段在 `<同步資料夾>/Snippets`。已存的 `notesFolder`、`snippetsFolder` 指到別處時，那裡是帶入的來源，完成後改為指到同步資料夾。
   - 沒選時和以前一樣（R33 的上層資料夾除外）：用已存的位置，沒有就用本機預設資料夾。
-  - 每台的路徑由它自己選的同步資料夾決定，所以 `notes.folder` 與 `snippets.folder` 不再透過資料夾同步傳給其他 Mac。這修改 R23。其他 Mac 發布的這兩個項目照 R26 原樣保留。原因：別台的路徑會蓋掉這台的位置；停止同步的瞬間收到時，內容會看起來消失。
+  - 每台的路徑由它自己選的同步資料夾決定，所以兩個位置都沒有 `SettingsFileKey`，不透過資料夾同步傳給其他 Mac。這修改 R23。舊版發布的 `notes.folder` 與 `snippets.folder` 照 R26 原樣保留，不套用。原因：別台的路徑會蓋掉這台的位置；停止同步的瞬間收到時，內容會看起來消失。
 - **R33 同步資料夾不存在或無法讀寫**：
   - 還沒切換時繼續使用原本的位置；已切換時維持在同步資料夾，讀寫失敗並等它恢復，不改用本機資料夾，也不清除文字片段的快捷鍵。
   - 不建立同步資料夾本身。它存在、只缺 `Notes` 或 `Snippets` 時，才建立該子資料夾。
@@ -86,7 +85,7 @@
 - **備份頁**：還沒選資料夾時的說明加一句「Notes and snippets are kept in this folder too.」／「筆記與文字片段也會放在這個資料夾」
 - **失敗提示**（HUD）：「Couldn't copy everything into the sync folder. Tinycast will keep trying.」／「無法將所有內容拷貝到同步資料夾，Tinycast 會繼續重試。」
 
-上游的 [notes.md](../../features/notes.md) 與 [snippets.md](../../features/snippets.md) 仍描述選擇資料夾的列；這些文件不修改，以本節為準。沒選同步資料夾、但以前選過自訂位置的使用者，位置照舊有效，只是不能在介面中改。
+沒選同步資料夾、但以前選過自訂位置的使用者，位置照舊有效，只是不能在介面中改。
 
 ## 模組與介面變更
 
@@ -102,7 +101,7 @@
 | 新檔 `FolderSync/Service/SnippetRecordMove.swift` | 改寫文字片段的五種紀錄 |
 | 新檔 `App/AppCore+ContentFolders.swift` | 組裝 |
 | `FolderSyncCoordinator` | 解析同步資料夾路徑的程式移到 `AppSettings.syncedFolder`，與 `ContentFolderCoordinator` 共用 |
-| `SettingsFolderSyncSource` | 排除 `notesFolder`、`snippetsFolder`（R32） |
+| `SettingsFileKey` | 沒有 `notesFolder`、`snippetsFolder`（R32） |
 | `BackupComposer` | 「資料夾不存在就當成空的」只適用於真正的本機預設資料夾，或同步資料夾存在、只缺子資料夾時 |
 | `NotesSettingsView`、`SnippetsSettingsView`、`FolderSyncSection`、`SettingsSearchCatalog` | 「介面」一節的變更 |
 

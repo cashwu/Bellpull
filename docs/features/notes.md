@@ -61,10 +61,12 @@ The per-channel directory is:
 ~/Library/Application Support/<bundle-id>/Notes/
 ```
 
-**Notes Folder** in the Notes pane, or `notes.folder` in the [settings file](settings-file.md), uses
-another folder, absolute or under `~/`, as it is: nothing moves out of the old one. `NotesStore.relocate`
-saves the open draft where it was before it lists the new folder. The folder is excluded from backups,
-since it names a place on this Mac.
+With a synced folder chosen, notes are kept in its `Notes` subfolder, and `ContentFolderCoordinator` brings
+them there ([design](../superpowers/specs/2026-12-26-content-in-sync-folder.md)). Without one, the folder
+saved in `notesFolder` is used: the synced one after sync stops, or one chosen in an earlier version.
+Nothing in the app chooses another.
+`NotesStore.relocate` saves the open draft where it was before it lists the new folder. The folder is
+excluded from backups and never synced, since it names a place on this Mac.
 
 `NoteID` is the relative filename. A rename therefore returns a new identity; there are no per-note
 launcher items, hotkeys, favorites, or visibility settings that could retain the old one. Immediate

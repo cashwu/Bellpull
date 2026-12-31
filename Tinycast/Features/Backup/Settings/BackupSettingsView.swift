@@ -2,12 +2,6 @@ import AppKit
 import SwiftUI
 
 struct BackupSettingsView: View {
-    /// Off in this fork, which leaves the page to sync, export and import.
-    private static let offersExclusions = false
-
-    /// This fork syncs settings through a folder, so the mirror's switch stays only until it is off.
-    static func offersSettingsFile(_ settings: AppSettings) -> Bool { settings.settingsFileEnabled }
-
     @Environment(AppCore.self) private var core
     @Environment(SettingsNavigationState.self) private var navigation
     @Environment(MainAppLink.self) private var mainApp
@@ -24,19 +18,6 @@ struct BackupSettingsView: View {
     private enum Status {
         case success(String)
         case failure(String)
-    }
-
-    /// Turning it on may ask first, so the switch follows the setting rather than the click.
-    private var settingsFileSync: Binding<Bool> {
-        Binding(
-            get: { core.settings.settingsFileEnabled },
-            set: { enabled in
-                Task {
-                    guard let change = await BackupActions.settingsFileChange(enabling: enabled, core: core)
-                    else { return }
-                    mainApp.send(.setSettingsFile(change))
-                }
-            })
     }
 
     var body: some View {
@@ -70,18 +51,6 @@ struct BackupSettingsView: View {
                 SettingsSectionHeader(.backupExport)
             }
 
-            if Self.offersExclusions {
-                Section {
-                    ForEach(BackupExclusion.allCases, id: \.self) { exclusion in
-                        SettingsInfoRow(
-                            title: exclusion.title, symbol: exclusion.symbol, tint: exclusion.tint,
-                            detail: exclusion.detail)
-                    }
-                } header: {
-                    SettingsSectionHeader(.backupNotIncluded)
-                }
-            }
-
             Section {
                 LabeledContent {
                     Button("Choose…") { chooseBackupFile() }
@@ -107,25 +76,6 @@ struct BackupSettingsView: View {
                 if let backupStatus { statusRow(backupStatus) }
             } header: {
                 SettingsSectionHeader(.backupImport)
-            }
-
-            if Self.offersSettingsFile(core.settings) {
-                Section {
-                    Toggle(isOn: settingsFileSync) {
-                        SettingsRowTitle(.backupSettingsFile, "Sync settings file")
-                        Text(BackupActions.settingsFilePath)
-                    }
-                    if core.settings.settingsFileEnabled {
-                        LabeledContent {
-                            Button("Show in Finder", action: BackupActions.revealSettingsFile)
-                        } label: {
-                            Text("Settings changed here are written to the file, and edits to it apply here.")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                } header: {
-                    SettingsSectionHeader(.backupSettingsFile)
-                }
             }
         }
         .formStyle(.grouped)

@@ -33,7 +33,6 @@
 | 文件 | 描述 | 改為 |
 |---|---|---|
 | 上游 [ai.md](../../features/ai.md) | 文字附件的上限一律是 `maxInlinedTextBytes` | 字幕是 `maxSubtitleBytes`。上游文件不修改 |
-| 上游 [settings-file.md](../../features/settings-file.md) | `settings.json` 的鍵 | 多了 `ai.subtitlePreset`。上游文件不修改 |
 
 ## 行為規則
 

@@ -113,8 +113,8 @@ and snippets.
   defaults domain before and after each case while the app is stopped. Its shared-preference
   entitlement names only that domain. Leave a preference out of the launch arguments when
   testing that it survives `relaunch()`.
-- The Settings tests check the child process lifetime and change Emoji through the temporary
-  home's `settings.json`. Verify the controls inside the Settings window in the manual sweep.
+- The Settings tests check the child process lifetime and change Emoji through a synced
+  folder in the temporary home, as another Mac would. Verify the controls inside the Settings window in the manual sweep.
 - Quicklinks and outside links use `tinycast-dev-e2e://`. The custom command prints its arguments
   and appends them to a file in the temporary home. The extension argument test uses a manifest
   alone. The [packed Hello test](#packed-hello-extension) drives a running extension.
@@ -1067,7 +1067,7 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 - **`snippetsEnabled` is not in the exported file**, and importing does not enable snippets
 - Nothing in the extracted tree names a Keychain item or an AI conversation
 - Export only Quicklinks: the file holds `quicklinks.json` with their shortcuts, and importing it
-  restores both without touching settings; every Not Included row shows its reason on hover
+  restores both without touching settings
 
 ### Search visibility and import setup
 

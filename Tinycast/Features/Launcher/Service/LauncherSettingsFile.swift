@@ -1,6 +1,6 @@
 import Foundation
 
-/// Launcher items in settings.json: each app, pane, system action and built-in command as a record.
+/// Launcher items in the settings format: each app, pane, system action and built-in command as a record.
 @MainActor
 final class LauncherSettingsFile {
     private typealias Record = LauncherFileFormat.Record
@@ -128,7 +128,7 @@ final class LauncherSettingsFile {
         return issues + shortcuts.commit()
     }
 
-    /// Forgets what still waits for its app, so nothing the mirror left behind is applied after it stops.
+    /// Forgets what still waits for its app, so no older record replaces what folder sync brings.
     func discardWaiting() {
         for key in bundleRecords.keys { bundleRecords[key]?.waiting = [:] }
         saveWaiting()

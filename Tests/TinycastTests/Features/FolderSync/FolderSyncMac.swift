@@ -353,7 +353,7 @@ final class FolderSyncMac {
         return (watched, hotKeySource)
     }
 
-    /// The mirror's launcher records, with those a mirror from before left waiting.
+    /// The launcher's records, with those left waiting for their app before.
     func makeLauncherFile() -> LauncherSettingsFile { makeLauncherFile(HotKeySettingsFile(hotKeys: hotKeys)) }
 
     private func makeLauncherFile(_ shortcuts: HotKeySettingsFile) -> LauncherSettingsFile {

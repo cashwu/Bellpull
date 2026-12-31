@@ -17,7 +17,6 @@
 ## 不做
 
 - **繼續用 `settings.json` 同步或編輯**：使用者決定停用。原因：檔案不存在時，無法分辨是還沒下載還是還沒建立，要另外加等待狀態與處理按鈕。
-- **刪除 `settings.json` 鏡像與 Not Included 的程式碼**：只隱藏入口。原因：上游常改，刪掉後每次合併都會衝突。
 - **選擇哪些設定要同步**：全部同步，和現在相同。
 - **同步目前不在 `settings.json` 的設定**：例如登入時開啟、授予權限的開關（snippets、行事曆、extension 等）。原因：這些要在每台 Mac 自己開啟。
 - **自動匯入舊的 `config/settings.json`**：每台 Mac 的 `UserDefaults` 已有完整設定。原因：只有升級時用一次，改由升級步驟先確認兩台一致。
@@ -62,21 +61,20 @@
   - **自動清除**：Tinycast 因為 app 不在而清除快捷鍵，或解除安裝 app 時清除快捷鍵、別名與隱藏狀態，當下就把這些項目記為不在本機，不等到同步時再判斷。原因：同步在 1 秒後才執行，app 更新時可能已經回來，索引與 LaunchServices 也可能晚幾秒才更新；只在同步時判斷，會把清除當成使用者的操作並傳到其他 Mac。同步進行中才清除的項目，在這次同步結束前都算不在本機，下一次同步再依「重新出現」處理。
 - **R29 不能使用的值**：這台不接受的值（例如已移除的語言）只略過該部分並寫入 log，不重試，也不改動其他 Mac 的版本。
 - **R30 快捷鍵衝突**：照 R17。app、系統動作等現在也是同步的項目，所以和快速連結使用相同按鍵時，由較晚設定的得到按鍵，每台結果相同。R17 的「不同步的項目」是自訂指令、snippets、Apple 捷徑、extension 指令，以及不在本機的項目；讀不到的聊天預設組合除外，它留著的快捷鍵讓給同步而來的項目（[R9](2026-12-30-chat-preset-hotkey.md#行為規則)）。同步的項目互相比較時，也要套用現有的「聽寫按住說話」規則：按住的修飾鍵和連按同一個修飾鍵算衝突。原因：聽寫以前不同步，由另一段檢查處理；現在改走這裡，漏掉的話聽寫會無聲失效。
-- **R31 不和鏡像並存**：選了同步資料夾時關閉 `settingsFileEnabled`，啟動時也一樣，並在讀取 `settings.json` 之前就關閉。磁碟上的檔案留在原處，不再讀寫；之後停止資料夾同步也不會重新打開。同時丟棄鏡像留下的等待清單（`launcherWaitingRecords`），包含記憶體中的，否則停止同步後，舊紀錄會蓋掉同步來的快捷鍵與別名。選了資料夾的期間不能再打開鏡像。沒有選資料夾時都不改變；設定的路徑無法使用（不是絕對路徑，也不是 `~` 開頭）時算沒有選，暫時找不到的資料夾仍算有選。原因：同一份設定不能有兩套同步。
+- **R31 舊鏡像留下的資料**：`settings.json` 鏡像已移除（2026-12-31）。磁碟上的 `settings.json` 與 `settingsFileEnabled` 偏好值留在原處，不再讀寫；原本開著鏡像的 Mac 保留 `UserDefaults` 中的全部設定。選了同步資料夾時，以及啟動時已選好的話在第一次掃描之前，丟棄等待清單（`launcherWaitingRecords`），包含記憶體中的，否則停止同步後，舊紀錄會蓋掉同步來的快捷鍵與別名。沒有選資料夾時不丟棄；設定的路徑無法使用（不是絕對路徑，也不是 `~` 開頭）時算沒有選，暫時找不到的資料夾仍算有選。
 
-`folderSyncFolder` 與 `settingsFileEnabled` 都不是 `SettingsFileKey`，不會被同步。
+`folderSyncFolder` 不是 `SettingsFileKey`，不會被同步。
 
 ## 介面
 
 備份頁由上到下是：匯入結果（有的話）、Folder Sync、Export、Import。
 
-- 隱藏 Not Included 區段。Settings File 區段只在鏡像仍開著時顯示，讓沒有選資料夾的使用者能關閉它；關閉後不再出現。兩者都從設定搜尋移除。
+- 不顯示 Not Included 與 Settings File 區段，設定搜尋也找不到它們。`settings.json` 鏡像已移除（2026-12-31），設定的格式見 [settings-file.md](../../features/settings-file.md)。
 - 尚未選資料夾時的說明只概括會同步設定、快速連結、別名與快速鍵等內容，不逐項列出，之後同步的內容增加時不必改。另有一則提示，說明會採用資料夾中已有的設定，較舊的剪貼簿歷史記錄與 AI 對話可能因此被刪除（R24）。
 - 已選資料夾後的狀態、按鈕、提示與衝突列表不變。
 - 設定搜尋的 Folder Sync 項目加入 `settings`、`preferences` 等關鍵字。
 - 修改的文字補齊繁體中文。
 
-上游的 [backup.md](../../features/backup.md)、[settings-file.md](../../features/settings-file.md) 與 [testing.md](../../testing.md) 仍描述 Not Included 區段與 Settings File 的開關；這些文件不修改，以本節為準。
 
 ## 模組與介面變更
 
@@ -94,7 +92,7 @@
 | `HotKeyManager` | `removeAppBindings` 回傳清除了哪些 app。把「兩個動作的按鍵是否衝突」（含聽寫規則）開放給 `HotKeySyncSource`，`conflictingAction` 改用同一份，行為不變。新增 `boundActions`，列出所有設了快捷鍵的動作 |
 | `LauncherSettingsFile` | 新增一個方法，丟棄等待清單（R31） |
 | `AppCore+FolderSync.swift` | 建立兩個新來源，並把 app 在索引與 LaunchServices 中的全部位置、視窗管理的 store 交給 `FolderSyncOwners`。位置是否有效由 `FolderSyncOwners` 檢查，測試才能驗到 E75 與 E83。索引使用 `AppIndex.apps`，它不受啟動器的類別開關影響；用過濾後的結果時，關閉「系統設定」類別會讓所有面板算成不在本機。R31 的處理也放在這裡 |
-| `AppCore` | 啟動時（在第一次掃描與介面出現之前），以及選擇資料夾時，依 R31 關閉鏡像、丟棄等待清單；選了資料夾時不啟動鏡像；掃描後把 `removeAppBindings` 清除的 app 交給 `appWasRemoved` |
+| `AppCore` | 啟動時（在第一次掃描與介面出現之前），以及選擇資料夾時，依 R31 丟棄等待清單；掃描後把 `removeAppBindings` 清除的 app 交給 `appWasRemoved` |
 | `UninstallCoordinator` | 解除安裝後清除快捷鍵、別名與隱藏狀態時，呼叫 `appWasRemoved` |
 | `BackupSettingsView`、`SettingsSearchCatalog`、`FolderSyncSection` | 「介面」一節的變更 |
 
@@ -115,9 +113,8 @@ HiddenItemsSyncSource(visibility: visibility, owners: owners)
 
 查過、不需要改的使用者：
 
-- `SettingsSyncSource`、`SyncSettingScope`、`HotKeySettingsFile`：維持原樣，仍供鏡像與 iCloud 同步的程式碼使用。
+- `SettingsSyncSource`、`SyncSettingScope`、`HotKeySettingsFile`：維持原樣，仍供 iCloud 同步的程式碼使用。
 - `SettingsBackup`：備份內容不變。匯入備份等於使用者在這台的操作，會同步到其他 Mac。
-- `SettingsTests` 的端對端測試：直接開啟 `settingsFileEnabled`，沒有選同步資料夾，依 R31 照常運作。
 - 設定視窗程序：只寫入 `UserDefaults`，同步仍只在主程式執行。
 
 會受影響的既有測試與範例：
@@ -146,14 +143,13 @@ A、B 都已加入，加入順序是 A、B。
 | E62 | R29 | A 的檔案中 `general.language` 是 B 不接受的值 | B 的語言不變，其他設定照常套用；B 的檔案保留 A 的版本，之後不再重試 |
 | E63 | R28 | 兩台的 Safari 都有別名與快捷鍵；B 解除安裝它，重新啟動 Tinycast 與不重新啟動各一次，之後又裝回來 | A 的別名與快捷鍵不變；B 裝回後恢復 |
 | E64 | R28 | B 仍安裝 Safari，使用者清除它的別名 | A 的別名也清除 |
-| E65 | R31 | 鏡像開著並選好資料夾時啟動；`settings.json` 的內容和目前設定不同 | 鏡像關閉，`settings.json` 沒有被套用也沒有被改寫；停止同步後鏡像仍是關閉 |
-| E66 | R31 | 鏡像開著、沒有選資料夾 | 鏡像照常運作，備份頁看得到 Settings File；使用者關閉後該區段消失 |
+| E65 | R31 | 舊版開過鏡像，留下內容和目前設定不同的 `settings.json` 與等待清單；選好資料夾後啟動 | 等待清單清空，`settings.json` 沒有被套用也沒有被改寫；停止同步後也一樣 |
 | E67 | R14、R23 | B 的 AI 是關閉的，A 開啟 AI 並新增一個 AI 指令 | B 的 AI 開啟，並出現該指令；沒有任何 AI 指令被當成刪除 |
 | E68 | R16 | 設定沒有改變時重新啟動並同步 | 沒有寫入任何設定或檔案 |
 | E69 | R27 | A 更新後把 Safari 從 ⌘1 改成 ⌘2；B 仍是 ⌘1，較晚更新 | 兩台都是 ⌘2。A 改為清除、把 ⌘1 搬到 Mail，或取消隱藏某個 app 時，B 更新後兩台也都和 A 相同。B 更新後第一次啟動時資料夾不存在，或快速連結的資料庫無法讀取，之後才恢復，結果也一樣 |
 | E70 | R8、R23 | A 新增一個有別名與快捷鍵的視窗版面，之後刪除 | B 先出現該版面、別名與快捷鍵；刪除後三者都清除 |
 | E71 | R23 | A 開關 Hyper Key 的 Include Shift，並有使用 Hyper Key 的 app 快捷鍵 | B 的設定與快捷鍵都和 A 相同，之後沒有檔案再被改寫 |
-| E72 | R31 | 等待清單中有鏡像留下的 Safari 紀錄，選了資料夾後安裝 Safari | 等待清單的紀錄不套用，Safari 採用同步資料夾中的版本；之後停止同步並重新掃描 app，也不變 |
+| E72 | R31 | 等待清單中有舊的 Safari 紀錄，選了資料夾後安裝 Safari | 等待清單的紀錄不套用，Safari 採用同步資料夾中的版本；之後停止同步並重新掃描 app，也不變 |
 | E73 | R30 | A 把聽寫設為按住右 ⌘ 說話，B 離線把 Safari 設為連按兩下 ⌘ | 最後兩台都只有較晚設定的有快捷鍵，並列出衝突。聽寫設定在套用後才生效，所以衝突可以到下一次同步才出現 |
 | E74 | R23 | A 在啟動器隱藏一個視窗版面 | B 的該版面仍然顯示 |
 | E75 | R28 | B 用 Tinycast 解除安裝 Safari，索引與 LaunchServices 仍列出它，但檔案已不在 | A 的 Safari 別名、快捷鍵與隱藏狀態不變 |
@@ -181,16 +177,16 @@ A、B 都已加入，加入順序是 A、B。
 
 - 解除安裝 app 時，若別處還有一份（例如仍掛載的安裝映像檔），app 仍算在本機，這台的別名、快捷鍵與隱藏狀態會加回來。原因：這次清除不傳給其他 Mac，而 app 還在的 Mac 要和其他 Mac 一致。
 - 視窗版面、room 與自訂尺寸各以整份清單為單位；兩台離線時都修改，只留下較晚的那一份。
-- 新加入的 Mac 採用較短的保留期限時，會立刻刪除過期的剪貼簿歷史與 AI 對話。匯入 `settings.json` 也是這樣。已在使用的兩台設定相同，不受影響。
+- 新加入的 Mac 採用較短的保留期限時，會立刻刪除過期的剪貼簿歷史與 AI 對話。已在使用的兩台設定相同，不受影響。
 - 改變 Include Shift 會改寫所有使用 Hyper Key 的快捷鍵，這算這台的操作，可能蓋過其他 Mac 離線時較早的修改。
 - app 不在本機、也還沒收到其他 Mac 的版本時，無法知道它原本不在。例如 B 更新時外接磁碟沒接、同步資料夾也不存在，而磁碟先接回來，B 的舊值會算成操作。
 - app 回來後、下一次同步前在這台做的修改，會被當成第一次讀到的內容，由已有的版本取代；app 消失前 1 秒內還沒記錄的修改也一樣。需要再改一次。
 - 啟動時掃描已清除快捷鍵、狀態檔還沒開啟就結束或當掉，而 app 在下次啟動前回來時，這次清除會算成刪除。
-- 鏡像仍有等待清單時選好同步資料夾，而同一瞬間剛好完成 app 掃描、第一次找到清單中的 app，該 app 的舊快捷鍵、別名與隱藏狀態會先套用，再加入同步。結果和掃描在選資料夾前一刻完成相同，不會讀寫 `settings.json`。
+- 仍有等待清單時選好同步資料夾，而同一瞬間剛好完成 app 掃描、第一次找到清單中的 app，該 app 的舊快捷鍵、別名與隱藏狀態會先套用，再加入同步。結果和掃描在選資料夾前一刻完成相同。
 - 上游改變版面、room 或自訂尺寸的內容格式（例如多一個欄位）時，較晚更新的 Mac 會把新欄位的預設值當成操作，蓋掉先更新的 Mac 改過的值。R25 只處理全新的 key，合併上游時要檢查這些格式。
 - app 不在任何一台時改變 Include Shift，它重新出現後仍是舊的 Hyper 按鍵，要重新錄製快捷鍵。
 - 不能使用的值在 app 更新後也不會重試，直到其他 Mac 再次修改。
-- 停用 `settings.json` 後，不能再用編輯器或 dotfiles 工具改設定。
+- 不能用編輯器或 dotfiles 工具改設定。
 - 換回舊版時，舊版讀不懂本機同步狀態，會以新的 Mac 識別碼重新加入。
 
 ## 升級步驟

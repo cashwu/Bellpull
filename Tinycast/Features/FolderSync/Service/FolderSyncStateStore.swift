@@ -24,7 +24,7 @@ final class FolderSyncStateStore {
         var folder: String?
         /// When each source joined, in milliseconds since 1970.
         var joined: [FolderSyncSourceID: Int64] = [:]
-        /// The sources that have recorded what settings.json names, which earlier versions left out.
+        /// The sources that have recorded what `SettingsFileKey` names, which earlier versions left out.
         var widened: Set<FolderSyncSourceID> = []
         /// The last regular quit, until the next sync has dated the changes made before it.
         var endedAt: Date?

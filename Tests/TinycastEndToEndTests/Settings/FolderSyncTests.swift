@@ -16,13 +16,13 @@ extension DesktopTests {
                 layout,
                 saved: { home in
                     [
-                        "folderSyncFolder": folder(in: home).path, "emojiSkinTone": "light",
+                        "folderSyncFolder": SyncedMac.folder(in: home).path, "emojiSkinTone": "light",
                         "launcherAliases": [Self.pane: "screens"],
                         "hiddenLauncherKinds": ["systemSettings"]
                     ]
-                }, prepare: makeFolder
+                }, prepare: SyncedMac.makeFolder
             ) { desktop in
-                let synced = folder(in: desktop.home)
+                let synced = SyncedMac.folder(in: desktop.home)
                 try await waitFor { item("settings", "emoji.skinTone", in: synced) != nil }
                 let first = try #require(item("settings", "emoji.skinTone", in: synced))
                 #expect(first.kind == "baseline" && first.content.contains("light"))
@@ -39,8 +39,8 @@ extension DesktopTests {
         }
 
         @Test(
-            "E65: a chosen folder retires the mirror before its file is read", arguments: Launch.palettes)
-        func aChosenFolderRetiresTheMirror(_ layout: Launch) async throws {
+            "E65: what an earlier version's settings file left is not applied", arguments: Launch.palettes)
+        func anOldSettingsFileIsLeftAlone(_ layout: Launch) async throws {
             let bytes = Data(#"{"emoji":{"enabled":false,"skinTone":"dark"}}"#.utf8)
             let waiting = Data(
                 #"{"systemSettings.panes":{"\#(Self.pane)":{"alias":"old","showInLauncher":true}}}"#.utf8)
@@ -48,12 +48,12 @@ extension DesktopTests {
                 layout,
                 saved: { home in
                     [
-                        "folderSyncFolder": folder(in: home).path, "settingsFileEnabled": true,
+                        "folderSyncFolder": SyncedMac.folder(in: home).path, "settingsFileEnabled": true,
                         "emojiEnabled": true, "emojiSkinTone": "light", "launcherWaitingRecords": waiting
                     ]
                 },
                 prepare: { support in
-                    try makeFolder(support)
+                    try SyncedMac.makeFolder(support)
                     let file = settingsFile(in: home(of: support))
                     try FileManager.default.createDirectory(
                         at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -61,26 +61,24 @@ extension DesktopTests {
                 }
             ) { desktop in
                 let file = settingsFile(in: desktop.home)
-                let synced = folder(in: desktop.home)
-                // Without this, preferences the app never saw would pass for a mirror that is off.
+                let synced = SyncedMac.folder(in: desktop.home)
+                // Without this, preferences the app never saw would pass for ones it kept.
                 try await waitFor { item("settings", "emoji.skinTone", in: synced) != nil }
                 #expect(item("settings", "emoji.skinTone", in: synced)?.content.contains("light") == true)
                 #expect(item("settings", "emoji.enabled", in: synced)?.content.contains("true") == true)
                 #expect(item("aliases", Self.pane, in: synced) == nil)
                 try desktop.find(Self.emoji)
-                try await waitFor { EndToEnd.savedPreference("settingsFileEnabled") as? Bool == false }
-                #expect(EndToEnd.savedPreference("launcherWaitingRecords") == nil)
+                try await waitFor { EndToEnd.savedPreference("launcherWaitingRecords") == nil }
                 #expect(try Data(contentsOf: file) == bytes)
 
-                // Syncing stops, and the mirror stays off.
+                // Syncing stops, and the file is still left alone.
                 try await quit(desktop)
                 try #require(EndToEnd.save(["folderSyncFolder": nil]))
                 try desktop.relaunch()
                 try desktop.launch(Self.emoji)
                 try desktop.search("emoji").requireText("")
-                // Longer than the mirror takes to write what it would have changed.
+                // Longer than a write of what changed would take.
                 try await Task.sleep(for: .seconds(2))
-                #expect(EndToEnd.savedPreference("settingsFileEnabled") as? Bool == false)
                 #expect(EndToEnd.savedPreference("emojiSkinTone") as? String == "light")
                 #expect(try Data(contentsOf: file) == bytes)
             }
@@ -88,21 +86,12 @@ extension DesktopTests {
 
         // MARK: Files
 
-        private func folder(in home: URL) -> URL {
-            home.appending(path: "Synced", directoryHint: .isDirectory)
-        }
-
         private func settingsFile(in home: URL) -> URL {
             home.appending(path: ".config/tinycast-dev.e2e/settings.json")
         }
 
         private func home(of support: URL) -> URL {
             support.appending(path: "../../..", directoryHint: .isDirectory).standardizedFileURL
-        }
-
-        private func makeFolder(_ support: URL) throws {
-            try FileManager.default.createDirectory(
-                at: folder(in: home(of: support)), withIntermediateDirectories: true)
         }
 
         /// What the only Mac in the folder published of an item.

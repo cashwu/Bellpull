@@ -2,7 +2,7 @@ import Foundation
 
 /// Which category carries each setting; nil keeps it on this Mac. Exhaustive by construction.
 enum SyncSettingScope {
-    /// Open at Login has no settings.json key: `LaunchAtLogin` owns it, not `UserDefaults`.
+    /// Open at Login has no `SettingsFileKey`: `LaunchAtLogin` owns it, not `UserDefaults`.
     static let launchAtLoginKey = "general.launchAtLogin"
 
     static func category(of key: String) -> SyncCategory? {
@@ -21,7 +21,7 @@ enum SyncSettingScope {
             .systemActionsEnabled, .builtInCommandsEnabled, .customCommandsEnabled,
             .quicklinksEnabled, .appleShortcutsEnabled, .aiEnabled, .dictationModel,
             .dictationMicrophone, .fileSearchEnabled, .fileSearchScopes, .notesEnabled,
-            .screenshotFolders, .notesFolder, .snippetsFolder, .navigationEnabled, .windowManagementEnabled,
+            .screenshotFolders, .navigationEnabled, .windowManagementEnabled,
             .clipboardEnabled, .emojiEnabled, .widgetFlight:
             nil
         case .showInMenuBar: .showInMenuBar

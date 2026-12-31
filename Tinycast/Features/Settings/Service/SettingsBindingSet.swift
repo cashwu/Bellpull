@@ -1,6 +1,6 @@
 import Foundation
 
-/// Every settings.json binding, built once and shared by the settings file and iCloud Sync.
+/// Every setting's binding, built once and shared by folder sync and iCloud Sync.
 @MainActor
 struct SettingsBindingSet {
     let bindings: [SettingsFileBinding]

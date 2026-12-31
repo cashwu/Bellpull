@@ -284,7 +284,7 @@ AI are also available. Disabled features retain their configured positions but d
 bar until re-enabled; Settings still offers them, under **Off** in both menus and marked Off in the
 list, so a slot can be ready before its feature is.
 The ordered command identifiers persist in preferences, backups and `appearance.compactBarCommands`
-in settings.json. Invalid lists are rejected whole, and an empty array deliberately removes all slots.
+in folder sync. Invalid lists are rejected whole, and an empty array deliberately removes all slots.
 
 Search starts selected on every presentation. With widgets configured and visible, a fresh Up
 from Search expands directly onto the first card. Left/Right traverses Search and the visible buttons,

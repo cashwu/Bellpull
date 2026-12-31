@@ -1,32 +1,32 @@
-# Settings file
+# Settings format
 
-An opt-in mirror of Tinycast's preferences, the launcher's items and all of window management in
-`~/.config/tinycast/settings.json`, switched on in **Settings → Backup → Settings File**. `UserDefaults`
-stays the store; the file follows it, and an edit made to the file applies at once. The machinery lives
-in `Features/Settings/` (`Model/`, `Service/`, `SettingsFileSchema.swift`), the launcher's part in
-`Features/Launcher/`, and window management's in `Features/WindowManagement/`.
+How preferences, the launcher's items and all of window management are written as JSON, one
+`SettingsFileKey` per setting. Folder sync publishes one item per key in this format
+([design](../superpowers/specs/2026-12-26-folder-sync-settings.md)), and [iCloud Sync](icloud-sync.md)
+uses the same bindings. Hotkeys, aliases and hidden items also have a spelling here, but folder sync
+carries them through sources of their own. The machinery lives in `Features/Settings/` (`Model/`,
+`SettingsFileSchema.swift`), the launcher's part in `Features/Launcher/`, and window management's in
+`Features/WindowManagement/`.
+
+Nothing reads or writes `~/.config/tinycast/settings.json` any more. A file an earlier version left
+there stays as it is.
 
 ## Invariants
 
-- **`UserDefaults` owns the settings.** The mirror reads and writes the same properties
-  as the app. Turning the mirror off or deleting it keeps all current preferences intact.
-- **Off by default, and only the pane turns it on.** `settingsFileEnabled` has no key in the file and is
-  excluded from backups: a file or an import must never switch on something that reads a file.
+- **`UserDefaults` owns the settings.** A binding reads and writes the same properties as the app.
 - **A capability grant never has a key.** Snippets, Calendar access, Auto Join, Camera Preview,
   Quick Actions, extensions, MCP and clipboard text recognition can only be enabled in the app.
   `SettingsFileTests` checks those paths stay absent.
 - **`SettingsFileSchema`'s switch is exhaustive.** A new `SettingsFileKey` case fails to build until it
   is bound to a property.
-- **A bad edit never costs a setting.** A key the file leaves out keeps its value; a value Tinycast
-  can't use keeps the current one and is reported; an unknown key is reported and ignored, except
-  the path of a removed setting or command (`SettingsFileKey.removedPaths`), which is skipped silently; invalid JSON
-  applies nothing. An invalid record in a list is skipped and reported, and the rest still apply. A
-  record's field left out or of the wrong type keeps its value, and `null` clears it.
-- **Imports preserve hand formatting.** Tinycast reads the file without rewriting it.
+- **A bad value never costs a setting.** A key left out keeps its value; a value Tinycast can't use
+  keeps the current one and is logged; an unknown key is ignored; invalid JSON applies nothing. An
+  invalid record in a list is skipped and logged, and the rest still apply. A record's field left out
+  or of the wrong type keeps its value, and `null` clears it.
 - **Content and machine state never enter it.** Notes, snippets, custom commands, quicklinks, MCP
-  servers and AI connections stay where they are (the file can say which folder notes and snippets
-  live in, never what is in them), as do the palette's position, the shortcuts and aliases of
-  content and Apple Shortcuts, and what a room learns by being entered.
+  servers and AI connections stay where they are, as do the folders notes and snippets
+  live in, the palette's position, the shortcuts and aliases of content and Apple Shortcuts, and what a
+  room learns by being entered.
 
 ## Layout
 
@@ -69,15 +69,13 @@ value. `[]` removes every shortcut, and omitting the key leaves the current sele
 
 | File                                                          | Role                                                                        |
 | ------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `Settings/Model/SettingsFileKey.swift`                        | Every key, in file order; the raw value is its `section.name` path          |
+| `Settings/Model/SettingsFileKey.swift`                        | Every key, in pane order; the raw value is its `section.name` path          |
 | `Settings/Model/SettingsFileJSON.swift`                       | An ordered JSON tree, so records print in a readable key order              |
 | `Settings/Model/SettingsFileValue.swift`                      | Value conversions; `SettingsFileRawValue` and `SettingsFileToken` for enums |
 | `Settings/Model/SettingsFileBinding.swift`                    | One key bound to wherever its value lives                                   |
 | `Settings/Model/SettingsFileFormat.swift`                     | The printer and the parser                                                  |
-| `Settings/Model/SettingsFileIssue.swift`                      | Every problem the file can have, and the HUD's line for them                |
+| `Settings/Model/SettingsFileIssue.swift`                      | Every problem a value can have, and the log's line for them                 |
 | `Settings/Model/SettingsFileIdentity.swift`                   | A stable UUID from a string, for records written without an `id`            |
-| `Settings/Service/SettingsFileRepository.swift`               | The sync: import or replace, save, reload                                   |
-| `Settings/Service/SettingsFileMonitor.swift`                  | Watches the folder and the file, a save-by-rename included                  |
 | `Settings/SettingsFileSchema.swift`                           | Each key's binding, and the enum conformances                               |
 | `HotKeys/Model/HotKeySpelling.swift`                          | A binding as typed text                                                     |
 | `HotKeys/Service/HotKeySettingsFile.swift`                    | Applies chords through `HotKeyManager`, conflicts reported                  |
@@ -86,47 +84,22 @@ value. `[]` removes every shortcut, and omitting the key leaves the current sele
 | `WindowManagement/Model/WindowManagementFileFormat.swift`     | Command shortcuts and aliases, custom sizes, layouts and rooms as JSON      |
 | `WindowManagement/Service/WindowManagementSettingsFile.swift` | Their five bindings, shortcuts and aliases included                         |
 
-## Location
+## Bindings
 
-`~/.config/tinycast/settings.json` on stable; another channel suffixes the folder, so Dev uses
-`tinycast-dev` and a fork its bundle ID. `$XDG_CONFIG_HOME` is not read, because an app opened from
-Finder never sees the shell's environment. A symlink is followed and kept: the write lands in its
-target, so a file linked from a dotfiles repository stays linked.
+`AppCore.settingsBindings` builds the bindings once, and both syncs share their `read` and `write`. An
+app or pane record waiting for its app to be installed is kept in `launcherWaitingRecords` and applies
+after the scan that finds the app. Choosing a synced folder discards what waits, so an older record
+never replaces what the folder has.
 
-## Sync
-
-`AppCore` owns the repository while the switch is on, and nothing while it is off. The Backup pane asks
-its questions in Settings' own process and hands the answer to the main app, which runs the repository.
-
-- **Turning it on** with no file writes one from the current settings. Over an existing file, a dialog
-  asks: **Import** applies the file, **Replace** overwrites it.
-- **At launch**, while on, the file is applied after `AppIndex`'s first scan: every sink is wired by
-  then, and the file's apps and panes have entries to match. A missing file is written again; an
-  unreadable one is reported and left alone.
-- **App → file.** Every bound value is read inside `withObservationTracking`; a change saves 300 ms
-  later, and the save writes only when the whole render differs from the one the two sides last agreed
-  on. Writes are atomic. Quitting or turning the switch off flushes a pending save.
-- **File → app.** Two watchers, on the folder and the file, reload 150 ms after the last event. A
-  reload skips its own write by comparing bytes. Problems go to a HUD, first one and a count:
-  `settings.json: unknown setting “clipboard.enabeld” (+1 more)`.
-- **Turning it off** stops both directions and leaves the file on disk.
-
-`SettingsFileTests` exercises both directions with the real file monitor in a scratch directory.
-
-The bindings are built once, as `AppCore.settingsBindings`, and shared with [iCloud
-Sync](icloud-sync.md), which syncs one key at a time through the same `read` and `write`. An app or
-pane record waiting for its app to be installed is kept in `launcherWaitingRecords`, so a relaunch
-never drops another Mac's apps from the next render.
-
-A side effect of a setting runs from an `AppCore` `track` sink, never from a pane's `.onChange`: the file
+A side effect of a setting runs from an `AppCore` `track` sink, never from a pane's `.onChange`: a sync
 can change a setting while no pane is open. Clipboard retention and AI retention are the two that
 moved for this.
 
 ## The format
 
 Sections follow the Settings sidebar and keys the rows of each pane. The app writes strict JSON with two
-spaces of indent, every list item on its own line and a trailing newline; comments are not allowed,
-because the app rewrites the file.
+spaces of indent, every list item on its own line and a trailing newline, so equal values are equal bytes.
+The example shows several keys at once; folder sync writes one per item.
 
 ```json
 {
@@ -151,7 +124,7 @@ Where a number has a special case, the case is a word:
 
 | Key                                     | Values                                                                      |
 | --------------------------------------- | --------------------------------------------------------------------------- |
-| `general.language`                      | `"en"`, `"de"`, `"es"`, `"fr"`, `"ja"`, `"ko"`, `"pt"`, `"ru"`, `"zh-Hans"` |
+| `general.language`                      | `"en"`, `"zh-Hant"`                                                         |
 | `clipboard.retentionDays`               | 1, 7, 30, 90, 180, 365, `"forever"`                                         |
 | `ai.retentionDays`                      | 7, 30, 90, `"forever"`                                                      |
 | `ai.newChatAfterMinutes`                | 2, 5, 10, 30, `"never"`                                                     |
@@ -163,7 +136,6 @@ Where a number has a special case, the case is a word:
 | `calendar.menuBarUpcomingEvents`        | `"today"`, or 2, 5, 10, 30 minutes before                                   |
 | `calendar.hideCurrentEventAfterMinutes` | `"never"`, 0 (as it starts), 5, 10, 30                                      |
 | `windowManagement.gap`                  | 0 to 64                                                                     |
-| `snippets.folder`, `notes.folder`       | an absolute or `~/` path, or `null` for Application Support                 |
 
 On first launch, `general.language` is set to the primary system language if supported, otherwise
 `"en"`. That explicit choice is saved; later system-language changes do not change it.
@@ -180,8 +152,8 @@ plus key. Keyless bindings are `left|right ctrl|option|shift|cmd`, their `double
 recorder's rule holds: a chord needs ⌘, ⌥, ⌃ or fn unless its key is an F-key.
 
 Every key clears the bindings it changes before any is set, and `HotKeySettingsFile.commit` sets them
-once all keys have applied, so a chord the file moves, even between sections, never collides with
-where it was. A chord another action still holds is reported, and the old binding stays.
+once all keys have applied, so a chord that moves, even between sections, never collides with
+where it was. A chord another action still holds is logged, and the old binding stays.
 
 ## Launcher items
 
@@ -196,11 +168,11 @@ in `commands.builtIn`) by their ID after `command:`. App Launcher and Dictation 
 ```
 
 - **A record left out has no shortcut, no alias, and is shown.**
-- **An invalid launcher record keeps its current values** and is reported; it is never a deletion.
+- **An invalid launcher record keeps its current values** and is logged; it is never a deletion.
 - **An app or pane Settings doesn't list waits**: not installed here, or outside the search scopes.
-  Its record is not applied, is written back as read so a dotfile shared between Macs keeps it, and
+  Its record is not applied, is written back as read so another Mac's apps are never dropped, and
   applies after the scan that finds it.
-- Partial edits to a waiting record keep its other fields. An applied record stays in the mirror
+- Partial edits to a waiting record keep its other fields. An applied record is still written
   after its last shortcut is cleared, even outside the search scopes.
 - `applications.enabled`, `systemSettings.enabled`, `systemActions.enabled` and
   `commands.builtInEnabled` are each pane's category switch; `commands.enabled` stays custom commands'.
@@ -215,20 +187,20 @@ in `commands.builtIn`) by their ID after `command:`. App Launcher and Dictation 
 - A custom size's `width` and `height` accept percentages such as `"33.3333%"` or points such as
   `"900pt"`. A bare number means points. A layout app's `width` and `height` are fractions of its
   display, in full precision.
-- A room's window numbers and when it was last entered stay out of the file, and survive an edit to
+- A room's window numbers and when it was last entered stay out of it, and survive an edit to
   the room: `Room.keepingRuntime(of:)` returns a number only to a window of the same app.
 
 ## Adding a setting
 
-First decide whether the setting belongs in the file. Keep consent flags, content and
-machine-specific state out of the mirror. For a new `AppSettingsKey`, record the separate
+First decide whether the setting should sync. Keep consent flags, content and
+machine-specific state out. For a new `AppSettingsKey`, record the separate
 [backup decision](backup.md#invariants) in `SettingsBackupCoverage`. For instance, the flight
-number can appear in the file but stays out of backups.
+number syncs through the folder but stays out of backups.
 
-For a setting the file should carry, follow these steps.
+For a setting that should sync, follow these steps.
 
 1. Add a `SettingsFileKey` case in pane order with the `section.name` path as its raw value.
 2. Bind it in `SettingsFileSchema`. Use `SettingsFileRawValue` for an enum or `SettingsFileToken`
-   when its file spelling differs from its raw value.
-3. If the setting triggers an effect, observe it through `AppCore.track` so a file edit works
+   when its spelling here differs from its raw value.
+3. If the setting triggers an effect, observe it through `AppCore.track` so a sync works
    even when the pane is closed.

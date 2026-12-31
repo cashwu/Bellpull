@@ -1,7 +1,7 @@
 import Foundation
 import OSLog
 
-/// The settings of settings.json, one item per key, in the words of that file. Hotkeys, aliases and
+/// The settings of `SettingsFileKey`, one item per key, in the settings format. Hotkeys, aliases and
 /// hidden items are left to their own sources, which merge them one by one.
 @MainActor
 final class SettingsFolderSyncSource: FolderSyncSource {
@@ -23,8 +23,6 @@ final class SettingsFolderSyncSource: FolderSyncSource {
     /// `SyncSettingScope` has to place every new key, so one that holds shortcuts can't slip in here.
     private static func syncs(_ key: SettingsFileKey) -> Bool {
         switch key {
-        // Each Mac's own synced folder decides these, and another Mac's path would lead away from it.
-        case .notesFolder, .snippetsFolder: false
         case .hyperKey, .hyperKeyIncludesShift, .hyperKeyQuickPress, .hyperKeySecureInputCompatibility: true
         default: SyncSettingScope.category(of: key) != .hotkeysAndAliases
         }

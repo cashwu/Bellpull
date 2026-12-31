@@ -1,11 +1,11 @@
 import Foundation
 
-/// One settings.json key, bound to wherever the app keeps its value.
+/// One synced setting, bound to wherever the app keeps its value.
 @MainActor
 struct SettingsFileBinding {
     let key: SettingsFileKey
     let read: () -> SettingsFileJSON
-    /// Returns what it could not use and leaves that part alone, so a typo never costs a setting.
+    /// Returns what it could not use and leaves that part alone, so a bad value never costs a setting.
     let write: (SettingsFileJSON) -> [SettingsFileIssue]
 
     init(

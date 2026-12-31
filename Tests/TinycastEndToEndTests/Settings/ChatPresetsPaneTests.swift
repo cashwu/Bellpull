@@ -99,10 +99,10 @@ extension DesktopTests {
             }
         }
 
-        /// The switch can move while the pane is open, here through `settings.json`.
+        /// The switch can move while the pane is open, here through folder sync.
         @Test("E22: turning AI on elsewhere fills in the open pane")
         func turningAIOnElsewhereFillsInTheOpenPane() async throws {
-            try await run(aiEnabled: false) { desktop in
+            try await run(aiEnabled: false, syncs: true) { desktop in
                 let main = try #require(instances.first)
                 let settings = desktop.app
                 try await open("settings/chat-presets")
@@ -110,9 +110,9 @@ extension DesktopTests {
                 let notice = settings.staticTexts["Tinycast AI is off"]
                 try notice.requireVisible()
 
-                let file = desktop.home.appending(path: ".config/tinycast-dev.e2e/settings.json")
-                try await waitFor { FileManager.default.fileExists(atPath: file.path) }
-                try Data(#"{"ai":{"enabled":true}}"#.utf8).write(to: file, options: .atomic)
+                let other = SyncedMac(home: desktop.home)
+                try await other.waitUntilJoined()
+                try other.set("ai.enabled", to: true)
                 try notice.requireGone()
                 try settings.staticTexts[Self.preset].requireVisible()
                 try settings.staticTexts[Self.modelName].requireVisible()
@@ -192,10 +192,19 @@ extension DesktopTests {
         // MARK: Setup
 
         private func run(
-            aiEnabled: Bool, _ steps: @MainActor (Desktop) async throws -> Void
+            aiEnabled: Bool, syncs: Bool = false, _ steps: @MainActor (Desktop) async throws -> Void
         ) async throws {
             try await EndToEnd.run(
-                .expanded, saved: { _ in preferences(aiEnabled: aiEnabled) }, prepare: savePreset
+                .expanded,
+                saved: { home in
+                    var saved = preferences(aiEnabled: aiEnabled)
+                    if syncs { saved["folderSyncFolder"] = SyncedMac.folder(in: home).path }
+                    return saved
+                },
+                prepare: { support in
+                    if syncs { try SyncedMac.makeFolder(support) }
+                    try savePreset(support)
+                }
             ) { desktop in
                 let main = try #require(instances.first)
                 var failure: (any Error)?
@@ -213,7 +222,7 @@ extension DesktopTests {
         private func preferences(aiEnabled: Bool) -> [String: Any] {
             let overrides = #"{"cursor":{"commandPath":"\#(Self.command)","environmentNames":[]}}"#
             return [
-                "AppleLanguages": ["en"], "aiEnabled": aiEnabled, "settingsFileEnabled": true,
+                "AppleLanguages": ["en"], "aiEnabled": aiEnabled,
                 "aiDisabledRoutes": ["appleIntelligence"],
                 "aiInstalledProviders": Data(#"["cursor"]"#.utf8),
                 "aiInstalledOverrides": Data(overrides.utf8), "launcherAliases": Self.aliases

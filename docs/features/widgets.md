@@ -34,8 +34,8 @@ when the switch is off or no cards are visible.
 Widths use twelve tracks. Valid arrangements, including permutations, are `12`, `6+6`, `4+8`,
 `3+9`, `4+4+4`, `3+3+6` and `3+3+3+3`. The launcher uses a 64 pt row at standard interface size.
 The layout, title privacy and clock zones travel together in preferences, backups, window-mode
-sync and [settings.json](settings-file.md#layout). Choose the weather city and flight number
-separately on each Mac.
+sync and [folder sync](settings-file.md#layout). Choose the weather city separately on each
+Mac, and the flight number too unless folder sync is on.
 
 Empty cards show a status above a prompt, with the widget’s icon in the top-right corner.
 Loading messages omit the icon. Idle Now Playing shows a play symbol on the left and opens
@@ -136,7 +136,7 @@ Uninstalling an extension removes its cards. Release shows only the built-in gal
 In **Settings → Widgets**, enter a number such as `BA282`. Spaces and case are normalized on
 save. An invalid edit leaves the saved number intact. Clear the field to stop tracking.
 The widget sends only the configured number to `https://tinycast.dev/api/v1/flights/{designator}`.
-The opt-in settings file includes the number. Backups and iCloud Sync exclude it.
+Folder sync carries the number. Backups and iCloud Sync exclude it.
 
 Narrow cards prioritize the route and status. At eight tracks or wider, departure and arrival
 sit at opposite ends of the card. Times follow each airport’s clock, with UTC marked when the

@@ -52,16 +52,25 @@ extension DesktopTests {
 
         @Test("E2: a preset leaves the launcher while AI is off and comes back with its alias")
         func aPresetIsListedOnlyWhileAIIsOn() async throws {
-            try await EndToEnd.run(.expanded, saved: { _ in preferences }, prepare: savePresets) { desktop in
-                let file = desktop.home.appending(path: ".config/tinycast-dev.e2e/settings.json")
+            try await EndToEnd.run(
+                .expanded,
+                saved: { home in
+                    preferences.merging(["folderSyncFolder": SyncedMac.folder(in: home).path]) { $1 }
+                },
+                prepare: { support in
+                    try SyncedMac.makeFolder(support)
+                    try savePresets(support)
+                }
+            ) { desktop in
+                let other = SyncedMac(home: desktop.home)
                 let preset = desktop.app.staticTexts["html comic"]
                 desktop.app.typeText("comic")
                 try preset.requireVisible()
-                try await waitFor { FileManager.default.fileExists(atPath: file.path) }
-                try Data(#"{"ai":{"enabled":false}}"#.utf8).write(to: file, options: .atomic)
+                try await other.waitUntilJoined()
+                try other.set("ai.enabled", to: false)
                 try preset.requireGone()
                 try desktop.search().requireText("comic")
-                try Data(#"{"ai":{"enabled":true}}"#.utf8).write(to: file, options: .atomic)
+                try other.set("ai.enabled", to: true)
                 try preset.requireVisible()
             }
         }
@@ -136,7 +145,7 @@ extension DesktopTests {
                 """
             let model = #"{"api":{"connection":"\#(Self.connection)","model":"plain-1"}}"#
             return [
-                "AppleLanguages": ["en"], "aiEnabled": true, "settingsFileEnabled": true,
+                "AppleLanguages": ["en"], "aiEnabled": true,
                 "aiDisabledRoutes": ["appleIntelligence"], "aiConnections": Data(connection.utf8),
                 "aiDefaultModel": Data(model.utf8),
                 "launcherAliases": [
