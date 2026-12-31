@@ -48,7 +48,6 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case exportSettings = "command:export-settings"
     case importSettings = "command:import-settings"
     case importFromRaycast = "command:import-from-raycast"
-    case checkForUpdates = "command:check-for-updates"
     case manageWidgets = "command:manage-widgets"
     case settings = "command:settings"
     case about = "command:about"
@@ -129,7 +128,6 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .exportSettings: return "Export Backup"
         case .importSettings: return "Import Backup"
         case .importFromRaycast: return "Import from Raycast"
-        case .checkForUpdates: return "Check for Updates"
         case .manageWidgets: return "Manage Widgets"
         case .settings: return "Tinycast Settings"
         case .about: return "About Tinycast"
@@ -183,7 +181,6 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .exportSettings: return "square.and.arrow.up.fill"
         case .importSettings: return "square.and.arrow.down.fill"
         case .importFromRaycast: return "arrow.down.doc.fill"
-        case .checkForUpdates: return "arrow.down.circle.fill"
         case .manageWidgets: return SettingsTab.widgets.systemImage
         case .settings: return "gearshape.fill"
         case .about: return "info.circle.fill"
@@ -199,7 +196,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .quickAI, .aiChat, .askAboutSelection: return .purple
         case .fixGrammar, .rewrite, .translate, .summarize, .clipboardHistory, .pasteSequentially:
             return .indigo
-        case .calculatorHistory, .checkForUpdates: return .green
+        case .calculatorHistory: return .green
         case .searchEmoji: return .orange
         case .searchFiles, .openInBrowser, .createQuicklink, .searchQuicklinks, .importQuicklinks,
             .exportQuicklinks:

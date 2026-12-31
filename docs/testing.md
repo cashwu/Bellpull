@@ -472,7 +472,7 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
   move the menu highlight. Escape clears a non-empty query, then closes the menu on the next press
 - The bottom-left app menu also searches from its bottom band; every header menu (including Emoji
   categories, File Search filters) searches from its top band
-- The app menu opens at the ⌘K Actions menu's height with Check for Updates and Changelog, a
+- The app menu opens at the ⌘K Actions menu's height with Changelog, a
   separator, About, Support, then Settings partially visible; Settings and, after a separator, Quit
   scroll fully into view with the pointer or arrow keys. Filtering to fewer rows shrinks the menu
 - A long menu opens with unchanged row insets; while scrolling, rows can reach the panel edges
@@ -1033,12 +1033,6 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 
 ### Settings and backup
 
-- General → Automatically check for updates defaults on; turn it off and relaunch: it stays off,
-  no background check or update offer occurs, and Check for Updates still works. Re-enable it:
-  checks resume. Settings search for "updates" reveals the toggle; settings.json edits and a backup
-  round trip preserve the choice.
-- Settings → About shows the update row: "Last checked" with a relative time after a check, "Checking
-  for updates…" while Check Now runs, and the local-build line in a Dev build
 - Every pane renders and the sidebar switches without flicker
 - Activity Monitor shows a Tinycast Dev (Settings) row while Settings is open, and it is gone a moment
   after the window closes; the main app's own footprint stays flat after visiting every pane
@@ -1051,8 +1045,8 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
   Relaunch brings back a Tinycast whose Settings opens
 - Quit Tinycast from the app menu with dictation running and a note edited a moment before: it exits
   within a few seconds with the note saved, and a second ⌘Q during that wait changes nothing.
-  Relaunch from the update pill or the rebuild dialog brings back one responsive Tinycast after the
-  old one has gone, and the relaunch opens the palette; opening it again from Finder shows it too
+  Relaunch from the rebuild dialog brings back one responsive Tinycast after the old one has gone, and
+  the relaunch opens the palette; opening it again from Finder shows it too
 - While a shortcut records in Settings, the main app's shortcuts stay silent (⌃Space opens nothing and
   the recorder reports the conflict); `kill -9` the Settings process mid-recording and they work again
 - A palette editor opened from Settings (custom command, quicklink, snippet, room) saves, and the

@@ -233,8 +233,6 @@ final class SettingsProcessController {
             core.raycastExtensions.storage.setPreference(extension: name, key: key, value: value)
         case .discardBackup(let id):
             if stagedBackup?.preview.id == id { discardStagedBackup() }
-        case .checkForUpdates:
-            core.updateCoordinator.checkForUpdates()
         case .showSupport:
             core.supportCoordinator.showSupport()
         case .showOnboarding:
@@ -387,7 +385,6 @@ final class SettingsProcessController {
         let progress = models.downloadProgress
         let cloud = core.cloudSyncCoordinator
         let folder = core.folderSyncCoordinator
-        let updates = core.updateCoordinator
         return MainAppStatus(
             hiddenCommands: core.appIndex.hiddenCommands,
             unlistedCommands: core.appIndex.unlistedCommands,
@@ -413,9 +410,6 @@ final class SettingsProcessController {
                     ($0.id, core.mcpCoordinator.status(of: $0.id))
                 }),
             mcpAuthentication: core.mcpOAuth.statuses,
-            updates: MainAppStatus.Updates(
-                updatesItself: updates.updatesItself, isChecking: updates.isChecking,
-                lastCheckedAt: updates.lastCheckedAt, availableVersion: updates.availableVersion?.description),
             extensions: core.installedExtensions.records,
             raycastExtensions: core.raycastExtensions.settingsStatus
         )

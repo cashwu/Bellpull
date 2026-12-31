@@ -41,6 +41,15 @@ extension LauncherSuite {
             #expect(!launcher.visibility.isItemVisible(key: Launcher.clipboardHistory))
         }
 
+        @Test func aRemovedCommandsRecordIsPassedOverButAnUnknownOneIsReported() throws {
+            let commands = try Launcher().file.commandsBinding(for: .builtInCommands, owner: nil)
+            let record: SettingsFileJSON = .object(["alias": "upd", "showInLauncher": false])
+            for removed in [record, .null, .object(["alias": 5])] {
+                #expect(commands.write(.object(["check-for-updates": removed])).isEmpty)
+            }
+            #expect(commands.write(.object(["check-for-update": record])).count == 1)
+        }
+
         @Test func aPartialEditChangesOnlyItsField() throws {
             let launcher = try Launcher()
             launcher.customizeClipboardHistory()

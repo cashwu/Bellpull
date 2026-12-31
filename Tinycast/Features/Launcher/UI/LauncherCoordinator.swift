@@ -289,9 +289,6 @@ final class LauncherCoordinator {
         case .importFromRaycast:
             dismissPalette()
             settingsCoordinator.showBackupSettings()
-        case .checkForUpdates:
-            dismissPalette()
-            core.updateCoordinator.checkForUpdates()
         case .manageWidgets:
             dismissPalette()
             settingsCoordinator.showSettings(tab: .widgets)

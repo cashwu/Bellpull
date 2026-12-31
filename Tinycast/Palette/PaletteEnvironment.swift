@@ -40,7 +40,6 @@ extension View {
             .environment(core.raycastExtensions)
             .environment(core.calendarStore)
             .environment(core.meetingClock)
-            .environment(core.updateCoordinator)
             .motionScope()
     }
 }

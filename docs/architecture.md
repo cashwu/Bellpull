@@ -231,8 +231,14 @@ Three rules decide where new work runs:
 limit and, when asked, a pipe for its stderr, and `App/ProcessLink+Role.swift` starts this one as a
 role. A role speaks this build's `Codable` types, so
 both ends must be one build: `Platform/Processes/LaunchedExecutable.swift` pins the executable's file identity at
-launch, and a role never starts once an update or a rebuild has replaced it; Settings then offers a
+launch, and a role never starts once a new install or a rebuild has replaced it; Settings then offers a
 relaunch.
+
+A relaunch goes through `NSApp.terminate`, never `exit`: that flushes a pending note draft and hands
+back the Hyper Key's HID-level caps remap, which outlives the process. `AppCore.terminate()` schedules it
+through the main run loop, outside any Swift task or dispatch callback, so AppKit's nested termination
+loop can run the main-actor cleanup. Only a termination that is committed calls `RelaunchRunner`, whose
+detached waiter reopens the app once the old process has exited.
 
 ## The Settings process
 
@@ -274,7 +280,7 @@ and nothing is copied.
   and `AppSettings.reload()` switches over every `AppSettingsKey`, so a new key fails to build until it
   is adopted.
 - **Work only the main app can do** goes as a `SettingsAction`: the palette editors, rooms, running a
-  layout, iCloud Sync, the file index, dictation models, the settings file, updates and Support. MCP
+  layout, iCloud Sync, the file index, dictation models, the settings file and Support. MCP
   edits, authentication, backup operations and an extension's settings use the same request and reply
   lifecycle. Losing the
   connection finishes all pending requests. Status comes back as `MainAppStatus`, rebuilt under

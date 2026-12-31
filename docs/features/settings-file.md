@@ -18,7 +18,8 @@ in `Features/Settings/` (`Model/`, `Service/`, `SettingsFileSchema.swift`), the 
 - **`SettingsFileSchema`'s switch is exhaustive.** A new `SettingsFileKey` case fails to build until it
   is bound to a property.
 - **A bad edit never costs a setting.** A key the file leaves out keeps its value; a value Tinycast
-  can't use keeps the current one and is reported; an unknown key is reported and ignored; invalid JSON
+  can't use keeps the current one and is reported; an unknown key is reported and ignored, except
+  the path of a removed setting or command (`SettingsFileKey.removedPaths`), which is skipped silently; invalid JSON
   applies nothing. An invalid record in a list is skipped and reported, and the rest still apply. A
   record's field left out or of the wrong type keeps its value, and `null` clears it.
 - **Imports preserve hand formatting.** Tinycast reads the file without rewriting it.
@@ -132,7 +133,6 @@ because the app rewrites the file.
   "general": {
     "language": "en",
     "showInMenuBar": true,
-    "automaticallyCheckForUpdates": true,
     "popToRootSeconds": 0,
     "escapeKeyBehavior": "navigateBackOrClose",
     "autoSwitchInputSource": null,

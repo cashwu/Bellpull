@@ -97,7 +97,6 @@ extension SettingsSuite {
                 {
                   "general": {
                     "showInMenuBar": true,
-                    "automaticallyCheckForUpdates": false,
                     "popToRootSeconds": 5,
                     "escapeKeyBehavior": "say \\"hi\\"\\\\ / é\\n\\t\\u0001",
                     "autoSwitchInputSource": null
@@ -121,6 +120,19 @@ extension SettingsSuite {
             let rendered = try #require(
                 String(bytes: SettingsFileFormat.render(Self.values), encoding: .utf8))
             #expect(rendered == expected)
+        }
+
+        @Test func aRemovedKeyIsPassedOverWithoutAnIssue() throws {
+            let old = #"{"general":{"automaticallyCheckForUpdates":true,"showInMenuBar":false}}"#
+            let parsed = try SettingsFileFormat.parse(Data(old.utf8))
+            #expect(parsed.values == [.showInMenuBar: false])
+            #expect(parsed.issues.isEmpty)
+        }
+
+        @Test func aMisspelledKeyIsStillReported() throws {
+            let parsed = try SettingsFileFormat.parse(Data(#"{"general":{"showInMenuBat":false}}"#.utf8))
+            #expect(parsed.values.isEmpty)
+            #expect(parsed.issues == [.unknownSetting("general.showInMenuBat")])
         }
 
         @Test func renderedValuesRoundTripWithoutIssues() throws {
@@ -372,7 +384,6 @@ extension SettingsSuite {
             .autoSwitchInputSource: .null,
             .searchScopes: .array(["/Applications", "~/Applications"]),
             .showInMenuBar: true,
-            .automaticallyCheckForUpdates: false,
             .escapeKeyBehavior: "say \"hi\"\\ / é\n\t\u{01}",
             .fileSearchIgnorePatterns: .array([]),
             .popToRootTimeout: 5,

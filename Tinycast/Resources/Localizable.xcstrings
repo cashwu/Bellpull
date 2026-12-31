@@ -457,16 +457,6 @@
         }
       }
     },
-    "%@ is up to date" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 已是最新版本"
-          }
-        }
-      }
-    },
     "%@ is used by %@" : {
       "localizations" : {
         "en" : {
@@ -6032,16 +6022,6 @@
         }
       }
     },
-    "Automatically check for updates" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自動檢查更新"
-          }
-        }
-      }
-    },
     "Automation for %@" : {
       "localizations" : {
         "zh-Hant" : {
@@ -7160,16 +7140,6 @@
         }
       }
     },
-    "Check Now" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "立即檢查"
-          }
-        }
-      }
-    },
     "Check airline" : {
       "localizations" : {
         "zh-Hant" : {
@@ -7187,26 +7157,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "檢查失敗"
-          }
-        }
-      }
-    },
-    "Check for Updates" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "檢查更新"
-          }
-        }
-      }
-    },
-    "Check for Updates…" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "檢查更新…"
           }
         }
       }
@@ -7267,16 +7217,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在檢查 %@…"
-          }
-        }
-      }
-    },
-    "Checking for updates…" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在檢查更新…"
           }
         }
       }
@@ -10709,16 +10649,6 @@
         }
       }
     },
-    "Details" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "詳細資訊"
-          }
-        }
-      }
-    },
     "Detected" : {
       "comment" : "Value after “Karabiner Conflict:”",
       "localizations" : {
@@ -12322,17 +12252,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已展開"
-          }
-        }
-      }
-    },
-    "Expanding…" : {
-      "comment" : "Unzipping the downloaded update archive",
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在解壓縮…"
           }
         }
       }
@@ -15641,16 +15560,6 @@
         }
       }
     },
-    "Last checked %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "上次檢查：%@"
-          }
-        }
-      }
-    },
     "Last error: %@." : {
       "localizations" : {
         "zh-Hant" : {
@@ -18619,16 +18528,6 @@
         }
       }
     },
-    "Not checked yet" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "尚未檢查"
-          }
-        }
-      }
-    },
     "Not granted" : {
       "comment" : "macOS privacy permission status",
       "localizations" : {
@@ -19026,36 +18925,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "還沒有可顯示的內容。"
-          }
-        }
-      }
-    },
-    "Nothing was installed." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未安裝任何項目。"
-          }
-        }
-      }
-    },
-    "Nothing was installed. Download the release from GitHub instead, so you can check it yourself." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未安裝任何項目。請改從 GitHub 下載發行版，以便你自行檢查。"
-          }
-        }
-      }
-    },
-    "Nothing was installed. This usually means /Applications is not writable by your account." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未安裝任何項目。這通常表示你的帳號沒有 /Applications 的寫入權限。"
           }
         }
       }
@@ -26549,72 +26418,6 @@
         }
       }
     },
-    "The download did not finish. %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下載未完成。%@"
-          }
-        }
-      }
-    },
-    "The downloaded app is not signed by the identity this copy was signed with." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下載的 App 與目前這份 App 的簽署身分不同。"
-          }
-        }
-      }
-    },
-    "The downloaded app is not this build of Tinycast." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下載的 App 不是此版本的 Tinycast。"
-          }
-        }
-      }
-    },
-    "The downloaded app is version %@, not %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The downloaded app is version %1$@, not %2$@."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下載的 App 版本為 %@，而非 %@。"
-          }
-        }
-      }
-    },
-    "The downloaded archive could not be expanded. %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法解壓縮下載的封存檔。%@"
-          }
-        }
-      }
-    },
-    "The downloaded archive does not contain Tinycast." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下載的封存檔中不包含 Tinycast。"
-          }
-        }
-      }
-    },
     "The extension and its data move to the Trash. Its settings and shortcuts are deleted." : {
       "localizations" : {
         "zh-Hant" : {
@@ -27081,16 +26884,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法儲存所選項目。"
-          }
-        }
-      }
-    },
-    "The server answered %lld." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "伺服器回應了 %lld。"
           }
         }
       }
@@ -27859,16 +27652,6 @@
         }
       }
     },
-    "This is a local build — rebuild it to move it forward." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這是本機建置版本，請重新建置以更新。"
-          }
-        }
-      }
-    },
     "This location no longer exists." : {
       "localizations" : {
         "zh-Hant" : {
@@ -28081,16 +27864,6 @@
         }
       }
     },
-    "Tinycast %@ could not be installed. Check for updates to try again." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法安裝 Tinycast %@。請檢查更新後再試一次。"
-          }
-        }
-      }
-    },
     "Tinycast %@ · last synced %@" : {
       "localizations" : {
         "en" : {
@@ -28227,16 +28000,6 @@
         }
       }
     },
-    "Tinycast could not be replaced. %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法取代 Tinycast。%@"
-          }
-        }
-      }
-    },
     "Tinycast could not find the %@ command." : {
       "localizations" : {
         "zh-Hant" : {
@@ -28263,16 +28026,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tinycast 無法準備其私有 AI 工作區。"
-          }
-        }
-      }
-    },
-    "Tinycast could not reach GitHub." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tinycast 無法連線到 GitHub。"
           }
         }
       }
@@ -29589,26 +29342,6 @@
         }
       }
     },
-    "Update failed" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更新失敗"
-          }
-        }
-      }
-    },
-    "Update ready" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更新已就緒"
-          }
-        }
-      }
-    },
     "Update Tinycast to get changes from %@." : {
       "localizations" : {
         "zh-Hant" : {
@@ -29636,16 +29369,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 前更新"
-          }
-        }
-      }
-    },
-    "Updated to Tinycast %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已更新至 Tinycast %@"
           }
         }
       }
@@ -29908,17 +29631,6 @@
         }
       }
     },
-    "Verifying…" : {
-      "comment" : "Checking the downloaded update's signature",
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在驗證…"
-          }
-        }
-      }
-    },
     "Version" : {
       "localizations" : {
         "zh-Hant" : {
@@ -29942,16 +29654,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "版本 %1$@（%2$@）"
-          }
-        }
-      }
-    },
-    "Version %@ is available" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可用版本 %@"
           }
         }
       }
@@ -30515,16 +30217,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你可以從 Finder 的垃圾桶中將其取回。"
-          }
-        }
-      }
-    },
-    "You can still check for updates manually." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你仍可手動檢查更新。"
           }
         }
       }
@@ -31206,16 +30898,6 @@
         }
       }
     },
-    "macOS quarantined the downloaded app and Tinycast could not clear the flag." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS 隔離了下載的 App，Tinycast 無法清除此標記。"
-          }
-        }
-      }
-    },
     "matched by name" : {
       "comment" : "Lowercase tag: why an uninstall candidate was found",
       "localizations" : {
@@ -31536,17 +31218,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "5 分鐘後逾時"
-          }
-        }
-      }
-    },
-    "unknown" : {
-      "comment" : "Fallback when a version number is unknown",
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未知"
           }
         }
       }

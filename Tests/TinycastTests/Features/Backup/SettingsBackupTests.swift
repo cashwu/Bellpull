@@ -47,6 +47,19 @@ extension BackupSuite {
             #expect(settings.language == .english)
         }
 
+        @Test @MainActor func aBackupFromBeforeTheUpdateCheckWasRemovedStillRestores() throws {
+            let old = Data(
+                #"{"settings":{"automaticallyCheckForUpdates":false,"showInMenuBar":false}}"#.utf8)
+            let backup = try JSONDecoder().decode(SettingsBackup.self, from: old)
+            let data = try #require(backup.settings)
+            let preferences = try ScratchDefaults("removed-update-check")
+            let settings = AppSettings(defaults: preferences.defaults, domain: preferences.name)
+            #expect(settings.showInMenuBar)
+            #expect(SettingsBackup().applySettings(data, to: settings) == 1)
+            #expect(!settings.showInMenuBar)
+            #expect(preferences.defaults.object(forKey: "automaticallyCheckForUpdates") == nil)
+        }
+
         @Test @MainActor func reviewSeparatesConsentPermissionsAndOptionalResults() throws {
             let preferences = try ScratchDefaults("import-review")
             let settings = AppSettings(defaults: preferences.defaults, domain: preferences.name)

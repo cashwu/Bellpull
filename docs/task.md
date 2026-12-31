@@ -35,6 +35,7 @@
 | `CC` | 計算機 | [2026-12-29-calculator-dates.md](superpowers/specs/2026-12-29-calculator-dates.md)（T1、T4）、[2026-12-30-calculator-unix-dbm.md](superpowers/specs/2026-12-30-calculator-unix-dbm.md)（T3） | T4 |
 | `WG` | 小工具 | 尚無 | T1 |
 | `BP` | 改名為 Bellpull | 尚無 | T14 |
+| `DC` | 聽寫 | 尚無 | T1 |
 
 ## 待辦
 
@@ -742,28 +743,35 @@
     - 資料夾同步、筆記、文字片段、備份與設定的測試全部通過，完整驗證通過
     - 用移除前的設定、備份與同步資料夾啟動，資料不遺失，兩台 Mac 之間仍能同步
 
+### 聽寫
+
+- [ ] **DC-T1** 評估用 tinyasr 當輕量的中文聽寫模型
+  - 狀態：待釐清（比較工具已建好，等使用者錄音）；選做
+  - 來源：使用者想要比較小的聽寫模型，提出 [tinyasr](https://github.com/dkaraush/tinyasr)（2026-12-31）
+  - 目的：決定要不要把它加進聽寫的模型清單；加入後，聽寫中文不必下載 940 MB 的模型
+  - 現況：
+    - 支援中文的最小模型是 Qwen 0.6B（約 940 MB），輸出簡體，沒有轉成繁體的步驟；Parakeet 不支援中文
+    - tinyasr 中文包下載約 36 MB，解壓後約 50 MB，可以直接輸出繁體；一次只能指定一種語言
+    - 比較工具在 repo 外的 `~/Github/tinyasr-eval`，tinyasr 固定在 `c2e03f2`，Qwen 用 app 的辨識程式碼與相同版本的模型
+    - 合成語音的初步結果（M2 Max，22 段）：錯字率接近，tinyasr 3.5～4.2%，Qwen 2.1～3.4%；tinyasr 快約 5～12 倍，記憶體峰值約 170～200 MB，Qwen 約 820 MB。合成語音發音清楚，不能代表真人
+    - 上游回報的漏字（[#91](https://github.com/dkaraush/tinyasr/issues/91)、[#107](https://github.com/dkaraush/tinyasr/issues/107)）在合成語音上沒有重現
+  - 範圍：用使用者的錄音比較錯字、漏字、中英夾雜、速度與記憶體，記錄結論；不改 app
+  - 開工前要確認：
+    - 使用者錄製測試句子
+    - 結果可以接受時，是否同意引入第三方的 Rust 函式庫與建置步驟，或改用 Swift 重寫推論；目前的 app 沒有第三方依賴
+  - 依賴：無
+  - 驗收：有使用者錄音的比較結果，使用者決定加入或不做；決定加入時，另開實作 task 並寫設計文件
+
 ### 改名為 Bellpull
 
-共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）與 T3（移除上游的官網、CI、發版與社群檔案）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)。建議順序是 T2 → T3～T9、T13 與 `FS-T9` → T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
-
-- [ ] **BP-T4** 移除自動更新
-  - 狀態：可開工；必要
-  - 來源：共同背景。更新來源是上游的正式版，一直停用
-  - 目的：刪掉用不到的程式碼；使用者看不到差別
-  - 範圍：
-    - `Features/Updates/`（約 1,200 行）與它的測試，`AppCore`、選單列、app 選單、設定、關於頁、面板選單與指令中的更新入口，以及 `Info.plist` 的 `TinycastUpdatePublicKey`
-    - `ToolRunner` 也由 `AppleShortcutRunner` 使用，移到共用位置後保留；`UpdateReadiness` 還由 `AppCore.canInterruptUser` 使用，而後者只剩支持提醒（BP-T5）在用，兩個 task 中較晚做的那個移除它們
-    - 只供更新使用的偏好設定、翻譯、設定搜尋項目與 `docs/features/updates.md`
-  - 不含：Raycast 延伸功能自己的 `checkForUpdates`，它檢查的是延伸功能的新版本
-  - 依賴：BP-T2
-  - 驗收：完整驗證通過；含有舊更新設定的備份與同步檔仍能讀取；捷徑（Apple Shortcuts）仍能列出與執行
+共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）與 T4（移除自動更新）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)。建議順序是 T5～T9、T13 與 `FS-T9` → T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
 
 - [ ] **BP-T5** 移除支持、聯絡與更新日誌入口
   - 狀態：可開工；必要
   - 來源：共同背景。這些入口指向上游作者，已經隱藏
   - 目的：刪掉用不到的程式碼；使用者看不到差別
   - 範圍：
-    - `Features/Support/` 與它的測試、`supportReminders` 設定、`command:support`、關於頁的連結與支持區段、面板選單的更新日誌
+    - `Features/Support/`（含 `UpdateReadiness`）與它的測試、`AppCore.canInterruptUser` 與 `currentActivity`、`supportReminders` 設定、`command:support`、關於頁的連結與支持區段、面板選單的更新日誌
     - 只供它們使用的圖片、翻譯與 `docs/features/support.md`；`BrandArtwork` 由歡迎頁使用，保留；`BrandGitHub` 等圖片也列在 Raycast 的符號清單，先確認再刪
   - 不含：關於頁的「© 2026 Abue Ammar · Released under AGPL-3.0」，授權要求保留
   - 依賴：BP-T2

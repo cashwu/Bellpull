@@ -5,7 +5,6 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     // Spelled out, so renaming a case can never rename a key in someone's file.
     case launcherShortcut = "general.launcherShortcut"
     case showInMenuBar = "general.showInMenuBar"
-    case automaticallyCheckForUpdates = "general.automaticallyCheckForUpdates"
     case popToRootTimeout = "general.popToRootSeconds"
     case escapeKeyBehavior = "general.escapeKeyBehavior"
     case autoSwitchInputSource = "general.autoSwitchInputSource"
@@ -143,4 +142,10 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     static let sections: [String] = allCases.reduce(into: []) { sections, key in
         if sections.last != key.section { sections.append(key.section) }
     }
+
+    /// What an earlier version wrote for a feature that is gone, records of commands included. The app put
+    /// it there, so a file that still has one isn't reported.
+    static let removedPaths: Set<String> = [
+        "general.automaticallyCheckForUpdates", "commands.builtIn.check-for-updates"
+    ]
 }

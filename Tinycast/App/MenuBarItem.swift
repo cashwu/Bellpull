@@ -24,9 +24,6 @@ struct MenuBarMenu: View {
             }
         }
         Divider()
-        if AppCore.shared.updateCoordinator.updatesItself {
-            Button("Check for Updates…") { AppCore.shared.updateCoordinator.checkForUpdates() }
-        }
         if SupportCoordinator.isOffered {
             Button("Support \(appName)…") { AppCore.shared.supportCoordinator.showSupport() }
         }

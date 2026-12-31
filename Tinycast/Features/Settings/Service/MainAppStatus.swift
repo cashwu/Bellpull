@@ -55,13 +55,6 @@ struct MainAppStatus: Codable, Equatable, Sendable {
         func isInstalled(_ model: DictationModel) -> Bool { installed.contains(model) }
     }
 
-    struct Updates: Codable, Equatable, Sendable {
-        var updatesItself = false
-        var isChecking = false
-        var lastCheckedAt: Date?
-        var availableVersion: String?
-    }
-
     var hiddenCommands: Set<CommandID> = []
     var unlistedCommands: Set<CommandID> = []
     var launcherRankingIsEmpty = true
@@ -74,7 +67,6 @@ struct MainAppStatus: Codable, Equatable, Sendable {
     var dictationModels = DictationModels()
     var mcpStatuses: [UUID: MCPServerStatus] = [:]
     var mcpAuthentication: [UUID: MCPOAuthManager.Status] = [:]
-    var updates = Updates()
     /// Nil until the main app has sent them, so a page never opens on defaults and saves those.
     var extensions: [String: ExtensionRecord]?
     var raycastExtensions = RaycastExtensions()

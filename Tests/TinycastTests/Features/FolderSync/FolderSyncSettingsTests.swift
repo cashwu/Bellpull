@@ -205,6 +205,73 @@ extension FolderSyncSuite {
             #expect(macs.b.settings.language == language)
         }
 
+        @Test("E57: a setting this version no longer has stays in its file as it came")
+        func aDroppedSettingStaysInTheFile() async throws {
+            let macs = try await ThreeMacs.joined(syncsSettings: true)
+            macs.at(9)
+            macs.a.settings.windowGap = 12
+            try await macs.settle()
+            let kept = try macs.shared.document(of: macs.b).items.first { $0.key == "windowManagement.gap" }
+            #expect(kept?.payload != nil)
+
+            macs.b.unknownSettings = [.windowGap]
+            await macs.b.relaunch()
+            macs.at(10)
+            macs.b.settings.appearance = .dark
+            try await macs.settle()
+            let item = try macs.shared.document(of: macs.b).items.first { $0.key == "windowManagement.gap" }
+            #expect(item == kept)
+            for mac in [macs.a, macs.c] {
+                #expect(mac.settings.windowGap == 12)
+                #expect(mac.settings.appearance == .dark)
+            }
+        }
+
+        @Test("R26: what a Mac with the update check still syncs is kept, and changes nothing here")
+        func theRemovedUpdateCheckIsKeptAndIgnored() async throws {
+            let macs = try await ThreeMacs.joined(syncsSettings: true)
+            macs.a.at(10)
+            macs.a.settings.appearance = .dark
+            await macs.a.sync()
+            // As a version that still has the setting and its command would have written them.
+            var document = try macs.shared.document(of: macs.a)
+            let stamp = FolderSyncStamp.edit(at: macs.a.time, after: nil, by: document.deviceID)
+            let command = "command:check-for-updates"
+            let removed = [
+                FolderSyncItem(
+                    source: .settings, key: "general.automaticallyCheckForUpdates", stamp: stamp,
+                    payload: Data(#"{"general":{"automaticallyCheckForUpdates":false}}"#.utf8)),
+                FolderSyncItem(
+                    source: .aliases, key: command, stamp: stamp, payload: SyncPayload.encode("upd")),
+                FolderSyncItem(
+                    source: .hotKeys, key: command, stamp: stamp,
+                    payload: SyncPayload.encode(FolderSyncMac.command(5))),
+                FolderSyncItem(
+                    source: .hiddenItems, key: command, stamp: stamp, payload: SyncPayload.encode(true))
+            ]
+            document.items.removeAll { item in
+                removed.contains { $0.source == item.source && $0.key == item.key }
+            }
+            document.items += removed
+            try document.encoded().write(to: macs.shared.file(of: macs.a))
+            macs.b.at(11)
+            await macs.b.sync()
+            #expect(macs.b.settings.appearance == .dark)
+            #expect(macs.b.aliases.alias(for: command) == nil)
+            #expect(!macs.b.visibility.hiddenItemKeys.contains(command))
+            #expect(!macs.b.hotKeys.boundActions.contains { $0.entryID == command })
+            macs.b.at(12)
+            macs.b.settings.appearance = .light
+            await macs.b.sync()
+            let items = try macs.shared.document(of: macs.b).items
+            for item in removed { #expect(items.contains(item)) }
+
+            let files = try macs.shared.contents()
+            await macs.b.relaunch()
+            await macs.b.sync()
+            #expect(try macs.shared.contents() == files)
+        }
+
         @Test("E67: AI switched on elsewhere comes with its commands, and none is deleted")
         func aiSwitchedOnElsewhereComesWithItsCommands() async throws {
             let macs = try await ThreeMacs.joined(syncsSettings: true) { macs in

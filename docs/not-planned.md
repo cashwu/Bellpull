@@ -21,7 +21,7 @@ launchers. We accept that to keep the app simple.
 
 ---
 
-## Mac, languages and updates
+## Mac and languages
 
 - **Older macOS (Sonoma, Sequoia).** Tinycast needs macOS 26 or later. Support for old versions made
   the app slower on new Macs. Old builds stay in past releases. The last Sequoia build is 0.9.7.
@@ -33,8 +33,6 @@ launchers. We accept that to keep the app simple.
   ([#148](https://github.com/abue-ammar/tinycast/issues/148))
 - **A beta switch in the regular app.** Stable and beta stay separate until at least version 1.0.
   ([#1411](https://github.com/abue-ammar/tinycast/issues/1411))
-- **Updates on accounts without admin rights.** The built-in updater must write to the Applications
-  folder. **Instead:** install and update with Homebrew. ([#1340](https://github.com/abue-ammar/tinycast/issues/1340))
 - **Import from Alfred, or from old Raycast exports.** Import works with Raycast v2 exports only.
   ([#624](https://github.com/abue-ammar/tinycast/issues/624), [#1373](https://github.com/abue-ammar/tinycast/issues/1373))
 

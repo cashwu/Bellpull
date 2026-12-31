@@ -27,3 +27,19 @@
   - 依賴：BP-T2
   - 驗收：完整驗證通過；保留的文件沒有失效的本機連結；兩個 Node 檢查腳本、`sync-strings.sh`、`raycast-extension.js` 與產生資料的腳本仍可執行
   - 備註：`sync-extension-protocol.sh` 需要上游私有 repo 的存取權，下載時失敗，和這次刪除無關
+
+- [x] **BP-T4** 移除自動更新
+  - 狀態：完成；必要
+  - 來源：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。更新來源是上游的正式版，一直停用
+  - 目的：刪掉用不到的程式碼；使用者看不到差別
+  - 範圍：
+    - [x] `Features/Updates/` 與它的測試，`AppCore`、選單列、app 選單、設定、關於頁、面板選單與指令中的更新入口，以及 `Info.plist` 的 `TinycastUpdatePublicKey`
+    - [x] `ToolRunner` 移到 `Platform/Processes/`；`UpdateReadiness` 移到 `Features/Support/Model/`，由 BP-T5 移除
+    - [x] 只供更新使用的偏好設定、翻譯與 `docs/features/updates.md`；其中重新啟動的規則移到 `docs/architecture.md`
+  - 不含：Raycast 延伸功能自己的 `checkForUpdates`，它檢查的是延伸功能的新版本
+  - 依賴：BP-T2
+  - 舊資料：
+    - `settings.json` 中已移除的項目列在 `SettingsFileKey.removedPaths`，讀取時略過、不回報。原因：這些內容是 app 自己寫入的，鏡像開著時會在每次啟動都跳出提示
+    - 備份與同步檔不需要另外處理：備份略過不認得的欄位，資料夾同步依[偏好設定同步](../../specs/2026-12-26-folder-sync-settings.md)的 R26 原樣保留
+    - 舊的偏好設定值與快取檔 `update-check.json` 留在磁碟上，不再讀取
+  - 驗收：完整驗證通過；含有舊更新設定的備份與同步檔仍能讀取；捷徑（Apple Shortcuts）仍能列出與執行

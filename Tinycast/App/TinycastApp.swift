@@ -84,9 +84,6 @@ struct TinycastApp: App {
     private var menuBarCommands: some Commands {
         CommandGroup(replacing: .appInfo) {
             Button("About \(appName)") { AppCore.shared.settingsCoordinator.showAbout() }
-            if AppCore.shared.updateCoordinator.updatesItself {
-                Button("Check for Updates…") { AppCore.shared.updateCoordinator.checkForUpdates() }
-            }
         }
         CommandGroup(replacing: .appSettings) {
             Button("Settings…") { AppCore.shared.launcherCoordinator.runCommand(.settings) }

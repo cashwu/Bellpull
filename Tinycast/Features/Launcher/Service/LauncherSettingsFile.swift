@@ -145,7 +145,13 @@ final class LauncherSettingsFile {
             read: { [self] in LauncherFileFormat.json(customized(items)) },
             write: { [self] json in
                 let spelling = shortcuts.spelling
-                let read = LauncherFileFormat.records(from: json) { name in
+                let current = json.members.map { members in
+                    SettingsFileJSON.object(
+                        members.filter {
+                            !SettingsFileKey.removedPaths.contains(key.rawValue + "." + $0.key)
+                        })
+                }
+                let read = LauncherFileFormat.records(from: current ?? json) { name in
                     byName[name].map { record(of: $0, spelling) } ?? Record()
                 }
                 guard let decoded = read else { return [.invalidValue(key)] }

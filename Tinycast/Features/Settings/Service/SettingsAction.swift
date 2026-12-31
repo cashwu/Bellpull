@@ -44,7 +44,6 @@ enum SettingsAction: Codable, Sendable {
     case setRaycastExtensionMenuBar(RaycastExtensionCommandRef, Bool)
     case setRaycastExtensionPreference(String, key: String, RaycastExtensionPreferenceValue?)
     case discardBackup(UUID)
-    case checkForUpdates
     case showSupport
     case showOnboarding
 

@@ -49,6 +49,7 @@ enum SettingsFileFormat {
             }
             for member in members {
                 let path = section.key + "." + member.key
+                if SettingsFileKey.removedPaths.contains(path) { continue }
                 guard let key = SettingsFileKey(rawValue: path) else {
                     parsed.issues.append(.unknownSetting(path))
                     continue

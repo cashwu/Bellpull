@@ -248,11 +248,6 @@ struct RootPaletteView: View {
         let appName = Bundle.main.appDisplayName
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         let title = version.map { "\(appName) v\($0)" } ?? appName
-        let checkForUpdates = PopoverMenuItem(
-            title: String(localized: "Check for Updates"), systemImage: "arrow.down.circle"
-        ) {
-            core.updateCoordinator.checkForUpdates()
-        }
         let changelog = PopoverMenuItem(
             title: String(localized: "Changelog"),
             systemImage: "clock.arrow.trianglehead.2.counterclockwise.rotate.90"
@@ -266,8 +261,7 @@ struct RootPaletteView: View {
         }
         return PopoverMenuContent(
             header: title,
-            items: (core.updateCoordinator.updatesItself ? [checkForUpdates] : [])
-                + (Self.offersChangelog ? [changelog] : []) + [
+            items: (Self.offersChangelog ? [changelog] : []) + [
                 PopoverMenuItem(
                     title: String(localized: "About Tinycast"), systemImage: "info.circle",
                     startsSection: true
@@ -980,7 +974,6 @@ struct RootPaletteView: View {
                         action: toggleAIReasoning)
                 }
             }
-            if isCollapsed { UpdatePill() }
             // The slack above and below, so the pill stays concentric with the capsule.
             headerGutter(
                 width: presentation == .compactBar ? metrics.size.headerPadding : metrics.spacing.md * 2)
@@ -1089,13 +1082,10 @@ struct RootPaletteView: View {
     ) -> some View {
         // Floating controls, no bar; the edge dissolve ghosts the rows passing beneath.
         HStack(spacing: 0) {
-            HStack(spacing: 0) {
-                appMenuButton
-                UpdatePill()
-            }
-            .modifier(
-                RaycastExtensionToastSlot(
-                    extensions: raycastExtensions, showing: vm.mode == .raycastCommand))
+            appMenuButton
+                .modifier(
+                    RaycastExtensionToastSlot(
+                        extensions: raycastExtensions, showing: vm.mode == .raycastCommand))
             Spacer()
             if pillLabel != nil || showActions {
                 actionGroup(
