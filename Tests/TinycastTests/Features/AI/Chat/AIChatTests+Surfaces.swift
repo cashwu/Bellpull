@@ -109,6 +109,24 @@ extension AISuite.AIChatTests {
         #expect(ChatReasoning(text: text, textOffset: 0, duration: 1).displayText == shown)
     }
 
+    @Test(arguments: [
+        ("One.\n\n\n\n\nTwo.", "One.\n\nTwo."), ("One.\n \n\t\n\n  Two.", "One.\n\n  Two."),
+        ("One.\r\n\r\n\r\nTwo.", "One.\n\nTwo."), ("One.\n\n\nTwo.\n\n\nThree.", "One.\n\nTwo.\n\nThree."),
+        ("One.\nTwo.\n\nThree.", "One.\nTwo.\n\nThree.")
+    ])
+    func reasoningShowsARunOfBlankLinesAsOne(_ text: String, _ shown: String) {
+        let block = ChatReasoning(text: text, textOffset: 0, duration: 1)
+        #expect(block.displayText == shown)
+        #expect(block.text == text, "what the route sent is kept")
+    }
+
+    @Test func findReadsReasoningAsItIsDrawn() {
+        let reply = ChatMessage(
+            role: .assistant, text: "Done",
+            reasoning: [ChatReasoning(text: "One.\n\n\n\nTwo.\n\n", textOffset: 0, duration: 1)])
+        #expect(ChatFindIndex.leaves(of: reply).first?.visible == "One.\n\nTwo.")
+    }
+
     // MARK: Models and presets
 
     @Test func aNewChatHoldsItsModelPickAndItsFirstSaveRecordsIt() async throws {

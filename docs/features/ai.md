@@ -96,7 +96,8 @@ and streaming, with installed command integrations in `Providers/Installed/`. `M
   `ChatReasoning` blocks. Thinking that resumes after answer text opens a new block pinned at that
   text offset, so `segments` places it where it happened, like a search or a tool call; each block
   is timed until the answer resumes. The transcript folds each under "Thought for Ns", drawing
-  `ChatReasoning.displayText`, the stored text without the blank lines a route closes it with;
+  `ChatReasoning.displayText`, the stored text without the blank lines a route closes it with and
+  with each run of blank lines inside it drawn as one; find reads that same text;
   `message_thinking` keeps them; `requestMessages` never sends them back. Settings → AI → Expand
   thinking (`aiExpandsReasoning`, off by default) starts every fold open, so thinking streams in
   the open; it rides the `chatExpandsReasoning` environment value from each transcript's host, and a
@@ -760,7 +761,8 @@ window, and every chat action either surface sends) is the nineteenth feature co
 - Drop a PDF on the pane with a text-only model selected: the HUD refuses it, as a paste would.
 - A long reply streams with the transcript pinned to its end, through a growing composer, a window
   resize and the chips arriving; scrolling up stops it at once, and Jump to Latest resumes it.
-- A reasoning fold ends on its last line of text, with no empty stretch under it, in both surfaces.
+- A reasoning fold ends on its last line of text, with no empty stretch under it and never more
+  than one blank line in a row inside it, in both surfaces.
 - Suggested replies are leading-aligned glass capsules, and wrapped rows start at the same edge.
   Source chips under a cited reply match them, the number first in its own disc.
 - A failed reply keeps what was written in the normal colour; only the closing note is red.

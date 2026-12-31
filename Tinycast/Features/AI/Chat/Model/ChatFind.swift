@@ -46,7 +46,7 @@ enum ChatFindIndex {
                     ChatChoices.split(text).text,
                     midStream: message.isArriving(segmentAt: offset, of: segments.count))
                 return leaves(of: blocks, at: [offset])
-            case .reasoning(let block): return [([offset], block.text)]
+            case .reasoning(let block): return [([offset], block.displayText)]
             case .search, .tools: return []
             }
         }

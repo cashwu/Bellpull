@@ -504,7 +504,7 @@ private struct ChatReasoningBlock: View {
     private var isOpen: Bool {
         (expanded ?? expandsByDefault)
             || highlight.map {
-                block.text.range(of: $0.query, options: [.caseInsensitive, .diacriticInsensitive])
+                block.displayText.range(of: $0.query, options: [.caseInsensitive, .diacriticInsensitive])
                     != nil
             } == true
     }

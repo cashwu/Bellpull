@@ -145,9 +145,11 @@ struct ChatReasoning: Codable, Equatable, Hashable, Sendable {
     /// Until the answer resumed, or the reply ended; nil while it is still thinking.
     var duration: TimeInterval?
 
+    /// Routes pad the seams between summaries, so a run of blank lines draws as one.
     var displayText: String {
         guard let last = text.lastIndex(where: { !$0.isWhitespace }) else { return "" }
-        return String(text[...last])
+        return String(text[...last]).replacingOccurrences(
+            of: #"\R(?:\h*\R){2,}"#, with: "\n\n", options: .regularExpression)
     }
 }
 
