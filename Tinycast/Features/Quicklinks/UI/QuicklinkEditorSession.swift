@@ -2,11 +2,12 @@ import SwiftUI
 
 @MainActor
 @Observable
-final class QuicklinkEditorSession {
+final class QuicklinkEditorSession: EditorSession {
     enum Field: CaseIterable, Hashable {
         case link, name, icon, application, rootSearch, pin
     }
 
+    let form = PaletteMode.quicklinkEditor
     let original: Quicklink?
     let id: UUID
     var name: String
@@ -17,7 +18,10 @@ final class QuicklinkEditorSession {
     var isPinned: Bool
     var selection: TextSelection?
     var focusedField: Field = .link
-    var errorMessage: String?
+    var saveState = EditorSaveState.idle
+    /// Set when the saved quicklink changed after this draft was started.
+    private(set) var changeNotice: String?
+    @ObservationIgnored private var opened: Quicklink?
 
     init(quicklink: Quicklink?) {
         original = quicklink
@@ -28,6 +32,40 @@ final class QuicklinkEditorSession {
         openWithBundleID = quicklink?.openWithBundleID
         showsInRootSearch = quicklink?.showsInRootSearch ?? true
         isPinned = quicklink?.isPinned ?? false
+        opened = content
+    }
+
+    /// A new quicklink already filled in; those values are what it opened with.
+    convenience init(name: String, link: String, openWithBundleID: String?) {
+        self.init(quicklink: nil)
+        self.name = name
+        self.link = link
+        self.openWithBundleID = openWithBundleID
+        opened = content
+    }
+
+    private var content: Quicklink { draft(now: .distantPast) }
+
+    var itemID: String? { original?.id.uuidString }
+    var draftName: String { name }
+    var isModified: Bool { content != opened }
+    var errorMessage: String? { saveState.errorMessage }
+
+    func noteSaved(_ current: Quicklink?) {
+        guard let original, let current else { return changeNotice = nil }
+        changeNotice =
+            Self.formContent(of: current) == Self.formContent(of: original)
+            ? nil
+            : String(
+                localized: "This item changed after you started the draft. Saving overwrites those changes.")
+    }
+
+    /// The form pins without a date and leaves `isEnabled` alone.
+    private static func formContent(of quicklink: Quicklink) -> Quicklink {
+        var content = quicklink
+        content.isEnabled = true
+        content.pinnedAt = quicklink.isPinned ? .distantPast : nil
+        return content
     }
 
     var canSave: Bool {

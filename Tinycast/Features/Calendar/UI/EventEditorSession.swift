@@ -3,14 +3,31 @@ import Observation
 
 @MainActor
 @Observable
-final class EventEditorSession {
+final class EventEditorSession: EditorSession {
     enum Field: Hashable {
         case title, start, startDate, duration, firstDay, lastDay, allDay
         case calendar, location, link, notes
     }
 
+    let form = PaletteMode.eventEditor
+    let itemID: String? = nil
     var draft = EventDraft()
     var focusedField: Field = .title
+    var saveState = EditorSaveState.idle
+    /// The calendar an untouched form shows; picking it again is no change.
+    private let defaultCalendarID: String?
+
+    init(defaultCalendarID: String? = nil) {
+        self.defaultCalendarID = defaultCalendarID
+    }
+
+    var draftName: String { draft.title }
+
+    var isModified: Bool {
+        var draft = draft
+        if draft.calendarID == defaultCalendarID { draft.calendarID = nil }
+        return draft != EventDraft()
+    }
 
     /// The fields on screen, in the order Tab walks them.
     var fields: [Field] {

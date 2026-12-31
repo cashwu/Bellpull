@@ -487,6 +487,222 @@ extension QuicklinksSuite {
             #expect(scenario.interactions.messages == ["Quicklink created", "Quicklink saved"])
         }
 
+        // MARK: Drafts
+
+        @Test("E1, E4: Escape keeps the draft, the launcher reopens it, and saving ends it")
+        func aDraftIsReopenedAndSaved() throws {
+            let scenario = try makeScenario()
+            scenario.palette.noteVisible(true)
+            scenario.coordinator.editQuicklink(nil)
+            let editor = try #require(scenario.coordinator.editor)
+            editor.link = "https://a.com"
+            editor.focusedField = .pin
+            scenario.coordinator.cancelQuicklinkEditing()
+            #expect(scenario.palette.mode == .launcher)
+
+            let draft = try #require(scenario.drafts.listed.first)
+            #expect(draft.title == "Untitled")
+            #expect(draft.kindLabel == "Create Quicklink")
+            scenario.drafts.show(draft)
+            #expect(scenario.palette.mode == .quicklinkEditor)
+            #expect(scenario.coordinator.editor === editor)
+            #expect(editor.link == "https://a.com")
+            #expect(editor.focusedField == .pin)
+
+            editor.name = "A"
+            scenario.coordinator.saveQuicklink()
+            #expect(scenario.store.quicklinks.count == 3)
+            #expect(scenario.drafts.listed.isEmpty)
+            #expect(scenario.coordinator.editor == nil)
+            #expect(scenario.palette.mode == .launcher)
+        }
+
+        @Test("R6: a link carrying nothing resumes the draft, one carrying a value starts its own")
+        func onlyAFilledLinkStartsANewForm() throws {
+            let scenario = try makeScenario()
+            scenario.coordinator.editQuicklink(nil)
+            let old = try #require(scenario.coordinator.editor)
+            old.name = "Old"
+            scenario.coordinator.createQuicklink(name: " ", link: "", openWithBundleID: nil)
+            #expect(scenario.coordinator.editor === old)
+            scenario.coordinator.createQuicklink(name: "", link: "https://b.com", openWithBundleID: nil)
+            #expect(scenario.coordinator.editor?.link == "https://b.com")
+            #expect(scenario.drafts.listed.map(\.title) == ["Old"])
+        }
+
+        @Test("E8: another item opens as saved, the first one as its draft")
+        func eachItemOpensItsOwnDraft() throws {
+            let scenario = try makeScenario()
+            let other = try #require(scenario.store.quicklinks.first { $0.id != scenario.quicklink.id })
+            scenario.coordinator.editQuicklink(scenario.quicklink)
+            scenario.coordinator.editor?.name = "Draft"
+            scenario.coordinator.cancelQuicklinkEditing()
+            scenario.coordinator.editQuicklink(other)
+            #expect(scenario.coordinator.editor?.name == other.name)
+            scenario.coordinator.editQuicklink(scenario.quicklink)
+            #expect(scenario.coordinator.editor?.name == "Draft")
+        }
+
+        @Test("E10: discarding asks first; only a yes drops the draft and leaves the form")
+        func discardingAsksFirst() async throws {
+            let scenario = try makeScenario()
+            scenario.palette.noteVisible(true)
+            scenario.coordinator.editQuicklink(nil)
+            let editor = try #require(scenario.coordinator.editor)
+            editor.link = "https://a.com"
+
+            await scenario.coordinator.discardDraft()
+            #expect(scenario.interactions.confirmations == 1)
+            #expect(scenario.coordinator.editor === editor)
+            #expect(scenario.palette.mode == .quicklinkEditor)
+
+            scenario.interactions.confirms = true
+            await scenario.coordinator.discardDraft()
+            #expect(scenario.coordinator.editor == nil)
+            #expect(scenario.drafts.listed.isEmpty)
+            #expect(scenario.palette.mode == .launcher)
+            #expect(scenario.palette.isVisible)
+        }
+
+        @Test("E31: an unchanged form whose save failed can be discarded")
+        func aFailedSaveCanBeDiscarded() async throws {
+            let scenario = try makeScenario()
+            scenario.interactions.confirms = true
+            scenario.coordinator.createQuicklink(
+                name: scenario.quicklink.name, link: "https://b.com", openWithBundleID: nil)
+            scenario.coordinator.saveQuicklink()
+            #expect(scenario.coordinator.editor?.errorMessage != nil)
+            #expect(scenario.drafts.listed.count == 1)
+            await scenario.coordinator.discardDraft()
+            #expect(scenario.drafts.listed.isEmpty)
+        }
+
+        @Test("R8: a form that left the screen while asking is dropped without moving it")
+        func discardingLeavesAnotherScreenAlone() async throws {
+            let scenario = try makeScenario()
+            scenario.palette.noteVisible(true)
+            scenario.interactions.confirms = true
+            scenario.coordinator.editQuicklink(nil)
+            scenario.coordinator.editor?.link = "https://a.com"
+            scenario.interactions.onConfirm = { scenario.palette.push(mode: .fileSearch) }
+            await scenario.coordinator.discardDraft()
+            #expect(scenario.drafts.listed.isEmpty)
+            #expect(scenario.palette.mode == .fileSearch)
+            #expect(scenario.palette.isVisible)
+        }
+
+        @Test("E11: an unchanged, saving or composing form has nothing to discard")
+        func onlyADraftCanBeDiscarded() async throws {
+            let scenario = try makeScenario()
+            scenario.coordinator.editQuicklink(nil)
+            let editor = try #require(scenario.coordinator.editor)
+            await scenario.coordinator.discardDraft()
+            editor.link = "https://a.com"
+            #expect(scenario.coordinator.canDiscardDraft)
+            scenario.palette.isComposing = true
+            await scenario.coordinator.discardDraft()
+            scenario.palette.isComposing = false
+            editor.saveState = .saving
+            await scenario.coordinator.discardDraft()
+            #expect(scenario.interactions.confirmations == 0)
+        }
+
+        @Test("E13: a pin made elsewhere is announced and overwritten, a switch neither")
+        func aChangeOutsideTheDraftIsAnnounced() throws {
+            let scenario = try makeScenario()
+            let id = scenario.quicklink.id
+            scenario.coordinator.editQuicklink(scenario.quicklink)
+            let editor = try #require(scenario.coordinator.editor)
+            editor.name = "Draft"
+            scenario.coordinator.cancelQuicklinkEditing()
+
+            scenario.coordinator.setQuicklinkEnabled(false, id: id)
+            scenario.drafts.show(EditorDraft(session: editor))
+            #expect(editor.changeNotice == nil)
+            scenario.coordinator.cancelQuicklinkEditing()
+
+            scenario.coordinator.toggleQuicklinkPinned(id: id)
+            scenario.drafts.show(EditorDraft(session: editor))
+            #expect(editor.changeNotice != nil)
+            scenario.coordinator.saveQuicklink()
+            let saved = try #require(scenario.store.quicklink(id: id))
+            #expect(saved.name == "Draft")
+            #expect(!saved.isPinned)
+            #expect(!saved.isEnabled)
+        }
+
+        @Test("E13: a pin moved elsewhere keeps its new place when the draft is saved")
+        func savingADraftKeepsTheCurrentPinDate() throws {
+            let scenario = try makeScenario()
+            let id = scenario.quicklink.id
+            if !scenario.quicklink.isPinned { scenario.coordinator.toggleQuicklinkPinned(id: id) }
+            scenario.coordinator.editQuicklink(scenario.store.quicklink(id: id))
+            let editor = try #require(scenario.coordinator.editor)
+            editor.name = "Draft"
+            scenario.coordinator.cancelQuicklinkEditing()
+            var moved = try #require(scenario.store.quicklink(id: id))
+            let date = Date(timeIntervalSince1970: 4_000_000_000)
+            moved.pinnedAt = date
+            try scenario.store.update(moved)
+
+            scenario.drafts.show(EditorDraft(session: editor))
+            #expect(editor.changeNotice == nil)
+            scenario.coordinator.saveQuicklink()
+            #expect(scenario.store.quicklink(id: id)?.pinnedAt == date)
+        }
+
+        @Test("E3: a draft outlives a switch to another screen and the return to the launcher")
+        func leavingForAnotherScreenKeepsTheDraft() throws {
+            let scenario = try makeScenario()
+            scenario.coordinator.editQuicklink(nil)
+            let editor = try #require(scenario.coordinator.editor)
+            editor.link = "https://a.com"
+            scenario.palette.push(mode: .fileSearch)
+            #expect(scenario.drafts.listed.map { ObjectIdentifier($0.session) } == [ObjectIdentifier(editor)])
+            scenario.coordinator.editQuicklink(nil)
+            scenario.palette.prepare(mode: .launcher)
+            #expect(scenario.drafts.listed.map { ObjectIdentifier($0.session) } == [ObjectIdentifier(editor)])
+            #expect(editor.link == "https://a.com")
+        }
+
+        @Test("R3: a draft that couldn't open keeps its place in the list")
+        func aRefusedDraftIsNotMovedUp() throws {
+            let scenario = try makeScenario()
+            for name in ["Older", "Newer"] {
+                scenario.coordinator.createQuicklink(name: name, link: "", openWithBundleID: nil)
+                scenario.coordinator.editor?.link = "https://a.com"
+            }
+            let older = try #require(scenario.drafts.listed.last)
+            scenario.settings.quicklinksEnabled = false
+            scenario.drafts.show(older)
+            scenario.settings.quicklinksEnabled = true
+            #expect(scenario.drafts.listed.map(\.title) == ["Newer", "Older"])
+            scenario.drafts.show(older)
+            #expect(scenario.drafts.listed.map(\.title) == ["Older", "Newer"])
+        }
+
+        @Test("E15: the draft of a deleted item stays, says so and creates nothing")
+        func aDeletedItemsDraftIsKept() throws {
+            let scenario = try makeScenario()
+            scenario.coordinator.editQuicklink(scenario.quicklink)
+            scenario.coordinator.editor?.name = "Draft"
+            scenario.coordinator.cancelQuicklinkEditing()
+            scenario.coordinator.toggleQuicklinkPinned(id: scenario.quicklink.id)
+            scenario.drafts.show(try #require(scenario.drafts.listed.first))
+            #expect(scenario.coordinator.editor?.changeNotice != nil)
+            scenario.coordinator.cancelQuicklinkEditing()
+            try scenario.store.remove(id: scenario.quicklink.id)
+
+            scenario.drafts.show(try #require(scenario.drafts.listed.first))
+            #expect(scenario.coordinator.editor?.changeNotice == nil)
+            scenario.coordinator.saveQuicklink()
+            #expect(
+                scenario.coordinator.editor?.errorMessage
+                    == "This quicklink was deleted. Copy your changes before closing.")
+            #expect(scenario.store.quicklinks.count == 1)
+            #expect(scenario.drafts.listed.map(\.title) == ["Draft"])
+        }
+
         @Test(arguments: [false, true])
         func settingsDeletionAlwaysConfirmsWhileLauncherUsesThePreference(
             _ confirmInLauncher: Bool
@@ -569,6 +785,7 @@ extension QuicklinksSuite {
             var messageTones: [DialogTone] = []
             var confirms = false
             var confirmations = 0
+            var onConfirm: (() -> Void)?
             var canForwardDeletion = false
             var sentActions: [SettingsAction] = []
 
@@ -626,6 +843,7 @@ extension QuicklinksSuite {
                     },
                     confirm: { _, _, _, _, _, _ in
                         self.confirmations += 1
+                        self.onConfirm?()
                         return self.confirms
                     },
                     showMessage: { message, tone in
@@ -637,6 +855,13 @@ extension QuicklinksSuite {
             }
         }
 
+        /// The drafts are built before the coordinator that shows them.
+        @MainActor
+        private final class ShownDraft {
+            weak var coordinator: QuicklinkCoordinator?
+            func show(_ draft: QuicklinkEditorSession) { coordinator?.showDraft(draft) }
+        }
+
         @MainActor
         private struct Scenario {
             let defaults: ScratchDefaults
@@ -645,6 +870,7 @@ extension QuicklinksSuite {
             let store: QuicklinkStore
             let quicklink: Quicklink
             let coordinator: QuicklinkCoordinator
+            let drafts: EditorDrafts
             let appIndex: AppIndex
             let ranking: LauncherRankingStore
 
@@ -664,13 +890,22 @@ extension QuicklinksSuite {
                 ranking = LauncherRankingStore(fileURL: directory.appending(path: "launcher-ranking.json"))
                 let aliases = AliasStore(defaults: defaults.defaults)
                 appIndex = AppIndex(ranking: ranking, aliases: aliases)
+                let shown = ShownDraft()
+                drafts = EditorDrafts(
+                    quicklinks: .init(
+                        isOffered: { settings.quicklinksEnabled }, show: { shown.show($0) }),
+                    snippets: .init(isOffered: { true }, show: { _ in }),
+                    events: .init(isOffered: { true }, show: { _ in }),
+                    customCommands: .init(isOffered: { true }, show: { _ in }))
                 coordinator = QuicklinkCoordinator(
                     store: store, settings: settings, appIndex: appIndex,
                     hotKeys: HotKeyManager(defaults: defaults.defaults, center: FakeHotKeyCenter()),
                     favorites: FavoritesStore(defaults: defaults.defaults),
                     visibility: VisibilityStore(defaults: defaults.defaults), ranking: ranking,
-                    aliases: aliases, palette: interactions.palette, clipboardHistory: { ["clipboard text"] },
+                    aliases: aliases, palette: interactions.palette, drafts: drafts,
+                    clipboardHistory: { ["clipboard text"] },
                     effects: interactions.effects)
+                shown.coordinator = coordinator
             }
 
             func mountEditor(
@@ -680,7 +915,6 @@ extension QuicklinksSuite {
                 let view = QuicklinkEditorView(
                     editor: editor, openMenuCorner: nil, openInputMenu: { _, _, _ in }
                 )
-                .environment(coordinator)
                 .environment(appIndex)
                 .environment(palette)
                 .environment(\.metrics, metrics)

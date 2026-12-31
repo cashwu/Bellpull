@@ -5,7 +5,6 @@ struct QuicklinkEditorView: View {
     let openMenuCorner: MenuPanelCorner?
     let openInputMenu: (PopoverMenuContent, MenuPanelCorner, Int) -> Void
 
-    @Environment(QuicklinkCoordinator.self) private var coordinator
     @Environment(AppIndex.self) private var appIndex
     @Environment(PaletteState.self) private var palette
     @Environment(\.metrics) private var metrics
@@ -32,12 +31,7 @@ struct QuicklinkEditorView: View {
                             String(localized: "Pin to top"),
                             detail: String(localized: "Keep it above the other quicklinks."),
                             value: $editor.isPinned, focus: .pin)
-                        if let errorMessage = editor.errorMessage {
-                            Text(errorMessage)
-                                .font(metrics.typography.rowTrailing)
-                                .foregroundStyle(.orange)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                        EditorNotices(editor.changeNotice, editor.errorMessage)
                     }
                 }
             }
@@ -64,7 +58,6 @@ struct QuicklinkEditorView: View {
             if let field { focusedField = field }
         }
         .onDisappear {
-            coordinator.editorDidClose(editor)
             palette.noteEditingField(false)
         }
     }

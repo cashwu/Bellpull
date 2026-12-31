@@ -12,7 +12,11 @@ struct EventEditorScreen: PaletteScreen {
 
     func hasPrimaryAction(at selection: Int) -> Bool { coordinator.editor != nil }
     func isPrimaryActionEnabled(at selection: Int) -> Bool { coordinator.editor?.draft.isValid == true }
-    func hasActions(at selection: Int) -> Bool { false }
+    func hasActions(at selection: Int) -> Bool { coordinator.canDiscardDraft }
+    func actions(at selection: Int) -> PopoverMenuContent? {
+        guard coordinator.canDiscardDraft else { return nil }
+        return .discardingDraft { Task { await coordinator.discardDraft() } }
+    }
     func ownsVerticalKeys(at selection: Int) -> Bool { true }
 
     func tab(at selection: Int, backwards: Bool) -> Bool {
@@ -22,13 +26,17 @@ struct EventEditorScreen: PaletteScreen {
 
     func activate(at selection: Int) { coordinator.saveEvent() }
     func secondary(at selection: Int) -> Bool { false }
+    func perform(_ shortcut: PaletteShortcut, at selection: Int) -> Bool {
+        guard shortcut == .delete, coordinator.canDiscardDraft else { return false }
+        Task { await coordinator.discardDraft() }
+        return true
+    }
 
     func body(selection: Int, scroll: ScrollIntent) -> AnyView {
         guard let editor = coordinator.editor else { return AnyView(Color.clear) }
         return AnyView(
             EventEditorView(
-                editor: editor, openMenuCorner: openMenuCorner, openInputMenu: openInputMenu,
-                onClose: { coordinator.editorDidClose(editor) }
+                editor: editor, openMenuCorner: openMenuCorner, openInputMenu: openInputMenu
             )
             .id(ObjectIdentifier(editor)))
     }

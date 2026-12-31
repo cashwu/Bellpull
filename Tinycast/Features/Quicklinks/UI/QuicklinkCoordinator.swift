@@ -26,7 +26,11 @@ final class QuicklinkCoordinator {
         let reportFailure: @MainActor (String, String, String, String) async -> Bool
     }
 
-    private(set) var editor: QuicklinkEditorSession?
+    /// The form showing, or the last one opened; nil once it is saved, discarded or,
+    /// unchanged, replaced by another form.
+    var editor: QuicklinkEditorSession? { drafts.held(opened) }
+    private var opened: QuicklinkEditorSession?
+    private let drafts: EditorDrafts
     private let store: QuicklinkStore
     private let settings: AppSettings
     private let appIndex: AppIndex
@@ -53,6 +57,7 @@ final class QuicklinkCoordinator {
         ranking: LauncherRankingStore,
         aliases: AliasStore,
         palette: PaletteState,
+        drafts: EditorDrafts,
         clipboardHistory: @escaping @MainActor () -> [String],
         effects: Effects
     ) {
@@ -65,6 +70,7 @@ final class QuicklinkCoordinator {
         self.ranking = ranking
         self.aliases = aliases
         self.palette = palette
+        self.drafts = drafts
         self.clipboardHistory = clipboardHistory
         self.effects = effects
     }
@@ -381,19 +387,31 @@ final class QuicklinkCoordinator {
 
     func editQuicklink(_ quicklink: Quicklink?) {
         guard settings.quicklinksEnabled else { return }
-        editor = QuicklinkEditorSession(quicklink: quicklink)
+        show(
+            drafts.open(.quicklinkEditor, itemID: quicklink?.id.uuidString) {
+                QuicklinkEditorSession(quicklink: quicklink)
+            })
+    }
+
+    func showDraft(_ draft: QuicklinkEditorSession) {
+        guard settings.quicklinksEnabled else { return }
+        show(drafts.bringForward(draft))
+    }
+
+    private func show(_ editor: QuicklinkEditorSession) {
+        editor.noteSaved(store.quicklink(id: editor.id))
+        opened = editor
         effects.showPalette(.quicklinkEditor)
     }
 
     /// A new quicklink already filled in, from a link; nothing is written until it is saved.
     func createQuicklink(name: String, link: String, openWithBundleID: String?) {
         guard settings.quicklinksEnabled else { return }
-        let editor = QuicklinkEditorSession(quicklink: nil)
-        editor.name = name
-        editor.link = link
-        editor.openWithBundleID = openWithBundleID
-        self.editor = editor
-        effects.showPalette(.quicklinkEditor)
+        guard [name, link, openWithBundleID ?? ""].contains(where: { !$0.allSatisfy(\.isWhitespace) })
+        else { return editQuicklink(nil) }
+        show(
+            drafts.openNew(
+                QuicklinkEditorSession(name: name, link: link, openWithBundleID: openWithBundleID)))
     }
 
     func saveQuicklink() {
@@ -406,32 +424,40 @@ final class QuicklinkCoordinator {
                 confirmation = String(localized: "Quicklink created")
             } else {
                 guard let current = store.quicklink(id: draft.id) else {
-                    editor.errorMessage = String(
-                        localized: "This quicklink was deleted. Copy your changes before closing.")
+                    editor.saveState = .failed(
+                        String(localized: "This quicklink was deleted. Copy your changes before closing."))
                     return
                 }
                 draft.isEnabled = current.isEnabled
+                if draft.isPinned, let pinnedAt = current.pinnedAt { draft.pinnedAt = pinnedAt }
                 try updateQuicklink(draft)
                 confirmation = String(localized: "Quicklink saved")
             }
+            drafts.remove(editor)
             cancelQuicklinkEditing()
             effects.showMessage(confirmation, .success)
         } catch {
-            editor.errorMessage = error.localizedDescription
+            editor.saveState = .failed(error.localizedDescription)
         }
     }
 
+    var canDiscardDraft: Bool { !palette.isComposing && editor?.isDraft == true }
+
+    func discardDraft() async {
+        guard canDiscardDraft, let editor else { return }
+        let discarded = await drafts.discard(editor) { [effects] in
+            await effects.confirm($0, $1, $2, $3, .danger, .destructive)
+        }
+        if discarded, opened === editor { cancelQuicklinkEditing() }
+    }
+
+    /// Leaves the form; whatever was changed in it stays a draft.
     func cancelQuicklinkEditing() {
         guard palette.mode == .quicklinkEditor else { return }
         if !palette.pop(preservingSelection: true) {
-            effects.hidePalette(true)
+            if palette.isVisible { effects.hidePalette(true) }
             palette.prepare(mode: .launcher)
         }
-        editor = nil
-    }
-
-    func editorDidClose(_ editor: QuicklinkEditorSession) {
-        if self.editor === editor { self.editor = nil }
     }
 
     /// Revealing needs a real path, which a template lacks until it expands.

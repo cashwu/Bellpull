@@ -78,7 +78,8 @@ monospaced native textarea without smart substitutions; its content grows with t
 scrolling internally. Tab walks the form, so ⌥Tab types a tab character.
 Argument rows keep their identities when one is removed, and Tab skips Add at the three-argument cap.
 ⌘↵ validates and saves through the existing store, then confirms with a HUD: "Command created", or
-"Command saved" for an edit. Escape discards the draft and restores the previous search and selection. Opening or saving is gated by the feature switch, just like running a command.
+"Command saved" for an edit. Escape keeps what was changed as a
+[draft](palette.md#navigation) and restores the previous search and selection. Opening or saving is gated by the feature switch, just like running a command.
 If the item is deleted from Settings during editing, Save reports that failure and keeps the draft.
 
 ## Execution contract
@@ -328,7 +329,8 @@ on grepping stderr, since 127 is equally a plain typo. The command string itself
     forwarding has no suite coverage of the inline fields that fill it.
 16. Two arguments sharing a name are separate fields; ↵ with a required one empty focuses it.
 17. Create and Edit in the launcher or Settings open the same form with all existing options. Escape
-    discards changes and returns to the previous search; saving preserves aliases and hotkeys.
+    keeps what was changed as a draft and returns to the previous search; saving preserves aliases and
+    hotkeys.
 18. Add three arguments, remove the middle one, then Tab and Shift-Tab through the remaining controls.
     The names and Optional flags stay on their original rows; the folder chooser's Cancel keeps the draft.
 19. Search Custom Commands shows root-hidden commands but not disabled ones. Filtering selects the same

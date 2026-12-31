@@ -8,6 +8,7 @@ struct LauncherList: View {
     let results: [AppEntry]
     /// The flat row id the screen has selected, not an entry id: a fallback can repeat a result.
     let selectedRowID: String?
+    let drafts: [EditorDraft]
     let favorites: [FavoritesStore.Item]
     let meetingCount: Int
     let suggestionCount: Int
@@ -24,6 +25,8 @@ struct LauncherList: View {
     var onCardActions: () -> Void = {}
     let onActivate: (AppEntry) -> Void
     let onActions: (AppEntry) -> Void
+    let onActivateDraft: (EditorDraft) -> Void
+    let onDraftActions: (EditorDraft) -> Void
     let onActivateFavorite: (Int) -> Void
     let onFavoriteActions: (Int) -> Void
     let onDropped: () -> Void
@@ -75,6 +78,7 @@ struct LauncherList: View {
         /// Its own case, because only this header carries a gear.
         case fallbackHeader(String)
         case card(LeadCard)
+        case draft(EditorDraft)
         case app(AppEntry)
         case favorite(FavoritesStore.Item, index: Int)
         case file(FileSearchResult, index: Int)
@@ -84,6 +88,7 @@ struct LauncherList: View {
             case .header(let title): return "header-" + title
             case .fallbackHeader: return "fallback-header"
             case .card(let card): return card.rowID
+            case .draft(let draft): return draft.id
             case .app(let app): return app.id
             case .favorite(let favorite, _): return favorite.id
             case .file(let result, _): return "file-" + result.id
@@ -95,7 +100,7 @@ struct LauncherList: View {
     private var firstRowSelected: Bool {
         if selectedWidget != nil { return true }
         if card != nil { return cardSelected }
-        return selectedRowID != nil && selectedRowID == (favorites.first?.id ?? results.first?.id)
+        return selectedRowID != nil && selectedRowID == (drafts.first?.id ?? favorites.first?.id ?? results.first?.id)
     }
 
     private var fileRows: [Row] {
@@ -122,6 +127,10 @@ struct LauncherList: View {
         let rest = results.dropFirst(pinnedCount + matchCount)
         var grouped: [AppEntry.Kind: [AppEntry]] = [:]
         for app in rest { grouped[app.kind, default: []].append(app) }
+        if !drafts.isEmpty {
+            rows.append(.header(String(localized: "Drafts")))
+            rows.append(contentsOf: drafts.map { .draft($0) })
+        }
         if !favorites.isEmpty {
             rows.append(.header(String(localized: "Favorites")))
             rows.append(
@@ -164,7 +173,7 @@ struct LauncherList: View {
         let rows = rows
         let topPadding = widgetsOnly ? metrics.size.compactHeight + metrics.spacing.md : metrics.spacing.xs
         return Group {
-            if widgetSlots.isEmpty && results.isEmpty && favorites.isEmpty && card == nil && files == nil
+            if widgetSlots.isEmpty && results.isEmpty && drafts.isEmpty && favorites.isEmpty && card == nil && files == nil
                 && fallbacks == nil
             {
                 EmptyResults(text: String(localized: "No apps found"))
@@ -196,6 +205,12 @@ struct LauncherList: View {
                                         .onRightClick(perform: onCardActions)
                                         .padding(.bottom, metrics.spacing.xs)
                                         .selectionFrame(cardSelected)
+                                case .draft(let draft):
+                                    DraftRow(draft: draft, selected: draft.id == selectedRowID)
+                                        .contentShape(Rectangle())
+                                        .onTapGesture { onActivateDraft(draft) }
+                                        .onRightClick { onDraftActions(draft) }
+                                        .selectionFrame(draft.id == selectedRowID)
                                 case .app(let app):
                                     AppRow(
                                         app: app,
@@ -301,6 +316,39 @@ private struct LeadCardView: View {
         case .color(let color):
             ColorCard(color: color, selected: selected)
         }
+    }
+}
+
+private struct DraftRow: View {
+    @Environment(\.metrics) private var metrics
+    let draft: EditorDraft
+    let selected: Bool
+    @State private var hovered = false
+
+    private var fill: Color {
+        if selected { return Theme.Colors.selection }
+        return hovered ? Theme.Colors.rowHover : .clear
+    }
+
+    var body: some View {
+        HStack(spacing: metrics.spacing.lg) {
+            IconTile(
+                symbol: draft.session.form.systemImage, tint: draft.tint, extent: IconCache.appIconBody
+            )
+                .frame(width: metrics.size.resultRowIcon, height: metrics.size.resultRowIcon)
+                .accessibilityHidden(true)
+            Text(draft.title)
+                .font(metrics.typography.rowTitle)
+                .lineLimit(1)
+            Spacer()
+            Text(draft.kindLabel)
+                .font(metrics.typography.rowTrailing)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, metrics.spacing.md)
+        .padding(.vertical, metrics.spacing.sm)
+        .background(RoundedRectangle(cornerRadius: metrics.radius.row, style: .continuous).fill(fill))
+        .armedHover($hovered)
     }
 }
 

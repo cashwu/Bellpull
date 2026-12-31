@@ -2,12 +2,14 @@ import SwiftUI
 
 @MainActor
 @Observable
-final class SnippetEditorSession {
+final class SnippetEditorSession: EditorSession {
     enum Field: CaseIterable, Hashable {
         case template, name, keyword, enabled, confirmation
     }
 
-    let record: StoredSnippet?
+    let form = PaletteMode.snippetEditor
+    /// The file as this draft last matched it, whose revision a save is checked against.
+    private(set) var record: StoredSnippet?
     var name: String
     var keyword: String
     var text: String
@@ -15,8 +17,10 @@ final class SnippetEditorSession {
     var showsConfirmation: Bool
     var selection: TextSelection?
     var focusedField: Field = .template
-    var errorMessage: String?
-    var isSaving = false
+    var saveState = EditorSaveState.idle
+    /// Set when the saved snippet changed after this draft was started.
+    private(set) var changeNotice: String?
+    @ObservationIgnored private var opened: Snippet?
 
     init(record: StoredSnippet?) {
         self.record = record
@@ -26,6 +30,44 @@ final class SnippetEditorSession {
         text = snippet?.text ?? ""
         isEnabled = snippet?.isEnabled ?? true
         showsConfirmation = snippet?.showsConfirmation ?? false
+        opened = content
+    }
+
+    /// A new snippet already filled in; those values are what it opened with.
+    convenience init(name: String, text: String, keyword: String) {
+        self.init(record: nil)
+        self.name = name
+        self.text = text
+        self.keyword = keyword
+        opened = content
+    }
+
+    private var content: Snippet {
+        Snippet(
+            name: name, text: text, keyword: keyword, isEnabled: isEnabled,
+            showsConfirmation: showsConfirmation)
+    }
+
+    var itemID: String? { record?.id }
+    var draftName: String { name }
+    var isModified: Bool { content != opened }
+    var isSaving: Bool { saveState == .saving }
+    var errorMessage: String? { saveState.errorMessage }
+
+    /// Pinning rewrites the file but isn't on the form, so it alone never blocks the save.
+    func noteSaved(_ current: StoredSnippet?) {
+        guard !isSaving else { return }
+        guard let record, let current else { return changeNotice = nil }
+        var unpinned = (saved: record.snippet, current: current.snippet)
+        unpinned.saved.isPinned = false
+        unpinned.current.isPinned = false
+        guard unpinned.saved == unpinned.current else {
+            changeNotice = String(
+                localized: "This snippet changed after you started the draft, so the draft can’t be saved.")
+            return
+        }
+        self.record = current
+        changeNotice = nil
     }
 
     var canSave: Bool {

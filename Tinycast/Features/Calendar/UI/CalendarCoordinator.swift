@@ -4,7 +4,11 @@ import AppKit
 @MainActor
 @Observable
 final class CalendarCoordinator {
-    private(set) var editor: EventEditorSession?
+    /// The form showing, or the last one opened; nil once it is saved, discarded or,
+    /// unchanged, replaced by another form.
+    var editor: EventEditorSession? { drafts.held(opened) }
+    private var opened: EventEditorSession?
+    private let drafts: EditorDrafts
     private let store: CalendarStore
     private let clock: MeetingClock
     private let appIndex: AppIndex
@@ -32,6 +36,7 @@ final class CalendarCoordinator {
         appIndex: AppIndex,
         settings: AppSettings,
         paletteCoordinator: PaletteCoordinator,
+        drafts: EditorDrafts,
         core: AppCore
     ) {
         self.store = store
@@ -39,6 +44,7 @@ final class CalendarCoordinator {
         self.appIndex = appIndex
         self.settings = settings
         self.paletteCoordinator = paletteCoordinator
+        self.drafts = drafts
         self.core = core
     }
 
@@ -274,15 +280,30 @@ final class CalendarCoordinator {
     }
 
     func createEvent() {
+        guard canCreateEvents(), !paletteCoordinator.isShowing(.eventEditor) else { return }
+        show(
+            drafts.open(.eventEditor, itemID: nil) {
+                EventEditorSession(defaultCalendarID: store.eventCalendar(for: EventDraft())?.id)
+            })
+    }
+
+    func showDraft(_ draft: EventEditorSession) {
+        guard canCreateEvents() else { return }
+        show(drafts.bringForward(draft))
+    }
+
+    private func show(_ editor: EventEditorSession) {
+        opened = editor
+        paletteCoordinator.showPalette(mode: .eventEditor)
+    }
+
+    private func canCreateEvents() -> Bool {
         store.refreshAccess()
         guard settings.calendarEnabled, store.access == .granted else {
             report(String(localized: "Turn Calendar on in Settings first"))
-            return
+            return false
         }
-        guard !paletteCoordinator.isShowing(.eventEditor) else { return }
-        // A hidden palette keeps the editor mounted, so its draft is the one to bring back.
-        if editor == nil { editor = EventEditorSession() }
-        paletteCoordinator.showPalette(mode: .eventEditor)
+        return true
     }
 
     func saveEvent() {
@@ -294,6 +315,7 @@ final class CalendarCoordinator {
             return
         }
         if let failure = store.createEvent(editor.draft, now: Date()).failureMessage {
+            editor.saveState = .failed(failure)
             Task {
                 _ = await core.reportFailure(
                     title: String(localized: "Couldn't create the event"),
@@ -302,21 +324,27 @@ final class CalendarCoordinator {
             }
             return
         }
+        drafts.remove(editor)
         cancelEventEditing()
         core.showMessage(String(localized: "Event created"))
     }
 
+    var canDiscardDraft: Bool { !core.palette.isComposing && editor?.isDraft == true }
+
+    func discardDraft() async {
+        guard canDiscardDraft, let editor else { return }
+        if await drafts.discard(editor, confirm: core.confirmDiscard), opened === editor {
+            cancelEventEditing()
+        }
+    }
+
+    /// Leaves the form; whatever was changed in it stays a draft.
     func cancelEventEditing() {
         guard core.palette.mode == .eventEditor else { return }
         if !core.palette.pop(preservingSelection: true) {
-            paletteCoordinator.hidePalette()
+            if core.palette.isVisible { paletteCoordinator.hidePalette() }
             core.palette.prepare(mode: .launcher)
         }
-        editor = nil
-    }
-
-    func editorDidClose(_ editor: EventEditorSession) {
-        if self.editor === editor { self.editor = nil }
     }
 
     func openNextMeetingInCalendar() {

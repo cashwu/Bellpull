@@ -221,7 +221,8 @@ and use the system handler, once, without changing what is saved.
 ## Launcher editor
 
 Create Quicklink, Edit from Search Quicklinks or root search, and the settings Library's Add/Edit
-buttons all open `PaletteMode.quicklinkEditor`. `QuicklinkCoordinator` owns the draft session;
+buttons all open `PaletteMode.quicklinkEditor`. `QuicklinkCoordinator` drives the session, which
+[`EditorDrafts`](palette.md#navigation) keeps until it is saved;
 `QuicklinkEditorScreen` only adapts the palette contract, and `QuicklinkEditorView` owns the fields.
 The settings Library keeps its existing enable, alias, hotkey and deletion controls.
 
@@ -231,7 +232,7 @@ markup or tag field. Insert, the icon selector and Open With use the palette's s
 their existing choices, including Automatic for icons and Default app for the application.
 Tab/Shift-Tab walk the form;
 the link wraps but stays one line, so Return adds no line break. ⌘↵ saves, and Escape or the back
-chevron discards the draft.
+chevron leaves the form, keeping what was changed as a [draft](palette.md#navigation).
 The link field grows with its content and only the whole form scrolls. The destination preview
 reserves enough space for the taller of the translated warning and placeholder hint. Changing
 the preview leaves the fields below in place. The Open With popup is at least as wide as its

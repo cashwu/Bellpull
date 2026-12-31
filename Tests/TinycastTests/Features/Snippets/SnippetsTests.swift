@@ -39,9 +39,9 @@ struct SnippetsTests {
         draft.keyword = " \n"
         #expect(draft.snippet.keyword == nil)
 
-        draft.isSaving = true
+        draft.saveState = .saving
         #expect(!draft.canSave)
-        draft.isSaving = false
+        draft.saveState = .idle
         draft.name = " \n"
         #expect(!draft.canSave)
     }

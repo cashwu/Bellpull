@@ -43,7 +43,9 @@ struct CustomCommandListScreen: PaletteScreen {
         let selected = command(at: selection)
         var items =
             selected.map { command in
-                CustomCommandActionsMenu.leadingItems(command: command, coordinator: coordinator) {
+                CustomCommandActionsMenu.leadingItems(
+                    command: command, edit: { coordinator.editCustomCommand(command) }
+                ) {
                     run(command)
                 }
             } ?? []
@@ -135,7 +137,7 @@ struct CustomCommandListScreen: PaletteScreen {
 @MainActor
 enum CustomCommandActionsMenu {
     static func leadingItems(
-        command: CustomCommand, coordinator: any CustomCommandHandling,
+        command: CustomCommand, edit: @escaping () -> Void,
         run: @escaping () -> Void
     ) -> [PopoverMenuItem] {
         [
@@ -143,10 +145,8 @@ enum CustomCommandActionsMenu {
                 title: String(localized: "Run Command"), systemImage: command.symbol, shortcut: "↵",
                 action: run),
             PopoverMenuItem(
-                title: String(localized: "Edit Custom Command"), systemImage: "pencil", shortcut: "⌘E"
-            ) {
-                coordinator.editCustomCommand(command)
-            }
+                title: String(localized: "Edit Custom Command"), systemImage: "pencil", shortcut: "⌘E",
+                action: edit)
         ]
     }
 }

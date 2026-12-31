@@ -5,7 +5,6 @@ struct SnippetEditorView: View {
     let openMenuCorner: MenuPanelCorner?
     let openInputMenu: (PopoverMenuContent, MenuPanelCorner, Int) -> Void
 
-    @Environment(SnippetCoordinator.self) private var coordinator
     @Environment(PaletteState.self) private var palette
     @Environment(\.metrics) private var metrics
     @State private var focusedField: SnippetEditorSession.Field?
@@ -31,9 +30,6 @@ struct SnippetEditorView: View {
             guard !Task.isCancelled else { return }
             focusedField = editor.focusedField
         }
-        .task(id: editor.isSaving) {
-            if editor.isSaving { await coordinator.saveSnippet(editor) }
-        }
         .onChange(of: editor.focusedField) { _, field in focusedField = field }
         .onChange(of: focusedField) { _, field in
             if let field { editor.focusedField = field }
@@ -43,7 +39,6 @@ struct SnippetEditorView: View {
             if let field { focusedField = field }
         }
         .onDisappear {
-            coordinator.editorDidClose(editor)
             palette.noteEditingField(false)
         }
     }
@@ -132,12 +127,7 @@ struct SnippetEditorView: View {
                 String(localized: "Show confirmation"),
                 detail: String(localized: "Confirm on screen after this snippet is inserted."),
                 value: $editor.showsConfirmation, focus: .confirmation)
-            if let errorMessage = editor.errorMessage {
-                Text(errorMessage)
-                    .font(metrics.typography.rowTrailing)
-                    .foregroundStyle(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            EditorNotices(editor.changeNotice, editor.errorMessage)
         }
         .toggleStyle(.checkbox)
         .font(metrics.typography.rowTitle)

@@ -279,14 +279,16 @@ The template is on the left, with its own **Insert Placeholder** placeholder men
 It uses the palette's searchable popup, keeping its existing placeholder groups.
 **Name**, **Keyword**, **Enabled** and **Show confirmation** are on the right. The draft keeps the
 loaded record and its source revision; no file is created or changed before **Save Snippet**.
+`SnippetSaveRunner` owns the write, so leaving the form doesn't stop it: a success removes the form
+and changes no other screen, and a failure leaves it among the [drafts](palette.md#navigation).
 The template grows with its text; only the whole form scrolls, never an individual field or column.
 A blank name disables Save. A successful save confirms with a HUD: "Snippet created", or
 "Snippet saved" for an edit.
 An IO or revision failure leaves the draft open and shows the error beside its fields.
 
 **⌘↵** saves; plain **↵** inserts a template line break. **Tab** and **Shift-Tab** walk the fields,
-**⌥Tab** types a tab character, and **Escape** cancels and returns to the previous launcher screen, or closes a directly summoned
-editor. Saving also returns to the previous screen. No snippet expansion or paste is part of editing.
+**⌥Tab** types a tab character, and **Escape** returns to the previous launcher screen, or closes a directly summoned
+editor; what was changed stays a [draft](palette.md#navigation). Saving also returns to the previous screen. No snippet expansion or paste is part of editing.
 
 ## Shortcuts
 
@@ -430,7 +432,7 @@ and stay as silent as before, because a speculative expansion that declined is n
 I/O runs off-main. Its debounced watcher observes external edits and atomic replacements, discards
 stale load generations, and rearms after the directory is renamed, replaced, or deleted.
 
-The editor keeps its draft in memory and writes only on **Save**; **New** creates no file until that
+`EditorDrafts` keeps the draft in memory and the editor writes only on **Save**; **New** creates no file until that
 first save. Saves and deletes include the loaded source revision. All repository instances
 for one channel share a serialized owner, and each mutation uses `NSFileCoordinator` before
 revalidating the path and source revision immediately beside the atomic write or removal. Cooperative
@@ -439,7 +441,9 @@ provide a true compare-and-swap against an uncooperative process that writes in 
 between revalidation and mutation, so Tinycast does not claim that impossible guarantee.
 
 An editor open over a file that changed underneath it does not reconcile silently: the save is
-rejected with the conflict above, and reopening the snippet shows what is now on disk.
+rejected with the conflict above. Reopening the snippet resumes the draft and says that it can't be
+saved; discard it to edit what is now on disk. Pinning rewrites the file too but isn't on the form, so
+a draft whose snippet differs only in its pin takes the current record and pin, and still saves.
 
 ## Tests
 
@@ -461,7 +465,7 @@ checks which delivery tier a given app takes.
 - Enter a multiline template, tab through its existing options and insert a placeholder: plain Return
   stays in the template, while **⌘↵** saves only after a name is entered.
 - Edit from a filtered snippet list, then save or cancel: its search and selection are restored.
-- Cancel a new draft: no file appears. Change an edited file externally: Save reports a conflict and
+- Leave a new draft: no file appears and the launcher lists it under Drafts. Change an edited file externally: Save reports a conflict and
   keeps the draft, without overwriting the external edit.
 - Type a keyword in the **ChatGPT composer inside a Chromium browser**: it expands. This is rule 1 and
   rule 4 together: the composer is skipped over Accessibility and typed into in four-unit keystrokes.

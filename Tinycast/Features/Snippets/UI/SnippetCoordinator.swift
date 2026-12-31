@@ -3,7 +3,21 @@ import AppKit
 @MainActor
 @Observable
 final class SnippetCoordinator {
-    private(set) var editor: SnippetEditorSession?
+    /// The form showing, or the last one opened; nil once it is saved, discarded or,
+    /// unchanged, replaced by another form.
+    var editor: SnippetEditorSession? { drafts.held(opened) }
+    private var opened: SnippetEditorSession?
+    private let drafts: EditorDrafts
+    @ObservationIgnored private lazy var saveRunner = SnippetSaveRunner(
+        write: { [store] record, snippet in
+            if var record {
+                record.snippet = snippet
+                try await store.save(record)
+            } else {
+                try await store.create(snippet)
+            }
+        },
+        onSaved: { [weak self] in self?.snippetDidSave($0) })
     let textReplacements: TextReplacementImporter
     private let store: SnippetsStore
     private let listener: SnippetKeywordListener
@@ -29,6 +43,7 @@ final class SnippetCoordinator {
         windowController: PaletteWindowController,
         paletteCoordinator: PaletteCoordinator,
         palette: PaletteState,
+        drafts: EditorDrafts,
         showMessage: @escaping @MainActor (String, DialogTone) -> Void,
         core: AppCore
     ) {
@@ -41,6 +56,7 @@ final class SnippetCoordinator {
         self.windowController = windowController
         self.paletteCoordinator = paletteCoordinator
         self.palette = palette
+        self.drafts = drafts
         self.showMessage = showMessage
         textReplacements = TextReplacementImporter(store: store, showMessage: showMessage)
         self.core = core
@@ -131,7 +147,18 @@ final class SnippetCoordinator {
 
     func editSnippet(_ record: StoredSnippet?) {
         guard settings.snippetsEnabled else { return }
-        editor = SnippetEditorSession(record: record)
+        show(
+            drafts.open(.snippetEditor, itemID: record?.id) { SnippetEditorSession(record: record) })
+    }
+
+    func showDraft(_ draft: SnippetEditorSession) {
+        guard settings.snippetsEnabled else { return }
+        show(drafts.bringForward(draft))
+    }
+
+    private func show(_ editor: SnippetEditorSession) {
+        editor.noteSaved(editor.itemID.flatMap(store.record(id:)))
+        opened = editor
         paletteCoordinator.showPalette(mode: .snippetEditor)
     }
 
@@ -168,53 +195,41 @@ final class SnippetCoordinator {
     /// A new snippet already filled in, from a link; nothing is written until it is saved.
     func createSnippet(name: String, text: String, keyword: String) {
         guard settings.snippetsEnabled else { return }
-        let editor = SnippetEditorSession(record: nil)
-        editor.name = name
-        editor.text = text
-        editor.keyword = keyword
-        self.editor = editor
-        paletteCoordinator.showPalette(mode: .snippetEditor)
+        guard [name, text, keyword].contains(where: { !$0.allSatisfy(\.isWhitespace) })
+        else { return editSnippet(nil) }
+        show(drafts.openNew(SnippetEditorSession(name: name, text: text, keyword: keyword)))
     }
 
     func requestSnippetSave() {
         guard settings.snippetsEnabled, let editor, editor.canSave else { return }
-        editor.isSaving = true
+        saveRunner.save(editor)
     }
 
-    func saveSnippet(_ editor: SnippetEditorSession) async {
-        guard settings.snippetsEnabled, !Task.isCancelled, self.editor === editor else { return }
-        let snippet = editor.snippet
-        defer { editor.isSaving = false }
-        do {
-            let confirmation: String
-            if var record = editor.record {
-                record.snippet = snippet
-                try await store.save(record)
-                confirmation = String(localized: "Snippet saved")
-            } else {
-                try await store.create(snippet)
-                confirmation = String(localized: "Snippet created")
-            }
-            guard !Task.isCancelled, self.editor === editor else { return }
+    /// Only the form still showing is left; a save that outlived it changes no screen.
+    private func snippetDidSave(_ editor: SnippetEditorSession) {
+        drafts.remove(editor)
+        if opened === editor { cancelSnippetEditing() }
+        showMessage(
+            editor.record == nil ? String(localized: "Snippet created") : String(localized: "Snippet saved"),
+            .success)
+    }
+
+    var canDiscardDraft: Bool { !palette.isComposing && editor?.isDraft == true }
+
+    func discardDraft() async {
+        guard canDiscardDraft, let editor else { return }
+        if await drafts.discard(editor, confirm: core.confirmDiscard), opened === editor {
             cancelSnippetEditing()
-            showMessage(confirmation, .success)
-        } catch {
-            guard !Task.isCancelled, self.editor === editor else { return }
-            editor.errorMessage = error.localizedDescription
         }
     }
 
+    /// Leaves the form; whatever was changed in it stays a draft.
     func cancelSnippetEditing() {
         guard palette.mode == .snippetEditor else { return }
         if !palette.pop(preservingSelection: true) {
-            paletteCoordinator.hidePalette()
+            if palette.isVisible { paletteCoordinator.hidePalette() }
             palette.prepare(mode: .launcher)
         }
-        editor = nil
-    }
-
-    func editorDidClose(_ editor: SnippetEditorSession) {
-        if self.editor === editor { self.editor = nil }
     }
 
     func showSnippetInFinder(_ record: StoredSnippet) {

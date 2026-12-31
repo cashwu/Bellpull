@@ -442,16 +442,16 @@ struct RootPaletteView: View {
         .onChange(of: widgetMenuSource(for: screen)) { old, new in
             if old != nil, widgetActions != nil, new != old { closeMenus() }
         }
-        .onChange(of: widgetNavigation(for: screen)) { old, new in
-            guard let old, let new, !new.isPoppedToRoot, !old.slots.isEmpty || !new.slots.isEmpty else {
-                return
-            }
+        .onChange(of: (screen as? LauncherScreen)?.leadingRows) { old, new in
+            guard let old, let new, old.query == new.query, !new.cards.isPoppedToRoot,
+                !old.isEmpty || !new.isEmpty
+            else { return }
             if menuOpen { closeMenus() }
             let previous = vm.selection
-            vm.selection = new.selection(after: old, at: previous, count: count)
-            guard !old.isPoppedToRoot else { return }
+            vm.selection = new.selection(after: old, from: previous, count: count)
+            guard !old.cards.isPoppedToRoot else { return }
             if (previous == 0 && !isCollapsed) || vm.selectedWidget != nil {
-                vm.selectedWidget = new.card(after: old, selected: vm.selectedWidget)
+                vm.selectedWidget = new.cards.card(after: old.cards, selected: vm.selectedWidget)
             }
             scroll = ScrollIntent(kind: .follow)
         }
@@ -462,11 +462,6 @@ struct RootPaletteView: View {
             vm.selection == 0, let widget = launcher.selectedWidget
         else { return nil }
         return core.widgets.menuSource(widget)
-    }
-
-    private func widgetNavigation(for screen: any PaletteScreen) -> WidgetNavigation? {
-        guard vm.query.isEmpty, let launcher = screen as? LauncherScreen else { return nil }
-        return launcher.widgetNavigation
     }
 
     /// The emoji grid's observers, split out so `stateObservers` stays within type-checker reach.
@@ -568,6 +563,16 @@ struct RootPaletteView: View {
                 if menuOpen { closeMenus() }
                 land(restoringSelection: vm.mode == .extensionCommand)
             }
+            .modifier(
+                FormChordObserver { chord in
+                    let screen = screen
+                    switch chord {
+                    case .actions:
+                        if screen.hasActions(at: selection(in: screen)) { toggleActions() }
+                    case .discard: performShortcut(.delete)
+                    }
+                }
+            )
             // ⌘. arrives as a token rather than a key press. See `PaletteState.pinChordToken`.
             .onChange(of: vm.pinChordToken) { performShortcut(.pin) }
             .onChange(of: vm.queryRewriteToken) {
@@ -1825,6 +1830,18 @@ private struct PaletteHideObserver: ViewModifier {
     func body(content: Content) -> some View {
         content.onChange(of: vm.isVisible) { _, visible in
             if !visible { onHide() }
+        }
+    }
+}
+
+/// Reads the token in its own body, so a chord never re-renders the palette's.
+private struct FormChordObserver: ViewModifier {
+    @Environment(PaletteState.self) private var vm
+    let onChord: (PaletteState.FormChord) -> Void
+
+    func body(content: Content) -> some View {
+        content.onChange(of: vm.formChordToken) {
+            if let chord = vm.formChord { onChord(chord) }
         }
     }
 }

@@ -134,6 +134,15 @@ extension PaletteScreen {
 }
 
 extension PopoverMenuContent {
+    /// ⌘K on a palette form, which has nothing to act on but its own draft.
+    static func discardingDraft(_ discard: @escaping () -> Void) -> Self {
+        PopoverMenuContent(items: [
+            PopoverMenuItem(
+                title: String(localized: "Discard Draft"), systemImage: "trash", shortcut: "⌃X",
+                isDestructive: true, action: discard)
+        ])
+    }
+
     /// Preserve section boundaries even when the row that originally carried one is filtered out.
     func matching(
         _ query: ActionMenuSearchQuery

@@ -62,6 +62,13 @@ final class PaletteState {
     var followToken = UUID()
     /// Bumped when an action rewrites the query, so the field lands with the caret after it.
     private(set) var queryRewriteToken = UUID()
+    /// A chord a form's focused AppKit field would otherwise swallow, handed over by the panel.
+    enum FormChord {
+        case actions
+        case discard
+    }
+    private(set) var formChord: FormChord?
+    private(set) var formChordToken = UUID()
     /// AppKit binds ⌘. to `cancelOperation:`, so the field editor eats it before `onKeyPress`.
     private(set) var pinChordToken = UUID()
     /// Bumped when AppKit resolves ⌘1…⌘0 to a slot index from the physical number row.
@@ -134,6 +141,9 @@ final class PaletteState {
             pendingArgumentEntryID = nil
         }
     }
+
+    /// Reopened in time, a query is selected to be typed over; a form's field holds text to keep.
+    var selectsTextOnReopen: Bool { !mode.isNativeEditor }
 
     var canGoBack: Bool { !backStack.isEmpty }
 
@@ -257,6 +267,11 @@ final class PaletteState {
 
     func notePinChord() {
         pinChordToken = UUID()
+    }
+
+    func noteFormChord(_ chord: FormChord) {
+        formChord = chord
+        formChordToken = UUID()
     }
 
     func noteMenuPresentation() {

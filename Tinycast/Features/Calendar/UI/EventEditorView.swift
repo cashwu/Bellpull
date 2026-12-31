@@ -4,7 +4,6 @@ struct EventEditorView: View {
     @Bindable var editor: EventEditorSession
     let openMenuCorner: MenuPanelCorner?
     let openInputMenu: (PopoverMenuContent, MenuPanelCorner, Int) -> Void
-    let onClose: () -> Void
 
     @Environment(CalendarStore.self) private var store
     @Environment(PaletteState.self) private var palette
@@ -85,7 +84,6 @@ struct EventEditorView: View {
             if let field { focusedField = field }
         }
         .onDisappear {
-            onClose()
             palette.noteEditingField(false)
         }
     }

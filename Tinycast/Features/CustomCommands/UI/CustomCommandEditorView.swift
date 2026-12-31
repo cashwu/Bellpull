@@ -4,8 +4,8 @@ struct CustomCommandEditorView: View {
     @Bindable var editor: CustomCommandEditorSession
     let openMenuCorner: MenuPanelCorner?
     let openInputMenu: (PopoverMenuContent, MenuPanelCorner, Int) -> Void
+    let chooseWorkingDirectory: () -> Void
 
-    @Environment(CustomCommandCoordinator.self) private var coordinator
     @Environment(PaletteState.self) private var palette
     @Environment(\.metrics) private var metrics
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -73,9 +73,7 @@ struct CustomCommandEditorView: View {
                                         Open a window with everything the command prints.
                                         """),
                                 value: $editor.showsOutput, focus: .output)
-                            if let errorMessage = editor.errorMessage {
-                                detail(errorMessage).foregroundStyle(.orange)
-                            }
+                            EditorNotices(editor.changeNotice, editor.errorMessage)
                         }
                     }
                 }
@@ -104,7 +102,6 @@ struct CustomCommandEditorView: View {
                 if let field { focusedField = field }
             }
             .onDisappear {
-                coordinator.editorDidClose(editor)
                 palette.noteEditingField(false)
             }
         }
@@ -205,7 +202,7 @@ struct CustomCommandEditorView: View {
                     text: $editor.workingDirectory, focused: focusBinding(.workingDirectory),
                     placeholder: String(localized: "Home folder"), label: String(localized: "Run In"),
                     moveFocus: editor.advanceFocus)
-                action(.chooseDirectory, perform: coordinator.chooseWorkingDirectory) { Text("Choose…") }
+                action(.chooseDirectory, perform: chooseWorkingDirectory) { Text("Choose…") }
                     .padding(.horizontal, metrics.spacing.xl)
             }
             .frame(height: metrics.size.dialogButtonHeight)

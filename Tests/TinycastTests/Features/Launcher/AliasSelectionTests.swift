@@ -20,7 +20,7 @@ extension LauncherSuite {
             card: LauncherList.LeadCard? = nil, _ results: [AppEntry], files: [FileSearchResult] = []
         ) -> [Row] {
             LauncherScreen.makeRows(
-                hasWidgets: false, card: card, favorites: [], results: results, files: files,
+                hasWidgets: false, card: card, drafts: [], favorites: [], results: results, files: files,
                 fallbacks: [(.builtin(.searchFiles), self.files)]
             ).rows
         }

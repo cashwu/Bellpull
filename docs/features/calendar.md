@@ -173,11 +173,13 @@ Only the existing fields are offered: title, start offset (Now, 15, 30 or 60 min
 default calendar for new events, with the start offset measured when the user saves.
 
 Tab and Shift-Tab cycle the three fields; Return, Space or Down opens a focused choice. A blank or
-whitespace-only title disables Create Event, including ⌘↵. Escape or Back discards the draft and restores
-the previous search and selection; an editor summoned from a hotkey closes instead. Permission and
+whitespace-only title disables Create Event, including ⌘↵. Escape or Back keeps what was entered
+as a [draft](palette.md#navigation) and restores the previous search and selection; an editor summoned from a hotkey closes instead. Permission and
 feature consent are checked at both open and save. Disabling Calendar closes its editor.
-Invoking Create Event again while its editor is open preserves the current draft and navigation;
-while the palette is hidden with that editor kept, it summons the palette back onto the same draft.
+Choosing the calendar already shown is no change. A relative start stays relative in the draft and is
+still measured when the user saves. Create Event resumes the latest draft, whether its editor is open,
+kept behind a hidden palette or left earlier. Without Calendar permission the draft stays listed, and
+opening it shows the usual notice.
 
 ## Reading the store
 

@@ -16,7 +16,7 @@ final class PalettePanel: NSPanel, AnimatedPanel {
     var landsClickTakingKey: (() -> Bool)?
     /// Escape, which a focused form field answers before `onKeyPress` could see it.
     var onEscape: (() -> Bool)?
-    /// Command chords the field editor swallows, plus the ones no main menu handles.
+    /// Command and control chords the field editor swallows, plus the ones no main menu handles.
     var onCommandShortcut: ((NSEvent) -> Bool)?
     /// The palette's typing context, handed over each time a field takes focus.
     var onFieldEditorFocused: ((NSTextInputContext) -> Void)?
@@ -196,7 +196,7 @@ final class PalettePanel: NSPanel, AnimatedPanel {
         }
         // The controller owns the chords the field editor or a missing main menu would eat.
         if event.type == .keyDown,
-            event.modifierFlags.contains(.command),
+            !event.modifierFlags.isDisjoint(with: [.command, .control]),
             onCommandShortcut?(event) == true
         {
             return

@@ -160,8 +160,25 @@ Clipboard edits call `preserveSelection()` after clearing a query or type filter
 the edited row, so both observers keep that row selected. Typing a new query, changing the clipboard
 filter or opening a fresh screen clears it. Other filters keep their screen's own landing row.
 
-Native editor drafts live only while their form is mounted. Switching features replaces that form,
-keeping its previous browser or search underneath; Back never restores a discarded draft's mode.
+`EditorDrafts` owns every native form that isn't saved: quicklink, snippet, event and custom command.
+A form whose content changed, or whose last save failed, is a **draft**. Leaving it by any route keeps
+it until it is saved, deleted or the app quits; nothing is written to disk. A form left unchanged is
+forgotten when another one opens.
+
+- **Creating** resumes the latest new draft of that form. A selection or link that brings text starts
+  a form of its own beside it, and that text alone is no change. **Editing** resumes the item's draft.
+- **The launcher lists drafts** above Favorites while the query is empty, the last opened first.
+  ⌃X or ⌘⌫ on the row deletes it without asking. The collapsed compact bar shows none, so neither
+  key does anything there.
+- **In the form**, ⌃X or Discard Draft in the ⌘K menu asks first, then leaves as Escape does. A form
+  with nothing to discard has no menu, and marked text keeps ⌃X for the input method.
+- **Turning the feature off** hides its drafts; turning it on lists them again.
+- **An item changed since its draft was started** is announced when the draft opens. Only what the
+  form offers counts: switching a quicklink or custom command on or off says nothing, nor does pinning
+  a snippet.
+
+Switching features replaces the form, keeping its previous browser or search underneath; Back never
+returns to it. Reopening the palette on a form keeps the caret or selection rather than selecting all.
 Closing a menu releases its hosted actions after the exit animation, while reusing the panel itself.
 Scrolling a native form dismisses its menu before the control's anchor moves.
 

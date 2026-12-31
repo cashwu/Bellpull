@@ -116,6 +116,19 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
             ?? event.charactersIgnoringModifiers?.lowercased()
     }
 
+    private static func formChord(from event: NSEvent) -> PaletteState.FormChord? {
+        let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        let character =
+            ASCIIKeyboardLayout.character(for: event)?.lowercased()
+            ?? event.charactersIgnoringModifiers?.lowercased()
+        guard !event.isARepeat else { return nil }
+        switch (character, modifiers) {
+        case ("k", .command): return .actions
+        case ("x", .control): return .discard
+        default: return nil
+        }
+    }
+
     /// Shift is allowed, since ⌘+ is a shifted = on most layouts; the base key decides.
     private static func emojiGridZoom(from event: NSEvent) -> EmojiGridZoom? {
         guard !event.isARepeat, event.modifierFlags.isDisjoint(with: [.option, .control]) else {
@@ -288,7 +301,7 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
             }
             if queryWasPreserved {
                 queryWasPreserved = false
-                panel?.selectAllFieldEditorText()
+                if core.palette.selectsTextOnReopen { panel?.selectAllFieldEditorText() }
             }
         }
     }
@@ -516,6 +529,14 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
                     core.extensionCoordinator.shown?.screen.submitForm()
                 default: break
                 }
+                return true
+            }
+            // An open menu answers these itself; marked text leaves ⌃X to the input method.
+            if core.palette.mode.isNativeEditor, !core.palette.menuOpen,
+                let chord = Self.formChord(from: event),
+                chord != .discard || !core.palette.isComposing
+            {
+                core.palette.noteFormChord(chord)
                 return true
             }
             if core.palette.mode == .launcher, let zoom = Self.emojiGridZoom(from: event),

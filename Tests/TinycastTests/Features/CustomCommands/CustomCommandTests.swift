@@ -98,6 +98,21 @@ extension CustomCommandsSuite {
             #expect(CustomCommandEditorSession(command: Self.source).draft() == Self.source)
         }
 
+        @Test("E13: a rename elsewhere is announced, a switch isn't")
+        func aChangeOutsideTheDraftIsAnnounced() {
+            let editor = CustomCommandEditorSession(command: Self.source)
+            var current = Self.source
+            current.isEnabled.toggle()
+            editor.noteSaved(current)
+            #expect(editor.changeNotice == nil)
+            current.name += "!"
+            editor.noteSaved(current)
+            #expect(editor.changeNotice != nil)
+            // Deleted: saving is refused, so nothing is overwritten.
+            editor.noteSaved(nil)
+            #expect(editor.changeNotice == nil)
+        }
+
         @Test func tabReachesRootSearchVisibilityBeforeTheExecutionOptions() {
             let editor = CustomCommandEditorSession(command: Self.source)
             editor.focusedField = .rootSearch

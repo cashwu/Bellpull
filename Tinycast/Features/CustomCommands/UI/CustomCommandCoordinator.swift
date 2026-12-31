@@ -12,7 +12,11 @@ protocol CustomCommandHandling: AnyObject {
 @MainActor
 @Observable
 final class CustomCommandCoordinator: CustomCommandHandling {
-    private(set) var editor: CustomCommandEditorSession?
+    /// The form showing, or the last one opened; nil once it is saved, discarded or,
+    /// unchanged, replaced by another form.
+    var editor: CustomCommandEditorSession? { drafts.held(opened) }
+    private var opened: CustomCommandEditorSession?
+    private let drafts: EditorDrafts
     private let store: CustomCommandStore
     private let settings: AppSettings
     private let appIndex: AppIndex
@@ -48,6 +52,7 @@ final class CustomCommandCoordinator: CustomCommandHandling {
         visibility: VisibilityStore,
         ranking: LauncherRankingStore,
         aliases: AliasStore,
+        drafts: EditorDrafts,
         activationPolicy: ActivationPolicy,
         core: AppCore
     ) {
@@ -61,6 +66,7 @@ final class CustomCommandCoordinator: CustomCommandHandling {
         self.visibility = visibility
         self.ranking = ranking
         self.aliases = aliases
+        self.drafts = drafts
         self.activationPolicy = activationPolicy
         self.core = core
     }
@@ -90,7 +96,20 @@ final class CustomCommandCoordinator: CustomCommandHandling {
 
     func editCustomCommand(_ command: CustomCommand?) {
         guard settings.customCommandsEnabled else { return }
-        editor = CustomCommandEditorSession(command: command)
+        show(
+            drafts.open(.customCommandEditor, itemID: command?.id.uuidString) {
+                CustomCommandEditorSession(command: command)
+            })
+    }
+
+    func showDraft(_ draft: CustomCommandEditorSession) {
+        guard settings.customCommandsEnabled else { return }
+        show(drafts.bringForward(draft))
+    }
+
+    private func show(_ editor: CustomCommandEditorSession) {
+        editor.noteSaved(store.command(id: editor.id))
+        opened = editor
         paletteCoordinator.showPalette(mode: .customCommandEditor)
     }
 
@@ -104,32 +123,38 @@ final class CustomCommandCoordinator: CustomCommandHandling {
                 confirmation = String(localized: "Command created")
             } else {
                 guard let current = store.command(id: editor.id) else {
-                    editor.errorMessage = String(
-                        localized: "This command was deleted. Copy your changes before closing.")
+                    editor.saveState = .failed(
+                        String(localized: "This command was deleted. Copy your changes before closing."))
                     return
                 }
                 draft.isEnabled = current.isEnabled
                 try updateCustomCommand(draft)
                 confirmation = String(localized: "Command saved")
             }
+            drafts.remove(editor)
             cancelCustomCommandEditing()
             core.showMessage(confirmation)
         } catch {
-            editor.errorMessage = error.localizedDescription
+            editor.saveState = .failed(error.localizedDescription)
         }
     }
 
+    var canDiscardDraft: Bool { !core.palette.isComposing && editor?.isDraft == true }
+
+    func discardDraft() async {
+        guard canDiscardDraft, let editor else { return }
+        if await drafts.discard(editor, confirm: core.confirmDiscard), opened === editor {
+            cancelCustomCommandEditing()
+        }
+    }
+
+    /// Leaves the form; whatever was changed in it stays a draft.
     func cancelCustomCommandEditing() {
         guard core.palette.mode == .customCommandEditor else { return }
         if !core.palette.pop(preservingSelection: true) {
-            paletteCoordinator.hidePalette()
+            if core.palette.isVisible { paletteCoordinator.hidePalette() }
             core.palette.prepare(mode: .launcher)
         }
-        editor = nil
-    }
-
-    func editorDidClose(_ editor: CustomCommandEditorSession) {
-        if self.editor === editor { self.editor = nil }
     }
 
     func chooseWorkingDirectory() {

@@ -1,6 +1,6 @@
 # 表單草稿與從剪貼簿貼進表單：設計
 
-狀態：使用者已確認範圍（2026-12-31），尚未實作。task 見 [2026-12-31-form-drafts.md](../plans/2026-12-31-form-drafts.md)，術語見 [glossary.md](glossary.md#表單草稿)。
+狀態：使用者已確認範圍（2026-12-31），表單草稿（LN-T9）已實作，從剪貼簿貼進表單（LN-T10）尚未實作。task 見 [LN-T9](../plans/archive/2026-12-31-form-drafts-ln-t9.md) 與 [LN-T10](../plans/2026-12-31-form-drafts.md)，術語見 [glossary.md](glossary.md#表單草稿)。
 
 「表單」指啟動器面板中的四種：快速連結、文字片段、行程與自訂指令（`PaletteMode.isNativeEditor`）。
 
@@ -71,7 +71,7 @@
 | `ClipboardFormPaste`（新增，`Features/Clipboard/UI/`） | `returnsToForm` 時的貼上、純文字貼上與拷貝：寫入剪貼簿、關閉快速查看、回到表單、回報 R17 與 R18。剪貼簿、store、palette 與回報都用注入的，做法和 `ClipboardEditRunner` 相同 |
 | `Paster.copyString` | 新增剪貼簿參數，預設仍是 `.general`，供純文字貼上的測試使用私有剪貼簿 |
 | `ClipboardCoordinator` | 貼上與拷貝在 `returnsToForm` 時交給 `ClipboardFormPaste`，其餘不變 |
-| `LauncherScreen`、`LauncherList` | 草稿區段。`Row` 新增 `.draft`，和檔案列一樣不是 `AppEntry`，不新增 `AppEntry.Kind`。`makeRows` 新增 `drafts` 參數，算在 `entryStart` 之前。`LauncherList` 判斷第一列與空清單時要算進草稿。`LauncherScreen` 在收合時不處理草稿列的刪除（R8），草稿清單變動時用現有的 `selection(following:from:in:)` 讓選取跟著原本的列（R9） |
+| `LauncherScreen`、`LauncherList` | 草稿區段。`Row` 新增 `.draft`，和檔案列一樣不是 `AppEntry`，不新增 `AppEntry.Kind`。`makeRows` 新增 `drafts` 參數，算在 `entryStart` 之前。`LauncherList` 判斷第一列與空清單時要算進草稿。`LauncherScreen` 在收合時不處理草稿列的刪除（R8），小工具、會議卡片與草稿合成一個值 `LeadingRows`，任何一項變動時只計算一次選取，讓它跟著原本的列（R9） |
 
 ### 呼叫端用法
 
@@ -182,5 +182,5 @@ if palette.returnsToForm { return formPaste.paste(item) }
 - 重建的單行欄位取得焦點時會全選（`{0, 6}`），多行欄位的游標則在最後（`{6, 0}`），所以兩種都要還原選取範圍。
 - 還原後貼上會觸發內容變更的 delegate 通知。
 - 探針沒有經過 SwiftUI，也沒有用 `FormTextInput`、`FormTextArea` 或呼叫 `paste(_:)`。SwiftUI 重新掛載後的焦點時序、繫結更新，以及和 ⌘V 結果相同，由 LN-T10 最先寫的單元測試驗證：在不顯示的 `PalettePanel(rootView:)` 中，依 `PaletteState.mode` 在搜尋欄與真正的表單之間切換，兩種欄位都測。SwiftUI 只在 key window 給焦點，`PalettePanel` 又是 `final`，需要時比照 `EventEditorFocusTests` 處理。若時序無法可靠還原，先回報使用者，再評估落選的第二個方案。
-- 待驗證：表單中的 ⌃X 與 ⌘K 是否會先被 AppKit 欄位攔走。由 LN-T9 的 E10 驗證；會被攔走時，比照 Esc 在 `PalettePanel` 處理。
+- 表單中的 ⌃X 與 ⌘K 比照 Esc 在 `PalettePanel` 處理，不經過 AppKit 欄位；⌃X 由 LN-T9 的 E10 驗證。
 - 待驗證：全域快捷鍵與輸入法組字中的行為，自動測試到不了，由使用者在 E28 實機確認。

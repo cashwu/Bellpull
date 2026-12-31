@@ -2,7 +2,7 @@ import SwiftUI
 
 @MainActor
 @Observable
-final class CustomCommandEditorSession {
+final class CustomCommandEditorSession: EditorSession {
     enum Field: Hashable {
         case name, icon, command, workingDirectory, chooseDirectory, addArgument
         case argumentName(UUID), argumentOptional(UUID), removeArgument(UUID)
@@ -15,6 +15,7 @@ final class CustomCommandEditorSession {
         var isOptional: Bool
     }
 
+    let form = PaletteMode.customCommandEditor
     let original: CustomCommand?
     let id: UUID
     var name: String
@@ -29,7 +30,10 @@ final class CustomCommandEditorSession {
     var showsOutput: Bool
     var selection: TextSelection?
     var focusedField: Field = .name
-    var errorMessage: String?
+    var saveState = EditorSaveState.idle
+    /// Set when the saved command changed after this draft was started.
+    private(set) var changeNotice: String?
+    @ObservationIgnored private var opened: CustomCommand?
 
     init(command: CustomCommand?) {
         original = command
@@ -46,6 +50,24 @@ final class CustomCommandEditorSession {
         requiresConfirmation = command?.requiresConfirmation ?? false
         showsConfirmation = command?.showsConfirmation ?? false
         showsOutput = command?.showsOutput ?? false
+        opened = draft()
+    }
+
+    var itemID: String? { original?.id.uuidString }
+    var draftName: String { name }
+    var isModified: Bool { draft() != opened }
+    var errorMessage: String? { saveState.errorMessage }
+
+    func noteSaved(_ current: CustomCommand?) {
+        guard var original, var current else { return changeNotice = nil }
+        // The form doesn't edit it.
+        original.isEnabled = true
+        current.isEnabled = true
+        changeNotice =
+            current == original
+            ? nil
+            : String(
+                localized: "This item changed after you started the draft. Saving overwrites those changes.")
     }
 
     var canSave: Bool {

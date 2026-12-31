@@ -469,7 +469,7 @@ per-item reset in its Actions menu, and users can clear all learned ranking in G
 
 ## The empty list
 
-Favorites, then Meetings, then Suggestions, then one section per kind. Meetings sit above
+[Drafts](palette.md#navigation), then Favorites, then Meetings, then Suggestions, then one section per kind. Meetings sit above
 Suggestions because a meeting is worth opening only until it ends. They keep the agenda's start
 order, including in the `Meetings` category listing, regardless of title or past usage. Each remaining
 kind section is sorted by the tiebreak, so what the user opens comes first and never-used entries still
@@ -846,8 +846,9 @@ favorites and keeps its selection when one is toggled.
 [Launcher widgets](widgets.md) occupy one selectable row before the Join Meeting card when Search
 is empty. `LauncherScreen` records the prefix length as `entryStart` when it constructs the rows.
 Use that offset for favorites, including files, their actions and reselection after edits.
-`WidgetNavigation` compensates for a join card or widget row appearing or disappearing. The
-normal landing row remains the first result after the widgets. A nonempty query removes the row.
+`LauncherScreen.LeadingRows` holds the widget row, the join card and the drafts as one value. When any
+of them changes with widgets or drafts listed, the highlight moves once, to the row it was on;
+`WidgetNavigation` supplies the share of the widget row and the card. The normal landing row remains the first result after the widgets. A nonempty query removes the row.
 
 ### ⌘-digit slots
 

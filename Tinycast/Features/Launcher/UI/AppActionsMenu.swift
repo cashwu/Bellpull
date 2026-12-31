@@ -4,11 +4,11 @@ import SwiftUI
 enum AppActionsMenu {
     static func content(
         app: AppEntry, searchQuery: String, core: AppCore, running: Bool,
-        favorites: FavoriteActions, onResetRanking: @escaping () -> Void,
+        favorites: FavoriteActions, onEdit: @escaping () -> Void, onResetRanking: @escaping () -> Void,
         onEditAlias: @escaping () -> Void, onEditHotKey: @escaping () -> Void,
         onHideFromSearch: @escaping () -> Void
     ) -> PopoverMenuContent {
-        var items = leadingItems(app: app, searchQuery: searchQuery, core: core)
+        var items = leadingItems(app: app, searchQuery: searchQuery, core: core, onEdit: onEdit)
         // A query-driven row lives only for its query, so no preference could outlive it.
         let isPersistent = !CommandCatalog.isQueryDriven(app)
         if isPersistent { items.append(contentsOf: favorites.items) }
@@ -86,10 +86,8 @@ enum AppActionsMenu {
                 })
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Edit Quicklink"), systemImage: "pencil", shortcut: "⌘E"
-                ) {
-                    core.quicklinkCoordinator.editQuicklink(quicklink)
-                })
+                    title: String(localized: "Edit Quicklink"), systemImage: "pencil", shortcut: "⌘E",
+                    action: onEdit))
         }
         if app.kind == .raycastCommand {
             items.append(contentsOf: core.raycastExtensionCoordinator.actionItems(for: app))
@@ -98,14 +96,14 @@ enum AppActionsMenu {
     }
 
     private static func leadingItems(
-        app: AppEntry, searchQuery: String, core: AppCore
+        app: AppEntry, searchQuery: String, core: AppCore, onEdit: @escaping () -> Void
     ) -> [PopoverMenuItem] {
         if app.kind == .meeting, let meeting = core.calendarCoordinator.meeting(entryID: app.id) {
             return MeetingActionsMenu.content(meeting: meeting, core: core).items
         }
         if app.kind == .customCommand, let command = core.customCommands.command(entryID: app.id) {
             return CustomCommandActionsMenu.leadingItems(
-                command: command, coordinator: core.customCommandCoordinator
+                command: command, edit: onEdit
             ) {
                 core.launcherCoordinator.launch(app, searchQuery: searchQuery)
             }
@@ -122,14 +120,12 @@ enum AppActionsMenu {
             ) { core.launcherCoordinator.launch(app, searchQuery: searchQuery) }
         ]
         if app.kind == .snippet, let id = StoredSnippet.id(fromEntryID: app.id),
-            let record = core.snippetsStore.record(id: id)
+            core.snippetsStore.record(id: id) != nil
         {
             items.append(
                 PopoverMenuItem(
-                    title: String(localized: "Edit Snippet"), systemImage: "pencil", shortcut: "⌘E"
-                ) {
-                    core.snippetCoordinator.editSnippet(record)
-                })
+                    title: String(localized: "Edit Snippet"), systemImage: "pencil", shortcut: "⌘E",
+                    action: onEdit))
         }
         if app.canRevealInFinder {
             items.append(

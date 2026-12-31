@@ -22,6 +22,8 @@ struct LauncherScreen: PaletteScreen {
     /// Only the empty query pins favorites — a category shows its sections without one of its own.
     private let pinsFavorites: Bool
     private let pinnedFavorites: [FavoritesStore.Item]
+    /// Unsaved forms, listed only while nothing is typed.
+    private let drafts: [EditorDraft]
     /// How many follow the favorites as Meetings; zero unless the field is empty.
     private let meetingCount: Int
     /// How many follow the meetings as Suggestions; zero unless the field is empty.
@@ -35,10 +37,16 @@ struct LauncherScreen: PaletteScreen {
     let widgetSlots: [WidgetLayout.Slot]
     var hasWidgets: Bool { !widgetSlots.isEmpty }
     private var cardIndex: Int { hasWidgets ? 1 : 0 }
-    var widgetNavigation: WidgetNavigation {
-        WidgetNavigation(slots: widgetSlots, meetingID: meetingID, isPoppedToRoot: vm.isPoppedToRoot)
-    }
     private let entryStart: Int
+    /// Nil once something is typed, which lists no drafts and lands the selection itself.
+    var leadingRows: LeadingRows? {
+        guard pinsFavorites else { return nil }
+        return LeadingRows(
+            query: vm.query,
+            cards: WidgetNavigation(
+                slots: widgetSlots, meetingID: meetingID, isPoppedToRoot: vm.isPoppedToRoot),
+            draftIDs: drafts.map(\.id))
+    }
     var landingSelection: Int { WidgetNavigation.landing(hasWidgets: hasWidgets, count: rows.count) }
 
     var selectedWidget: LauncherWidget? {
@@ -107,6 +115,8 @@ struct LauncherScreen: PaletteScreen {
         self.fallbacks = fallbacks
         self.pinsFavorites = pinsFavorites
         self.pinnedFavorites = pinnedFavorites
+        let drafts = pinsFavorites ? core.editorDrafts.listed : []
+        self.drafts = drafts
         self.meetingCount = pinsFavorites ? ordered.meetingCount : 0
         self.suggestionCount = pinsFavorites ? ordered.suggestionCount : 0
         self.matchCount = matchCount
@@ -119,12 +129,14 @@ struct LauncherScreen: PaletteScreen {
             leadCard = meeting.map { .meeting($0, now: now) }
         }
         (rows, entryStart) = Self.makeRows(
-            hasWidgets: !widgetSlots.isEmpty, card: leadCard, favorites: pinnedFavorites,
+            hasWidgets: !widgetSlots.isEmpty, card: leadCard, drafts: drafts,
+            favorites: pinnedFavorites,
             results: results, files: files, fallbacks: fallbacks)
     }
 
     static func makeRows(
-        hasWidgets: Bool, card: LauncherList.LeadCard?, favorites: [FavoritesStore.Item],
+        hasWidgets: Bool, card: LauncherList.LeadCard?, drafts: [EditorDraft],
+        favorites: [FavoritesStore.Item],
         results: [AppEntry], files: [FileSearchResult], fallbacks: [(fallback: Fallback, entry: AppEntry)]
     ) -> (rows: [Row], entryStart: Int) {
         var rows: [Row] = []
@@ -135,6 +147,7 @@ struct LauncherScreen: PaletteScreen {
         case .meeting(let meeting, _): rows.append(.meeting(meeting))
         case nil: break
         }
+        rows.append(contentsOf: drafts.lazy.map(Row.draft))
         let entryStart = rows.count
         rows.append(contentsOf: favorites.lazy.map(Row.init))
         rows.append(contentsOf: results.lazy.map(Row.entry))
@@ -148,6 +161,28 @@ struct LauncherScreen: PaletteScreen {
         rows.firstIndex { $0.id == id } ?? min(selection, max(rows.count - 1, 0))
     }
 
+    /// Everything above the favorites that can change while the launcher is open. One value, so a
+    /// card and a draft changing in the same update move the highlight once.
+    struct LeadingRows: Equatable {
+        let query: String
+        let cards: WidgetNavigation
+        let draftIDs: [String]
+
+        var isEmpty: Bool { cards.slots.isEmpty && draftIDs.isEmpty }
+
+        /// The row the highlight was on, or its place once that draft is gone.
+        func selection(after old: Self, from selection: Int, count: Int) -> Int {
+            let index = selection - old.cards.firstEntry
+            var place = selection
+            if index >= old.draftIDs.count {
+                place += draftIDs.count - old.draftIDs.count
+            } else if index >= 0, let moved = draftIDs.firstIndex(of: old.draftIDs[index]) {
+                place = old.cards.firstEntry + moved
+            }
+            return cards.selection(after: old.cards, at: place, count: count)
+        }
+    }
+
     /// Whether the launcher still shows the query a dialog was opened over.
     static func stillShows(generation: UInt64, in vm: PaletteState) -> Bool {
         vm.isVisible && vm.mode == .launcher && vm.queryGeneration == generation
@@ -159,6 +194,7 @@ struct LauncherScreen: PaletteScreen {
         case calc(CalcResult)
         case meeting(MeetingEvent)
         case color(ColorValue)
+        case draft(EditorDraft)
         case entry(AppEntry)
         /// Prefixed, because an application's entry id is the same bundle path a file hit carries.
         case file(FileSearchResult)
@@ -187,6 +223,7 @@ struct LauncherScreen: PaletteScreen {
             case .calc: return "calc-card"
             case .meeting: return "meeting-card"
             case .color: return "color-card"
+            case .draft(let draft): return draft.id
             case .entry(let app): return app.id
             case .file(let result): return "file-" + result.id
             case .fallback(let fallback, _): return "fallback-" + fallback.id
@@ -202,6 +239,7 @@ struct LauncherScreen: PaletteScreen {
         case .meeting(let meeting):
             return meeting.link == nil
                 ? String(localized: "Open in Calendar") : String(localized: "Join Meeting")
+        case .draft: return String(localized: "Open Draft")
         case .entry(let app): return app.kind.descriptor.openVerb.resolved()
         case .file(let result):
             return result.isDirectory ? String(localized: "Open Folder") : String(localized: "Open File")
@@ -268,7 +306,7 @@ struct LauncherScreen: PaletteScreen {
     private func isCardSelected(_ selection: Int) -> Bool {
         switch row(at: selection) {
         case .calc, .meeting, .color: return true
-        case .widgets, .entry, .file, .fallback, nil: return false
+        case .widgets, .draft, .entry, .file, .fallback, nil: return false
         }
     }
 
@@ -287,10 +325,24 @@ struct LauncherScreen: PaletteScreen {
             return ColorActionsMenu.content(color: color, core: core)
         case .meeting(let meeting):
             return MeetingActionsMenu.content(meeting: meeting, core: core)
+        case .draft(let draft):
+            return PopoverMenuContent(
+                header: draft.title,
+                items: [
+                    PopoverMenuItem(
+                        title: String(localized: "Open Draft"), systemImage: "list.bullet.rectangle",
+                        shortcut: "↵"
+                    ) { open(draft) },
+                    PopoverMenuItem(
+                        title: String(localized: "Delete Draft"), systemImage: "trash",
+                        startsSection: true, shortcut: "⌃X", isDestructive: true
+                    ) { core.editorDrafts.remove(draft.session) }
+                ])
         case .entry(let app):
             return AppActionsMenu.content(
                 app: app, searchQuery: vm.query, core: core, running: running,
                 favorites: favoriteActions(for: .entry(app), at: selection),
+                onEdit: { _ = edit(app) },
                 onResetRanking: {
                     core.launcherCoordinator.resetRanking(for: app)
                     // Reset can move the item; keep the highlight on the item whose action ran.
@@ -334,6 +386,7 @@ struct LauncherScreen: PaletteScreen {
         case .color(let color):
             core.clipboardCoordinator.copyColor(color, as: ColorFormat.primary(for: color))
         case .meeting(let meeting): core.calendarCoordinator.activateMeeting(id: meeting.id)
+        case .draft(let draft): open(draft)
         case .entry(let app):
             core.launcherCoordinator.launch(
                 app, searchQuery: vm.query, arguments: core.launcherCoordinator.argumentValues(for: app))
@@ -383,6 +436,15 @@ struct LauncherScreen: PaletteScreen {
         if case .widgets = row(at: selection) {
             return shortcut == .delete || shortcut == .deleteAll || shortcut == .commandDelete
         }
+        if case .draft(let draft) = row(at: selection), shortcut == .delete || shortcut == .commandDelete {
+            // Marked text owns the key, and a draft has no undo.
+            if vm.isComposing { return false }
+            // Collapsed, the row under the selection isn't on screen to be chosen.
+            if core.paletteCoordinator.presentation == .expanded {
+                core.editorDrafts.remove(draft.session)
+            }
+            return true
+        }
         if shortcut == .toggleFavorite { return toggleFavorite(at: selection) }
         if let file = file(at: selection),
             FileSearchActionsMenu.perform(shortcut, result: file, core: core)
@@ -393,7 +455,7 @@ struct LauncherScreen: PaletteScreen {
         case .hideFromSearch: return hideFromSearch(at: selection)
         case .quit, .forceQuit: return quit(at: selection, force: shortcut == .forceQuit)
         case .restart: return restart(at: selection)
-        case .edit: return editItem(at: selection)
+        case .edit: return entry(at: selection).map(edit) ?? false
         case .copyPath: return copyQuicklink(at: selection)
         case .copyFile: return copyDeepLink(at: selection)
         case .copyCalculation: return copyCalculation(at: selection)
@@ -444,20 +506,30 @@ struct LauncherScreen: PaletteScreen {
         return true
     }
 
-    private func editItem(at selection: Int) -> Bool {
-        guard let entry = entry(at: selection) else { return false }
+    private func open(_ draft: EditorDraft) {
+        returning(to: draft.id) { core.editorDrafts.show(draft) }
+    }
+
+    /// Names the row a form is opened from, which the drafts may have moved by the way back.
+    private func returning(to rowID: String, perform: () -> Void) {
+        vm.launchingEntryID = rowID
+        defer { vm.launchingEntryID = nil }
+        perform()
+    }
+
+    private func edit(_ entry: AppEntry) -> Bool {
         switch entry.kind {
         case .quicklink:
             guard let quicklink = quicklink(for: entry) else { return false }
-            core.quicklinkCoordinator.editQuicklink(quicklink)
+            returning(to: entry.id) { core.quicklinkCoordinator.editQuicklink(quicklink) }
         case .snippet:
             guard let id = StoredSnippet.id(fromEntryID: entry.id),
                 let record = core.snippetsStore.record(id: id)
             else { return false }
-            core.snippetCoordinator.editSnippet(record)
+            returning(to: entry.id) { core.snippetCoordinator.editSnippet(record) }
         case .customCommand:
             guard let command = core.customCommands.command(entryID: entry.id) else { return false }
-            core.customCommandCoordinator.editCustomCommand(command)
+            returning(to: entry.id) { core.customCommandCoordinator.editCustomCommand(command) }
         default: return false
         }
         return true
@@ -595,6 +667,7 @@ struct LauncherScreen: PaletteScreen {
         LauncherList(
             results: results,
             selectedRowID: row(at: selection)?.id,
+            drafts: drafts,
             favorites: pinnedFavorites,
             meetingCount: meetingCount,
             suggestionCount: suggestionCount,
@@ -625,6 +698,11 @@ struct LauncherScreen: PaletteScreen {
             },
             onActions: { app in
                 if let index = rows.firstIndex(of: .entry(app)) { vm.selection = index }
+                openActions()
+            },
+            onActivateDraft: open,
+            onDraftActions: { draft in
+                if let index = rows.firstIndex(of: .draft(draft)) { vm.selection = index }
                 openActions()
             },
             onActivateFavorite: { _ = launchFavorite(at: $0) },

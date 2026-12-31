@@ -30,7 +30,7 @@ struct EventEditorFocusTests {
         defer { window.contentView = nil }
         let host = NSHostingView(
             rootView: EventEditorView(
-                editor: editor, openMenuCorner: nil, openInputMenu: { _, _, _ in }, onClose: {}
+                editor: editor, openMenuCorner: nil, openInputMenu: { _, _, _ in }
             )
             .environment(PaletteState())
             .environment(store))

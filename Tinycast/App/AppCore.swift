@@ -102,11 +102,25 @@ final class AppCore {
     /// The Raycast Store listing a link asked for; the pane consumes it.
     var pendingRaycastStoreInstall: RaycastExtensionDeepLink.StoreInstall?
 
+    /// Every form is named here, so one left out doesn't compile.
+    @ObservationIgnored private(set) lazy var editorDrafts: EditorDrafts = EditorDrafts(
+        quicklinks: .init(
+            isOffered: { [unowned self] in self.settings.quicklinksEnabled },
+            show: { [unowned self] in self.quicklinkCoordinator.showDraft($0) }),
+        snippets: .init(
+            isOffered: { [unowned self] in self.settings.snippetsEnabled },
+            show: { [unowned self] in self.snippetCoordinator.showDraft($0) }),
+        events: .init(
+            isOffered: { [unowned self] in self.settings.calendarEnabled },
+            show: { [unowned self] in self.calendarCoordinator.showDraft($0) }),
+        customCommands: .init(
+            isOffered: { [unowned self] in self.settings.customCommandsEnabled },
+            show: { [unowned self] in self.customCommandCoordinator.showDraft($0) }))
     @ObservationIgnored private(set) lazy var snippetCoordinator = SnippetCoordinator(
         store: snippetsStore, listener: snippetListener, injector: textInjector,
         clipboardStore: clipboardStore, appIndex: appIndex, settings: settings,
         windowController: windowController, paletteCoordinator: paletteCoordinator,
-        palette: palette,
+        palette: palette, drafts: editorDrafts,
         showMessage: { [unowned self] in self.showMessage($0, tone: $1) }, core: self)
     @ObservationIgnored private(set) lazy var dictationCoordinator = DictationCoordinator(
         settings: settings, hotKeys: hotKeys, models: dictationModels, injector: textInjector,
@@ -127,6 +141,7 @@ final class AppCore {
         store: quicklinks, settings: settings,
         appIndex: appIndex, hotKeys: hotKeys, favorites: favorites,
         visibility: visibility, ranking: launcherRanking, aliases: aliases, palette: palette,
+        drafts: editorDrafts,
         clipboardHistory: { [unowned self] in self.snippetCoordinator.clipboardHistoryForExpansion() },
         effects: QuicklinkCoordinator.Effects(
             isPaletteVisible: { [unowned self] in self.windowController.isVisible },
@@ -210,7 +225,8 @@ final class AppCore {
         store: customCommands, settings: settings, appIndex: appIndex,
         paletteCoordinator: paletteCoordinator, settingsCoordinator: settingsCoordinator,
         hotKeys: hotKeys, favorites: favorites, visibility: visibility,
-        ranking: launcherRanking, aliases: aliases, activationPolicy: activationPolicy, core: self)
+        ranking: launcherRanking, aliases: aliases, drafts: editorDrafts,
+        activationPolicy: activationPolicy, core: self)
     @ObservationIgnored private(set) lazy var appleShortcutCoordinator = AppleShortcutCoordinator(
         settings: settings, appIndex: appIndex, hotKeys: hotKeys, favorites: favorites,
         visibility: visibility, ranking: launcherRanking, aliases: aliases,
@@ -270,7 +286,7 @@ final class AppCore {
         calcHistory: calcHistory, paletteCoordinator: paletteCoordinator, core: self)
     @ObservationIgnored private(set) lazy var calendarCoordinator = CalendarCoordinator(
         store: calendarStore, clock: meetingClock, appIndex: appIndex, settings: settings,
-        paletteCoordinator: paletteCoordinator, core: self)
+        paletteCoordinator: paletteCoordinator, drafts: editorDrafts, core: self)
     @ObservationIgnored private(set) lazy var fileSearchCoordinator = FileSearchCoordinator(
         settings: settings, appIndex: appIndex, session: fileSearch, indexer: fileIndexer,
         palette: palette, paletteCoordinator: paletteCoordinator,
@@ -1360,6 +1376,10 @@ final class AppCore {
         await dialogs.confirm(
             title: title, message: message, symbol: symbol, tone: tone, confirmTitle: confirmTitle,
             confirmRole: confirmRole, dismissTitle: dismissTitle)
+    }
+
+    func confirmDiscard(title: String, message: String, symbol: String, action: String) async -> Bool {
+        await confirm(title: title, message: message, symbol: symbol, confirmTitle: action)
     }
 
     /// A question with more than two answers; the returned index is into `options`.

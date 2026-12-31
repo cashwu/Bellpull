@@ -297,13 +297,13 @@
 
 ## 表單草稿
 
-設計見 [2026-12-31-form-drafts.md](2026-12-31-form-drafts.md)。標「新增」的名稱在 LN-T9、LN-T10 完成前不存在。
+設計見 [2026-12-31-form-drafts.md](2026-12-31-form-drafts.md)。標「新增」的名稱在 LN-T10 完成前不存在。
 
 | 術語 | 程式碼名稱 | 意思 |
 |---|---|---|
 | 表單 | `PaletteMode.isNativeEditor`（上游） | 啟動器面板中新增或編輯快速連結、文字片段、行程與自訂指令的畫面。不含延伸功能的表單 |
-| 表單 session | `EditorSession`（新增）與四個 `*EditorSession`（上游） | 一張打開過的表單目前的內容與焦點欄位 |
-| 草稿 | `EditorDrafts.listed`（新增） | 內容改過而且還沒儲存，或儲存失敗的表單 session，只在記憶體。介面英文為 Drafts。和行程草稿（`EventDraft`，上游）不同，後者是行程表單的內容，不管有沒有改過 |
-| 新增草稿、編輯草稿 | `EditorSession.itemID`（新增） | 前者的 `itemID` 是 nil，同一種表單可以有多份；後者對應一個已儲存的項目，每個項目最多一份 |
+| 表單 session | `EditorSession` 與四個 `*EditorSession`（上游） | 一張打開過的表單目前的內容與焦點欄位 |
+| 草稿 | `EditorDrafts.listed` | 內容改過而且還沒儲存，或儲存失敗的表單 session，只在記憶體。介面英文為 Drafts。和行程草稿（`EventDraft`，上游）不同，後者是行程表單的內容，不管有沒有改過 |
+| 新增草稿、編輯草稿 | `EditorSession.itemID` | 前者的 `itemID` 是 nil，同一種表單可以有多份；後者對應一個已儲存的項目，每個項目最多一份 |
 | 回到表單 | `PaletteState.returnsToForm`、`popToForm(pasting:)`（新增） | 剪貼簿歷史從表單打開時，貼上、拷貝或按 Esc 後回到那張表單 |
 | 貼進表單 | `ClipboardFormPaste`（新增） | 剪貼簿歷史從表單打開時，把選到的項目貼進表單離開時的欄位。和一般的貼上（`Paster.paste`，上游）不同，後者貼到面板後面的 app |

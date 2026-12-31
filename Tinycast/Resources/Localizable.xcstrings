@@ -10498,6 +10498,16 @@
         }
       }
     },
+    "Delete Draft" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除草稿"
+          }
+        }
+      }
+    },
     "Delete Entry" : {
       "localizations" : {
         "zh-Hant" : {
@@ -10872,6 +10882,36 @@
         }
       }
     },
+    "Discard" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "捨棄"
+          }
+        }
+      }
+    },
+    "Discard Draft" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "捨棄草稿"
+          }
+        }
+      }
+    },
+    "Discard this draft?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要捨棄這份草稿嗎？"
+          }
+        }
+      }
+    },
     "Dismiss" : {
       "comment" : "Button: close the result panel",
       "localizations" : {
@@ -11057,6 +11097,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在下載…"
+          }
+        }
+      }
+    },
+    "Drafts" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "草稿"
           }
         }
       }
@@ -19413,6 +19463,16 @@
         }
       }
     },
+    "Open Draft" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開草稿"
+          }
+        }
+      }
+    },
     "Open File" : {
       "localizations" : {
         "zh-Hant" : {
@@ -27405,6 +27465,16 @@
         }
       }
     },
+    "This item changed after you started the draft. Saving overwrites those changes." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個項目在草稿開始後有變更，儲存會蓋掉那些變更。"
+          }
+        }
+      }
+    },
     "This Mac" : {
       "localizations" : {
         "zh-Hant" : {
@@ -27461,6 +27531,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本月"
+          }
+        }
+      }
+    },
+    "This snippet changed after you started the draft, so the draft can’t be saved." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個文字片段在草稿開始後有變更，無法儲存這份草稿。"
           }
         }
       }

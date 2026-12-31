@@ -12,7 +12,11 @@ struct CustomCommandEditorScreen: PaletteScreen {
 
     func hasPrimaryAction(at selection: Int) -> Bool { coordinator.editor != nil }
     func isPrimaryActionEnabled(at selection: Int) -> Bool { coordinator.editor?.canSave == true }
-    func hasActions(at selection: Int) -> Bool { false }
+    func hasActions(at selection: Int) -> Bool { coordinator.canDiscardDraft }
+    func actions(at selection: Int) -> PopoverMenuContent? {
+        guard coordinator.canDiscardDraft else { return nil }
+        return .discardingDraft { Task { await coordinator.discardDraft() } }
+    }
     func ownsVerticalKeys(at selection: Int) -> Bool { true }
 
     func tab(at selection: Int, backwards: Bool) -> Bool {
@@ -22,14 +26,19 @@ struct CustomCommandEditorScreen: PaletteScreen {
 
     func activate(at selection: Int) { coordinator.saveCustomCommand() }
     func secondary(at selection: Int) -> Bool { false }
+    func perform(_ shortcut: PaletteShortcut, at selection: Int) -> Bool {
+        guard shortcut == .delete, coordinator.canDiscardDraft else { return false }
+        Task { await coordinator.discardDraft() }
+        return true
+    }
 
     func body(selection: Int, scroll: ScrollIntent) -> AnyView {
         guard let editor = coordinator.editor else { return AnyView(Color.clear) }
         return AnyView(
             CustomCommandEditorView(
-                editor: editor, openMenuCorner: openMenuCorner, openInputMenu: openInputMenu
+                editor: editor, openMenuCorner: openMenuCorner, openInputMenu: openInputMenu,
+                chooseWorkingDirectory: coordinator.chooseWorkingDirectory
             )
-            .id(ObjectIdentifier(editor))
-            .environment(coordinator))
+            .id(ObjectIdentifier(editor)))
     }
 }
