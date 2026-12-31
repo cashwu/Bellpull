@@ -19,7 +19,7 @@
 | 前綴 | 功能 | 設計文件 | 已用到 |
 |---|---|---|---|
 | `SS` | 搜尋截圖 | [2026-12-27-screenshots.md](superpowers/specs/2026-12-27-screenshots.md) | T7 |
-| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15）、[2026-12-30-chat-preset-hotkey.md](superpowers/specs/2026-12-30-chat-preset-hotkey.md)（T5）、[2026-12-30-chat-subtitles.md](superpowers/specs/2026-12-30-chat-subtitles.md)（T7）、[2026-12-30-chat-safari-page.md](superpowers/specs/2026-12-30-chat-safari-page.md)（T37）、[2026-12-30-chat-earlier-attachments.md](superpowers/specs/2026-12-30-chat-earlier-attachments.md)（T35） | T37 |
+| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15）、[2026-12-30-chat-preset-hotkey.md](superpowers/specs/2026-12-30-chat-preset-hotkey.md)（T5）、[2026-12-30-chat-subtitles.md](superpowers/specs/2026-12-30-chat-subtitles.md)（T7）、[2026-12-30-chat-safari-page.md](superpowers/specs/2026-12-30-chat-safari-page.md)（T37）、[2026-12-30-chat-earlier-attachments.md](superpowers/specs/2026-12-30-chat-earlier-attachments.md)（T35） | T38 |
 | `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T8 |
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1） | T8 |
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2）、[2026-12-30-clipboard-qr-code.md](superpowers/specs/2026-12-30-clipboard-qr-code.md)（T3） | T6 |
@@ -269,6 +269,19 @@
     - 剪貼簿等私人內容會送到模型，預設開放到什麼程度；是否逐項詢問
     - 只允許本機連線，以及怎麼驗證連線的程式
   - 依賴：無
+- [ ] **AI-T38** 用 Safari 擴充功能取得網頁正文
+  - 狀態：待釐清；選做
+  - 來源：使用者詢問能否像 Raycast 一樣寫 Safari 擴充功能（2026-12-31）；Raycast Companion 的[說明](https://manual.raycast.com/browser-extension)
+  - 目的：⌘⇧A 附加的網頁只有正文，並保留標題、連結與表格，不夾雜選單與頁尾
+  - 現況：[AI-T37](superpowers/specs/2026-12-30-chat-safari-page.md) 用 AppleScript 讀取整頁的純文字。Raycast Companion 在網頁內執行 JavaScript，用 Defuddle 取正文並轉成 Markdown，透過本機 WebSocket 傳給主程式（看 Chrome 版 2.0.3 的程式碼，沒有拆開 Safari 版）
+  - 開工前要確認：
+    - 先用不併入 Tinycast 的小測試確認以下兩項，任一項不通過就重新討論：
+      - 以 Apple Development 憑證簽章、不開啟「允許未簽章的擴充功能」時，Safari 能否載入，重開 Safari 後是否仍啟用。社群的說法互相矛盾，Apple 的文件沒有寫明
+      - 主程式能否隨時取得目前分頁的內容，包含擴充功能的背景程式休眠時。先試 Apple 的 [native messaging](https://developer.apple.com/documentation/safariservices/messaging-between-the-app-and-javascript-in-a-safari-web-extension)，不行再考慮本機 WebSocket
+    - 是否同意引入 Defuddle（第三方套件），或用其他方式取正文
+    - 擴充功能沒有啟用或沒有網站權限時，是否退回 AppleScript
+    - 第一版是否只做目前分頁；選擇其他分頁、YouTube 字幕與讓 AI 操作網頁另開 task
+  - 依賴：無；以 AI-T37 的附加流程為基礎
 
 ### 其他功能（和 Raycast 比較）
 
