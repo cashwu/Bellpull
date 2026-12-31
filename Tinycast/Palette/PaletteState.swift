@@ -4,9 +4,18 @@ import Foundation
 /// A screen to return to, held with enough state that going back looks like never having left.
 struct PaletteFrame: Equatable {
     let mode: PaletteMode
-    let query: String
+    var query: String
     let selection: Int
     var launcherRowID: String?
+    /// A form's caret or selection; nil when no text field had the keyboard.
+    var fieldSelection: NSRange?
+}
+
+/// What a form reopened from Clipboard History still owes its text field, once that has focus.
+struct FormReturn: Equatable {
+    let selection: NSRange
+    /// The pasteboard's `changeCount` to paste, nil to only put the caret back.
+    let pasting: Int?
 }
 
 @MainActor
@@ -27,6 +36,8 @@ final class PaletteState {
     }
     private(set) var queryGeneration: UInt64 = 0
     @ObservationIgnored var launchingEntryID: String?
+    /// Set on returning to a form; the panel settles it, and leaving the form drops it.
+    @ObservationIgnored private(set) var formReturn: FormReturn?
     @ObservationIgnored private var restoredRow: (index: Int, launcherRowID: String?)?
     var restoredSelection: Int? { restoredRow?.index }
     var selection: Int = 0
@@ -106,7 +117,12 @@ final class PaletteState {
 
     func noteVisible(_ visible: Bool) {
         isVisible = visible
-        if visible { isPoppedToRoot = false }
+        if visible {
+            isPoppedToRoot = false
+        } else {
+            forgetFormUnderneath()
+            formReturn = nil
+        }
     }
 
     /// Reopened in time, a query is selected to be typed over; a form's field holds text to keep.
@@ -140,14 +156,41 @@ final class PaletteState {
         resetToken = UUID()
     }
 
-    func push(mode: PaletteMode) {
-        if !self.mode.isNativeEditor {
+    /// Only Clipboard History keeps a form underneath; any other screen replaces it.
+    func push(mode: PaletteMode, fieldSelection: NSRange? = nil) {
+        forgetFormUnderneath()
+        if !self.mode.isNativeEditor || mode == .clipboard {
             backStack.append(
                 PaletteFrame(
                     mode: self.mode, query: query, selection: selection,
-                    launcherRowID: self.mode == .launcher ? launchingEntryID : nil))
+                    launcherRowID: self.mode == .launcher ? launchingEntryID : nil,
+                    fieldSelection: fieldSelection))
         }
         replace(mode: mode)
+    }
+
+    /// True on Clipboard History opened over a form, where a paste goes into that form.
+    var returnsToForm: Bool { mode == .clipboard && backStack.last?.mode.isNativeEditor == true }
+
+    /// Whether the form underneath was left with a text field to paste into.
+    var formTakesPaste: Bool { returnsToForm && backStack.last?.fieldSelection != nil }
+
+    /// Back to the form, which pastes the pasteboard once its field has focus; nil pastes nothing.
+    @discardableResult
+    func popToForm(pasting changeCount: Int?) -> Bool {
+        guard returnsToForm, pop() else { return false }
+        if let formReturn {
+            self.formReturn = FormReturn(selection: formReturn.selection, pasting: changeCount)
+        }
+        return true
+    }
+
+    func finishFormReturn() {
+        formReturn = nil
+    }
+
+    private func forgetFormUnderneath() {
+        if returnsToForm { backStack.removeLast() }
     }
 
     func pop(preservingSelection: Bool = false) -> Bool {
@@ -155,6 +198,7 @@ final class PaletteState {
         openScreen(frame.mode)
         query = frame.query
         selection = frame.selection
+        formReturn = frame.fieldSelection.map { FormReturn(selection: $0, pasting: nil) }
         if preservingSelection || frame.mode == .launcher {
             restoredRow = (selection, frame.launcherRowID)
         }
@@ -173,13 +217,15 @@ final class PaletteState {
         if self.mode == mode { query = "" }
         backStack = backStack.map {
             guard $0.mode == mode else { return $0 }
-            return PaletteFrame(
-                mode: $0.mode, query: "", selection: $0.selection, launcherRowID: $0.launcherRowID)
+            var frame = $0
+            frame.query = ""
+            return frame
         }
     }
 
     /// Tab's step deeper into the ring: the screen crossed from is the step back, query and all.
     func pushCarryingQuery(mode: PaletteMode) {
+        forgetFormUnderneath()
         backStack.append(PaletteFrame(mode: self.mode, query: query, selection: selection))
         self.mode = mode
     }
@@ -198,6 +244,7 @@ final class PaletteState {
 
     private func openScreen(_ mode: PaletteMode) {
         self.mode = mode
+        formReturn = nil
         query = ""
         selection = 0
         isComposing = false

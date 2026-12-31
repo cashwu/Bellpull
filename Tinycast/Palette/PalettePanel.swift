@@ -37,6 +37,21 @@ final class PalettePanel: NSPanel, AnimatedPanel {
     /// Search and inline arguments share the window's field editor.
     private var fieldEditor: NSTextView? { firstResponder as? NSTextView }
 
+    /// What a returning form pastes from.
+    var pasteboard = NSPasteboard.general
+
+    /// The caret or selection of the form field being typed in.
+    var formFieldSelection: NSRange? { formField?.selectedRange() }
+
+    private var formField: NSTextView? {
+        // A single-line field edits through the window's field editor, whose delegate it is.
+        guard let editor = fieldEditor,
+            editor is FormTextArea.InputView
+                || (editor.delegate as AnyObject?) is FormTextInput.InputView
+        else { return nil }
+        return editor
+    }
+
     func selectAllFieldEditorText() {
         fieldEditor?.selectAll(nil)
     }
@@ -68,7 +83,29 @@ final class PalettePanel: NSPanel, AnimatedPanel {
         fieldEditor?.insertionPointColor = Self.caretColor
         trackComposition()
         if let context = fieldEditorContext { onFieldEditorFocused?(context) }
+        settleFormReturn()
         return true
+    }
+
+    /// Next turn: a field selects its whole text as it takes focus, and focus can arrive inside a
+    /// SwiftUI update, where a form's binding ignores the edit.
+    private func settleFormReturn() {
+        guard paletteState?.formReturn != nil, formField != nil else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let state = paletteState, state.showsForm, let formReturn = state.formReturn,
+                let field = formField
+            else { return }
+            state.finishFormReturn()
+            field.setSelectedRange(formReturn.selection)
+            if formReturn.pasting == pasteboard.changeCount { field.readSelection(from: pasteboard) }
+            // The rebuilt form starts at its top.
+            if let area = field as? FormTextArea.InputView {
+                area.scrollSelectionToVisible()
+            } else if let input = field.delegate as? NSView {
+                input.scrollToVisible(input.bounds)
+                field.scrollRangeToVisible(field.selectedRange())
+            }
+        }
     }
 
     /// Selection is the only notification a marked-text change posts; `didChange` waits for commit.

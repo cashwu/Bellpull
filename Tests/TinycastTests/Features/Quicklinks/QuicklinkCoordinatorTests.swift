@@ -591,6 +591,33 @@ extension QuicklinksSuite {
             #expect(scenario.palette.isVisible)
         }
 
+        @Test("R8, E27: under Clipboard History, a discarded or turned-off form is no longer the way back")
+        func aFormUnderClipboardHistoryIsRemoved() async throws {
+            let scenario = try makeScenario()
+            scenario.palette.noteVisible(true)
+            scenario.coordinator.editQuicklink(nil)
+            scenario.coordinator.editor?.link = "https://a.com"
+            scenario.palette.push(mode: .clipboard)
+            scenario.settings.quicklinksEnabled = false
+            scenario.coordinator.applyQuicklinksPresence()
+            #expect(scenario.palette.mode == .clipboard)
+            #expect(scenario.palette.isVisible)
+            #expect(!scenario.palette.returnsToForm)
+            #expect(scenario.palette.pop())
+            #expect(scenario.palette.mode == .launcher)
+
+            scenario.settings.quicklinksEnabled = true
+            #expect(scenario.drafts.listed.count == 1)
+            scenario.coordinator.editQuicklink(nil)
+            scenario.interactions.confirms = true
+            scenario.interactions.onConfirm = { scenario.palette.push(mode: .clipboard) }
+            await scenario.coordinator.discardDraft()
+            #expect(scenario.drafts.listed.isEmpty)
+            #expect(scenario.palette.mode == .clipboard)
+            #expect(scenario.palette.isVisible)
+            #expect(!scenario.palette.returnsToForm)
+        }
+
         @Test("E11: an unchanged, saving or composing form has nothing to discard")
         func onlyADraftCanBeDiscarded() async throws {
             let scenario = try makeScenario()

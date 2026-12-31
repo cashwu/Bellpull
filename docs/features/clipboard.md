@@ -427,9 +427,28 @@ Pasting a pinned entry deliberately does **not** promote it: it holds its place 
 section, so `promote` skips pinned rows instead of rewriting the row and its FTS entry for no
 visible change.
 
-Paste and Keep Window Open (⌥↵) does not promote any entry. The rows hold still under the
+Paste and Keep Window Open (⌥↵) into an app does not promote any entry. The rows hold still under the
 selection, so ↓ then ⌥↵ pastes a run of entries in order. `Paster.write` therefore only writes the
 pasteboard. Regular paste, plain-text paste and copy promote the entry.
+
+### Pasting into a form
+
+Opened over a quicklink, snippet, event or custom command form, Clipboard History acts on that form
+instead of the app behind. `ClipboardFormPaste` does it while `PaletteState.returnsToForm` holds:
+
+- **Paste, Paste as Plain Text and ⌥↵** write the pasteboard, return to the form and read the
+  pasteboard into the field that was left, over its selection, as ⌘V there would. The pasteboard's
+  change count is checked first, so a newer copy is never pasted. All three promote the entry.
+- **Copy** returns without pasting.
+- **With no text field focused** when the history opened, the item stays on the clipboard and the
+  usual "Couldn’t paste" message shows. A vanished image or file is reported and also returns; Paste as Plain
+  Text still pastes a vanished file's path.
+- The buttons and menu say **Paste** without an app's name, and Quick Look closes on the way back.
+
+Paste Sequentially still closes the palette and pastes into the app behind.
+[Navigation](palette.md#navigation) covers how the form is kept and given back.
+
+### Pasting into an app
 
 When the palette covers a Tinycast editor, `Paster.pasteContents` calls that editor's native
 Paste action directly. The editor must still be editable and first responder in its visible

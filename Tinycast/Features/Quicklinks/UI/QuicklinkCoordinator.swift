@@ -79,9 +79,7 @@ final class QuicklinkCoordinator {
 
     /// Either switch off means the feature reaches the launcher not at all — rows and commands.
     func applyQuicklinksPresence() {
-        if !settings.quicklinksEnabled, palette.mode == .quicklinkEditor {
-            cancelQuicklinkEditing()
-        }
+        if !settings.quicklinksEnabled { cancelQuicklinkEditing() }
         let visible = settings.quicklinksEnabled && settings.quicklinksShowInLauncher
         appIndex.setQuicklinks(visible ? store.quicklinks : [])
         let commands: Set<CommandID> = [
@@ -451,9 +449,9 @@ final class QuicklinkCoordinator {
         if discarded, opened === editor { cancelQuicklinkEditing() }
     }
 
-    /// Leaves the form; whatever was changed in it stays a draft.
+    /// Leaves the form, also from under Clipboard History; whatever was changed in it stays a draft.
     func cancelQuicklinkEditing() {
-        guard palette.mode == .quicklinkEditor else { return }
+        guard palette.mode == .quicklinkEditor else { return palette.removeScreen(.quicklinkEditor) }
         if !palette.pop(preservingSelection: true) {
             if palette.isVisible { effects.hidePalette(true) }
             palette.prepare(mode: .launcher)

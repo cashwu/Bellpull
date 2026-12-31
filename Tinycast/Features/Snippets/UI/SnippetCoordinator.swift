@@ -118,7 +118,7 @@ final class SnippetCoordinator {
         }
         listener.stop()
         injector.cancelAutomaticExpansion()
-        if palette.mode == .snippetEditor { cancelSnippetEditing() }
+        cancelSnippetEditing()
         store.stop()
         applySnippetsLauncherPresence()
     }
@@ -209,9 +209,9 @@ final class SnippetCoordinator {
         }
     }
 
-    /// Leaves the form; whatever was changed in it stays a draft.
+    /// Leaves the form, also from under Clipboard History; whatever was changed in it stays a draft.
     func cancelSnippetEditing() {
-        guard palette.mode == .snippetEditor else { return }
+        guard palette.mode == .snippetEditor else { return palette.removeScreen(.snippetEditor) }
         if !palette.pop(preservingSelection: true) {
             if palette.isVisible { paletteCoordinator.hidePalette() }
             palette.prepare(mode: .launcher)

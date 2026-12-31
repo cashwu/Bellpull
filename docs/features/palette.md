@@ -130,15 +130,16 @@ stacking the launcher over the screen it replaced. Nothing per-feature encodes t
 
 `PaletteState` holds the screens below `mode` as `[PaletteFrame]`. Each frame saves the mode, query
 and selection. Launching an entry also saves its row ID because recording the visit can reorder
-search results and suggestions.
+search results and suggestions. A form's frame saves the caret or selection of the field being typed in.
 
 | Motion                     | Meaning                                                                    |
 | -------------------------- | -------------------------------------------------------------------------- |
 | `prepare(mode:)`           | become the root: open fresh, drop the stack                                |
 | `replace(mode:)`           | swap the screen, keep what it was opened over (a new chat, not a new root) |
-| `push(mode:)`              | open over the current screen; replace a transient native editor instead    |
+| `push(mode:)`              | open over the current screen; only Clipboard History keeps a form under it |
 | `pushCarryingQuery(mode:)` | the same step, with the query and row kept: Tab's hop into the ring        |
 | `pop()`                    | restore the screen underneath; `false` when this one is the root           |
+| `popToForm(pasting:)`      | leave Clipboard History for the form under it, pasting into its field      |
 
 `pop()` bumps `followToken` so the list follows the restored selection. On a return to the launcher,
 the palette finds the saved ID in the current rows. If the entry disappeared, the launcher uses
@@ -167,7 +168,13 @@ forgotten when another one opens.
   a snippet.
 
 Switching features replaces the form, keeping its previous browser or search underneath; Back never
-returns to it. Reopening the palette on a form keeps the caret or selection rather than selecting all.
+returns to it. **Clipboard History is the exception**: opened over a form (`returnsToForm`), Back
+returns to it with its field's caret or selection, and [a paste goes into that field](clipboard.md#pasting-into-a-form).
+Opening a further screen, closing the palette, or saving, discarding or turning off the form drops it
+from the way back. `PalettePanel` settles `formReturn` a turn after the form's field takes focus,
+because the field selects all of its text then, and scrolls a long form back to the selection. Leaving the form first cancels it.
+
+Reopening the palette on a form keeps the caret or selection rather than selecting all.
 Closing a menu releases its hosted actions after the exit animation, while reusing the panel itself.
 Scrolling a native form dismisses its menu before the control's anchor moves.
 

@@ -1,6 +1,6 @@
 # 表單草稿與從剪貼簿貼進表單：設計
 
-狀態：使用者已確認範圍（2026-12-31），表單草稿（LN-T9）已實作，從剪貼簿貼進表單（LN-T10）尚未實作。task 見 [LN-T9](../plans/archive/2026-12-31-form-drafts-ln-t9.md) 與 [LN-T10](../plans/2026-12-31-form-drafts.md)，術語見 [glossary.md](glossary.md#表單草稿)。
+狀態：使用者已確認範圍（2026-12-31），表單草稿（LN-T9）與從剪貼簿貼進表單（LN-T10）已實作。task 見 [LN-T9](../plans/archive/2026-12-31-form-drafts-ln-t9.md) 與 [LN-T10](../plans/2026-12-31-form-drafts.md)，術語見 [glossary.md](glossary.md#表單草稿)。
 
 「表單」指啟動器面板中的四種：快速連結、文字片段、行程與自訂指令（`PaletteMode.isNativeEditor`）。
 
@@ -20,6 +20,7 @@
 - **在「插入」選單列出最近的剪貼簿項目**：不能搜尋，也只有部分欄位有這個選單。
 - **表情符號、文字片段等其他畫面貼進表單**：問題只發生在剪貼簿。
 - **延伸功能的表單**（`.extensionCommand`、`.raycastCommand`）：由延伸功能自己管理。
+- **連結含很多換行時，把名稱欄位捲回畫面**：快速連結的連結約 1,700 字以上又有很多換行，而且焦點在下方的名稱時，從剪貼簿歷史回來後名稱欄位會在畫面外（內容、游標位置與貼上都正確）。使用者決定不處理：連結通常沒有換行。
 - **用搜尋找草稿、草稿數量上限與到期時間**：草稿只在記憶體，數量少，直接列出就夠。
 
 ## 行為規則
@@ -66,7 +67,7 @@
 | 四個 `*EditorScreen`、`*EditorView` | screen 在可以捨棄時提供動作選單與 ⌃X；view 移除 `onDisappear` 對 `editorDidClose` 的呼叫（`EventEditorView` 的 `onClose` 一併移除），顯示 R10 的提示。`CustomCommandEditorView` 選擇工作目錄改用傳入的 closure，不再從環境讀取 coordinator，讓單元測試能掛載它 |
 | `PaletteFrame`、`PaletteState` | frame 多記表單的文字選取範圍；從啟動器打開表單時的列 ID 沿用現有的 `launcherRowID`，由 `LauncherScreen` 在草稿列、⌘E 與動作選單的編輯設定 `launchingEntryID`（現在只有 `LauncherCoordinator.launch` 會設定）。`returnsToForm` 表示剪貼簿歷史底下是表單；`popToForm(pasting:)` 回到表單，參數是要貼上的剪貼簿 `changeCount`，nil 代表不貼 |
 | `PaletteCoordinator.navigate` | 切換畫面前，從 `PaletteWindowController` 取得目前文字欄位的選取範圍，交給 `push`。這是選取範圍唯一的寫入點；焦點不在文字欄位時是 nil |
-| `PalettePanel` | 回到表單後第一個取得焦點的文字欄位，還原選取範圍，`changeCount` 相符才以 `readSelection(from:)` 貼上；剪貼簿用注入的，預設是 `.general`。待處理的還原只有一份，任何切換畫面或關閉面板都清掉它 |
+| `PalettePanel` | 回到表單後第一個取得焦點的文字欄位，還原選取範圍，`changeCount` 相符才以 `readSelection(from:)` 貼上，再把內容很長的表單捲到選取範圍；剪貼簿用注入的，預設是 `.general`。待處理的還原只有一份，任何切換畫面或關閉面板都清掉它 |
 | `PaletteWindowController` | 關閉面板時結束 R13 的狀態；重新打開時由 `PaletteState` 判斷要不要全選，表單在畫面上時不全選（R2） |
 | `ClipboardFormPaste`（新增，`Features/Clipboard/UI/`） | `returnsToForm` 時的貼上、純文字貼上與拷貝：寫入剪貼簿、關閉快速查看、回到表單、回報 R17 與 R18。剪貼簿、store、palette 與回報都用注入的，做法和 `ClipboardEditRunner` 相同 |
 | `Paster.copyString` | 新增剪貼簿參數，預設仍是 `.general`，供純文字貼上的測試使用私有剪貼簿 |
@@ -181,6 +182,6 @@ if palette.returnsToForm { return formPaste.paste(item) }
 
 - 重建的單行欄位取得焦點時會全選（`{0, 6}`），多行欄位的游標則在最後（`{6, 0}`），所以兩種都要還原選取範圍。
 - 還原後貼上會觸發內容變更的 delegate 通知。
-- 探針沒有經過 SwiftUI，也沒有用 `FormTextInput`、`FormTextArea` 或呼叫 `paste(_:)`。SwiftUI 重新掛載後的焦點時序、繫結更新，以及和 ⌘V 結果相同，由 LN-T10 最先寫的單元測試驗證：在不顯示的 `PalettePanel(rootView:)` 中，依 `PaletteState.mode` 在搜尋欄與真正的表單之間切換，兩種欄位都測。SwiftUI 只在 key window 給焦點，`PalettePanel` 又是 `final`，需要時比照 `EventEditorFocusTests` 處理。若時序無法可靠還原，先回報使用者，再評估落選的第二個方案。
+- 探針沒有經過 SwiftUI，也沒有用 `FormTextInput`、`FormTextArea` 或呼叫 `paste(_:)`。SwiftUI 重新掛載後的焦點時序與繫結更新由 LN-T10 最先寫的單元測試驗證：在不顯示的 `PalettePanel(rootView:)` 中，依 `PaletteState.mode` 在搜尋欄與真正的表單之間切換，兩種欄位都測。和 ⌘V 結果相同需要系統剪貼簿，由 LN-T10 的 end-to-end 測試在名稱欄位（單行）比對。SwiftUI 只在 key window 給焦點，`PalettePanel` 又是 `final`，需要時比照 `EventEditorFocusTests` 處理。若時序無法可靠還原，先回報使用者，再評估落選的第二個方案。
 - 表單中的 ⌃X 與 ⌘K 比照 Esc 在 `PalettePanel` 處理，不經過 AppKit 欄位；⌃X 由 LN-T9 的 E10 驗證。
 - 待驗證：全域快捷鍵與輸入法組字中的行為，自動測試到不了，由使用者在 E28 實機確認。

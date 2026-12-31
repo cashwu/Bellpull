@@ -1699,7 +1699,7 @@ struct RootPaletteView: View {
             core.snippetCoordinator.cancelSnippetEditing()
             return
         }
-        if !vm.pop() { core.paletteCoordinator.hidePalette() }
+        if !core.paletteCoordinator.goBack() { core.paletteCoordinator.hidePalette() }
     }
 
     private func activateSelection() {

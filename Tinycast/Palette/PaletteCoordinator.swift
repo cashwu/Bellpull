@@ -89,10 +89,16 @@ final class PaletteCoordinator {
     /// The screen under becomes the back step; the launcher is the root and never has one.
     func navigate(to mode: PaletteMode) {
         if windowController.isVisible, palette.mode != mode, mode != .launcher {
-            palette.push(mode: mode)
+            palette.push(mode: mode, fieldSelection: windowController.formFieldSelection)
         } else {
             palette.prepare(mode: mode)
         }
+    }
+
+    /// The step back; false at a root. A preview over Clipboard History doesn't follow it to a form.
+    func goBack() -> Bool {
+        if palette.returnsToForm { windowController.quickLook.close() }
+        return palette.pop()
     }
 
     /// Shows the palette, honoring Pop to Root Search. See docs/features/palette.md#screens.

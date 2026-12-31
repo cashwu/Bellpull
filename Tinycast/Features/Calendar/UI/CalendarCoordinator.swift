@@ -338,9 +338,9 @@ final class CalendarCoordinator {
         }
     }
 
-    /// Leaves the form; whatever was changed in it stays a draft.
+    /// Leaves the form, also from under Clipboard History; whatever was changed in it stays a draft.
     func cancelEventEditing() {
-        guard core.palette.mode == .eventEditor else { return }
+        guard core.palette.mode == .eventEditor else { return core.palette.removeScreen(.eventEditor) }
         if !core.palette.pop(preservingSelection: true) {
             if core.palette.isVisible { paletteCoordinator.hidePalette() }
             core.palette.prepare(mode: .launcher)

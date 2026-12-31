@@ -93,7 +93,16 @@ final class ClipboardCoordinator {
         }
     }
 
+    /// Pastes and copies go through this while `palette.returnsToForm`.
+    private var formPaste: ClipboardFormPaste {
+        ClipboardFormPaste(
+            store: clipboardStore, palette: palette, closeQuickLook: windowController.quickLook.close,
+            reportUnavailable: reportUnavailable,
+            reportFailedPaste: { [unowned self] in reportFailedPaste(delivered: false, count: $0) })
+    }
+
     func paste(_ item: ClipboardItem) {
+        if palette.returnsToForm { return formPaste.paste(item) }
         let target = paletteCoordinator.dismissForPaste()
         // A paste promotes the item, so follow it and keep the moved row highlighted.
         if Paster.paste(
@@ -107,6 +116,7 @@ final class ClipboardCoordinator {
 
     /// A file's path stays valid text after the file goes, so this never reports it missing.
     func pasteAsPlainText(_ item: ClipboardItem) {
+        if palette.returnsToForm { return formPaste.pasteAsPlainText(item) }
         let target = paletteCoordinator.dismissForPaste()
         if Paster.pastePlainText(
             item, store: clipboardStore, into: target, completion: reportFailedPaste)
@@ -116,6 +126,7 @@ final class ClipboardCoordinator {
     }
 
     func pasteKeepingWindowOpen(_ item: ClipboardItem) {
+        if palette.returnsToForm { return formPaste.paste(item) }
         guard Paster.write(item, store: clipboardStore) else { return reportUnavailable(item) }
         Paster.pasteContents(
             into: paletteCoordinator.pasteTarget, delivery: .inPlace, completion: reportFailedPaste)
@@ -230,6 +241,7 @@ final class ClipboardCoordinator {
     }
 
     func copyToClipboard(_ item: ClipboardItem) {
+        if palette.returnsToForm { return formPaste.copy(item) }
         paletteCoordinator.hidePalette(restoreFocus: false)
         if Paster.copy(item, store: clipboardStore) {
             palette.selectClip(item, in: clipboardStore)

@@ -16,8 +16,11 @@ struct ClipboardScreen: PaletteScreen {
     var primaryActionTitle: String {
         let defaultAction = core.settings.clipboardDefaultAction
         let action = item(at: vm.selection).flatMap { defaultAction.action(for: .return, on: $0) }
-        return (action ?? defaultAction).title(pastingInto: vm.pasteTarget)
+        return (action ?? defaultAction).title(pastingInto: pasteTarget)
     }
+
+    /// Nil over a form: the paste goes there, not to the app behind.
+    private var pasteTarget: PasteTarget? { vm.returnsToForm ? nil : vm.pasteTarget }
 
     private func item(at selection: Int) -> ClipboardItem? {
         let rows = rows
@@ -26,7 +29,7 @@ struct ClipboardScreen: PaletteScreen {
 
     func actions(at selection: Int) -> PopoverMenuContent? {
         guard let item = item(at: selection) else { return nil }
-        return ClipboardActionsMenu.content(item: item, core: core, target: vm.pasteTarget)
+        return ClipboardActionsMenu.content(item: item, core: core, target: pasteTarget)
     }
 
     func activate(at selection: Int) {

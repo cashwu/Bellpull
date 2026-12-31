@@ -75,7 +75,7 @@ final class CustomCommandCoordinator: CustomCommandHandling {
 
     func applyCustomCommandsPresence() {
         if !settings.customCommandsEnabled {
-            if core.palette.mode == .customCommandEditor { cancelCustomCommandEditing() }
+            cancelCustomCommandEditing()
             if core.palette.mode == .customCommands {
                 core.palette.prepare(mode: .launcher)
             }
@@ -148,9 +148,9 @@ final class CustomCommandCoordinator: CustomCommandHandling {
         }
     }
 
-    /// Leaves the form; whatever was changed in it stays a draft.
+    /// Leaves the form, also from under Clipboard History; whatever was changed in it stays a draft.
     func cancelCustomCommandEditing() {
-        guard core.palette.mode == .customCommandEditor else { return }
+        guard core.palette.mode == .customCommandEditor else { return core.palette.removeScreen(.customCommandEditor) }
         if !core.palette.pop(preservingSelection: true) {
             if core.palette.isVisible { paletteCoordinator.hidePalette() }
             core.palette.prepare(mode: .launcher)

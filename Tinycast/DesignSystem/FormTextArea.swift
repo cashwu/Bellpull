@@ -131,6 +131,25 @@ struct FormTextArea: NSViewRepresentable {
             return true
         }
 
+        /// `scrollRangeToVisible` does nothing here: the form scrolls, and this view never does.
+        func scrollSelectionToVisible() {
+            guard let layout = textLayoutManager,
+                let range = layout.textSelections.first?.textRanges.first
+            else { return }
+            // The form sized this view from an estimate, which would stop the scroll short of the end.
+            layout.ensureLayout(for: layout.documentRange)
+            invalidateIntrinsicContentSize()
+            window?.contentView?.layoutSubtreeIfNeeded()
+            var selection = CGRect.null
+            layout.enumerateTextSegments(in: range, type: .selection) { _, frame, _, _ in
+                selection = selection.union(frame)
+                return true
+            }
+            guard !selection.isNull else { return }
+            let origin = textContainerOrigin
+            scrollToVisible(selection.offsetBy(dx: origin.x, dy: origin.y))
+        }
+
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             updateFocus()

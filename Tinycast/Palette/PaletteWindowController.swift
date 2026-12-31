@@ -62,6 +62,8 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
     /// The palette's own view, for AppKit UI that must be anchored to it rather than drawn.
     var anchorView: NSView? { panel?.isVisible == true ? panel?.contentView : nil }
 
+    var formFieldSelection: NSRange? { panel?.formFieldSelection }
+
     func show() {
         Signposts.interval("PaletteWindowController.show") {
             core.palette.focusToken = UUID()
@@ -431,7 +433,7 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
                 core.raycastExtensionCoordinator.exitExtensionScreen()
                 return true
             }
-            if core.palette.pop() { return true }
+            if core.paletteCoordinator.goBack() { return true }
             guard core.palette.mode != .launcher else { return false }
             core.palette.prepare(mode: .launcher)
             return true

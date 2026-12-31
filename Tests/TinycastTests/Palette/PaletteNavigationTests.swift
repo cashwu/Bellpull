@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 import Testing
 
 @testable import Tinycast
@@ -287,7 +287,7 @@ extension PaletteSuite {
         func switchingAwayFromAnEditorNeverRestoresItWithoutItsSession(_ editor: PaletteMode) {
             let state = Self.searchingLauncher()
             state.push(mode: editor)
-            state.push(mode: .clipboard)
+            state.push(mode: .fileSearch)
             #expect(state.pop())
             #expect(state.mode == .launcher)
             #expect(state.query == "clipboard")
@@ -308,8 +308,123 @@ extension PaletteSuite {
         func aDirectlySummonedEditorLeavesNoDeadBackFrame(_ editor: PaletteMode) {
             let state = Self.searchingLauncher()
             state.prepare(mode: editor)
-            state.push(mode: .clipboard)
+            state.push(mode: .fileSearch)
             #expect(!state.canGoBack)
+        }
+
+        // MARK: Clipboard History over a form
+
+        static let selected = NSRange(location: 3, length: 2)
+
+        static func clipboardOver(_ editor: PaletteMode) -> PaletteState {
+            let state = searchingLauncher()
+            state.noteVisible(true)
+            state.push(mode: editor)
+            state.push(mode: .clipboard, fieldSelection: selected)
+            return state
+        }
+
+        @Test("E18, E19: Clipboard History goes back to the form and its selection", arguments: editors)
+        func clipboardHistoryKeepsTheFormUnderneath(_ editor: PaletteMode) {
+            let state = Self.clipboardOver(editor)
+            #expect(state.returnsToForm)
+            #expect(state.pop())
+            #expect(state.mode == editor)
+            #expect(!state.returnsToForm)
+            #expect(state.formReturn == FormReturn(selection: Self.selected, pasting: nil))
+            state.finishFormReturn()
+            #expect(state.formReturn == nil)
+            #expect(state.pop())
+            #expect(state.mode == .launcher)
+            #expect(state.query == "clipboard")
+        }
+
+        @Test("R13: a form summoned directly is still the way back", arguments: editors)
+        func aDirectlySummonedFormIsReturnedTo(_ editor: PaletteMode) {
+            let state = PaletteState()
+            state.prepare(mode: editor)
+            state.push(mode: .clipboard)
+            #expect(state.returnsToForm)
+            #expect(!state.formTakesPaste)
+            #expect(state.pop())
+            #expect(state.mode == editor)
+            #expect(state.formReturn == nil, "no field had the keyboard, so none is owed a selection")
+            #expect(!state.canGoBack)
+        }
+
+        @Test("E17: a paste hands the form the pasteboard it was made for")
+        func popToFormCarriesThePaste() {
+            let state = Self.clipboardOver(.quicklinkEditor)
+            #expect(state.formTakesPaste)
+            #expect(state.popToForm(pasting: 7))
+            #expect(state.mode == .quicklinkEditor)
+            #expect(state.formReturn == FormReturn(selection: Self.selected, pasting: 7))
+        }
+
+        @Test("E26: another screen opened over Clipboard History leaves the form behind", arguments: editors)
+        func aScreenOverClipboardHistoryDropsTheForm(_ editor: PaletteMode) {
+            for carriesQuery in [false, true] {
+                let state = Self.clipboardOver(editor)
+                state.query = "copied"
+                if carriesQuery {
+                    state.pushCarryingQuery(mode: .fileSearch)
+                } else {
+                    state.push(mode: .fileSearch)
+                }
+                #expect(state.pop())
+                #expect(state.mode == .clipboard)
+                #expect(state.query == "copied")
+                #expect(!state.returnsToForm)
+                #expect(state.pop())
+                #expect(state.mode == .launcher)
+                #expect(state.query == "clipboard")
+            }
+        }
+
+        @Test("E33: closing the palette over a form ends the way back to it")
+        func hidingForgetsTheFormUnderneath() {
+            let state = Self.clipboardOver(.snippetEditor)
+            state.noteVisible(false)
+            state.noteVisible(true)
+            #expect(state.mode == .clipboard)
+            #expect(!state.returnsToForm)
+            #expect(!state.popToForm(pasting: 7))
+            #expect(state.mode == .clipboard)
+            #expect(state.pop())
+            #expect(state.mode == .launcher)
+        }
+
+        @Test("E27, E32: a form turned off or saved underneath is skipped", arguments: editors)
+        func aRemovedFormIsNotReturnedTo(_ editor: PaletteMode) {
+            let state = Self.clipboardOver(editor)
+            state.query = "copied"
+            state.removeScreen(editor)
+            #expect(state.mode == .clipboard)
+            #expect(state.query == "copied")
+            #expect(!state.returnsToForm)
+            #expect(state.pop())
+            #expect(state.mode == .launcher)
+        }
+
+        @Test("E34: whatever leaves the form again cancels what its field was owed")
+        func leavingTheFormDropsThePendingPaste() {
+            let leaves: [(PaletteState) -> Void] = [
+                { $0.push(mode: .fileSearch) }, { $0.prepare(mode: .launcher) }, { _ = $0.pop() },
+                { $0.noteVisible(false) }
+            ]
+            for leave in leaves {
+                let state = Self.clipboardOver(.quicklinkEditor)
+                state.popToForm(pasting: 7)
+                leave(state)
+                #expect(state.formReturn == nil)
+            }
+        }
+
+        @Test func clearingAScreensQueryKeepsTheFormsSelection() {
+            let state = Self.clipboardOver(.quicklinkEditor)
+            state.clearQuery(of: .quicklinkEditor)
+            #expect(state.pop())
+            #expect(state.formReturn?.selection == Self.selected)
         }
 
         // MARK: Preserved selection

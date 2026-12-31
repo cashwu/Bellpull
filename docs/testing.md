@@ -131,7 +131,8 @@ The Clipboard History test starts with two rows in the test app’s own database
 opt-in and requires an empty Mac clipboard. Prefix the Xcode command with
 `TEST_RUNNER_TINYCAST_TEST_CLIPBOARD=1` or the SwiftPM command with `TINYCAST_TEST_CLIPBOARD=1`.
 This case puts a unique sample on the Mac’s clipboard. Other clipboard managers can record it.
-The runner removes its sample after the check and leaves any newer copy alone.
+The runner removes its sample after the check and leaves any newer copy alone. The same variable
+enables pasting an entry into a quicklink form, which needs the empty clipboard too.
 
 Add suites in `Tests/TinycastEndToEndTests/<Feature>/` as nested types in `extension DesktopTests`.
 The parent suite serializes keyboard use and gates desktop access. Follow
