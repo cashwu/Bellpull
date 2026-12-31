@@ -774,6 +774,7 @@
   - 範圍：
     - 目錄與專案：`Tinycast/`、`Tests/TinycastTests/`、`Tests/TinycastEndToEndTests/`、`Tinycast.xcodeproj`、scheme、target、`tinycast.icon`、`Tinycast.xcconfig`、entitlements、`Package.swift`、`.swiftlint.yml`、`.gitignore`、`.vscode/`；`Tinycast.xcodeproj` 與 `Package.swift` 同時改
     - 型別、函式、建置設定（`TINYCAST_*`）、佇列與記錄的識別碼，以及 Raycast 執行環境的 `__tinycast…` 與 `onTinycast…`；最後這組要連同 `Scripts/raycast-runtime/` 一起改並重新產生
+    - 送給其他程式的識別碼：MCP 與 Codex 的 `clientInfo.name`、送給 Google 的 `tinycast-oai` 直接改名；環境變數改為 `BELLPULL=1`，並保留 `TINYCAST=1`，`custom-commands.md` 改用新名稱。原因：使用者的 shell 設定檔可能已用 `TINYCAST` 判斷，拿掉後判斷會無聲失效（使用者決定，2026-12-31）
     - 仍有效的文件、`AGENTS.md`、`tdd.md` 的指令與連結
     - 目錄搬移用 `git mv`，和內容修改分開 commit。原因：git 才能追蹤檔案的歷史
   - 不含：會影響已存資料的識別碼，由 BP-T12 處理；`plans/archive/` 的歷史文件不改
