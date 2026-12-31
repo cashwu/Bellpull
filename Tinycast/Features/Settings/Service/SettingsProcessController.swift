@@ -233,8 +233,6 @@ final class SettingsProcessController {
             core.raycastExtensions.storage.setPreference(extension: name, key: key, value: value)
         case .discardBackup(let id):
             if stagedBackup?.preview.id == id { discardStagedBackup() }
-        case .showSupport:
-            core.supportCoordinator.showSupport()
         case .showOnboarding:
             core.onboardingCoordinator.showOnboarding()
         }

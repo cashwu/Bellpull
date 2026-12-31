@@ -57,7 +57,6 @@ tinycast/
 - **Raycast 匯出檔（`.rayconfig`）的匯入**：`BackupSettingsView.offersRaycastImport`、`AppIndex.hiddenCommands` 的初始值、`OnboardingModel.Step.allCases`。指令頁的「Import Raycast Scripts」是另一個功能，不隱藏。
 - **備份頁的 Not Included 與 Settings File**：前者（`BackupSettingsView.offersExclusions`）不顯示；後者（`offersSettingsFile`）只在 `settings.json` 鏡像仍開著時顯示，讓使用者能關閉它。原因：偏好設定由資料夾同步（[設計](docs/superpowers/specs/2026-12-26-folder-sync-settings.md)），同一份設定不能有兩套同步。
 - **筆記與文字片段選擇資料夾**：`NotesSettingsView.offersFolder`、`SnippetsSettingsView.offersFolderChoice`；`notes.folder` 與 `snippets.folder` 不透過資料夾同步。原因：選了同步資料夾時，兩者固定放在其中（[設計](docs/superpowers/specs/2026-12-26-content-in-sync-folder.md)）。
-- **聯絡、支持與更新日誌**：`AboutView.offersLinks`、`SupportCoordinator.isOffered`、`RootPaletteView.offersChangelog`、`AppIndex.hiddenCommands` 的初始值。
 
 ## 開發流程
 

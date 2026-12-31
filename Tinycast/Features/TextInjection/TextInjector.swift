@@ -122,9 +122,6 @@ final class TextInjector {
         self.deliveryQueue = deliveryQueue
     }
 
-    /// A paste is still in flight, or we still hold the pasteboard it borrowed.
-    var isDelivering: Bool { !deliveryQueue.isIdle || activePasteboardLease != nil }
-
     func drain() async { await deliveryQueue.drain() }
 
     func prepareInteractiveExpansion(target: InjectionTarget?) -> Bool {

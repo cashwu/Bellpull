@@ -99,7 +99,7 @@
 | `AppIndex` | 新增 `setChatPresets(_:)` |
 | `AISettingsStore` | 新增 `effectiveModel(for:)`：選擇的模型還能用就用它，否則用預設模型。從 `AIChatCoordinator.model(for:)` 與 `isReachable(_:)` 移入，兩者只用到這個 store，移入後才能單元測試 |
 | `AIChatCoordinator` | `model(for:)` 改用 `AISettingsStore.effectiveModel(for:)`；`applyEnabled()` 通知啟動器項目更新；`deleteChatPreset(id:)` 移除，改由 `ChatPresetCoordinator` 執行；`showWindow` 可以要求游標回到輸入區（R8） |
-| `AppWindowController` | 切換到前景改用 `NSApp.activate(ignoringOtherApps: true)`（R8）。共用這個類別的設定、指令輸出、歡迎導覽與支持視窗也一起改變 |
+| `AppWindowController` | 切換到前景改用 `NSApp.activate(ignoringOtherApps: true)`（R8）。共用這個類別的設定、指令輸出與歡迎導覽也一起改變 |
 | `AIChatSurfacesState` | 新增 `startWindowChat(from:)`、`startQuickAIChat(from:)`（R7–R9）與 `dropUnusedQuickAIPreset()`（R11）；`continueQuickAIInWindow` 處理套用了 preset 的空白對話（R12），帶過去的是對話目前的 preset、模型與工具，不重新讀取 `ChatPresetStore` |
 | `QuickAICoordinator` | `applyOpenPolicy()` 先呼叫 `dropUnusedQuickAIPreset()`（R11） |
 | `AIScreen` | `headerAccessory` 在現有的標籤旁顯示 preset（R10） |

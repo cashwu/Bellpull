@@ -43,3 +43,15 @@
     - 備份與同步檔不需要另外處理：備份略過不認得的欄位，資料夾同步依[偏好設定同步](../../specs/2026-12-26-folder-sync-settings.md)的 R26 原樣保留
     - 舊的偏好設定值與快取檔 `update-check.json` 留在磁碟上，不再讀取
   - 驗收：完整驗證通過；含有舊更新設定的備份與同步檔仍能讀取；捷徑（Apple Shortcuts）仍能列出與執行
+
+- [x] **BP-T5** 移除支持、聯絡與更新日誌入口
+  - 狀態：完成；必要
+  - 來源：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。這些入口指向上游作者，已經隱藏
+  - 目的：刪掉用不到的程式碼；使用者看不到差別
+  - 範圍：
+    - [x] `Features/Support/`（含 `UpdateReadiness`）與它的測試、`AppCore.canInterruptUser` 與 `currentActivity`、`supportReminders` 設定、`command:support`、關於頁的連結與支持區段、面板選單的更新日誌
+    - [x] 只供它們使用的翻譯、`AppWindowController.fitContent`、`TextInjector.isDelivering` 與 `docs/features/support.md`
+  - 不含：關於頁的「© 2026 Abue Ammar · Released under AGPL-3.0」，授權要求保留；`BrandArtwork` 由歡迎頁使用，`BrandGitHub`、`BrandDiscord` 與 `BrandX` 由 `RaycastSymbolCatalog` 使用，都保留
+  - 依賴：BP-T2
+  - 舊資料：做法和 BP-T4 相同。`general.supportReminders` 與 `commands.builtIn.support` 列入 `SettingsFileKey.removedPaths`；舊的偏好設定值與 `support-reminder.json` 留在磁碟上，不再讀取
+  - 驗收：完整驗證通過；含有 `supportReminders` 的舊備份、`settings.json` 與同步檔仍能讀取

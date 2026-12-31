@@ -187,7 +187,7 @@ xcodebuild clean -project Tinycast.xcodeproj -scheme Tinycast -destination "plat
 | Activate（選單項目） | 執行 | |
 | X of Y（進度、用量） | X／Y | |
 | argument／variable／placeholder | 參數／變數／預留位置 | |
-| support | 支援；贊助 Tinycast 時為支持 | |
+| support | 支援 | |
 
 系統名稱：輔助使用（Accessibility）、完全取用磁碟（Full Disk Access）、隱私權與安全性、輸入監控、裝置控制和資料取用、鑰匙圈、幕前調度（Stage Manager）、垃圾桶、快速查看（Quick Look）、大寫鎖定（Caps Lock）、變更鍵（Modifier Keys）。
 

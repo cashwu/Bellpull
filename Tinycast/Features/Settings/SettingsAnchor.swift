@@ -151,7 +151,6 @@ extension SettingsAnchor {
     static let backupFolderSync = Self(tab: .backup, title: "Folder Sync")
 
     static let aboutAbout = Self(tab: .about, title: "About")
-    static let aboutLinks = Self(tab: .about, title: "Links")
 }
 
 enum SettingsTarget: Hashable, Codable, Sendable {

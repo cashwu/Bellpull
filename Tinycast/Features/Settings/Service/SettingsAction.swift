@@ -44,12 +44,11 @@ enum SettingsAction: Codable, Sendable {
     case setRaycastExtensionMenuBar(RaycastExtensionCommandRef, Bool)
     case setRaycastExtensionPreference(String, key: String, RaycastExtensionPreferenceValue?)
     case discardBackup(UUID)
-    case showSupport
     case showOnboarding
 
     var presentsWindow: Bool {
         switch self {
-        case .showSupport, .showOnboarding: true
+        case .showOnboarding: true
         default: false
         }
     }

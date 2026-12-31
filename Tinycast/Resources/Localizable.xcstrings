@@ -4101,16 +4101,6 @@
         }
       }
     },
-    "About once a month. Turn this off and %@ asks at most once a year." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "約每月一次。關閉此項後，%@ 每年最多詢問一次。"
-          }
-        }
-      }
-    },
     "Accepted" : {
       "localizations" : {
         "zh-Hant" : {
@@ -6976,16 +6966,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "變更…"
-          }
-        }
-      }
-    },
-    "Changelog" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更新日誌"
           }
         }
       }
@@ -11352,16 +11332,6 @@
         }
       }
     },
-    "Email" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "電子郵件"
-          }
-        }
-      }
-    },
     "Emails Only" : {
       "localizations" : {
         "zh-Hant" : {
@@ -11772,16 +11742,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "享受空閒時光"
-          }
-        }
-      }
-    },
-    "Enjoying %@?" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "喜歡 %@ 嗎？"
           }
         }
       }
@@ -13931,16 +13891,6 @@
         }
       }
     },
-    "If it earns a place on your Mac, consider supporting its development." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果它在你的 Mac 上佔有一席之地，請考慮支持它的開發。"
-          }
-        }
-      }
-    },
     "If the folder already has settings from another Mac, this Mac uses them instead of its own, and older clipboard history and AI chats may be deleted." : {
       "localizations" : {
         "zh-Hant" : {
@@ -15185,16 +15135,6 @@
         }
       }
     },
-    "Join the Tinycast community" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "加入 Tinycast 社群"
-          }
-        }
-      }
-    },
     "Joining" : {
       "localizations" : {
         "zh-Hant" : {
@@ -15870,16 +15810,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已拷貝連結"
-          }
-        }
-      }
-    },
-    "Links" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "連結"
           }
         }
       }
@@ -21756,16 +21686,6 @@
         }
       }
     },
-    "Remind me occasionally" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "偶爾提醒我"
-          }
-        }
-      }
-    },
     "Remote AI providers require an HTTPS base URL." : {
       "localizations" : {
         "zh-Hant" : {
@@ -25427,56 +25347,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在摘要…"
-          }
-        }
-      }
-    },
-    "Support" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "支持"
-          }
-        }
-      }
-    },
-    "Support %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "支持 %@"
-          }
-        }
-      }
-    },
-    "Support %@…" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "支持 %@…"
-          }
-        }
-      }
-    },
-    "Support Tinycast" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "支持 Tinycast"
-          }
-        }
-      }
-    },
-    "Support…" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "支持…"
           }
         }
       }
@@ -29815,16 +29685,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "網頁搜尋已開啟；按一下以關閉"
-          }
-        }
-      }
-    },
-    "Website" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "網站"
           }
         }
       }

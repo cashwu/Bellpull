@@ -41,13 +41,14 @@ extension LauncherSuite {
             #expect(!launcher.visibility.isItemVisible(key: Launcher.clipboardHistory))
         }
 
-        @Test func aRemovedCommandsRecordIsPassedOverButAnUnknownOneIsReported() throws {
+        @Test(arguments: ["check-for-updates", "support"])
+        func aRemovedCommandsRecordIsPassedOverButAnUnknownOneIsReported(_ command: String) throws {
             let commands = try Launcher().file.commandsBinding(for: .builtInCommands, owner: nil)
             let record: SettingsFileJSON = .object(["alias": "upd", "showInLauncher": false])
             for removed in [record, .null, .object(["alias": 5])] {
-                #expect(commands.write(.object(["check-for-updates": removed])).isEmpty)
+                #expect(commands.write(.object([command: removed])).isEmpty)
             }
-            #expect(commands.write(.object(["check-for-update": record])).count == 1)
+            #expect(commands.write(.object([command + "-x": record])).count == 1)
         }
 
         @Test func aPartialEditChangesOnlyItsField() throws {

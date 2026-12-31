@@ -8,7 +8,6 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case popToRootTimeout = "general.popToRootSeconds"
     case escapeKeyBehavior = "general.escapeKeyBehavior"
     case autoSwitchInputSource = "general.autoSwitchInputSource"
-    case supportReminders = "general.supportReminders"
     case language = "general.language"
     case appearance = "appearance.theme"
     case animationsEnabled = "appearance.animations"
@@ -146,6 +145,7 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     /// What an earlier version wrote for a feature that is gone, records of commands included. The app put
     /// it there, so a file that still has one isn't reported.
     static let removedPaths: Set<String> = [
-        "general.automaticallyCheckForUpdates", "commands.builtIn.check-for-updates"
+        "general.automaticallyCheckForUpdates", "commands.builtIn.check-for-updates",
+        "general.supportReminders", "commands.builtIn.support"
     ]
 }

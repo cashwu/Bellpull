@@ -2,8 +2,6 @@ import FileIndexing
 import SwiftUI
 
 struct RootPaletteView: View {
-    /// Off in this fork, whose versions upstream's changelog doesn't describe. Kept for clean merges.
-    private static let offersChangelog = false
 
     @Environment(AppCore.self) private var core
     @Environment(PaletteState.self) private var vm
@@ -29,7 +27,6 @@ struct RootPaletteView: View {
     @Environment(RaycastExtensionManager.self) private var raycastExtensions
     @Environment(AppSettings.self) private var settings
     @Environment(\.metrics) private var metrics
-    @Environment(\.openURL) private var openURL
     @FocusState private var searchFocused: Bool
     /// Kept apart from the search field's own focus. See docs/features/palette.md.
     @FocusState private var argumentFocused: String?
@@ -248,27 +245,14 @@ struct RootPaletteView: View {
         let appName = Bundle.main.appDisplayName
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         let title = version.map { "\(appName) v\($0)" } ?? appName
-        let changelog = PopoverMenuItem(
-            title: String(localized: "Changelog"),
-            systemImage: "clock.arrow.trianglehead.2.counterclockwise.rotate.90"
-        ) {
-            if let url = URL(string: "https://tinycast.dev/changelog/") {
-                openURL(url)
-            }
-        }
-        let support = PopoverMenuItem(title: String(localized: "Support Tinycast"), systemImage: "heart") {
-            core.supportCoordinator.showSupport()
-        }
         return PopoverMenuContent(
             header: title,
-            items: (Self.offersChangelog ? [changelog] : []) + [
+            items: [
                 PopoverMenuItem(
-                    title: String(localized: "About Tinycast"), systemImage: "info.circle",
-                    startsSection: true
+                    title: String(localized: "About Tinycast"), systemImage: "info.circle"
                 ) {
                     core.settingsCoordinator.showAbout()
-                }
-            ] + (SupportCoordinator.isOffered ? [support] : []) + [
+                },
                 PopoverMenuItem(
                     title: String(localized: "Settings"), systemImage: "gearshape", shortcut: "⌘,"
                 ) {

@@ -24,9 +24,6 @@ struct MenuBarMenu: View {
             }
         }
         Divider()
-        if SupportCoordinator.isOffered {
-            Button("Support \(appName)…") { AppCore.shared.supportCoordinator.showSupport() }
-        }
         Button("Settings…") { AppCore.shared.settingsCoordinator.showSettings() }
             .keyboardShortcut(",")
         Divider()
