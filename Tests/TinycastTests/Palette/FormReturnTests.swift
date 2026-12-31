@@ -108,8 +108,14 @@ extension PaletteSuite {
             try await settle()
             let editor = try editor()
             let window = try #require(editor.window)
-            let onScreen = editor.firstRect(forCharacterRange: editor.selectedRange(), actualRange: nil)
-            let caretX = editor.convert(window.convertFromScreen(onScreen), from: nil).minX
+            // macOS 27.3 gives a caret at the end of the text no rect, and clips the others to what is
+            // visible: check the last character instead, and that the text's own end is in view.
+            var range = editor.selectedRange()
+            let isAtEnd = range.location == (editor.string as NSString).length
+            if isAtEnd { range = NSRange(location: range.location - 1, length: 1) }
+            let onScreen = editor.firstRect(forCharacterRange: range, actualRange: nil)
+            var caretX = editor.convert(window.convertFromScreen(onScreen), from: nil).minX
+            if isAtEnd { caretX = editor.bounds.maxX }
             #expect(onScreen.height > 0, "text scrolled out of view has no rect")
             #expect(editor.visibleRect.minX > 0)
             #expect(editor.visibleRect.minX <= caretX && caretX <= editor.visibleRect.maxX)
