@@ -12,6 +12,10 @@ struct RaycastCommandArgumentsRow: View {
     let onSubmit: () -> Void
 
     var body: some View {
+        let growingFloor = InlineArgumentFields.growingFloor(
+            arguments.map { Self.fieldWidth(for: $0, metrics: metrics) },
+            isUsed: arguments.contains { $0.name == focused }
+                || InlineArgumentFields.holdsValue(arguments.map(\.name), value: value))
         HStack(spacing: metrics.spacing.xs) {
             EntryIconView(source: icon)
                 .frame(width: Self.height(metrics), height: Self.height(metrics))
@@ -19,6 +23,7 @@ struct RaycastCommandArgumentsRow: View {
                 ArgumentField(
                     argument: argument,
                     text: value(argument.name),
+                    growingFloor: growingFloor,
                     isFocused: focused == argument.name,
                     onSubmit: onSubmit
                 )
@@ -29,9 +34,11 @@ struct RaycastCommandArgumentsRow: View {
 
     static func height(_ metrics: InterfaceMetrics) -> CGFloat { metrics.scaled(26) }
 
-    /// The header shrinks the search field to exactly the room left over.
+    /// The compact strip: what the search field must leave free, however wide the fields grow.
     static func totalWidth(for arguments: [RaycastExtensionCommandArgument], metrics: InterfaceMetrics) -> CGFloat {
-        let fields = arguments.reduce(0) { $0 + fieldWidth(for: $1, metrics: metrics) }
+        let fields = arguments.reduce(0) {
+            $0 + fieldWidth(for: $1, metrics: metrics) + metrics.spacing.sm * 2
+        }
         return fields + CGFloat(arguments.count) * metrics.spacing.xs + height(metrics)
     }
 
@@ -50,10 +57,12 @@ private struct ArgumentField: View {
     @Environment(\.metrics) private var metrics
     let argument: RaycastExtensionCommandArgument
     @Binding var text: String
+    let growingFloor: CGFloat?
     let isFocused: Bool
     let onSubmit: () -> Void
 
     var body: some View {
+        let width = RaycastCommandArgumentsRow.fieldWidth(for: argument, metrics: metrics)
         TextField(
             "", text: $text,
             prompt: Text(argument.placeholder).foregroundStyle(Theme.Colors.textTertiary)
@@ -62,8 +71,8 @@ private struct ArgumentField: View {
         .font(metrics.typography.rowTrailing)
         .tint(.white)
         .onSubmit(onSubmit)
-        // Sized to the placeholder so a three-argument command still fits.
-        .frame(width: RaycastCommandArgumentsRow.fieldWidth(for: argument, metrics: metrics))
+        // Compact, it is sized to the placeholder so a three-argument command still fits.
+        .frame(minWidth: growingFloor ?? width, maxWidth: growingFloor == nil ? width : .infinity)
         .padding(.horizontal, metrics.spacing.sm)
         .frame(height: RaycastCommandArgumentsRow.height(metrics))
         .background(

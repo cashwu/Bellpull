@@ -33,8 +33,21 @@ struct InlineArgumentFields: View {
     let onSubmit: () -> Void
     /// Fields the caret has left behind. Nothing is owed until one was visited and not answered.
     @State private var visited: Set<String> = []
+    /// The caret has been in a typed field since it entered the strip.
+    @State private var hasTyped = false
+    private var typed: [InlineArgument] { arguments.filter(\.options.isEmpty) }
+
+    /// A choice taking focus never changes the widths: a click on it would lose the chip mid-press.
+    private var isUsed: Bool {
+        let isChoosing = hasTyped && arguments.contains { $0.id == focused }
+        return isChoosing || typed.contains { $0.id == focused }
+            || Self.holdsValue(arguments.map(\.id), value: value)
+    }
 
     var body: some View {
+        let growingFloor = Self.growingFloor(
+            typed.map { Self.fieldWidth(for: $0, metrics: metrics) },
+            isUsed: isUsed)
         HStack(spacing: metrics.spacing.xs) {
             if let symbol, let tint {
                 IconTile(symbol: symbol, tint: tint, extent: IconCache.appIconBody)
@@ -46,7 +59,7 @@ struct InlineArgumentFields: View {
                 let isOwed = !argument.isOptional && visited.contains(argument.id)
                 if argument.options.isEmpty {
                     ArgumentField(
-                        argument: argument, text: value(argument.id),
+                        argument: argument, text: value(argument.id), growingFloor: growingFloor,
                         isFocused: focused == argument.id, isOwed: isOwed, onSubmit: onSubmit
                     )
                     .focused($focused, equals: argument.id)
@@ -60,6 +73,13 @@ struct InlineArgumentFields: View {
                 }
             }
         }
+        .onChange(of: focused, initial: true) {
+            if focused == nil {
+                hasTyped = false
+            } else if typed.contains(where: { $0.id == focused }) {
+                hasTyped = true
+            }
+        }
         // Only a field the caret has been in and left may say it is still owed a value.
         .onChange(of: focused) { previous, _ in
             if let previous, arguments.contains(where: { $0.id == previous }) {
@@ -70,11 +90,24 @@ struct InlineArgumentFields: View {
 
     static func height(_ metrics: InterfaceMetrics) -> CGFloat { metrics.size.resultRowIcon }
 
-    /// The header shrinks the search field to exactly the room left over.
+    static func holdsValue(_ fields: [String], value: (String) -> Binding<String>) -> Bool {
+        fields.contains { !value($0).wrappedValue.isEmpty }
+    }
+
+    /// Nil until the strip is used, so moving the selection past a row never flashes a wide field.
+    /// One floor for every growing field, so a long name cannot take more than an equal share.
+    static func growingFloor(_ compactWidths: [CGFloat], isUsed: Bool) -> CGFloat? {
+        guard isUsed, !compactWidths.isEmpty else { return nil }
+        return compactWidths.reduce(0, +) / CGFloat(compactWidths.count)
+    }
+
+    /// The compact strip: what the search field must leave free, however wide the fields grow.
     static func totalWidth(
         for arguments: [InlineArgument], hasIcon: Bool, metrics: InterfaceMetrics
     ) -> CGFloat {
-        let fields = arguments.reduce(0) { $0 + fieldWidth(for: $1, metrics: metrics) }
+        let fields = arguments.reduce(0) {
+            $0 + fieldWidth(for: $1, metrics: metrics) + metrics.spacing.sm * 2
+        }
         let gaps = CGFloat(arguments.count + (hasIcon ? 0 : -1)) * metrics.spacing.xs
         return fields + gaps + (hasIcon ? height(metrics) : 0)
     }
@@ -89,14 +122,17 @@ struct InlineArgumentFields: View {
 private struct ArgumentFieldChrome: ViewModifier {
     @Environment(\.metrics) private var metrics
     let argument: InlineArgument
+    /// Set while the field grows into an equal share of the row; nil keeps it compact.
+    var growingFloor: CGFloat?
     let isFocused: Bool
     /// Visited, left, and still empty — the only state that earns a warning edge.
     let isOwed: Bool
     @Binding var hovered: Bool
 
     func body(content: Content) -> some View {
+        let width = InlineArgumentFields.fieldWidth(for: argument, metrics: metrics)
         content
-            .frame(width: InlineArgumentFields.fieldWidth(for: argument, metrics: metrics))
+            .frame(minWidth: growingFloor ?? width, maxWidth: growingFloor == nil ? width : .infinity)
             .padding(.horizontal, metrics.spacing.sm)
             .frame(height: InlineArgumentFields.height(metrics))
             .background(
@@ -134,6 +170,7 @@ private struct ArgumentField: View {
     @Environment(\.metrics) private var metrics
     let argument: InlineArgument
     @Binding var text: String
+    let growingFloor: CGFloat?
     let isFocused: Bool
     let isOwed: Bool
     let onSubmit: () -> Void
@@ -150,8 +187,8 @@ private struct ArgumentField: View {
             .onSubmit(onSubmit)
             .modifier(
                 ArgumentFieldChrome(
-                    argument: argument, isFocused: isFocused, isOwed: isOwed && text.isEmpty,
-                    hovered: $hovered))
+                    argument: argument, growingFloor: growingFloor, isFocused: isFocused,
+                    isOwed: isOwed && text.isEmpty, hovered: $hovered))
     }
     @ViewBuilder
     private var field: some View {

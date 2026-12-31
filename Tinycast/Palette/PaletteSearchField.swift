@@ -78,3 +78,12 @@ struct PaletteSearchField: View {
         }
     }
 }
+
+extension View {
+    /// `width` is a ceiling, not a size, so the row squeezes a long query before a strip overruns.
+    func headerWidth(_ width: CGFloat?, floor: CGFloat?, besideFields: Bool) -> some View {
+        frame(minWidth: floor, maxWidth: width)
+            // Growing fields would otherwise claim half the row and cut a query that fits.
+            .layoutPriority(besideFields ? 1 : 0)
+    }
+}

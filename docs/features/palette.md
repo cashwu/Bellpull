@@ -238,6 +238,13 @@ these invariants:
   listed) keeps the prompt and sizes the field to it, so an empty field reads "Search quicklinks…"
   with the chip after it and no glyph repeating the row below. One measurement serves both: the
   field's own text, which is the prompt when nothing is typed and "" under `.afterQuery`.
+- **The fields fill the row once used.** Once the caret enters a text field, or any field holds a
+  value, the text fields share the width left in the header equally; until then they stay compact, so
+  moving the selection never flashes a wide field. A choice field always stays compact, and focusing
+  one never changes the widths, or a click would move it out from under the pointer. The query takes
+  its width first (`headerWidth`), and the accessory's `width` is the compact strip it must leave.
+  `InlineArgumentWidthTests` pins this for both strips, `InlineArgumentFields` and
+  `RaycastCommandArgumentsRow`.
 - Argument focus is its own `@FocusState`, `argumentFocused`, keyed by field id. Every way out
   of its ring (moving the selection, Escape, Tab past the last field, or an arrow at its edge) goes through
   `returnFocusToSearchField()`, because the row that owned those fields is about to stop being
