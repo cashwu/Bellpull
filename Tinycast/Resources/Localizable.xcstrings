@@ -5706,6 +5706,16 @@
         }
       }
     },
+    "Ask AI About Selection" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "針對選取的文字詢問 AI"
+          }
+        }
+      }
+    },
     "Ask Each Chat" : {
       "comment" : "MCP trust level; quoted by name elsewhere, translate identically",
       "localizations" : {
@@ -28013,6 +28023,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tinycast 無法讀取 Safari"
+          }
+        }
+      }
+    },
+    "Tinycast Can't Read Your Selection" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinycast 無法讀取你選取的文字"
           }
         }
       }

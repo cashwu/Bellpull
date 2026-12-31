@@ -137,6 +137,8 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 附加選單 | `ChatAttachMenu`、`PaletteShortcut.attach` | 按 ⌘⇧A 打開，選擇要附加到對話的來源。介面英文為 Attach（[設計](2026-12-30-chat-safari-page.md)） |
 | Safari 目前的網頁 | `SafariPageReader`、`SafariPageCoordinator` | Safari 最前面視窗的目前分頁。介面英文為 Current Safari Page |
 | 網頁附件 | `WebPageText`、`AIAttachmentPolicy.webPageMIMEType` | 附加到對話的網頁標題、網址與文字，以文字附件保存。和模型自己搜尋的「網頁搜尋」（`aiWebSearch`，上游）不同 |
+| 選取的文字（附件） | `SelectedTextAttachment`、`AIAttachmentPolicy.selectedTextMIMEType` | 從其他 app、筆記或 AI 聊天視窗的輸入區帶進對話的選取內容，以文字附件保存（[設計](2026-12-31-chat-selected-text.md)） |
+| 針對選取的文字詢問 AI | `CommandID.askAboutSelection`、`SelectionChatCoordinator` | 讀取選取的文字，附加到快速 AI 的對話，等使用者提問。介面英文為 Ask AI About Selection。和執行固定指示的快速動作（`QuickAction`，上游）不同 |
 | 暫時不在 | `FolderSyncOwners.Kind.switchable` | 別名或快速鍵所屬的項目因功能關閉或檔案無法讀取而讀不到，不是被使用者刪除。和 app 解除安裝後的「不在這台」（`.installed`）用同樣的方式恢復 |
 
 ## 用其他 app 打開檔案

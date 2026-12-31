@@ -40,7 +40,7 @@ final class AIChatCoordinator {
     }
 
     func applyEnabled() {
-        appIndex.setCommandsVisible([.aiChat, .quickAI], settings.aiEnabled)
+        appIndex.setCommandsVisible([.aiChat, .quickAI, .askAboutSelection], settings.aiEnabled)
         guard settings.aiEnabled else {
             for request in naming.values { request.cancel() }
             naming = [:]

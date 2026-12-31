@@ -28,6 +28,8 @@ enum AIAttachmentBudget {
     static let maxSubtitleBytes = 256 * 1_024
     /// A web page is all visible text, menus included, so it gets more room than a text file.
     static let maxWebPageBytes = 256 * 1_024
+    /// A selection can be a whole page, so it gets a page's room.
+    static let maxSelectedTextBytes = maxWebPageBytes
     /// Earlier questions' text files together, counted apart from the chat's own text.
     static let maxEarlierTextBytes = 256 * 1_024
 

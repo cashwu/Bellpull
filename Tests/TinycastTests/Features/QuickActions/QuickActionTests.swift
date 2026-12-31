@@ -274,7 +274,7 @@ extension QuickActionsSuite {
                 result == .denied
                 ? .needsAccessibility(permission: Permissions.appControlName) : .unreadableApp("Editor")
             await #expect(throws: expected) {
-                try await QuickActionRunner.selection(from: result, appName: "Editor") {
+                try await QuickActionRunner.selection(from: result, appName: "Editor", maxBytes: 64) {
                     Issue.record("A refused selection cannot be sent to a provider")
                     return "private"
                 }
@@ -283,7 +283,7 @@ extension QuickActionsSuite {
 
         @Test(arguments: [AccessibilityText.Selection.noFocusedElement, .empty])
         func anAllowedEditorCanStillProvideTextByCopying(_ result: AccessibilityText.Selection) async throws {
-            let selection = try await QuickActionRunner.selection(from: result, appName: "Editor") {
+            let selection = try await QuickActionRunner.selection(from: result, appName: "Editor", maxBytes: 64) {
                 "Browser selection"
             }
             #expect(selection == "Browser selection")

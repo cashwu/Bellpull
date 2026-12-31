@@ -8,24 +8,27 @@ final class QuickActionRunner {
 
     /// A borrowed ⌘C synthesises a keystroke into somebody's app, so it is never the first try.
     static func selection(
-        in targetApp: NSRunningApplication?, using injector: TextInjector
+        in targetApp: NSRunningApplication?, using injector: TextInjector,
+        maxBytes: Int
     ) async throws -> String {
         guard let targetApp,
             targetApp.bundleIdentifier != Bundle.main.bundleIdentifier
         else { throw QuickActionFailure.noTarget }
 
         return try await selection(
-            from: AccessibilityText.read(in: targetApp, prompt: true), appName: targetApp.localizedName
+            from: AccessibilityText.read(in: targetApp, prompt: true), appName: targetApp.localizedName,
+            maxBytes: maxBytes
         ) {
             await injector.copySelection(from: targetApp)
         }
     }
 
     static func selection(
-        from reported: AccessibilityText.Selection, appName: String?, copy: () async -> String?
+        from reported: AccessibilityText.Selection, appName: String?, maxBytes: Int,
+        copy: () async -> String?
     ) async throws -> String {
         switch reported {
-        case .text(let text): return try accepted(text)
+        case .text(let text): return try accepted(text, maxBytes: maxBytes)
         case .denied: throw QuickActionFailure.needsAccessibility(permission: Permissions.appControlName)
         case .secure: throw QuickActionFailure.unreadableApp(appName)
         case .noFocusedElement, .empty:
@@ -34,15 +37,15 @@ final class QuickActionRunner {
                     ? QuickActionFailure.noSelection
                     : .unreadableApp(appName)
             }
-            return try accepted(copied)
+            return try accepted(copied, maxBytes: maxBytes)
         }
     }
 
-    static func accepted(_ text: String) throws -> String {
+    static func accepted(_ text: String, maxBytes: Int) throws -> String {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw QuickActionFailure.noSelection
         }
-        guard text.utf8.count <= maxSelectionBytes else { throw QuickActionFailure.tooLong }
+        guard text.utf8.count <= maxBytes else { throw QuickActionFailure.tooLong }
         return text
     }
 

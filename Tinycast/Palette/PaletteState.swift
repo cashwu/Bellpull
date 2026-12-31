@@ -192,6 +192,11 @@ final class PaletteState {
         return true
     }
 
+    /// What is typed on a screen, showing or a step behind; nil once the palette has left it.
+    func query(of mode: PaletteMode) -> String? {
+        self.mode == mode ? query : backStack.last { $0.mode == mode }?.query
+    }
+
     /// What was typed on a screen no longer applies, whether it is showing or a step behind.
     func clearQuery(of mode: PaletteMode) {
         if self.mode == mode { query = "" }

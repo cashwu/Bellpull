@@ -4,6 +4,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     /// The palette's chat keeps the id it shipped with, so its hotkeys and fallback still reach it.
     case quickAI = "command:ai-chat"
     case aiChat = "command:ai-chat-window"
+    case askAboutSelection = "command:ask-about-selection"
     case fixGrammar = "command:fix-grammar"
     case rewrite = "command:rewrite"
     case translate = "command:translate"
@@ -84,6 +85,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         switch self {
         case .quickAI: return "Quick AI"
         case .aiChat: return "AI Chat"
+        case .askAboutSelection: return "Ask AI About Selection"
         case .fixGrammar: return BuiltInQuickAction.fixGrammar.titleResource
         case .rewrite: return BuiltInQuickAction.rewrite.titleResource
         case .translate: return BuiltInQuickAction.translate.titleResource
@@ -140,6 +142,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         switch self {
         case .quickAI: return "sparkles"
         case .aiChat: return "bubble.left.and.bubble.right.fill"
+        case .askAboutSelection: return "quote.bubble.fill"
         case .fixGrammar: return BuiltInQuickAction.fixGrammar.symbol
         case .rewrite: return BuiltInQuickAction.rewrite.symbol
         case .translate: return BuiltInQuickAction.translate.symbol
@@ -193,7 +196,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         switch self {
         case .manageWidgets: return SettingsTab.widgets.tint
         case .searchScreenshots: return SettingsTab.screenshots.tint
-        case .quickAI, .aiChat: return .purple
+        case .quickAI, .aiChat, .askAboutSelection: return .purple
         case .fixGrammar, .rewrite, .translate, .summarize, .clipboardHistory, .pasteSequentially:
             return .indigo
         case .calculatorHistory, .checkForUpdates: return .green

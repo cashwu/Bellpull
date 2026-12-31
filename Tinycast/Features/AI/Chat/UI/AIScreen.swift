@@ -310,9 +310,9 @@ extension ChatAttachment {
 }
 
 extension AIDocument {
-    /// What an inlined document shows beside its name: a web page is not a file.
+    /// What an inlined document shows beside its name: a web page or a selection is not a file.
     var textGlyph: String {
-        isWebPage ? "safari" : "doc.plaintext"
+        isWebPage ? "safari" : isSelectedText ? "text.quote" : "doc.plaintext"
     }
 }
 

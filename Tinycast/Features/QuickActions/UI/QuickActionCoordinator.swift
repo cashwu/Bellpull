@@ -223,13 +223,15 @@ final class QuickActionCoordinator {
     }
 
     private func begin(_ action: QuickAction, target: Target) async {
+        let limit = QuickActionRunner.maxSelectionBytes
         let selection: String
         do {
             switch target {
             case .external(let app):
-                selection = try await QuickActionRunner.selection(in: app, using: injector)
+                selection = try await QuickActionRunner.selection(
+                    in: app, using: injector, maxBytes: limit)
             case .note(let note):
-                selection = try QuickActionRunner.accepted(note.text)
+                selection = try QuickActionRunner.accepted(note.text, maxBytes: limit)
             }
         } catch let failure as QuickActionFailure {
             reportRefusal(failure)

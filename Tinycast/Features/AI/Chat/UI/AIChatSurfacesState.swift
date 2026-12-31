@@ -175,6 +175,12 @@ final class AIChatSurfacesState {
         quickAI.usePreset(preset)
     }
 
+    /// An empty chat is already new, so it only drops a preset called up in it; staged files stay.
+    func newQuickAIChat() {
+        guard quickAI.session.messages.isEmpty else { return quickAI.startNewChat() }
+        dropUnusedQuickAIPreset()
+    }
+
     /// A preset called up but never sent with goes; what was staged for it stays.
     func dropUnusedQuickAIPreset() {
         if quickAI.session.preset != nil { quickAI.usePreset(nil) }

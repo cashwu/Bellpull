@@ -10,8 +10,9 @@ enum AIAttachmentPolicy {
     }
 
     static let pdfMIMEType = "application/pdf"
-    /// Tinycast's own, never on the wire: it tells an inlined web page from an inlined file.
+    /// Tinycast's own, never on the wire: these tell an inlined web page or selection from an inlined file.
     static let webPageMIMEType = "text/x-tinycast-web-page"
+    static let selectedTextMIMEType = "text/x-tinycast-selected-text"
 
     /// `newlines` is not a subset of `controlCharacters`: U+2028 would slip a forged header past.
     private static let unsafeInName = CharacterSet.controlCharacters.union(.newlines)
@@ -66,10 +67,11 @@ enum AIAttachmentPolicy {
             let contents = String(data: document.data, encoding: .utf8)
         else { return nil }
         let fence = String(repeating: "`", count: max(3, longestBacktickRun(in: contents) + 1))
-        // A page is named by its title, where a dot starts no extension.
-        let hint = document.isWebPage ? "" : (document.name as NSString).pathExtension.lowercased()
+        // A page is named by its title and a selection by its words, where a dot starts no extension.
+        let hint = document.isWebPage || document.isSelectedText ? "" : (document.name as NSString).pathExtension.lowercased()
+        let source = document.isWebPage ? "web page" : document.isSelectedText ? "selected text" : "file"
         return """
-            Attached \(document.isWebPage ? "web page" : "file"): \(sanitized(name: document.name))
+            Attached \(source): \(sanitized(name: document.name))
             \(fence)\(hint)
             \(contents)
             \(fence)
@@ -96,4 +98,5 @@ enum AIAttachmentPolicy {
 
 extension AIDocument {
     var isWebPage: Bool { mimeType == AIAttachmentPolicy.webPageMIMEType }
+    var isSelectedText: Bool { mimeType == AIAttachmentPolicy.selectedTextMIMEType }
 }
