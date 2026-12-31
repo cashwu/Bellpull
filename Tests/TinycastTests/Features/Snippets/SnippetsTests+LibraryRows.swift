@@ -64,9 +64,11 @@ extension SnippetsTests {
                 "aws-login-power.md": Snippet(name: "AWS login", text: "bodyonly", isEnabled: false),
                 "addr.md": Snippet(name: "addr", text: "bodyonly", keyword: "~home", isPinned: true),
             ]
+            try FileManager.default.createDirectory(
+                at: repository.snippetsDirectory, withIntermediateDirectories: true)
             for (name, snippet) in files {
-                try repository.write(
-                    fileName: name, contents: Data(SnippetMarkdownSerializer.serialize(snippet).utf8))
+                try Data(SnippetMarkdownSerializer.serialize(snippet).utf8)
+                    .write(to: repository.snippetsDirectory.appendingPathComponent(name))
             }
             store = SnippetsStore(repository: repository)
             await store.start()

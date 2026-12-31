@@ -77,10 +77,10 @@
 ### 沒有採用的做法
 
 - **每項一個檔案、所有 Mac 共寫**（原本的候選）：兩台同時改同一項會產生衝突檔，檔名格式又因同步工具而異；加入時也可能只下載到一部分。
-- **沿用 `CloudSyncSession` 或 `SyncLedger`**：前者直接使用 `CKSyncEngine`；後者的「已上傳」與 `systemFields` 以伺服器裁決為前提，刪除也不帶時間，無法套用 R3。
+- **沿用上游 iCloud 同步的 session 與紀錄**：它們以伺服器裁決為前提，刪除也不帶時間，無法套用 R3。那個功能已移除（2026-12-31）。
 - **直接同步 SQLite 檔**：主檔、`-wal`、`-shm` 逐檔同步可能損毀資料庫。
 
-`SyncSource` 與上表沿用的四種來源都不依賴 CloudKit。它們原本依賴伺服器決定先後，直接套用會遺失資料的情況由這個功能處理（R6、R7、R18、R19）。只有 `FileSyncSource` 與 `DeviceSyncSource` 透過 `CloudSyncStateStore` 依賴 CloudKit，這個功能用不到。`EntryShortcutSyncSource` 不沿用：它把別名與快捷鍵綁成一項，遇到衝突只略過，不會回報。
+`SyncSource` 與上表沿用的四種來源原本為 iCloud 同步而寫，依賴伺服器決定先後；直接套用會遺失資料的情況由這個功能處理（R6、R7、R18、R19）。
 
 ## 行為規則
 
@@ -174,7 +174,7 @@
 | `HotKeyManager` | 新增 `conflictingAction(with:for:excluding:)`，回傳占用按鍵的項目，並可排除同步的項目（R17）；`conflictOwner` 改為呼叫它，行為不變 |
 | `BackupSettingsView`、`SettingsAnchor`、`SettingsSearchCatalog` | 顯示區段與搜尋項目 |
 
-檔案中的 `source` 用這個功能自己的 `FolderSyncSourceID`，不用上游的 `SyncSourceID`。原因：別名、快捷鍵、最愛與 fallback 在這裡是分開的來源，上游沒有對應的值；檔案格式也不應隨上游改變。
+檔案中的 `source` 用 `FolderSyncSourceID` 的 raw value。
 
 R8 的「不在本機」由快速連結與 quick action 的 store 判斷，不依賴啟動器索引，因此關閉這兩個功能時，項目仍算在本機。聊天預設組合也由它的 store 判斷，但 AI 關閉時啟動就不讀取檔案，所以另外處理（R8）。
 

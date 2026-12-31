@@ -167,7 +167,7 @@ extension AISuite {
             #expect(scratch.store.snippet(of: body.id, matching: "  ") == nil)
         }
 
-        @Test("E8: the same search follows a new message, a sync, a deletion and turning AI off")
+        @Test("E8: the same search follows a new message, a new chat, a deletion and turning AI off")
         func resultsFollowTheHistory() throws {
             let scratch = try AIChatTests.ChatScratch()
             var session = Self.chat([Self.message(.user, "One"), Self.message(.assistant, "Two")])
@@ -178,12 +178,10 @@ extension AISuite {
             session.append(Self.message(.user, "Bye", at: 3))
             scratch.store.save(session)
             #expect(scratch.store.search("comet").map(\.id) == [session.id])
-            let synced = Self.chat([Self.message(.user, "Hi"), Self.message(.user, "A comet", at: 1)])
-            #expect(
-                scratch.store.applySynced(
-                    ChatSyncPayload(session: synced, conversation: synced.summary)))
+            let other = Self.chat([Self.message(.user, "Hi"), Self.message(.user, "A comet", at: 1)])
+            scratch.store.save(other)
             #expect(scratch.store.search("comet").count == 2)
-            scratch.store.remove(id: synced.id)
+            scratch.store.remove(id: other.id)
             scratch.store.remove(id: session.id)
             #expect(scratch.store.search("comet").isEmpty)
 

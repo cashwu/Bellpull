@@ -84,7 +84,7 @@ enum EndToEnd {
             }
             app.launchArguments = [
                 "-AppleLanguages", "(en)", "-animationsEnabled", "NO",
-                "-iCloudSyncEnabled", "NO", "-fileSearchEnabled", "NO",
+                "-fileSearchEnabled", "NO",
                 "-appleShortcutsEnabled", "NO", "-calendarEnabled", "NO",
                 "-compactMode", launch == .compact ? "YES" : "NO"
             ]

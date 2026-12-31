@@ -22,16 +22,6 @@ extension SettingsSuite {
             #expect(runs.count == Set(runs).count)
         }
 
-        @Test func sectionsFollowSidebarOrder() {
-            #expect(
-                SettingsFileKey.sections == [
-                    "general", "appearance", "hyperKey", "calculator", "search", "applications",
-                    "systemSettings", "systemActions", "commands", "quicklinks", "appleShortcuts", "ai",
-                    "quickActions", "dictation", "fileSearch", "screenshots", "notes", "snippets",
-                    "navigation", "windowManagement", "clipboard", "emoji", "calendar"
-                ])
-        }
-
         @Test(arguments: [
             "snippets.enabled", "calendar.enabled", "calendar.autoJoinMeetings",
             "calendar.cameraPreview", "quickActions.enabled", "ai.mcpEnabled", "mcp.enabled",
@@ -110,7 +100,7 @@ extension SettingsSuite {
                   },
                   "windowManagement": {
                     "gap": -1.5,
-                    "shortcuts": {}
+                    "customSizes": {}
                   }
                 }
 
@@ -122,55 +112,26 @@ extension SettingsSuite {
 
         @Test(arguments: [
             #"{"general":{"automaticallyCheckForUpdates":true,"showInMenuBar":false}}"#,
-            #"{"general":{"supportReminders":true,"showInMenuBar":false}}"#,
-            #"{"appearance":{"widgetFlight":"BA282"},"general":{"showInMenuBar":false}}"#
+            #"{"general":{"showInMenuBat":true,"showInMenuBar":false}}"#,
+            #"{"bogus": {}, "general": {"showInMenuBar": false}, "notes": 3}"#
         ])
-        func aRemovedKeyIsPassedOverWithoutAnIssue(_ old: String) throws {
-            let parsed = try SettingsFileFormat.parse(Data(old.utf8))
-            #expect(parsed.values == [.showInMenuBar: false])
-            #expect(parsed.issues.isEmpty)
+        func whatThisVersionDoesNotHaveIsPassedOver(_ text: String) {
+            #expect(SettingsFileFormat.parse(Data(text.utf8)) == [.showInMenuBar: false])
         }
 
-        @Test func aMisspelledKeyIsStillReported() throws {
-            let parsed = try SettingsFileFormat.parse(Data(#"{"general":{"showInMenuBat":false}}"#.utf8))
-            #expect(parsed.values.isEmpty)
-            #expect(parsed.issues == [.unknownSetting("general.showInMenuBat")])
+        @Test func renderedValuesRoundTrip() {
+            #expect(SettingsFileFormat.parse(SettingsFileFormat.render(Self.values)) == Self.values)
         }
 
-        @Test func renderedValuesRoundTripWithoutIssues() throws {
-            let parsed = try SettingsFileFormat.parse(SettingsFileFormat.render(Self.values))
-            #expect(parsed.values == Self.values)
-            #expect(parsed.issues.isEmpty)
-        }
-
-        @Test func invalidJSONReportsTheLine() throws {
-            let error = #expect(throws: SettingsFileIssue.self) {
-                try SettingsFileFormat.parse(Data("{\n  \"general\": x\n}".utf8))
-            }
-            let issue = try #require(error)
-            #expect(issue.invalidJSONDetail?.contains("line 2") == true)
-        }
-
-        @Test func aTopLevelArrayIsRejected() {
-            #expect(throws: SettingsFileIssue.notAnObject(nil)) {
-                try SettingsFileFormat.parse(Data("[1]".utf8))
-            }
-        }
-
-        @Test func malformedSectionsAndUnknownKeysDoNotDiscardAValidKey() throws {
-            let text = #"{"bogus": {}, "general": {"nope": 1, "showInMenuBar": false}, "notes": 3}"#
-            let parsed = try SettingsFileFormat.parse(Data(text.utf8))
-            #expect(parsed.values[.showInMenuBar] == false)
-            #expect(
-                parsed.issues == [
-                    .unknownSetting("bogus"), .unknownSetting("general.nope"), .notAnObject("notes")
-                ])
+        @Test(arguments: ["{\n  \"general\": x\n}", "[1]", ""])
+        func textThatIsNotAnObjectIsRejected(_ text: String) {
+            #expect(SettingsFileFormat.parse(Data(text.utf8)) == nil)
         }
 
         @Test(arguments: [
             (
-                [SettingsFileIssue.unknownSetting("a.b"), .notAnObject("c")],
-                "unknown setting “a.b” (+1 more)"
+                [SettingsFileIssue.invalidEntry(.windowRooms, "a"), .invalidValue(.windowGap)],
+                "“windowManagement.rooms”: a (+1 more)"
             ),
             ([], nil)
         ])
@@ -226,7 +187,7 @@ extension SettingsSuite {
         }
 
         private static let values: [SettingsFileKey: SettingsFileJSON] = [
-            .windowShortcuts: .object([]),
+            .customWindowSizes: .object([]),
             .autoSwitchInputSource: .null,
             .searchScopes: .array(["/Applications", "~/Applications"]),
             .showInMenuBar: true,
@@ -251,12 +212,5 @@ extension SettingsSuite {
                 }
             }
         }
-    }
-}
-
-private extension SettingsFileIssue {
-    var invalidJSONDetail: String? {
-        guard case .invalidJSON(let detail) = self else { return nil }
-        return detail
     }
 }

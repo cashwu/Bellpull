@@ -73,22 +73,11 @@ extension FolderSyncSuite {
             #expect(try macs.shared.document(of: macs.b).items.contains(place))
         }
 
-        @Test("R23: every setting syncs once, apart from what the shortcut sources carry")
+        @Test("R23: every setting syncs once")
         func everyKeySyncsOnce() async throws {
             let macs = try await ThreeMacs.joined(syncsSettings: true)
-            let keys = Set(
-                try macs.shared.document(of: macs.a).items.filter { $0.source == .settings }.map(\.key))
-            let left = Set(SettingsFileKey.allCases.map(\.rawValue)).subtracting(keys)
-            #expect(
-                left == [
-                    "general.launcherShortcut", "applications.apps", "systemSettings.panes",
-                    "systemActions.actions", "commands.builtIn", "quicklinks.commands", "ai.commands",
-                    "quickActions.commands", "dictation.shortcut", "fileSearch.commands",
-                    "screenshots.commands", "notes.commands",
-                    "snippets.commands", "navigation.commands", "windowManagement.shortcuts",
-                    "windowManagement.aliases", "windowManagement.commands", "clipboard.commands",
-                    "emoji.commands", "calendar.commands"
-                ])
+            let keys = try macs.shared.document(of: macs.a).items.filter { $0.source == .settings }.map(\.key)
+            #expect(keys.sorted() == SettingsFileKey.allCases.map(\.rawValue).sorted())
         }
 
         @Test("E52: offline changes to two settings both stay")
@@ -459,6 +448,125 @@ extension FolderSyncSuite {
             #expect(macs.b.layouts.layouts.map(\.id) == [layout.id])
         }
 
+        @Test("R23: window lists keep their exact bytes, so an update alone is never an edit")
+        func windowListsKeepTheirBytes() async throws {
+            let id = try #require(UUID(uuidString: "0A000000-0000-0000-0000-000000000001"))
+            let macs = try await ThreeMacs(syncsSettings: true)
+            let mac = macs.a
+            try mac.sizes.add(
+                CustomWindowSize(
+                    id: id, name: "Small", width: .init(50, .percent), height: .init(900, .points),
+                    anchor: .left, offset: .init(x: 1, y: -2)))
+            try mac.layouts.add(
+                WindowLayout(
+                    id: id, name: "Desk", iconSymbol: "star",
+                    entries: [
+                        WindowLayoutEntry(
+                            bundleID: safari, display: WindowLayoutDisplay(uuid: "1", name: "Built-in"),
+                            widthFraction: 0.5)
+                    ]))
+            try mac.rooms.add(
+                Room(
+                    id: id, name: "Work",
+                    windows: [RoomWindow(bundleID: safari, appName: "Safari", title: "Home")]))
+            for (index, action) in [
+                HotKeyAction.customWindowSize(id: id), .windowLayout(id: id), .windowRoom(id: id)
+            ].enumerated() {
+                mac.hotKeys.setBinding(FolderSyncMac.command(index + 1), for: action)
+                mac.aliases.setAlias("x", for: try #require(action.entryID))
+            }
+            mac.at(8)
+            await mac.sync()
+            func payload(_ key: SettingsFileKey) -> String? {
+                mac.entry(.settings, key.rawValue)?.item.payload.map { String(decoding: $0, as: UTF8.self) }
+            }
+            let sizes = """
+                {
+                  "windowManagement": {
+                    "customSizes": [
+                      {
+                        "id": "0a000000-0000-0000-0000-000000000001",
+                        "name": "Small",
+                        "width": "50%",
+                        "height": "900pt",
+                        "position": "left",
+                        "offset": {
+                          "x": 1,
+                          "y": -2
+                        }
+                      }
+                    ]
+                  }
+                }
+
+                """
+            #expect(payload(.customWindowSizes) == sizes)
+            let layouts = """
+                {
+                  "windowManagement": {
+                    "layouts": [
+                      {
+                        "id": "0a000000-0000-0000-0000-000000000001",
+                        "name": "Desk",
+                        "icon": "star",
+                        "usesGap": true,
+                        "apps": [
+                          {
+                            "app": "com.example.safari",
+                            "open": null,
+                            "display": {
+                              "id": "1",
+                              "name": "Built-in"
+                            },
+                            "width": 0.5,
+                            "height": 1,
+                            "position": "center",
+                            "offset": {
+                              "x": 0,
+                              "y": 0
+                            },
+                            "frontmost": false
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+
+                """
+            #expect(payload(.windowLayouts) == layouts)
+            let rooms = """
+                {
+                  "windowManagement": {
+                    "rooms": [
+                      {
+                        "id": "0a000000-0000-0000-0000-000000000001",
+                        "name": "Work",
+                        "layout": "auto",
+                        "layoutsByDisplay": {},
+                        "windows": [
+                          {
+                            "app": "com.example.safari",
+                            "appName": "Safari",
+                            "title": "Home",
+                            "frame": {
+                              "x": 0,
+                              "y": 0,
+                              "width": 1,
+                              "height": 1
+                            },
+                            "cell": null
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+
+                """
+            #expect(payload(.windowRooms) == rooms)
+        }
+
         @Test("E70: a window layout comes and goes with its alias and hotkey")
         func aLayoutComesAndGoesWithItsShortcuts() async throws {
             let macs = try await ThreeMacs.joined(syncsSettings: true)
@@ -486,6 +594,60 @@ extension FolderSyncSuite {
                 #expect(mac.aliases.aliases.isEmpty)
                 #expect(mac.hotKeys.binding(for: .windowLayout(id: layout.id)) == nil)
             }
+        }
+
+        @Test("E70: a room or custom size takes its alias and hotkey with it", arguments: [true, false])
+        func aRoomOrSizeComesAndGoesWithItsShortcuts(isRoom: Bool) async throws {
+            let macs = try await ThreeMacs.joined(syncsSettings: true)
+            let id = UUID()
+            let action: HotKeyAction = isRoom ? .windowRoom(id: id) : .customWindowSize(id: id)
+            let entryID = try #require(action.entryID)
+            macs.at(10)
+            if isRoom {
+                try macs.a.rooms.add(
+                    Room(id: id, name: "Work", windows: [RoomWindow(bundleID: safari, appName: "Safari", title: "")]))
+            } else {
+                try macs.a.sizes.add(
+                    CustomWindowSize(
+                        id: id, name: "Small", width: .init(50, .percent), height: .init(50, .percent),
+                        anchor: .left, offset: .init(x: 0, y: 0)))
+            }
+            macs.a.aliases.setAlias("w", for: entryID)
+            macs.a.hotKeys.setBinding(FolderSyncMac.command(1), for: action)
+            try await macs.settle()
+            for mac in macs.all {
+                #expect(mac.rooms.rooms.count + mac.sizes.sizes.count == 1)
+                #expect(mac.aliases.alias(for: entryID) == "w")
+                #expect(mac.hotKeys.binding(for: action) == FolderSyncMac.command(1))
+            }
+
+            macs.at(11)
+            if isRoom { macs.a.rooms.remove(id: id) } else { macs.a.sizes.remove(id: id) }
+            macs.a.hotKeys.setBinding(nil, for: action)
+            macs.a.aliases.removeKeys([entryID])
+            try await macs.settle()
+            for mac in macs.all {
+                #expect(mac.rooms.rooms.isEmpty && mac.sizes.sizes.isEmpty)
+                #expect(mac.aliases.aliases.isEmpty)
+                #expect(mac.hotKeys.binding(for: action) == nil)
+            }
+        }
+
+        @Test(
+            "R23: turning a kind of item off reaches the other Macs, and only that kind",
+            arguments: [
+                (AppEntry.Kind.application, "applications.enabled"),
+                (.systemSettings, "systemSettings.enabled"), (.systemAction, "systemActions.enabled"),
+                (.command, "commands.builtInEnabled")
+            ])
+        func aKindTurnedOffIsOffEverywhere(_ kind: AppEntry.Kind, _ key: String) async throws {
+            let macs = try await ThreeMacs.joined(syncsSettings: true)
+            macs.at(10)
+            macs.a.visibility.setKindEnabled(false, for: kind)
+            try await macs.settle()
+            for mac in macs.all { #expect(mac.visibility.disabledKinds == [kind.rawValue]) }
+            let payload = try #require(macs.a.entry(.settings, key)?.item.payload)
+            #expect(String(decoding: payload, as: UTF8.self).contains("false"))
         }
 
         @Test("E71: Include Shift changes with every Hyper Key hotkey, then nothing is written")

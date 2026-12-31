@@ -68,7 +68,7 @@ extension DesktopTests {
                 #expect(item("settings", "emoji.enabled", in: synced)?.content.contains("true") == true)
                 #expect(item("aliases", Self.pane, in: synced) == nil)
                 try desktop.find(Self.emoji)
-                try await waitFor { EndToEnd.savedPreference("launcherWaitingRecords") == nil }
+                #expect(EndToEnd.savedPreference("launcherWaitingRecords") as? Data == waiting)
                 #expect(try Data(contentsOf: file) == bytes)
 
                 // Syncing stops, and the file is still left alone.
@@ -80,6 +80,8 @@ extension DesktopTests {
                 // Longer than a write of what changed would take.
                 try await Task.sleep(for: .seconds(2))
                 #expect(EndToEnd.savedPreference("emojiSkinTone") as? String == "light")
+                #expect(EndToEnd.savedPreference("launcherWaitingRecords") as? Data == waiting)
+                #expect((EndToEnd.savedPreference("launcherAliases") as? [String: String])?[Self.pane] == nil)
                 #expect(try Data(contentsOf: file) == bytes)
             }
         }

@@ -329,39 +329,15 @@ extension ClipboardSuite {
             #expect(texts(in: afterClear) == ["first"])
         }
 
-        @Test func syncInterleavesRowsByCaptureTimeAndCanPinAndRemoveExistingRows() async throws {
-            let history = try History()
-            let now = Date()
-            await history.store.importEntries([
-                textEntry("old", at: now - 300), textEntry("new", at: now - 100)
-            ])
-
-            _ = await history.store.applySynced(
-                [textEntry("middle", at: now - 200), textEntry("newest", at: now)], images: [:], removing: [])
-
-            let ordered = ["newest", "new", "middle", "old"]
-            #expect(texts(in: history.store) == ordered)
-            let reopened = history.reopen()
-            reopened.load()
-            #expect(texts(in: reopened) == ordered)
-            reopened.addText("copied", sourceBundleID: nil)
-            #expect(texts(in: reopened).first == "copied")
-
-            let middle = try #require(reopened.items.first { $0.text == "middle" })
-            let old = try #require(reopened.items.first { $0.text == "old" })
-            _ = await reopened.applySynced([middle.with(pinnedAt: .now)], images: [:], removing: [old.id])
-            #expect(reopened.items.count == 4)
-            let updated = try #require(reopened.items.first { $0.text == "middle" })
-            #expect(updated.isPinned)
-        }
-
-        @Test func anUnreadableDatabaseIsRebuiltAndFlaggedOnlyOnce() throws {
+        @Test func anUnreadableDatabaseIsRebuiltOnlyOnce() throws {
             let scratch = try ScratchDirectory("clipboard-corrupt")
             try Data("not a database".utf8).write(to: scratch.url.appending(path: "clipboard.sqlite3"))
             let rebuilt = ClipboardStore(directory: scratch.url)
             #expect(rebuilt.isOpen)
-            #expect(rebuilt.wasRebuilt)
-            #expect(!ClipboardStore(directory: scratch.url).wasRebuilt)
+            rebuilt.addText("copied", sourceBundleID: nil)
+            let reopened = ClipboardStore(directory: scratch.url)
+            reopened.load()
+            #expect(texts(in: reopened) == ["copied"])
         }
 
         @Test func exportStreamsEveryRowExactlyOnceEvenOutsideTheResidentWindow() async throws {
@@ -404,7 +380,7 @@ extension ClipboardSuite {
             store.close()
             try Data("broken".utf8).write(to: store.dbURL)
             store.open()
-            try #require(store.wasRebuilt)
+            try #require(store.isOpen)
 
             let entries = [
                 ClipboardItem(text: "text", sourceBundleID: nil),

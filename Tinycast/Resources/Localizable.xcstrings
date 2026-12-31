@@ -96,16 +96,6 @@
         }
       }
     },
-    "%@ (This Mac)" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@（這台 Mac）"
-          }
-        }
-      }
-    },
     "%@ (optional)" : {
       "localizations" : {
         "zh-Hant" : {
@@ -201,16 +191,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已套用 %@"
-          }
-        }
-      }
-    },
-    "%@ can't have a shortcut" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 無法設定快速鍵"
           }
         }
       }
@@ -1022,54 +1002,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@：視窗 %2$lld 需要「app」"
-          }
-        }
-      }
-    },
-    "%@: “%@” already runs %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: “%2$@” already runs %3$@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@：「%2$@」已指派給 %3$@"
-          }
-        }
-      }
-    },
-    "%@: “%@” isn't a shortcut Tinycast can bind" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: “%2$@” isn't a shortcut Tinycast can bind"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@：「%2$@」不是 Tinycast 可以綁定的快速鍵"
-          }
-        }
-      }
-    },
-    "%@: “%@” needs quotes, or null" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: “%2$@” needs quotes, or null"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@：「%2$@」需要加引號，或設為 null"
           }
         }
       }
@@ -2585,22 +2517,6 @@
         }
       }
     },
-    "%lld on this Mac · %lld in iCloud" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld on this Mac · %2$lld in iCloud"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這台 Mac 上 %1$lld 個 · iCloud 中 %2$lld 個"
-          }
-        }
-      }
-    },
     "%lld pinned emoji and symbols" : {
       "localizations" : {
         "en" : {
@@ -3694,16 +3610,6 @@
         }
       }
     },
-    "A shortcut whose app or item isn't on a Mac yet waits until it is, and one that clashes there keeps that Mac's choice." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "若某台 Mac 上還沒有對應的 App 或項目，快速鍵會等到其出現；若與該 Mac 上的設定衝突，則保留該 Mac 的選擇。"
-          }
-        }
-      }
-    },
     "A view command cannot run in the background." : {
       "localizations" : {
         "zh-Hant" : {
@@ -3755,16 +3661,6 @@
         }
       }
     },
-    "AI Chat History" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 聊天記錄"
-          }
-        }
-      }
-    },
     "AI Chat Sessions" : {
       "localizations" : {
         "zh-Hant" : {
@@ -3781,16 +3677,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AI 聊天視窗"
-          }
-        }
-      }
-    },
-    "AI Commands & Presets" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 指令與預設組合"
           }
         }
       }
@@ -3921,16 +3807,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "API 金鑰遭拒，請在「設定」中檢查。"
-          }
-        }
-      }
-    },
-    "API keys and server credentials are never synced." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "API 金鑰與伺服器憑證絕不會同步。"
           }
         }
       }
@@ -4876,16 +4752,6 @@
         }
       }
     },
-    "Always Synced" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一律同步"
-          }
-        }
-      }
-    },
     "Always shown in a panel" : {
       "localizations" : {
         "zh-Hant" : {
@@ -4922,16 +4788,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "動物與自然"
-          }
-        }
-      }
-    },
-    "Another Mac uses a newer Tinycast. Update this one to keep syncing." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "另一台 Mac 使用的是較新版本的 Tinycast。請更新這台 Mac 上的 Tinycast 以繼續同步。"
           }
         }
       }
@@ -5277,16 +5133,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "封存檔"
-          }
-        }
-      }
-    },
-    "Are you sure you want to delete all clipboard history entries on every Mac? Pinned entries are kept." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "確定要刪除每台 Mac 上的所有剪貼簿歷史記錄項目嗎？已釘選的項目會保留。"
           }
         }
       }
@@ -5678,16 +5524,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已附加檔案 %@"
-          }
-        }
-      }
-    },
-    "Attachments stay on the Mac they were added on." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "附件會保留在加入它們的 Mac 上。"
           }
         }
       }
@@ -6532,16 +6368,6 @@
         }
       }
     },
-    "Can't reach iCloud. Sync resumes when you're back online." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法連線至 iCloud。重新連線後將繼續同步。"
-          }
-        }
-      }
-    },
     "Cancel" : {
       "comment" : "Button (verb)",
       "localizations" : {
@@ -7216,16 +7042,6 @@
         }
       }
     },
-    "Choose what syncs before you turn iCloud Sync on." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在開啟 iCloud 同步之前，請選擇要同步的內容。"
-          }
-        }
-      }
-    },
     "Choose windows for %@" : {
       "localizations" : {
         "zh-Hant" : {
@@ -7553,26 +7369,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "剪貼簿歷史記錄"
-          }
-        }
-      }
-    },
-    "Clipboard Images" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "剪貼簿圖片"
-          }
-        }
-      }
-    },
-    "Clipboard Text" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "剪貼簿文字"
           }
         }
       }
@@ -8245,16 +8041,6 @@
         }
       }
     },
-    "Content" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "內容"
-          }
-        }
-      }
-    },
     "Context" : {
       "localizations" : {
         "zh-Hant" : {
@@ -8407,16 +8193,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已拷貝 %@"
-          }
-        }
-      }
-    },
-    "Copied Files" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "拷貝的檔案"
           }
         }
       }
@@ -8920,16 +8696,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法新增行程"
-          }
-        }
-      }
-    },
-    "Couldn't delete the iCloud data. Try again later." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法刪除 iCloud 資料。請稍後再試。"
           }
         }
       }
@@ -9485,16 +9251,6 @@
         }
       }
     },
-    "Credentials stay on each Mac, and a new server asks before it runs." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "憑證保留在每台 Mac 上，新伺服器執行前會先詢問。"
-          }
-        }
-      }
-    },
     "Currency" : {
       "comment" : "Emoji category name; also a calculator unit category",
       "localizations" : {
@@ -10002,42 +9758,12 @@
         }
       }
     },
-    "Delete iCloud Data" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "刪除 iCloud 資料"
-          }
-        }
-      }
-    },
-    "Delete iCloud data?" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要刪除 iCloud 資料嗎？"
-          }
-        }
-      }
-    },
     "Delete “%@”?" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "要刪除「%@」嗎？"
-          }
-        }
-      }
-    },
-    "Delete…" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "刪除…"
           }
         }
       }
@@ -11775,36 +11501,6 @@
         }
       }
     },
-    "Favorites & Fallback Order" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "喜好項目與備用動作順序"
-          }
-        }
-      }
-    },
-    "Feature switches, folders and language stay on each Mac." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "功能開關、資料夾和語言保留在每台 Mac 上。"
-          }
-        }
-      }
-    },
-    "Feature switches, permissions, folders, language, search scopes and the palette's position stay on each Mac." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "功能開關、權限、資料夾、語言、搜尋範圍和面板位置保留在每台 Mac 上。"
-          }
-        }
-      }
-    },
     "Features" : {
       "localizations" : {
         "zh-Hant" : {
@@ -12457,16 +12153,6 @@
         }
       }
     },
-    "General Settings" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一般設定"
-          }
-        }
-      }
-    },
     "Get Started" : {
       "comment" : "Onboarding primary button",
       "localizations" : {
@@ -13005,16 +12691,6 @@
         }
       }
     },
-    "History keeps where a copied file is on this Mac, not the file." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "歷史記錄會記下拷貝的檔案在這台 Mac 上的位置，而非檔案本身。"
-          }
-        }
-      }
-    },
     "Hold a key combination or a single modifier; release it to transcribe. Double taps work in toggle mode." : {
       "localizations" : {
         "zh-Hant" : {
@@ -13081,16 +12757,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 的快速鍵"
-          }
-        }
-      }
-    },
-    "Hotkeys & Aliases" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "快速鍵與別名"
           }
         }
       }
@@ -13202,16 +12868,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "僅圖片"
-          }
-        }
-      }
-    },
-    "Images count toward your iCloud storage." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "圖片會佔用你的 iCloud 儲存空間。"
           }
         }
       }
@@ -14073,16 +13729,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "指示"
-          }
-        }
-      }
-    },
-    "Interface Size" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "介面大小"
           }
         }
       }
@@ -15184,26 +14830,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MCP 伺服器"
-          }
-        }
-      }
-    },
-    "Mac-Specific Settings" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "各 Mac 專屬設定"
-          }
-        }
-      }
-    },
-    "Macs" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac"
           }
         }
       }
@@ -17509,16 +17135,6 @@
         }
       }
     },
-    "Not Synced" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不同步"
-          }
-        }
-      }
-    },
     "Not asked yet" : {
       "comment" : "macOS privacy permission status",
       "localizations" : {
@@ -18575,16 +18191,6 @@
         }
       }
     },
-    "Open at Login" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "登入時打開"
-          }
-        }
-      }
-    },
     "Open in Browser" : {
       "localizations" : {
         "zh-Hant" : {
@@ -18905,16 +18511,6 @@
         }
       }
     },
-    "Other Settings" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "其他設定"
-          }
-        }
-      }
-    },
     "Other apps that rewrite keystrokes. A slow one delays all typing." : {
       "localizations" : {
         "zh-Hant" : {
@@ -19013,16 +18609,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "依序作為 $1、$2 … 傳遞給指令"
-          }
-        }
-      }
-    },
-    "Passwords & API Keys" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "密碼與 API 金鑰"
           }
         }
       }
@@ -20757,32 +20343,12 @@
         }
       }
     },
-    "Removes everything Tinycast stored in iCloud. Each Mac keeps its own data." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "移除 Tinycast 儲存在 iCloud 中的所有內容。每台 Mac 會保留各自的資料。"
-          }
-        }
-      }
-    },
     "Removes the extension and everything it stored — its preferences, its cache and its own files. Its commands leave the launcher." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除這個延伸功能與它儲存的所有內容，包含偏好設定、快取與它自己的檔案。它的指令也會從啟動器消失。"
-          }
-        }
-      }
-    },
-    "Remove…" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "移除…"
           }
         }
       }
@@ -21901,16 +21467,6 @@
         }
       }
     },
-    "Search Ranking" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "搜尋排序"
-          }
-        }
-      }
-    },
     "Search Scopes" : {
       "localizations" : {
         "zh-Hant" : {
@@ -22481,16 +22037,6 @@
         }
       }
     },
-    "Selected items will sync, but feature switches and permissions stay on each Mac." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所選項目會同步，但功能開關和權限則保留在每台 Mac 上。"
-          }
-        }
-      }
-    },
     "Select…" : {
       "localizations" : {
         "zh-Hant" : {
@@ -22718,16 +22264,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定 %@"
-          }
-        }
-      }
-    },
-    "Setting up iCloud Sync…" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在設定 iCloud 同步…"
           }
         }
       }
@@ -23314,16 +22850,6 @@
         }
       }
     },
-    "Sign in to iCloud in System Settings to use iCloud Sync." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請在「系統設定」中登入 iCloud，以使用 iCloud 同步。"
-          }
-        }
-      }
-    },
     "Sign in with `%@` first." : {
       "localizations" : {
         "zh-Hant" : {
@@ -23644,16 +23170,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "部分磁碟無法退出：\n\n%@"
-          }
-        }
-      }
-    },
-    "Some items haven't synced yet." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "部分項目尚未同步。"
           }
         }
       }
@@ -24253,66 +23769,6 @@
         }
       }
     },
-    "Sync content and shortcuts while choosing which features to enable on each Mac." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "同步內容與快速鍵，並可在每台 Mac 上分別選擇要啟用的功能。"
-          }
-        }
-      }
-    },
-    "Sync with iCloud" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "與 iCloud 同步"
-          }
-        }
-      }
-    },
-    "Synced Content" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已同步的內容"
-          }
-        }
-      }
-    },
-    "Synced Macs" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已同步的 Mac"
-          }
-        }
-      }
-    },
-    "Synced Settings" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已同步的設定"
-          }
-        }
-      }
-    },
-    "Synced content is encrypted in iCloud, end to end with Advanced Data Protection. Passwords and API keys never leave this Mac." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "同步的內容在 iCloud 中加密；開啟「進階資料保護」後為端到端加密。密碼與 API 金鑰絕不會離開這台 Mac。"
-          }
-        }
-      }
-    },
     "Syncing…" : {
       "localizations" : {
         "zh-Hant" : {
@@ -24541,16 +23997,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "多行文字欄位"
-          }
-        }
-      }
-    },
-    "That Mac stops using iCloud Sync until it's turned on there again. Its own data stays." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "那台 Mac 會停止使用 iCloud 同步，直到在該裝置上重新開啟為止。那台 Mac 上的資料會保留。"
           }
         }
       }
@@ -25159,16 +24605,6 @@
         }
       }
     },
-    "The model and microphone stay on each Mac." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模型與麥克風會保留在每台 Mac 上。"
-          }
-        }
-      }
-    },
     "The model returned nothing." : {
       "localizations" : {
         "zh-Hant" : {
@@ -25749,16 +25185,6 @@
         }
       }
     },
-    "They run code, so each Mac keeps its own." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自訂指令會執行程式碼，因此每台 Mac 各自保留。"
-          }
-        }
-      }
-    },
     "Thinking blocks start expanded instead of collapsed." : {
       "localizations" : {
         "zh-Hant" : {
@@ -25809,52 +25235,12 @@
         }
       }
     },
-    "This Mac" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這台 Mac"
-          }
-        }
-      }
-    },
     "This Mac does not support Apple Intelligence." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "這台 Mac 不支援 Apple Intelligence。"
-          }
-        }
-      }
-    },
-    "This Mac stops syncing. Its data, and the copy in iCloud, stay as they are." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這台 Mac 將停止同步。其資料及 iCloud 中的副本保持不變。"
-          }
-        }
-      }
-    },
-    "This Mac was removed from iCloud Sync on another Mac." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這台 Mac 已在另一台 Mac 上從 iCloud 同步中移除。"
-          }
-        }
-      }
-    },
-    "This Mac's name" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這台 Mac 的名稱"
           }
         }
       }
@@ -25885,16 +25271,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本週"
-          }
-        }
-      }
-    },
-    "This also clears your other Macs and can't be undone." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這也會清除你其他 Mac 上的內容，且無法還原。"
           }
         }
       }
@@ -26069,16 +25445,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此對話超過裝置端模型可容納的長度。請開始新聊天。"
-          }
-        }
-      }
-    },
-    "This deletes Tinycast's data and Macs from iCloud and turns off sync. Data on each Mac stays." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這會從 iCloud 刪除 Tinycast 的資料與 Mac 清單，並關閉同步。每台 Mac 上的資料會保留。"
           }
         }
       }
@@ -26355,32 +25721,6 @@
         }
       }
     },
-    "Tinycast %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tinycast %@"
-          }
-        }
-      }
-    },
-    "Tinycast %@ · last synced %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tinycast %1$@ · last synced %2$@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tinycast %1$@ · 上次同步：%2$@"
-          }
-        }
-      }
-    },
     "Tinycast AI is off" : {
       "localizations" : {
         "zh-Hant" : {
@@ -26627,16 +25967,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tinycast 沒有可搜尋的選單"
-          }
-        }
-      }
-    },
-    "Tinycast learns what you pick on each Mac, so ranking stays there." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tinycast 會學習你在每台 Mac 上的選擇，因此排序會保留在該 Mac 上。"
           }
         }
       }
@@ -27221,16 +26551,6 @@
         }
       }
     },
-    "Turn Off" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "關閉"
-          }
-        }
-      }
-    },
     "Turn On" : {
       "localizations" : {
         "zh-Hant" : {
@@ -27291,16 +26611,6 @@
         }
       }
     },
-    "Turn off iCloud Sync?" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要關閉 iCloud 同步嗎？"
-          }
-        }
-      }
-    },
     "Turn off “Show Widgets in Compact Mode” in Widgets to see these shortcuts." : {
       "localizations" : {
         "zh-Hant" : {
@@ -27337,16 +26647,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟 Apple Intelligence，或在上方新增供應商。"
-          }
-        }
-      }
-    },
-    "Turn on iCloud Sync?" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要開啟 iCloud 同步嗎？"
           }
         }
       }
@@ -27729,16 +27029,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未命名"
-          }
-        }
-      }
-    },
-    "Up to date" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已是最新"
           }
         }
       }
@@ -28160,26 +27450,6 @@
         }
       }
     },
-    "Waiting on this Mac" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在這台 Mac 上等待"
-          }
-        }
-      }
-    },
-    "Waiting on this Mac: %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在這台 Mac 上等待：%@"
-          }
-        }
-      }
-    },
     "Weather" : {
       "localizations" : {
         "zh-Hant" : {
@@ -28501,16 +27771,6 @@
         }
       }
     },
-    "Window Mode" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "視窗模式"
-          }
-        }
-      }
-    },
     "Window commands" : {
       "localizations" : {
         "zh-Hant" : {
@@ -28668,26 +27928,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 Codex 設定中已有名為「%@」的 MCP 伺服器。請將其重新命名，以便在 Codex 中使用此 Tinycast 伺服器。"
-          }
-        }
-      }
-    },
-    "Your iCloud account needs attention in System Settings." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的 iCloud 帳號需要在「系統設定」中處理。"
-          }
-        }
-      }
-    },
-    "Your iCloud storage is full. Free up space to keep syncing." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的 iCloud 儲存空間已滿。請釋出空間以繼續同步。"
           }
         }
       }
@@ -28857,17 +28097,6 @@
         }
       }
     },
-    "app “%@”" : {
-      "comment" : "Lowercase, follows the setting's key in a log line; %@ is an identifier",
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App「%@」"
-          }
-        }
-      }
-    },
     "apple-shortcuts-empty" : {
       "localizations" : {
         "en" : {
@@ -28923,17 +28152,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已附加：%@"
-          }
-        }
-      }
-    },
-    "command “%@”" : {
-      "comment" : "Lowercase, follows the setting's key in a log line; %@ is an identifier",
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "指令「%@」"
           }
         }
       }
@@ -29102,86 +28320,6 @@
     "https://example.com" : {
       "shouldTranslate" : false
     },
-    "iCloud Data" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud 資料"
-          }
-        }
-      }
-    },
-    "iCloud Sync" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud 同步"
-          }
-        }
-      }
-    },
-    "iCloud Sync needs a signed release build of Tinycast." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud 同步需要已簽署的 Tinycast 正式版。"
-          }
-        }
-      }
-    },
-    "iCloud Sync was turned off because its data in iCloud was deleted." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "由於 iCloud 中的資料已被刪除，iCloud 同步已關閉。"
-          }
-        }
-      }
-    },
-    "iCloud Sync was turned off because the iCloud account changed." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "由於 iCloud 帳號已變更，iCloud 同步已關閉。"
-          }
-        }
-      }
-    },
-    "iCloud is busy. Sync will retry shortly." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud 忙碌中。稍後將再試一次同步。"
-          }
-        }
-      }
-    },
-    "iCloud is restricted on this Mac." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這台 Mac 上的 iCloud 受到限制。"
-          }
-        }
-      }
-    },
-    "iCloud isn't available right now. Sync will resume on its own." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud 目前無法使用。同步將自動繼續。"
-          }
-        }
-      }
-    },
     "in %@" : {
       "comment" : "A countdown, e.g. “in 5 min”",
       "localizations" : {
@@ -29310,36 +28448,6 @@
         }
       }
     },
-    "no app in this section is called “%@”" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此分區中沒有名為「%@」的 App"
-          }
-        }
-      }
-    },
-    "no command in this section is called “%@”" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此分區中沒有名為「%@」的指令"
-          }
-        }
-      }
-    },
-    "no command is called “%@”" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "沒有名為「%@」的指令"
-          }
-        }
-      }
-    },
     "no current meeting" : {
       "comment" : "Lowercase VoiceOver fragment after “Tinycast: ”",
       "localizations" : {
@@ -29362,42 +28470,12 @@
         }
       }
     },
-    "no settings pane in this section is called “%@”" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此分區中沒有名為「%@」的設定面板"
-          }
-        }
-      }
-    },
-    "no system action in this section is called “%@”" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此分區中沒有名為「%@」的系統動作"
-          }
-        }
-      }
-    },
     "node_modules, *.tmp or ~/Movies" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "node_modules、*.tmp 或 ~/Movies"
-          }
-        }
-      }
-    },
-    "not valid JSON — %@" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不是有效的 JSON — %@"
           }
         }
       }
@@ -29483,28 +28561,6 @@
         }
       }
     },
-    "settings pane “%@”" : {
-      "comment" : "Lowercase, follows the setting's key in a log line; %@ is an identifier",
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定面板「%@」"
-          }
-        }
-      }
-    },
-    "system action “%@”" : {
-      "comment" : "Lowercase, follows the setting's key in a log line; %@ is an identifier",
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "系統動作「%@」"
-          }
-        }
-      }
-    },
     "system-actions-empty" : {
       "localizations" : {
         "en" : {
@@ -29537,32 +28593,12 @@
         }
       }
     },
-    "the file must hold one JSON object" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "檔案必須包含一個 JSON 物件"
-          }
-        }
-      }
-    },
     "timed out after 5 minutes" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "5 分鐘後逾時"
-          }
-        }
-      }
-    },
-    "unknown setting “%@”" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未知的設定「%@」"
           }
         }
       }
@@ -29696,46 +28732,6 @@
         }
       }
     },
-    "“%@” must be an object" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」必須是物件"
-          }
-        }
-      }
-    },
-    "“%@” needs a shortcut in quotes, or null" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」需要以引號標示的快速鍵，或 null"
-          }
-        }
-      }
-    },
-    "“%@” needs an alias in quotes, or null" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」需要以引號標示的別名，或 null"
-          }
-        }
-      }
-    },
-    "“%@” needs an object" : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」需要一個物件"
-          }
-        }
-      }
-    },
     "“%@” no longer accepts new events. Choose another calendar." : {
       "localizations" : {
         "zh-Hant" : {
@@ -29762,33 +28758,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」將被移除。此操作無法還原。"
-          }
-        }
-      }
-    },
-    "“%@”: “%@” needs quotes, or null" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@”: “%2$@” needs quotes, or null"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%1$@」：「%2$@」需要引號或 null"
-          }
-        }
-      }
-    },
-    "“%@”: “showInLauncher” needs true or false" : {
-      "comment" : "showInLauncher is a JSON key: keep it",
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」：「showInLauncher」需要 true 或 false"
           }
         }
       }

@@ -4,7 +4,6 @@ extension RecordSyncSource where Record == CustomQuickAction {
     /// The action syncs; which model runs it stays with each Mac's route overrides.
     static func customQuickActions(_ store: CustomQuickActionStore) -> Self {
         Self(
-            .quickActions,
             records: { store.isAvailable ? store.actions : nil },
             save: { action in
                 do {
@@ -20,7 +19,6 @@ extension RecordSyncSource where Record == CustomQuickAction {
                     return true
                 }
             },
-            remove: { (try? store.remove(id: $0)) != nil },
-            isDuplicate: { $0.name == $1.name && $0.instructions == $1.instructions })
+            remove: { (try? store.remove(id: $0)) != nil })
     }
 }

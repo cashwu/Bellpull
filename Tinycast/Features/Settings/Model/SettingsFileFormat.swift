@@ -1,12 +1,7 @@
 import Foundation
 
-/// Settings as JSON text: a printer that keeps the keys' order, and a parser that reports.
+/// Settings as JSON text: a printer that keeps the keys' order, and a parser.
 enum SettingsFileFormat {
-    struct Parsed: Equatable {
-        var values: [SettingsFileKey: SettingsFileJSON]
-        var issues: [SettingsFileIssue]
-    }
-
     /// Every value under its section, in `SettingsFileKey` order; a key without one is left out.
     static func render(_ values: [SettingsFileKey: SettingsFileJSON]) -> Data {
         var sections: [SettingsFileJSON.Member] = []
@@ -25,39 +20,19 @@ enum SettingsFileFormat {
         return Data((text(.object(sections), indent: 0) + "\n").utf8)
     }
 
-    /// Throws only when nothing in the text can be trusted; a single bad key is an issue instead.
-    static func parse(_ data: Data) throws(SettingsFileIssue) -> Parsed {
-        let object: Any
-        do {
-            object = try JSONSerialization.jsonObject(with: data)
-        } catch {
-            throw .invalidJSON(detail(of: error as NSError))
-        }
-        guard let sections = SettingsFileJSON(jsonObject: object).members else {
-            throw .notAnObject(nil)
-        }
-
-        var parsed = Parsed(values: [:], issues: [])
+    /// Nil when the text isn't a JSON object; a section or key this version doesn't have is passed over.
+    static func parse(_ data: Data) -> [SettingsFileKey: SettingsFileJSON]? {
+        guard let object = try? JSONSerialization.jsonObject(with: data),
+            let sections = SettingsFileJSON(jsonObject: object).members
+        else { return nil }
+        var values: [SettingsFileKey: SettingsFileJSON] = [:]
         for section in sections {
-            guard SettingsFileKey.sections.contains(section.key) else {
-                parsed.issues.append(.unknownSetting(section.key))
-                continue
-            }
-            guard let members = section.value.members else {
-                parsed.issues.append(.notAnObject(section.key))
-                continue
-            }
-            for member in members {
-                let path = section.key + "." + member.key
-                if SettingsFileKey.removedPaths.contains(path) { continue }
-                guard let key = SettingsFileKey(rawValue: path) else {
-                    parsed.issues.append(.unknownSetting(path))
-                    continue
-                }
-                parsed.values[key] = member.value
+            for member in section.value.members ?? [] {
+                guard let key = SettingsFileKey(rawValue: section.key + "." + member.key) else { continue }
+                values[key] = member.value
             }
         }
-        return parsed
+        return values
     }
 
     // MARK: - Printing
@@ -116,12 +91,5 @@ enum SettingsFileFormat {
             }
         }
         return result + "\""
-    }
-
-    /// "Invalid value around line 3, column 7." reads better mid-sentence without its capital.
-    private static func detail(of error: NSError) -> String {
-        let text = error.userInfo[NSDebugDescriptionErrorKey] as? String ?? error.localizedDescription
-        let trimmed = text.hasSuffix(".") ? String(text.dropLast()) : text
-        return trimmed.prefix(1).lowercased() + trimmed.dropFirst()
     }
 }

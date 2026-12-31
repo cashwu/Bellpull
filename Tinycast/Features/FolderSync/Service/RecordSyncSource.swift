@@ -2,22 +2,18 @@ import Foundation
 
 @MainActor
 final class RecordSyncSource<Record: Codable & Identifiable & Sendable>: SyncSource where Record.ID == UUID {
-    let id: SyncSourceID
     private let records: () -> [Record]?
     private let save: (Record) -> Bool
     private let remove: (UUID) -> Bool
-    private let isDuplicate: (Record, Record) -> Bool
 
     /// `records` is nil while unavailable; `save` and `remove` report whether the write landed.
     init(
-        _ id: SyncSourceID, records: @escaping () -> [Record]?, save: @escaping (Record) -> Bool,
-        remove: @escaping (UUID) -> Bool, isDuplicate: @escaping (Record, Record) -> Bool
+        records: @escaping () -> [Record]?, save: @escaping (Record) -> Bool,
+        remove: @escaping (UUID) -> Bool
     ) {
-        self.id = id
         self.records = records
         self.save = save
         self.remove = remove
-        self.isDuplicate = isDuplicate
     }
 
     func observe() {
@@ -34,7 +30,6 @@ final class RecordSyncSource<Record: Codable & Identifiable & Sendable>: SyncSou
         records()?.first { Self.key($0.id) == key }.flatMap(SyncPayload.encode)
     }
 
-    /// Saves first, so an arriving twin can take over what a duplicate held before that goes.
     func apply(_ changes: SyncChanges) async -> Set<String> {
         var deferred: Set<String> = []
         for (key, payload) in changes.upserts {
@@ -48,14 +43,6 @@ final class RecordSyncSource<Record: Codable & Identifiable & Sendable>: SyncSou
             if !remove(id) { deferred.insert(key) }
         }
         return deferred
-    }
-
-    func duplicates(of incoming: [String: Data], among candidates: Set<String>) async -> Set<String> {
-        let arriving = incoming.values.compactMap { SyncPayload.decode(Record.self, from: $0) }
-        return Set(
-            (records() ?? []).filter { local in
-                candidates.contains(Self.key(local.id)) && arriving.contains { isDuplicate($0, local) }
-            }.map { Self.key($0.id) })
     }
 
     private static func key(_ id: UUID) -> String { id.uuidString.lowercased() }

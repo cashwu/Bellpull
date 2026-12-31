@@ -3,7 +3,6 @@ import Foundation
 /// Quicklinks by UUID; an arriving name already taken here replaces the local holder.
 @MainActor
 final class QuicklinkSyncSource: SyncSource {
-    let id = SyncSourceID.quicklinks
     private let store: QuicklinkStore
 
     init(store: QuicklinkStore) {
@@ -51,26 +50,11 @@ final class QuicklinkSyncSource: SyncSource {
         return deferred
     }
 
-    /// Duplicates by name or destination, as an import judges them.
-    func duplicates(of incoming: [String: Data], among candidates: Set<String>) async -> Set<String> {
-        let arriving = incoming.values.compactMap { SyncPayload.decode(Quicklink.self, from: $0) }
-        return Set(
-            store.quicklinks.filter { local in
-                candidates.contains(Self.key(local.id))
-                    && arriving.contains { Self.sameName($0, local) || Self.sameLink($0, local) }
-            }.map { Self.key($0.id) })
-    }
-
     private static func key(_ id: UUID) -> String { id.uuidString.lowercased() }
 
     static func sameName(_ lhs: Quicklink, _ rhs: Quicklink) -> Bool {
         lhs.name.trimmingCharacters(in: .whitespacesAndNewlines)
             .compare(rhs.name.trimmingCharacters(in: .whitespacesAndNewlines), options: .caseInsensitive)
             == .orderedSame
-    }
-
-    private static func sameLink(_ lhs: Quicklink, _ rhs: Quicklink) -> Bool {
-        lhs.link.trimmingCharacters(in: .whitespacesAndNewlines)
-            == rhs.link.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

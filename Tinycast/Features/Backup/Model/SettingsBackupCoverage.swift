@@ -209,12 +209,6 @@ enum SettingsBackupCoverage {
         AppSettingsKey.weatherPlace.rawValue: "A city sent to the weather service is chosen locally.",
         AppSettingsKey.notesFolder.rawValue:
             "Names a folder on this Mac; the one a backup lands on may not have it.",
-        AppSettingsKey.iCloudSyncEnabled.rawValue:
-            "Sends this Mac's data to iCloud; only the iCloud Sync pane may turn that on.",
-        AppSettingsKey.iCloudSyncDisabledCategories.rawValue:
-            "Which categories sync is each Mac's own choice, made in its iCloud Sync pane.",
-        AppSettingsKey.iCloudSyncOptedInCategories.rawValue:
-            "Which categories sync is each Mac's own choice, made in its iCloud Sync pane.",
         AppSettingsKey.folderSyncFolder.rawValue:
             "Sends this Mac's data to a folder only this Mac may have; only its section in Settings sets it."
     ]

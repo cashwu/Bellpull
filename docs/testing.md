@@ -97,11 +97,10 @@ xcodebuild test -project Tinycast.xcodeproj -scheme TinycastEndToEnd -destinatio
     -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet
 ```
 
-The `EndToEnd` configuration builds the same app target with Debug behavior, a dedicated
-`com.abueammar.tinycast.dev.e2e` identifier, and no iCloud entitlement. Swift Testing drives
-the app through XCUIAutomation. Each case gets a temporary home with a fresh exchange rate
-cache. Relaunches within a case reuse that home. The runner terminates the test app and restores
-the previous app after each case.
+The `EndToEnd` configuration builds the same app target with Debug behavior and the
+`com.abueammar.tinycast.dev.e2e` identifier. Swift Testing drives the app through XCUIAutomation. Each
+case gets a temporary home with a fresh exchange rate cache. Relaunches within a case reuse that home.
+The runner terminates the test app and restores the previous app after each case.
 
 Onboarding starts at Welcome. Shared palette flows run in **both compact and expanded mode**.
 The compact shortcut test runs only in compact mode. The tests cover keyboard focus, mouse clicks,
@@ -1017,7 +1016,7 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
   "… saved", whether the editor closes or returns to its browser; a failed save shows none
 - Favorite a launcher item while a Settings deletion confirmation is open for a different favorite.
   Confirm the deletion and verify the new favorite survives.
-- Mirrored status updates live: File Search indexing, iCloud Sync, a dictation model download,
+- Mirrored status updates live: File Search indexing, a dictation model download,
   MCP server state, Hyper Key status and diagnostics
 - A feature switch takes effect in the launcher immediately; every setting survives relaunch
 - Export produces a `.tinycast`; import applies it and reports a per-category summary, and the
@@ -1054,28 +1053,6 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 - With shortcut monitoring unavailable, restore a double-Command launcher shortcut and a hidden
   double-Shift Emoji shortcut. Check for one **Modifier-only shortcuts** access request. After
   granting access, the request disappears and the Emoji row says the shortcut still works.
-
-### iCloud Sync
-
-These checks can't run in this repo: the local identity has no iCloud entitlement and the pane is
-hidden. They stay for reference until the feature is removed. A second macOS user signed in to the
-same Apple ID is a second Mac on one machine.
-
-- Turning sync on asks first, then shows "Setting up…" and settles on "Up to date"; the counts match
-- Join with Snippets disabled and no Notes folder. Verify waiting categories appear and setup
-  is offered. Turn on Notes without opening its editor and verify notes arrive. Cancel Snippets
-  setup and verify the first Mac's switches stay unchanged. After accepting, check both counts.
-- Disconnect a previously synced notes folder and retry. Verify no remote note is deleted.
-- On the second Mac: notes, snippets, quicklinks, a hotkey, an alias, a favorite and an appearance
-  change arrive; no note is rewritten or renamed when both Macs already held it
-- Edit the same note on both while offline: the later edit wins; an open note with unsaved typing
-  keeps it and uploads it
-- Delete a note on one Mac: it moves to the Trash on the other
-- A clashing hotkey keeps each Mac's own choice and is not bounced back
-- Unchecking a category stops it in both directions; checking it again merges rather than deletes
-- Remove the other Mac: it turns sync off there and says why
-- Delete iCloud Data turns sync off on every Mac and leaves their data
-- Signing out of iCloud shows the reason; signing back in resumes on its own
 
 ### Clean install
 

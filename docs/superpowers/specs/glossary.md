@@ -12,7 +12,7 @@
 | 同步資料夾 | `folderSyncFolder` | 使用者選的資料夾，由 Synology Drive 之類的工具負責傳送。沒有設定代表功能關閉 |
 | Mac 檔案 | `FolderSyncDocument` | 一台 Mac 發布的 JSON 檔，包含它知道的所有項目與刪除記號。只有那台 Mac 會寫入 |
 | 項目 | `FolderSyncItem` | 一筆可同步的內容，例如一個快速連結，或整份我的最愛清單。以來源與 key 識別 |
-| 來源 | `FolderSyncSource`、`FolderSyncSourceID` | 一種內容的讀取與套用方式，以及它在檔案中的名稱。沿用上游的 `SyncSource` 實作時加上一層包裝 |
+| 來源 | `FolderSyncSource`、`FolderSyncSourceID` | 一種內容的讀取與套用方式，以及它在檔案中的名稱。有些包裝既有的 `SyncSource`，後者只負責讀取與套用 |
 | 內容版本 | `SyncVersion`（上游） | 內容的雜湊；內容相同，版本就相同 |
 | 戳記 | `FolderSyncStamp` | 決定哪個版本勝出的資訊：種類、時間與 Mac 識別碼 |
 | 既有內容 | `FolderSyncStamp.Kind.baseline` | 加入同步時就在這台 Mac 上、資料夾中沒有相同版本的內容，排序低於加入後的任何操作 |
@@ -22,10 +22,10 @@
 | 快捷鍵衝突 | `HotKeyConflict` | 同步來的按鍵在這台已被其他項目使用，或兩個同步項目使用相同的按鍵 |
 | 加入 | `join`（上游用語） | 某個來源在這台 Mac 第一次、停用後再啟用，或換資料夾後，和資料夾中的內容合併 |
 | 暫停 | `FolderSyncStatus.paused` | 同步資料夾不存在時的狀態。本機修改照常記錄，恢復後再發布 |
-| 設定來源 | `SettingsFolderSyncSource`、`FolderSyncSourceID.settings` | 把設定格式中的一般設定逐項同步的來源，不含快捷鍵、別名與隱藏狀態。和 iCloud 用的 `SettingsSyncSource`（上游）不同。設計見 [2026-12-26-folder-sync-settings.md](2026-12-26-folder-sync-settings.md) |
+| 設定來源 | `SettingsFolderSyncSource`、`FolderSyncSourceID.settings` | 把設定格式中的一般設定逐項同步的來源，不含快捷鍵、別名與隱藏狀態。設計見 [2026-12-26-folder-sync-settings.md](2026-12-26-folder-sync-settings.md) |
 | 隱藏項目 | `HiddenItemsSyncSource`、`FolderSyncSourceID.hiddenItems` | 在設定中取消顯示於啟動器的 app、系統設定面板、系統動作或內建指令 |
 | 設定格式 | `SettingsFileKey`、`SettingsFileFormat`（上游） | 把每個設定寫成 JSON 的格式，資料夾同步的設定來源使用它。原本供 `~/.config/tinycast/settings.json` 使用，那個鏡像檔案已移除。其他設計文件說設定「進」或「不進」`settings.json` 時指這個格式，提到鏡像或磁碟上的檔案時指舊檔案。說明見 [settings-file.md](../../features/settings-file.md) |
-| 等待清單 | `launcherWaitingRecords`（上游） | 還沒套用的紀錄：不在這台的 app 或系統設定面板的快捷鍵、別名與顯示設定 |
+| 等待清單 | `launcherWaitingRecords`（上游） | 舊版等 app 裝好才套用的快捷鍵、別名與顯示設定。現在只是留在偏好設定中的舊資料，不再讀寫 |
 | 內容資料夾 | `ContentFolderKind` | 筆記或文字片段存放檔案的資料夾。選了同步資料夾時是其中的 `Notes` 與 `Snippets`。設計見 [2026-12-26-content-in-sync-folder.md](2026-12-26-content-in-sync-folder.md) |
 | 帶入 | `ContentFolderMove.bring` | 把內容資料夾原本位置的檔案複製到同步資料夾，不覆蓋已有的檔案 |
 | 切換 | `ContentFolderCoordinator` | 帶入完成後，把設定、文字片段的紀錄與 store 一起改到新位置 |

@@ -220,27 +220,27 @@ func activate(at selection: Int) {
 | `PaletteMode` | 新增 `screenshots` |
 | `SettingsTab` | 新增 `screenshots`，slug `screenshots`，標題 `Screenshots`，排在檔案搜尋之後 |
 | `AppSettings`、`AppSettingsKey` | 新增 `screenshotsEnabled`（預設 `false`）、`screenshotFolders`（預設空）與 `screenshotDefaultAction`（預設 `paste`） |
-| `SettingsFileKey` | 新增 `screenshots.folders`、`screenshots.defaultAction` 與 `screenshots.commands`（指令的快速鍵與別名） |
+| `SettingsFileKey` | 新增 `screenshots.folders` 與 `screenshots.defaultAction`；指令的快速鍵與別名由各自的來源同步 |
 | `SettingsBackup.SettingsData` | 新增選填的 `screenshotFolders` 與 `screenshotDefaultAction` |
 | `PalettePanel` | 新增 `onSpace`，在輸入框收到空白鍵之前詢問；沒有設定或回傳 `false` 時照舊輸入空格；新增 `landsClickTakingKey`，預覽開著時點面板，第一下就選到圖片，其他畫面照舊只取得焦點 |
 | `PaletteQuickLookController` | 新增 `onArrow`、`previewedURL` 與 `follow(_:)`。其他畫面打開的預覽，方向鍵照舊沒有作用。新增 `onClose` 與 `closes(on:)`：用 Esc、空白鍵或 ⌘Y 關閉時，立刻把焦點交還面板，不等動畫結束；所有畫面的預覽都相同，例外見 R27 |
 
 ### 受影響的消費者
 
-- 沒有 `default` 的 switch：由編譯器找出，包含 `CommandID` 的名稱與圖示、`DeepLinkConsentPolicy`、`LauncherCoordinator` 執行指令、`PaletteMode`、`RootPaletteView.screen`、`SettingsTab`、`SettingsDetailView`、`SettingsFileSchema`、`SyncSettingScope`、`AppSettings` 的 `adopt`。
+- 沒有 `default` 的 switch：由編譯器找出，包含 `CommandID` 的名稱與圖示、`DeepLinkConsentPolicy`、`LauncherCoordinator` 執行指令、`PaletteMode`、`RootPaletteView.screen`、`SettingsTab`、`SettingsDetailView`、`SettingsFileSchema`、`AppSettings` 的 `adopt`。
 - 編譯器找不到、要手動加的：
   - `SettingsTab.ownedCommands`、`SettingsSection.tabs`
-  - `SettingsSyncSource.launcherFeature`、`FeatureSetup.needsSetup`
+  - `FeatureSetup.needsSetup`
   - `SettingsAnchor` 與 `SettingsSearchCatalog`
   - `SettingsBackup+Stores` 的匯出與匯入、`SettingsBackupCoverage`：資料夾列入備份欄位，開關列入 `deliberatelyExcluded` 並附原因
   - `RootPaletteView` 在搜尋文字、畫面與 `ScreenshotLibrary.results` 改變時的處理
   - `AppCore` 的 `paletteCoordinator.onScreenOpening`：每次顯示時重新讀取。不能放在 `ScreenshotCoordinator.show()`，因為 `showPalette` 恢復原本的畫面時不會經過它
   - `AppCore` 的啟動、設定追蹤與結束
-- `SyncSettingScope`：`screenshots.folders` 為 `nil`，`screenshots.commands` 為 `hotkeysAndAliases`，`screenshots.defaultAction` 為 `otherSettings`。資料夾同步依既有規則會同步前者，不修改 `SettingsFolderSyncSource`。
+- 資料夾同步：`screenshots.folders` 與 `screenshots.defaultAction` 是 `SettingsFileKey`，依既有規則同步，不修改 `SettingsFolderSyncSource`。
 - 已儲存的資料：只新增設定 key，舊備份沒有新欄位時不改變設定；不需要遷移。舊版 Tinycast 收到不認得的設定時，依資料夾同步的 R26 原樣保留。
 - 既有測試：
-  - 不改就會失敗：`SettingsFileTests.sectionsFollowSidebarOrder`（T2；`screenshots` 排在 `fileSearch` 之後）、`FolderSyncSettingsTests.everyKeySyncsOnce`（T3；加入 `screenshots.commands`）、`SettingsBackupTests.everyPreferenceIsClassifiedExactlyOnce`（T2；由 `SettingsBackupCoverage` 滿足）。
-  - 加入新案例：`SettingsBackupTests` 的欄位清單與 `capabilityGrantsStayOutOfBackups`、`SettingsFileTests.capabilityGrantsHaveNoFileKey`、`CloudSyncTests.deviceSpecificSettingsStayOnTheirMac`（都在 T2）。
+  - 不改就會失敗：`SettingsBackupTests.everyPreferenceIsClassifiedExactlyOnce`（T2；由 `SettingsBackupCoverage` 滿足）。
+  - 加入新案例：`SettingsBackupTests` 的欄位清單與 `capabilityGrantsStayOutOfBackups`、`SettingsFileTests.capabilityGrantsHaveNoFileKey`（都在 T2）。
 - 設定視窗是另一個程序，只寫 `UserDefaults`，主程式經由現有的 `reloadDefaultsStores()` 更新，不需要 `SharedDomain`。設定頁自己檢查資料夾能不能讀取，不從主程式取得。功能關閉時不檢查、不標示，也不讀取資料夾的自訂圖示（R21），因為資料夾清單可能由另一台同步過來，這台還沒同意讀取。
 - 查過不受影響：Tab 的切換順序、⌘P 篩選、備援指令、精簡列的可選指令、帶文字的連結（`DeepLinkCoordinator.open(_:with:)` 對沒列出的指令回傳 `false`）、`ClipboardTextHelper`。`project.pbxproj` 使用同步資料夾，新檔案不必登記。
 - 字串目錄：新增的介面文字補齊繁中。`Screenshots` 為「截圖」，`Search Screenshots` 為「搜尋截圖」。

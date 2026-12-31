@@ -37,9 +37,20 @@ Replace the active entry with a single history row below.
 | Added | 2026-12-31, with the removal of the Flight Tracker widget. |
 | Purpose | An older version could save a `flightTracker` card in the widget layout. `WidgetLayout` drops it whenever it reads a saved layout, a backup or a synced folder, and shares its room among the others. Without this a saved or synced layout is refused whole, clock zones included, and a backup loses its whole Settings & Shortcuts part. Saving and folder sync then behave as described under [native extension leftovers](#native-extension-leftovers). The old `widgetFlight` preference stays where it is, unread, and an `appearance.widgetFlight` item in a synced folder is kept there without being applied. |
 | Safe to remove when | Every Mac, backup and synced folder in use has saved its widget layout once without the card. After that, importing an old backup that still has one skips everything in its Settings & Shortcuts part, such as preferences, shortcuts, favorites and aliases. |
-| Remove | The `flightTracker` check in `WidgetLayout.isRetired(_:)`, `appearance.widgetFlight` in `SettingsFileKey.removedPaths`, and the note in `docs/features/settings-file.md`. Remove `aLayoutWithTheRemovedFlightCardKeepsEveryOtherCard`, `aPreferenceWithTheRemovedFlightCardOpensAndCanBeEdited`, `theRemovedFlightWidgetLeavesTheOtherCards`, and the flight arguments of `aBackupWithARemovedCardRestoresItsOtherCards` and `aRemovedKeyIsPassedOverWithoutAnIssue`. |
+| Remove | The `flightTracker` check in `WidgetLayout.isRetired(_:)`, and the note in `docs/features/settings-file.md`. Remove `aLayoutWithTheRemovedFlightCardKeepsEveryOtherCard`, `aPreferenceWithTheRemovedFlightCardOpensAndCanBeEdited`, `theRemovedFlightWidgetLeavesTheOtherCards`, and the flight argument of `aBackupWithARemovedCardRestoresItsOtherCards`. |
 | Keep | `restore(_:)` and `isRetired(_:)` while the native extension entry is active. Any other unknown card still refuses the whole layout. |
 | Verify | Search for `flightTracker` and `widgetFlight`. Run `WidgetTests`, `SettingsBackupTests`, `SettingsFileTests` and `FolderSyncSettingsTests`. |
+
+### iCloud Sync leftovers
+
+| Field | Details |
+| --- | --- |
+| Added | 2026-12-31, with the removal of iCloud Sync. |
+| Purpose | At each launch the main app removes three preferences (`iCloudSyncEnabled`, `iCloudSyncDisabledCategories`, `iCloudSyncOptedInCategories`) and the `CloudSync` folder in the bundle's Application Support folder, which held the sync state. Nothing reads them, so a Mac that skips this only keeps unused data. `launcherWaitingRecords`, the shortcuts and aliases waiting for a missing app, is not removed: it stays unread. |
+| Safe to remove when | Every Mac in use has launched a version with this once. |
+| Remove | `Tinycast/App/CloudSyncLeftovers.swift`, its call in `AppCore.start(launchedByUser:)`, and `Tests/TinycastTests/App/CloudSyncLeftoversTests.swift`. |
+| Keep | The `FolderSync` folder beside it, and `SyncSource`, `RecordSyncSource` and `SyncEntryKey` in `Features/FolderSync/`, which folder sync uses. |
+| Verify | Search for `CloudSync`. Run `AppSuite` and `FolderSyncSuite`. |
 
 ### Native extension leftovers
 

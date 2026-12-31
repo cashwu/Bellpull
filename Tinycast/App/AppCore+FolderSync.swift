@@ -11,13 +11,6 @@ extension AppCore {
             showMessage: { [unowned self] in showMessage($0, tone: .neutral) })
     }
 
-    /// Records still waiting for their app would replace what the folder says of it. At launch this runs
-    /// before the first scan, which applies them.
-    func discardWaitingRecordsForFolderSync() {
-        guard folderSyncCoordinator.hasChosenFolder else { return }
-        settingsBindings.launcher.discardWaiting()
-    }
-
     private func makeFolderSyncSources() -> FolderSyncCoordinator.Sources {
         let owners = FolderSyncOwners(
             quicklinks: quicklinks, quickActions: customQuickActions, chatPresets: chatPresets,
@@ -38,7 +31,13 @@ extension AppCore {
                 isActive: { [unowned self] in settings.aiEnabled }),
             RecordFolderSyncSource.quickActions(customQuickActions, aliases: aliases, hotKeys: hotKeys),
             ListFolderSyncSource.favorites(lists), ListFolderSyncSource.fallbacks(lists),
-            SettingsFolderSyncSource(bindings: settingsBindings),
+            SettingsFolderSyncSource(
+                bindings: SettingsFileSchema.bindings(
+                    settings: settings, ai: aiSettings, quickActions: quickActionSettings,
+                    visibility: visibility,
+                    windowManagement: WindowManagementSettingsFile(
+                        sizes: customWindowSizes, layouts: windowLayouts, rooms: rooms, aliases: aliases,
+                        hotKeys: hotKeys))),
             AliasSyncSource(aliases: aliases, owners: owners),
             HiddenItemsSyncSource(visibility: visibility, owners: owners), shortcuts
         ]

@@ -49,12 +49,6 @@ tinycast/
 - 保留 repo 中上游的 `v*` tag，自己的版本不用 `v` 開頭的 tag（[tdd.md](docs/tdd.md#7-建置與安裝日常版本)）。原因：每天檢查上游新版本的排程靠它們判斷最後合併的是哪一版。
 - `LICENSE`、`NOTICE.md`、關於頁的原作者版權與 AGPL-3.0 字樣不能移除。原因：授權要求保留。
 
-## 停用中的功能
-
-以下功能預定移除，範圍與狀態見 [docs/task.md](docs/task.md)；標示「待釐清」的，先由使用者確認才能動工。移除之前保持停用或隱藏，設定搜尋也不列出；移除某一項時，同時刪掉這裡的對應規則。
-
-- **iCloud 同步**：`CloudSyncCoordinator.start()` 呼叫 `CloudSyncAvailability.keepsSyncOn`，沒有 iCloud 權限時關閉開關；`SettingsSection.tabs` 不列出它的設定頁。原因：本機憑證拿不到 iCloud 權限，而且啟動時的接線沒有測試。
-
 ## 開發流程
 
 - 每個 task 或修正開始前先執行 `git pull --rebase`，細節見 tdd.md 的[開發循環](docs/tdd.md#2-開發循環)。原因：從舊版本開始會重做已完成的工作，push 前才發現衝突。

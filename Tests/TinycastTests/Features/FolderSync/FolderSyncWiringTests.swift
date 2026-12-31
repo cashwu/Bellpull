@@ -10,59 +10,6 @@ extension FolderSyncSuite {
     struct FolderSyncWiringTests {
         private let app = "com.example.app"
 
-        @Test(
-            "E72: a record left waiting for its app never replaces what the folder has",
-            arguments: [true, false])
-        func aRecordLeftWaitingIsNeverApplied(isRelaunched: Bool) async throws {
-            let shared = try SharedFolder()
-            let a = try await FolderSyncMac("A", in: shared, syncsSettings: true)
-            let b = try await FolderSyncMac("B", in: shared, syncsSettings: true)
-            try a.install(app)
-            a.aliases.setAlias("x", for: app)
-            a.bind(app: app, to: 1)
-            a.at(8)
-            await a.sync()
-
-            var launcher = b.makeLauncherFile()
-            let record: SettingsFileJSON = .object(["alias": "old", "showInLauncher": false])
-            #expect(launcher.appsBinding(for: .applications).write(.object([app: record])).isEmpty)
-            launcher.discardWaiting()
-            b.at(9)
-            await b.sync()
-            if isRelaunched {
-                await b.relaunch()
-                launcher = b.makeLauncherFile()
-                _ = launcher.appsBinding(for: .applications)
-            }
-            try b.install(app)
-            #expect(launcher.applyInstalled().isEmpty)
-            for hour in 10...11 {
-                for mac in [a, b] {
-                    mac.at(hour)
-                    await mac.sync()
-                }
-            }
-            func expectFromFolder(_ mac: FolderSyncMac) {
-                #expect(mac.aliases.aliases == [app: "x"])
-                #expect(mac.hotKey(app: app) == FolderSyncMac.command(1))
-                #expect(!mac.isHidden(app))
-            }
-            for mac in [a, b] { expectFromFolder(mac) }
-
-            await b.leave()
-            #expect(launcher.applyInstalled().isEmpty)
-            expectFromFolder(b)
-        }
-
-        @Test(
-            "R31: only a folder that can sync discards what waits",
-            arguments: [(nil, false), ("", false), ("Synced", false), ("/Synced", true), ("~/Synced", true)])
-        func onlyAUsableFolderCounts(_ path: String?, _ isChosen: Bool) async throws {
-            let mac = try await FolderSyncMac("A", in: SharedFolder())
-            mac.settings.folderSyncFolder = path
-            #expect(mac.makeCoordinator().hasChosenFolder == isChosen)
-        }
-
         @Test("R28: a settings pane is still here while the launcher's category for them is off")
         func aPaneInACategoryThatIsOffIsStillHere() async throws {
             let mac = try await FolderSyncMac("A", in: SharedFolder())

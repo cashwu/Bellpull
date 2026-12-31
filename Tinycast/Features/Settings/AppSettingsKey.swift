@@ -131,9 +131,6 @@ enum AppSettingsKey: String, CaseIterable {
     case dictationPlaysSounds = "dictationPlaysSounds"
     case dictationIdleRelease = "dictationIdleReleaseMinutes"
     case dictationLanguage = "dictationLanguage"
-    case iCloudSyncEnabled = "iCloudSyncEnabled"
-    case iCloudSyncDisabledCategories = "iCloudSyncDisabledCategories"
-    case iCloudSyncOptedInCategories = "iCloudSyncOptedInCategories"
     case folderSyncFolder = "folderSyncFolder"
     case allowedDeepLinks = "allowedDeepLinks"
 }

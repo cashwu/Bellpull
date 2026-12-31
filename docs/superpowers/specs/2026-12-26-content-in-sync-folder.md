@@ -108,7 +108,6 @@
 查過、不需要改的使用者：
 
 - 筆記小工具、`WidgetActions`：使用 `NotesStore.notesDirectory`，跟著切換。
-- iCloud 同步的來源：功能已停用。
 - 設定視窗程序：只有主程式帶入檔案與改寫位置。它也有自己的 `SnippetsStore`，主程式改寫 `snippetsFolder` 後跟著換位置，並用同一條規則決定能不能建立上層。
 - 匯入備份：備份不含這兩個位置。
 

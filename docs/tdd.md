@@ -156,5 +156,4 @@ and codesign --verify --deep --strict build/Release/Build/Products/Release/Tinyc
 - 已安裝的舊版仍開著 `settings.json` 鏡像時（`defaults read com.abueammar.tinycast settingsFileEnabled` 是 `1`），也要備份 `~/.config/tinycast` 的內容。它可能是指向其他資料夾的 symlink，要複製目標中的檔案，不能只複製連結。原因：更新後 Bellpull 不再讀寫這個檔案，偏好設定以上面的 plist 為準。
 - 鑰匙圈中的 API key 不在備份內，讀不到時要重新輸入。
 - 首次安裝前確認 Homebrew 沒有管理 Tinycast（`brew list --cask`）。原因：`brew upgrade` 可能用官方版蓋掉 Bellpull。要移除時由使用者決定，在備份之後、安裝之前執行，不加 `--zap`。
-- iCloud 同步不能用，設定頁已隱藏，之前開著的開關會在啟動時關閉。原因：它需要上游作者帳號簽發的描述檔，本機憑證拿不到。
 - 從官方版換過來時簽章不同，macOS 會要求重新授權輔助使用等權限，也可能詢問是否允許存取鑰匙圈。

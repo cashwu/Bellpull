@@ -1,81 +1,23 @@
 import CoreGraphics
 import Foundation
 
-/// Window management's lists as the settings format spells them, each record with its shortcut and alias.
+/// Window management's lists as the settings format spells them, without shortcuts and aliases.
 enum WindowManagementFileFormat {
-    /// Each command's text, nil for `null`; a wrong-typed one has no entry and keeps its own.
-    typealias CommandTexts = (texts: [WindowCommand.ID: String?], problems: [String])
-
     struct Decoded<Record> {
         var records: [Record] = []
-        /// By record, nil for `null`; a missing or wrong-typed field has none and keeps its value.
-        var shortcuts: [UUID: String?] = [:]
-        var aliases: [UUID: String?] = [:]
         var problems: [String] = []
-    }
-
-    // MARK: - Command shortcuts
-
-    /// Every command, unbound ones as `null`, so the file itself lists what can be bound.
-    static func json(commandShortcuts: [WindowCommand.ID: String]) -> SettingsFileJSON {
-        .object(
-            WindowCommand.ID.allCases.map { id in
-                SettingsFileJSON.Member(key: id.rawValue, value: text(commandShortcuts[id]))
-            })
-    }
-
-    /// A command the object leaves out is unbound, the same as one set to `null`.
-    static func commandShortcuts(from json: SettingsFileJSON) -> CommandTexts? {
-        commandTexts(from: json) { String(localized: "“\($0)” needs a shortcut in quotes, or null") }
-    }
-
-    // MARK: - Command aliases
-
-    static func json(commandAliases: [WindowCommand.ID: String]) -> SettingsFileJSON {
-        .object(
-            WindowCommand.ID.allCases.compactMap { id in
-                commandAliases[id].map { SettingsFileJSON.Member(key: id.rawValue, value: .string($0)) }
-            })
-    }
-
-    static func commandAliases(from json: SettingsFileJSON) -> CommandTexts? {
-        commandTexts(from: json) { String(localized: "“\($0)” needs an alias in quotes, or null") }
-    }
-
-    private static func commandTexts(
-        from json: SettingsFileJSON, wrongType: (String) -> String
-    ) -> CommandTexts? {
-        guard let members = json.members else { return nil }
-        var texts = Dictionary(uniqueKeysWithValues: WindowCommand.ID.allCases.map { ($0, String?.none) })
-        var problems: [String] = []
-        for member in members {
-            guard let id = WindowCommand.ID(rawValue: member.key) else {
-                problems.append(String(localized: "no command is called “\(member.key)”"))
-                continue
-            }
-            switch member.value {
-            case .null: continue
-            case .string(let text): texts[id] = text
-            default:
-                texts.removeValue(forKey: id)
-                problems.append(wrongType(member.key))
-            }
-        }
-        return (texts, problems)
     }
 
     // MARK: - Custom sizes
 
-    static func json(_ size: CustomWindowSize, shortcut: String?, alias: String?) -> SettingsFileJSON {
+    static func json(_ size: CustomWindowSize) -> SettingsFileJSON {
         .object([
             "id": .string(size.id.uuidString.lowercased()),
             "name": .string(size.name),
             "width": .string(spelled(size.width)),
             "height": .string(spelled(size.height)),
             "position": .string(size.anchor.rawValue),
-            "offset": offset(x: Double(size.offset.x), y: Double(size.offset.y)),
-            "shortcut": text(shortcut),
-            "alias": text(alias)
+            "offset": offset(x: Double(size.offset.x), y: Double(size.offset.y))
         ])
     }
 
@@ -106,21 +48,18 @@ enum WindowManagementFileFormat {
                     offset: CustomWindowSize.Offset(
                         x: Int(exactly: offset.x.rounded()) ?? 0,
                         y: Int(exactly: offset.y.rounded()) ?? 0)))
-            texts(of: item, id: id, label: label, into: &decoded)
         }
         return decoded
     }
 
     // MARK: - Layouts
 
-    static func json(_ layout: WindowLayout, shortcut: String?, alias: String?) -> SettingsFileJSON {
+    static func json(_ layout: WindowLayout) -> SettingsFileJSON {
         .object([
             "id": .string(layout.id.uuidString.lowercased()),
             "name": .string(layout.name),
             "icon": text(layout.iconSymbol),
             "usesGap": .bool(layout.usesPreferredGap),
-            "shortcut": text(shortcut),
-            "alias": text(alias),
             "apps": .array(
                 layout.entries.map { json($0, frontmost: $0.id == layout.frontmostEntryID) })
         ])
@@ -184,14 +123,13 @@ enum WindowManagementFileFormat {
                     id: id, name: name, iconSymbol: item["icon"]?.string,
                     usesPreferredGap: item["usesGap"]?.bool ?? true, entries: entries,
                     frontmostEntryID: frontmostEntryID))
-            texts(of: item, id: id, label: label, into: &decoded)
         }
         return decoded
     }
 
     // MARK: - Rooms
 
-    static func json(_ room: Room, shortcut: String?, alias: String?) -> SettingsFileJSON {
+    static func json(_ room: Room) -> SettingsFileJSON {
         let layoutsByDisplay = room.layoutsByDisplay.sorted { $0.key < $1.key }.map {
             SettingsFileJSON.Member(key: $0.key, value: .string($0.value.rawValue))
         }
@@ -200,8 +138,6 @@ enum WindowManagementFileFormat {
             "name": .string(room.name),
             "layout": .string(room.layout.rawValue),
             "layoutsByDisplay": .object(layoutsByDisplay),
-            "shortcut": text(shortcut),
-            "alias": text(alias),
             "windows": .array(room.windows.map(json))
         ])
     }
@@ -271,7 +207,6 @@ enum WindowManagementFileFormat {
                 Room(
                     id: id, name: name, windows: windows, layout: layout,
                     layoutsByDisplay: layoutsByDisplay))
-            texts(of: item, id: id, label: label, into: &decoded)
         }
         return decoded
     }
@@ -340,23 +275,6 @@ enum WindowManagementFileFormat {
             return (0, 0)
         }
         return (x, y)
-    }
-
-    private static func texts<Record>(
-        of item: SettingsFileJSON, id: UUID, label: String, into decoded: inout Decoded<Record>
-    ) {
-        let fields: KeyValuePairs<String, WritableKeyPath<Decoded<Record>, [UUID: String?]>> = [
-            "shortcut": \.shortcuts, "alias": \.aliases
-        ]
-        for (field, texts) in fields {
-            switch item[field] {
-            case nil: continue
-            case .null?: decoded[keyPath: texts].updateValue(nil, forKey: id)
-            case .string(let text)?: decoded[keyPath: texts][id] = text
-            default:
-                decoded.problems.append(String(localized: "\(label): “\(field)” needs quotes, or null"))
-            }
-        }
     }
 
     private static func unitFrame(_ json: SettingsFileJSON?) -> CGRect {

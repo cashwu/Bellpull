@@ -26,8 +26,7 @@ let package = Package(
             ],
             path: "Tinycast",
             exclude: [
-                "Assets.xcassets", "tinycast.icon", "Info.plist", "Tinycast.entitlements",
-                "TinycastCloud.entitlements"
+                "Assets.xcassets", "tinycast.icon", "Info.plist", "Tinycast.entitlements"
             ],
             resources: [
                 .process("Resources/Localizable.xcstrings"), .process("Resources/InfoPlist.xcstrings"),

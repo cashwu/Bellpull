@@ -17,7 +17,8 @@ protocol FolderSyncSource: AnyObject {
     func canHold(_ key: String) -> Bool
     /// Whether every key it can hold always has a value, so one read for the first time is no edit.
     var isAlwaysSet: Bool { get }
-    /// Whether it now holds what `SettingsFileKey` names too, which an earlier version of it never recorded.
+    /// Whether it now holds the items of apps, panes, actions, built-in commands and window management too,
+    /// which an earlier version of it never recorded.
     var isWidened: Bool { get }
     /// What `key` belongs to, for a source of what is attached to other items.
     func ownerKind(of key: String) -> FolderSyncOwners.Kind?
@@ -57,7 +58,7 @@ struct FolderSyncOwners {
         case installed
         /// A chat preset: with AI off since launch, or its file unreadable, none can be found.
         case switchable
-        /// Everything else `SettingsFileKey` names: commands, system actions and window management.
+        /// Everything else: built-in commands, system actions and window management.
         case builtIn
 
         /// Whether it can go and return by itself, so what is first read after that is no edit.
@@ -69,7 +70,7 @@ struct FolderSyncOwners {
         }
     }
 
-    /// Where the items `SettingsFileKey` names are found.
+    /// Where apps, panes and window management's items are found.
     struct SettingsItems {
         let layouts: WindowLayoutStore
         let rooms: RoomStore
@@ -217,7 +218,7 @@ struct FolderSyncOwners {
     }
 }
 
-/// A library of items by UUID, read and written through its upstream source.
+/// A library of items by UUID, read and written through its `SyncSource`.
 @MainActor
 final class RecordFolderSyncSource<Record: Decodable>: FolderSyncSource {
     let id: FolderSyncSourceID
@@ -226,7 +227,7 @@ final class RecordFolderSyncSource<Record: Decodable>: FolderSyncSource {
     private let isCopy: (Record, Record) -> Bool
     private let didDelete: (String) -> Void
 
-    /// `canonical` gives equal content equal bytes where the upstream payload doesn't.
+    /// `canonical` gives equal content equal bytes where the source's payload doesn't.
     init(
         _ id: FolderSyncSourceID, source: any SyncSource, canonical: @escaping (Data) -> Data = { $0 },
         isCopy: @escaping (Record, Record) -> Bool, didDelete: @escaping (String) -> Void = { _ in }
@@ -263,7 +264,7 @@ final class RecordFolderSyncSource<Record: Decodable>: FolderSyncSource {
             }
         }
         guard !changes.isEmpty else { return [] }
-        // Two calls, as upstream sources differ in which they do first.
+        // Two calls, as sources differ in which they do first.
         var refused: Set<String> = []
         if !changes.deletions.isEmpty {
             refused = await source.apply(SyncChanges(deletions: changes.deletions))
@@ -382,7 +383,7 @@ final class ListFolderSyncSource: FolderSyncSource {
             })
     }
 
-    /// The upstream source calls each list by the same name.
+    /// `LauncherListSyncSource` calls each list by the same name.
     private var key: String { id.rawValue }
 
     func observe() { source.observe() }

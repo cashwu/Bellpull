@@ -1,7 +1,7 @@
 import Foundation
 
 @MainActor
-final class LauncherListSyncSource: SyncSource {
+final class LauncherListSyncSource {
     private struct Fallbacks: Codable {
         var order: [String]
         var disabled: [String]
@@ -12,7 +12,6 @@ final class LauncherListSyncSource: SyncSource {
     /// A synced list may turn it off, never on: it runs what the query says.
     private static let shellFallback = Fallback.builtin(.runShellCommand).id
 
-    let id = SyncSourceID.launcherLists
     private let favorites: FavoritesStore
     private let fallbacks: FallbackStore
     private let entryKeys: () -> SyncEntryKey
@@ -27,14 +26,6 @@ final class LauncherListSyncSource: SyncSource {
         _ = favorites.keys
         _ = fallbacks.orderedIDs
         _ = fallbacks.disabledIDs
-    }
-
-    func snapshot() async -> [String: String]? {
-        var versions: [String: String] = [:]
-        for key in [Self.favoritesKey, Self.fallbacksKey] {
-            versions[key] = payload(key).map(SyncVersion.of)
-        }
-        return versions
     }
 
     func payload(for key: String) async -> Data? {

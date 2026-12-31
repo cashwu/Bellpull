@@ -5,15 +5,6 @@ struct SyncEntryKey: Sendable {
     private static let snippetPrefix = StoredSnippet.entryIDPrefix
     private static let portableHome = "file:~/"
 
-    private static let shortcutPrefixes = [
-        Quicklink.entryIDPrefix, CustomQuickAction.entryIDPrefix, snippetPrefix,
-        AppleShortcut.entryIDPrefix
-    ]
-
-    static func isContentShortcut(_ key: String) -> Bool {
-        shortcutPrefixes.contains { key.hasPrefix($0) }
-    }
-
     let snippetFolder: URL
     let homeDirectory: URL
 

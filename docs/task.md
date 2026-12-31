@@ -743,27 +743,6 @@
     - 快捷鍵與隱藏狀態是否有同樣的問題，要不要一起修
     - 比照 AI-T3 的做法時，已解除安裝的 app 留下的別名也會寫進資料夾，是否可以接受
   - 依賴：無
-- [ ] **FS-T9** 移除 iCloud 同步
-  - 狀態：待釐清；選做
-  - 來源：使用者決定之後不再合併上游，停用的 iCloud 同步不需要再留（2026-12-31）；起因是它的測試在完整驗證時偶發失敗
-  - 目的：刪掉用不到的程式碼與測試，減少維護與偶發失敗；看得到的功能與資料夾同步的行為都不變
-  - 現況：
-    - `Features/CloudSync/` 約 2,500 行。app 沒有 iCloud 權限，設定頁已隱藏，開關會在啟動時關閉
-    - 資料夾同步共用其中的 `SyncSource`、`SyncChanges`、`SyncPayload`、`RecordSyncSource`、`SyncVersion`、`SyncSettingScope` 與 `SyncEntryKey`；筆記與文字片段共用 `SyncFileName`，不能整個資料夾直接刪除
-    - 測試 `queuedSavesCannotReadFromAReplacementFolder` 更換資料夾的步驟，和已刪除的偶發失敗測試相同，會隨這個 task 移除
-  - 範圍：
-    - 把上述共用型別移出 `Features/CloudSync/`，只保留還有人使用的部分
-    - 移除資料夾同步不使用的設定格式程式碼：`SettingsFileFormat.parse` 回報的 `issues`、`SettingsFileKey.removedPaths`，以及快捷鍵、別名與啟動器項目的寫入（`HotKeySettingsFile`、`LauncherSettingsFile`）。其中 `issues` 目前只剩測試使用，其餘還有 iCloud 同步使用；資料夾同步仍用到的部分保留
-    - 移除 CloudKit 的連線、狀態、設定頁與 `AppCore` 的組裝，以及只供 iCloud 使用的同步來源與測試；資料夾同步仍在用的來源保留
-    - 移除 `TinycastCloud.entitlements`、`Config/CloudKit/` 與 CloudKit 腳本，以及只供它使用的翻譯與設定搜尋項目
-    - 同步 `AGENTS.md`、`README.md`、`tdd.md` 與術語表
-  - 開工前要確認：
-    - 舊的偏好設定（`iCloudSyncEnabled` 等三個鍵）與本機的同步狀態檔：留著不管，或在升級時清掉；要先確認讀取含這些鍵的舊備份不會失敗
-  - 依賴：BP-T2（改寫「保留不刪」的規則）、BP-T3（移除引用 CloudKit 腳本的發版流程）
-  - 驗收：
-    - `Tinycast/`、`Sources/` 與 `Tests/` 沒有 `import CloudKit`，也沒有 iCloud 同步的設定與介面文字
-    - 資料夾同步、筆記、文字片段、備份與設定的測試全部通過，完整驗證通過
-    - 用移除前的設定、備份與同步資料夾啟動，資料不遺失，兩台 Mac 之間仍能同步
 
 ### 聽寫
 
@@ -786,7 +765,7 @@
 
 ### 改名為 Bellpull
 
-共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）、T7（移除 `settings.json` 鏡像與其他隱藏的入口）、T8（移除原生延伸功能）、T9（更換匯率來源）與 T13（移除航班小工具）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)。建議順序是 `FS-T9` → T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
+共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）、T7（移除 `settings.json` 鏡像與其他隱藏的入口）、T8（移除原生延伸功能）、T9（更換匯率來源）與 T13（移除航班小工具）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)。建議順序是 T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
 
 - [ ] **BP-T10** app 名稱、介面文字與品牌色改為 Bellpull
   - 狀態：可開工；必要
@@ -811,7 +790,7 @@
     - 仍有效的文件、`AGENTS.md`、`tdd.md` 的指令與連結
     - 目錄搬移用 `git mv`，和內容修改分開 commit。原因：git 才能追蹤檔案的歷史
   - 不含：會影響已存資料的識別碼，由 BP-T12 處理；`plans/archive/` 的歷史文件不改
-  - 依賴：BP-T3～BP-T9、BP-T13、`FS-T9`；BP-T10
+  - 依賴：BP-T3～BP-T9、BP-T13、[`FS-T9`](superpowers/plans/2026-12-31-remove-icloud-sync.md)；BP-T10
   - 驗收：完整驗證與 `Scripts/raycast-runtime/` 的測試通過；`git grep -i tinycast` 剩下的每一處都有保留的理由（授權、來源、相容舊資料、歷史文件）
 
 - [ ] **BP-T12** 換成新的 bundle ID 並遷移資料

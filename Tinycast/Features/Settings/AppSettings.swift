@@ -716,28 +716,6 @@ final class AppSettings {
         }
     }
 
-    /// Sends this Mac's data to iCloud, so only the iCloud Sync pane may turn it on.
-    var iCloudSyncEnabled: Bool {
-        didSet { defaults.set(iCloudSyncEnabled, forKey: Key.iCloudSyncEnabled.rawValue) }
-    }
-
-    /// The categories this Mac leaves out; stored as exclusions, so a new category starts synced.
-    var iCloudSyncDisabledCategories: Set<SyncCategory> {
-        didSet {
-            defaults.set(
-                iCloudSyncDisabledCategories.map(\.rawValue).sorted(),
-                forKey: Key.iCloudSyncDisabledCategories.rawValue)
-        }
-    }
-
-    var iCloudSyncOptedInCategories: Set<SyncCategory> {
-        didSet {
-            defaults.set(
-                iCloudSyncOptedInCategories.map(\.rawValue).sorted(),
-                forKey: Key.iCloudSyncOptedInCategories.rawValue)
-        }
-    }
-
     /// The folder Folder Sync works through; nil keeps it off. It sends content off this Mac, so only
     /// its section in Settings sets it.
     var folderSyncFolder: String? {
@@ -868,9 +846,6 @@ final class AppSettings {
         case .dictationPlaysSounds: adopt(\.dictationPlaysSounds, from: stored)
         case .dictationIdleRelease: adopt(\.dictationIdleRelease, from: stored)
         case .dictationLanguage: adopt(\.dictationLanguage, from: stored)
-        case .iCloudSyncEnabled: adopt(\.iCloudSyncEnabled, from: stored)
-        case .iCloudSyncDisabledCategories: adopt(\.iCloudSyncDisabledCategories, from: stored)
-        case .iCloudSyncOptedInCategories: adopt(\.iCloudSyncOptedInCategories, from: stored)
         case .folderSyncFolder: adopt(\.folderSyncFolder, from: stored)
         case .allowedDeepLinks: adopt(\.allowedDeepLinks, from: stored)
         // Read by the AI, Quick Actions and MCP stores, which reload themselves.
@@ -1157,13 +1132,6 @@ final class AppSettings {
         quicklinkConfirmsBeforeDelete =
             defaults.object(forKey: Key.quicklinkConfirmsBeforeDelete.rawValue) == nil
             || defaults.bool(forKey: Key.quicklinkConfirmsBeforeDelete.rawValue)
-        iCloudSyncEnabled = defaults.bool(forKey: Key.iCloudSyncEnabled.rawValue)
-        iCloudSyncDisabledCategories = Set(
-            (defaults.stringArray(forKey: Key.iCloudSyncDisabledCategories.rawValue) ?? [])
-                .compactMap(SyncCategory.init(rawValue:)))
-        iCloudSyncOptedInCategories = Set(
-            (defaults.stringArray(forKey: Key.iCloudSyncOptedInCategories.rawValue) ?? [])
-                .compactMap(SyncCategory.init(rawValue:)))
         folderSyncFolder = defaults.string(forKey: Key.folderSyncFolder.rawValue)
         allowedDeepLinks = defaults.stringArray(forKey: Key.allowedDeepLinks.rawValue) ?? []
     }

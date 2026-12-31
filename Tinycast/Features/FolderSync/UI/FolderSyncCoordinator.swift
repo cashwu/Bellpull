@@ -109,8 +109,6 @@ final class FolderSyncCoordinator {
         store.recordQuit(at: now())
     }
 
-    var hasChosenFolder: Bool { chosenFolder != nil }
-
     private var chosenFolder: URL? { settings.syncedFolder }
 
     // MARK: Running

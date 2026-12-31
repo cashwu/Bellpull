@@ -51,7 +51,7 @@
 | `ChatEdit`（新增，`Features/AI/Chat/Model/`） | 正在編輯哪一則，以及收起來的文字與附件 |
 | `AIChatState` | 新增 `edit`、`onEditEnded`、`canEditMessages`、`canEditLastQuestion`、`isEditingFirstMessage`、`canRegenerate`、`beginEditing`、`endEditing`、`nextSession`；`send` 在編輯中時取代該則與之後的訊息；`regenerate` 在編輯中時拒絕 |
 | `ChatSession` | 新增 `lastQuestion`、`dropMessages(from:)` |
-| `ChatHistoryStore` | `save` 改為從第一則 ID 不同的訊息開始重寫；`setGeneratedTitle` 接受 `nil`；`applySynced` 收到沒有自動標題的對話時，也清掉保存的標題 |
+| `ChatHistoryStore` | `save` 改為從第一則 ID 不同的訊息開始重寫；`setGeneratedTitle` 接受 `nil` |
 | `MCPComposerAddress` | 新增 `compose`，和 `parse` 相反 |
 | `AIChatSurfacesState` | 編輯中的視窗對話不被「Opens to」取代；`openInWindow`、`openInQuickAI` 打開快速 AI 正在編輯的對話時結束編輯；新增 `onQuickAIEditEnded` |
 | `PaletteState` | 新增 `clearQuery(of:)`，清掉某個畫面的輸入，不論它正在顯示或在返回的路徑上 |

@@ -56,7 +56,7 @@ node_modules/
 *.tmp
 *.orig
 
-# A signer's own build settings: identity, team, iCloud entitlements, profile.
+# A signer's own build settings: identity and team.
 Config/Local.xcconfig
 
 # Built extensions ship as they are, `node_modules` included.

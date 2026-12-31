@@ -215,14 +215,6 @@ extension ScreenshotSuite {
             #expect(!feature.needsSetup(settings: settings, visibility: visibility))
         }
 
-        @Test("R22: a shortcut from another Mac says the feature needs setting up here")
-        func commandSetup() {
-            let bound = LauncherFileFormat.json([("search-screenshots", .init(alias: "shots"))])
-            #expect(
-                SettingsSyncSource.setupFeatures(for: .screenshotsCommands, value: bound)
-                    == [.pane(.screenshots)])
-        }
-
         @Test("R22, R23: the folders reach the other Macs and the switch does not")
         func folderSync() async throws {
             let macs = try await ThreeMacs.joined(syncsSettings: true)

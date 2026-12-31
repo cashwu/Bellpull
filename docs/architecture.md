@@ -28,7 +28,7 @@ test suites and the purity check in `./Scripts/lint.sh` are what hold them apart
 │ ShellCommandRunner · DoubleTap{Modifier,Detector} · ClipboardStore ·       │
 │ AppSettingsKey · SettingsBackupCoverage ·                                  │
 │ SettingsFile{JSON,Key,Value,Format,Binding,Issue,Identity} ·               │
-│ HotKeySpelling · WindowManagementFileFormat ·                              │
+│ WindowManagementFileFormat ·                                               │
 │ MeetingLink · MeetingEvent · UpcomingWindow · MeetingDay · MenuBarSummary  │
 │ AutoJoinPolicy · EventDraft ·                                              │
 │ MenuSearch{Item,Shortcut,Query,TreeNode,SnapshotPolicy,Target} ·           │
@@ -273,7 +273,7 @@ and nothing is copied.
   and `AppSettings.reload()` switches over every `AppSettingsKey`, so a new key fails to build until it
   is adopted.
 - **Work only the main app can do** goes as a `SettingsAction`: the palette editors, rooms, running a
-  layout, iCloud Sync, the file index and dictation models. MCP
+  layout, the file index and dictation models. MCP
   edits, authentication and backup operations use the same request and reply lifecycle. Losing the
   connection finishes all pending requests. Status comes back as `MainAppStatus`, rebuilt under
   observation and sent when it changes. Panes use `MainAppLink` for both.

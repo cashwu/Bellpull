@@ -34,7 +34,6 @@ final class AppCore {
     let spaceSwitcher = SpaceSwitcher()
     let inputSourceSwitcher = InputSourceSwitcher()
     let settings: AppSettings
-    @ObservationIgnored private(set) lazy var settingsBindings = makeSettingsBindings()
     @ObservationIgnored private var appearanceObservation: NSKeyValueObservation?
     /// The last verdict `trackChatRoute` acted on; nil until it has read one.
     @ObservationIgnored private var chatsRunTheirOwnTools: Bool?
@@ -303,7 +302,6 @@ final class AppCore {
         injector: textInjector, appIndex: appIndex, hotKeys: hotKeys, favorites: favorites,
         visibility: visibility, ranking: launcherRanking, aliases: aliases,
         paletteCoordinator: paletteCoordinator, core: self)
-    @ObservationIgnored private(set) lazy var cloudSyncCoordinator = CloudSyncCoordinator(core: self)
     @ObservationIgnored private(set) lazy var folderSyncCoordinator = makeFolderSyncCoordinator()
     @ObservationIgnored private(set) lazy var contentFolders = makeContentFolderCoordinator()
     @ObservationIgnored private(set) lazy var mcpCoordinator = MCPCoordinator(
@@ -438,9 +436,9 @@ final class AppCore {
         Signposts.interval("AppCore.start") {
             NSApp.setActivationPolicy(.accessory)
             dictationAudioDucker.recover()
+            CloudSyncLeftovers.remove(from: .standard, applicationSupport: AppPaths.applicationSupport())
             load()
             loadHotKeys()
-            discardWaitingRecordsForFolderSync()
             contentFolders.start()
             pinnedEmoji.onPersistenceFailure = { [weak self] in
                 self?.showMessage(String(localized: "Couldn't save Emoji & Symbols pins"), tone: .danger)
@@ -552,8 +550,6 @@ final class AppCore {
                 for bundleID in hotKeys.removeAppBindings(where: appIndex.isUninstalled) {
                     folderSyncCoordinator.appWasRemoved(bundleID, clearing: [.hotKeys])
                 }
-                _ = settingsBindings.launcher.applyInstalled()
-                cloudSyncCoordinator.appIndexDidScan()
                 folderSyncCoordinator.appIndexDidScan()
             }
             hotKeys.allowsAction = { [weak self] in self?.allowsHotKeyAction($0) ?? false }
@@ -787,7 +783,6 @@ final class AppCore {
 
     func prepareForTermination() {
         if settings.dictationEnabled { dictationCoordinator.prepareForTermination() }
-        cloudSyncCoordinator.flush()
         folderSyncCoordinator.prepareForTermination()
         contentFolders.stop()
         clipboardTextIndexer?.stop()
@@ -881,13 +876,9 @@ final class AppCore {
     }
 
     private func observeFeatureSwitches() {
-        track({ _ = $0.iCloudSyncEnabled }, reproject: { $0.cloudSyncCoordinator.applyEnabled() })
         track(
             { _ = $0.folderSyncFolder },
-            reproject: {
-                $0.discardWaitingRecordsForFolderSync()
-                $0.folderSyncCoordinator.applyFolder()
-            })
+            reproject: { $0.folderSyncCoordinator.applyFolder() })
         track(
             {
                 _ = $0.folderSyncFolder
@@ -1146,22 +1137,6 @@ final class AppCore {
     private func applyWindowCommandsPresence() {
         let visible = settings.windowManagementEnabled && settings.windowManagementShowInLauncher
         appIndex.setWindowCommandsVisible(visible)
-    }
-
-    // MARK: - Settings bindings
-
-    private func makeSettingsBindings() -> SettingsBindingSet {
-        let shortcuts = HotKeySettingsFile(hotKeys: hotKeys)
-        let launcher = LauncherSettingsFile(
-            installedEntries: { [appIndex] in appIndex.apps }, aliases: aliases, visibility: visibility,
-            shortcuts: shortcuts)
-        let bindings = SettingsFileSchema.bindings(
-            settings: settings, ai: aiSettings, quickActions: quickActionSettings,
-            shortcuts: shortcuts, launcher: launcher,
-            windowManagement: WindowManagementSettingsFile(
-                sizes: customWindowSizes, layouts: windowLayouts, rooms: rooms, aliases: aliases,
-                shortcuts: shortcuts))
-        return SettingsBindingSet(bindings: bindings, commit: shortcuts.commit, launcher: launcher)
     }
 
     // MARK: - Dialogs, routed here so `dialogs` stays the single owner

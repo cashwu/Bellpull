@@ -454,8 +454,7 @@ feature lists use the same plain symbols as Clipboard History.
   shade follows the surface the tile sits on. The gradient and preset swatches live in `Theme.IconTile`.
 - **Built-in entries** declare the tint beside the symbol: `SettingsTab.systemImage` and `.tint`,
   `CommandID.sfSymbol` and `.tint`, `SystemActionCatalog.symbol(for:)` and `tint(for:)`,
-  `SyncCategory` and `SyncExclusion`'s `.symbol` and `.tint`, `BackupCategory.descriptor`. The
-  switches are exhaustive, so a new case fails the build until it has both.
+  `BackupCategory.descriptor`. The switches are exhaustive, so a new case fails the build until it has both.
 - **User-made entries** keep the symbol the user picked and take their feature tab's tint:
   `SettingsTab.quicklinks.tint` for a quicklink, `.windowManagement` for window commands, layouts and
   rooms. There is no colour to choose.
@@ -467,12 +466,12 @@ feature lists use the same plain symbols as Clipboard History.
   the symbol with no tile.
 - **Settings list rows** draw a tile through `SettingsSymbolTile`: `.row` at an app icon's body size
   so it matches the app icons in other lists, `.feature` at a feature switch's size for a row with a
-  subtitle. A Settings list of user-made items, window commands or quick actions draws the same
-  symbol and tint as the launcher row; a custom command or quicklink row has no subtitle. The
-  Permissions pane's rows are `.feature`: Accessibility takes the Permissions tab's tint, Full Disk
-  Access gray, and Calendars and Microphone the Calendar and Dictation tabs' tints. iCloud Sync gives a
-  row for a whole feature that feature's tab icon, and a row for part of one its own symbol in that
-  feature's tint; General settings are gray. The Backup pane's checkbox grids follow the same rule.
+  subtitle. A Settings list of user-made items, window commands or quick actions draws the same symbol
+  and tint as the launcher row; a custom command or quicklink row has no subtitle. The Permissions
+  pane's rows are `.feature`: Accessibility takes the Permissions tab's tint, Full Disk Access gray,
+  and Calendars and Microphone the Calendar and Dictation tabs' tints. The Backup pane's checkbox
+  grids give a row for a whole feature that feature's tab icon, and a row for part of one its own
+  symbol in that feature's tint; General settings are gray.
 - **Vector only.** `IconCache` cannot draw the rounded design off-main, so `AppIconView` draws
   `EntryIcon.tile` itself; a bitmap consumer of one gets the plain symbol tile.
 

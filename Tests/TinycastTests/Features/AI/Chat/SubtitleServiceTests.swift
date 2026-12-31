@@ -116,7 +116,7 @@ extension AISuite {
 
         @Test("E12: settings.json and folder sync carry it, a backup does not")
         func whereTheChoiceTravels() {
-            #expect(SyncSettingScope.category(of: .aiSubtitlePreset) == .otherSettings)
+            #expect(SettingsFileKey(rawValue: "ai.subtitlePreset") != nil)
             #expect(SettingsBackupCoverage.deliberatelyExcluded[AppSettingsKey.aiSubtitlePreset.rawValue] != nil)
             let id = UUID()
             #expect(UUID?(settingsJSON: id.settingsJSON) == .some(id))

@@ -20,7 +20,7 @@
 ## 不做
 
 - **沿用舊版已安裝的 extension 與資料**：需要重新安裝。原因：上游的 v0.23.0 在啟動時已刪除 `extensions/`、`extension-data/` 等舊資料，沒有內容可以沿用。
-- **iCloud 同步 extension**（舊版的 `ExtensionSyncSource`）：這個 fork 已停用 iCloud 同步。
+- **iCloud 同步 extension**（舊版的 `ExtensionSyncSource`）：iCloud 同步已移除。
 - **透過資料夾同步 extension、它的設定或快速鍵**：安裝了什麼是每台 Mac 自己的狀態，而且同步等於替另一台 Mac 同意執行第三方程式碼。
 - **舊版要求使用者改用原生 extension 的提示**（`RaycastBackupNotice`）。
 - **舊版說明「What isn't supported yet」列出的項目**：`AI`、`BrowserExtension`、`WindowManagement`、`net`／`tls`、串流 HTTP、`spawn` 的互動輸入、`tools/` 等，維持不支援。

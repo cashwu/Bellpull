@@ -127,8 +127,8 @@ extension LauncherSuite {
             let holder = Holder()
             holder.commands = Self.chosen
             let encoded = SettingsFileFormat.render([.compactBarCommands: holder.binding.read()])
-            let decoded = try SettingsFileFormat.parse(encoded)
-            #expect(decoded.values[.compactBarCommands] == Self.chosen.settingsJSON)
+            let decoded = try #require(SettingsFileFormat.parse(encoded))
+            #expect(decoded[.compactBarCommands] == Self.chosen.settingsJSON)
         }
 
         @Test(arguments: [

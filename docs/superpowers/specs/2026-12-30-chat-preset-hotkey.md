@@ -63,7 +63,7 @@
 - `AppEntry.hotKeyAction`：preset 不再是 `nil`。啟動器列上的快速鍵、動作選單、深層連結都由它推得。
 - 設定程序：刪除 preset 已由主程式執行；快速鍵以現有的 `SettingsAction.setShortcut` 傳送。兩個程序來自同一個 app，不需要相容舊格式。
 - 使用者設定：新增的鍵舊版會忽略，不需要遷移。
-- iCloud 同步（`EntryShortcutSyncSource`、`SyncEntryKey`）：不修改，在 fork 已停用。
+- `SyncEntryKey`：不修改，它只換算最愛的 key。
 
 落選：深層連結開啟時也套用 R3。網頁連結會關掉它要打開的對話。
 

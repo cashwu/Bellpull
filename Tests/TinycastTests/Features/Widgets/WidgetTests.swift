@@ -78,7 +78,6 @@ extension WidgetsSuite {
             reopened.compactMode = true
             #expect(reopened.showWidgetsInCompactMode)
             #expect(reopened.compactBarCommands == [.searchQuicklinks])
-            #expect(SyncSettingScope.category(of: .showWidgetsInCompactMode) == .windowMode)
         }
 
         @MainActor @Test func layoutAndLocalWeatherPlaceSurviveRelaunch() throws {
@@ -96,7 +95,7 @@ extension WidgetsSuite {
             #expect(copied.weatherPlace == settings.weatherPlace)
             #expect(copied.widgetLayout == settings.widgetLayout)
             let file = SettingsFileFormat.render([.widgetLayout: copied.widgetLayout.settingsJSON])
-            let value = try #require(try SettingsFileFormat.parse(file).values[.widgetLayout])
+            let value = try #require(SettingsFileFormat.parse(file)?[.widgetLayout])
             #expect(WidgetLayout(settingsJSON: value) == settings.widgetLayout)
             #expect(SettingsFileKey(rawValue: "appearance.weatherPlace") == nil)
             settings.weatherPlace = nil

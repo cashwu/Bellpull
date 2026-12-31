@@ -163,7 +163,7 @@ case .deleteChatPreset(let id): core.chatPresetCoordinator.remove(id: id)
 | `SettingsSearchCatalog` | 加上頁面的項目，取代原本的「Chat Presets」區段項目；「Add Chat Preset」跟著移到新頁面 | AI-T9 |
 | `AIChatCoordinator.showChatPresetSettings()`，目前固定打開 `.ai` 頁 | 改為打開新頁面 | AI-T9 |
 | `AISettingsView` 的 `onAppear` 與 `onChange` 會更新已安裝服務的狀態 | 新頁面出現時與 AI 開關改變時也要更新，否則直接打開時，模型名稱與編輯畫面的模型清單可能不完整 | AI-T9 |
-| `AppEntry.settingsOwner` 與 `CloudSyncCoordinator`、`FeatureSetup` 的 `.pane(.ai)` | 不修改：代表功能由 AI 的開關控制，不是設定所在的頁面。「建議」也依 `settingsOwner == .ai` 排除 preset | 無 |
+| `AppEntry.settingsOwner` 與 `FeatureSetup` 的 `.pane(.ai)` | 不修改：代表功能由 AI 的開關控制，不是設定所在的頁面。「建議」也依 `settingsOwner == .ai` 排除 preset | 無 |
 | `chat-presets.json` 的既有資料 | 新欄位可省略，不需要遷移 | AI-T2 |
 | `applyOpenPolicy()`、`AIScreen.headerAccessory` | 修改（R10、R11） | AI-T2 |
 | `RecordFolderSyncSource.chatPresets`（payload 是整個 `ChatPreset`） | 開啟位置自動包含；加上刪除時清除別名 | AI-T2、AI-T3 |
@@ -173,7 +173,7 @@ case .deleteChatPreset(let id): core.chatPresetCoordinator.remove(id: id)
 | `settings.json` | preset 的別名不寫入，和自訂快速動作的 prompt 一樣屬於使用者內容 | 無 |
 | `HiddenItemsSyncSource`、`HotKeySyncSource` | 行為不受影響：preset 不能隱藏；快速鍵由[後來的設計](2026-12-30-chat-preset-hotkey.md)加入。`syncsVisibility(ofEntry:)` 的 switch 要加上新的 `Kind`，回傳 `false` | AI-T3 |
 | 喜好項目的同步 | 不受影響：和快速連結一樣同步 ID，對方沒有這個 preset 時不顯示 | 無 |
-| `SyncEntryKey` | 不修改：資料夾同步喜好項目時也用它，但不認得的前綴會原樣保留；iCloud 同步在 fork 已停用 | 無 |
+| `SyncEntryKey` | 不修改：資料夾同步喜好項目時也用它，但不認得的前綴會原樣保留 | 無 |
 
 ## 驗收範例
 

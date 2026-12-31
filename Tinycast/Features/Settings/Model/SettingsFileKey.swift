@@ -1,9 +1,9 @@
 import Foundation
 
-/// Every setting that can sync, in the order the format lists them; the raw value is its path.
+/// Every setting that can sync, in the order the format lists them; the raw value is its path. Hotkeys,
+/// aliases and hidden items sync one by one through their own sources, so none has a key here.
 enum SettingsFileKey: String, CaseIterable, Sendable {
     // Spelled out, so renaming a case can never rename a key in a synced folder.
-    case launcherShortcut = "general.launcherShortcut"
     case showInMenuBar = "general.showInMenuBar"
     case popToRootTimeout = "general.popToRootSeconds"
     case escapeKeyBehavior = "general.escapeKeyBehavior"
@@ -28,13 +28,9 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case rootSearchSensitivity = "search.sensitivity"
     case applicationsEnabled = "applications.enabled"
     case searchScopes = "applications.searchScopes"
-    case applications = "applications.apps"
     case systemSettingsEnabled = "systemSettings.enabled"
-    case systemSettings = "systemSettings.panes"
     case systemActionsEnabled = "systemActions.enabled"
-    case systemActions = "systemActions.actions"
     case builtInCommandsEnabled = "commands.builtInEnabled"
-    case builtInCommands = "commands.builtIn"
     case customCommandsEnabled = "commands.enabled"
     case customCommandsShowInLauncher = "commands.showInLauncher"
     case quicklinksEnabled = "quicklinks.enabled"
@@ -42,7 +38,6 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case quicklinkOpensNewWindow = "quicklinks.opensNewWindow"
     case quicklinkPassesSelectedText = "quicklinks.passesSelectedText"
     case quicklinkConfirmsBeforeDelete = "quicklinks.confirmsBeforeDelete"
-    case quicklinkCommands = "quicklinks.commands"
     case appleShortcutsEnabled = "appleShortcuts.enabled"
     case aiEnabled = "ai.enabled"
     case aiWebSearch = "ai.webSearch"
@@ -57,11 +52,8 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case aiNewChatAfter = "ai.newChatAfterMinutes"
     case aiToolRounds = "ai.toolRounds"
     case aiSubtitlePreset = "ai.subtitlePreset"
-    case aiCommands = "ai.commands"
     case quickActionLanguage = "quickActions.targetLanguage"
-    case quickActionCommands = "quickActions.commands"
     case dictationMode = "dictation.mode"
-    case dictationShortcut = "dictation.shortcut"
     case dictationPlaysSounds = "dictation.playsSounds"
     case dictationModel = "dictation.model"
     case dictationMicrophone = "dictation.microphone"
@@ -77,22 +69,17 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case fileSearchRemovedDefaultPatterns = "fileSearch.removedDefaultPatterns"
     case fileSearchShowInLauncher = "fileSearch.showInLauncher"
     case fileSearchTerminal = "fileSearch.terminal"
-    case fileSearchCommands = "fileSearch.commands"
     case screenshotFolders = "screenshots.folders"
     case screenshotDefaultAction = "screenshots.defaultAction"
-    case screenshotsCommands = "screenshots.commands"
     case notesEnabled = "notes.enabled"
     case notesRendersMarkdown = "notes.rendersMarkdown"
     case notesShowsFormattingBar = "notes.showsFormattingBar"
     case notesShowsInMenuBar = "notes.showsInMenuBar"
-    case notesCommands = "notes.commands"
     case snippetsShowInLauncher = "snippets.showInLauncher"
     case snippetDefaultAction = "snippets.defaultAction"
-    case snippetsCommands = "snippets.commands"
     case navigationEnabled = "navigation.enabled"
     case menuSearchShowsAppleMenu = "navigation.menuSearchShowsAppleMenu"
     case menuSearchDisabledApps = "navigation.menuSearchDisabledApps"
-    case navigationCommands = "navigation.commands"
     case windowManagementEnabled = "windowManagement.enabled"
     case windowManagementShowInLauncher = "windowManagement.showInLauncher"
     case windowGap = "windowManagement.gap"
@@ -101,21 +88,16 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case windowKeepsProportions = "windowManagement.keepProportions"
     case windowLayoutsShowInLauncher = "windowManagement.layoutsShowInLauncher"
     case windowRoomsShowInLauncher = "windowManagement.roomsShowInLauncher"
-    case windowShortcuts = "windowManagement.shortcuts"
-    case windowAliases = "windowManagement.aliases"
     case customWindowSizes = "windowManagement.customSizes"
     case windowLayouts = "windowManagement.layouts"
     case windowRooms = "windowManagement.rooms"
-    case windowManagementCommands = "windowManagement.commands"
     case clipboardEnabled = "clipboard.enabled"
     case clipboardRetention = "clipboard.retentionDays"
     case clipboardDefaultAction = "clipboard.defaultAction"
     case clipboardDisabledApps = "clipboard.disabledApps"
-    case clipboardCommands = "clipboard.commands"
     case emojiEnabled = "emoji.enabled"
     case emojiSkinTone = "emoji.skinTone"
     case emojiGridColumns = "emoji.gridColumns"
-    case emojiCommands = "emoji.commands"
     case calendarShowInLauncher = "calendar.showInLauncher"
     case calendarLauncherLimit = "calendar.launcherLimit"
     case calendarSpan = "calendar.span"
@@ -128,22 +110,8 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case menuBarLinkedEventsOnly = "calendar.menuBarLinkedEventsOnly"
     case calendarMenuBarHidesWhenEmpty = "calendar.menuBarHidesWhenEmpty"
     case hideCurrentEvent = "calendar.hideCurrentEventAfterMinutes"
-    case calendarCommands = "calendar.commands"
 
     var section: String { String(rawValue.prefix { $0 != "." }) }
 
     var name: String { String(rawValue.drop { $0 != "." }.dropFirst()) }
-
-    /// Every section, in the format's order.
-    static let sections: [String] = allCases.reduce(into: []) { sections, key in
-        if sections.last != key.section { sections.append(key.section) }
-    }
-
-    /// What an earlier version wrote for a feature that is gone, records of commands included. The app put
-    /// it there, so a file that still has one isn't reported.
-    static let removedPaths: Set<String> = [
-        "general.automaticallyCheckForUpdates", "commands.builtIn.check-for-updates",
-        "general.supportReminders", "commands.builtIn.support",
-        "commands.builtIn.import-from-raycast", "appearance.widgetFlight"
-    ]
 }

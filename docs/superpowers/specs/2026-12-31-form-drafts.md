@@ -123,7 +123,7 @@ if palette.returnsToForm { return formPaste.paste(item) }
 | `QuicklinkCoordinatorTests` 直接建立 coordinator，`EventEditorFocusTests` 傳入 `onClose` | 補上 `EditorDrafts`、移除 `onClose`，斷言不變 | LN-T9 |
 | `SnippetCoordinator.toggleSnippetPinned` 會改寫檔案，使衝突檢查拒絕草稿 | 只有釘選不同時，草稿改用目前的紀錄與釘選（R10） | LN-T9 |
 | `PaletteWindowController.hide` 會關閉快速查看，回到表單不經過它 | `ClipboardFormPaste` 與 Esc 回到表單時關閉（R18） | LN-T10 |
-| 備份、`settings.json`、資料夾同步、iCloud 同步 | 不受影響：草稿不寫入磁碟，也不新增設定 | 不用改 |
+| 備份、`settings.json`、資料夾同步 | 不受影響：草稿不寫入磁碟，也不新增設定 | 不用改 |
 | `Tinycast.xcodeproj`、`Package.swift` | 新檔案在既有的同步資料夾與 target 內；實作時確認 | LN-T9 |
 
 ### 要同步的參考文件

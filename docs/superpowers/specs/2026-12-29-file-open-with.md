@@ -50,7 +50,7 @@
 | `AppCore` | 建立 `fileOpenCoordinator` |
 | `AppSettings`、`AppSettingsKey` | 新增 `fileSearchTerminal`（預設 `com.apple.Terminal`） |
 | `SettingsBackup.SettingsData`、`SettingsBackupCoverage` | 新增選填的 `fileSearchTerminal` |
-| `SettingsFileKey`、`SettingsFileSchema`、`SyncSettingScope` | 新增 `fileSearch.terminal` |
+| `SettingsFileKey`、`SettingsFileSchema` | 新增 `fileSearch.terminal` |
 | `FileSearchSettingsView`、`SettingsSearchCatalog` | 新增終端機選項與搜尋項目 |
 
 ## 驗收範例

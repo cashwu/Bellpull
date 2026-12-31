@@ -222,7 +222,6 @@ extension ClipboardSuite {
             #expect(failures == ["Couldn’t save the entry’s name"])
             #expect(store.names == names)
             try reopened { again in
-                #expect(!again.wasRebuilt)
                 #expect(again.names == names)
                 #expect(again.items == before)
             }

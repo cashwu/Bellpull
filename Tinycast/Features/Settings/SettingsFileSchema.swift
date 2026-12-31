@@ -6,20 +6,19 @@ import Foundation
 enum SettingsFileSchema {
     static func bindings(
         settings: AppSettings, ai: AISettingsStore, quickActions: QuickActionSettingsStore,
-        shortcuts: HotKeySettingsFile, launcher: LauncherSettingsFile,
-        windowManagement: WindowManagementSettingsFile
+        visibility: VisibilityStore, windowManagement: WindowManagementSettingsFile
     ) -> [SettingsFileBinding] {
         SettingsFileKey.allCases.map { key in
             binding(
                 for: key, settings: settings, ai: ai, quickActions: quickActions,
-                shortcuts: shortcuts, launcher: launcher, windowManagement: windowManagement)
+                visibility: visibility, windowManagement: windowManagement)
         }
     }
 
     private static func binding(
         for key: SettingsFileKey, settings: AppSettings, ai: AISettingsStore,
-        quickActions: QuickActionSettingsStore, shortcuts: HotKeySettingsFile,
-        launcher: LauncherSettingsFile, windowManagement: WindowManagementSettingsFile
+        quickActions: QuickActionSettingsStore, visibility: VisibilityStore,
+        windowManagement: WindowManagementSettingsFile
     ) -> SettingsFileBinding {
         func bind<Root: AnyObject, Value: SettingsFileValue>(
             _ root: Root, _ path: ReferenceWritableKeyPath<Root, Value>,
@@ -27,11 +26,18 @@ enum SettingsFileSchema {
         ) -> SettingsFileBinding {
             SettingsFileBinding(key, root, path, accept: accept)
         }
+        func bindKind(_ kind: AppEntry.Kind) -> SettingsFileBinding {
+            SettingsFileBinding(
+                key,
+                read: { .bool(visibility.isKindEnabled(kind)) },
+                write: { json in
+                    guard let enabled = json.bool else { return [.invalidValue(key)] }
+                    visibility.setKindEnabled(enabled, for: kind)
+                    return []
+                })
+        }
 
         switch key {
-        case .launcherShortcut:
-            return shortcuts.binding(
-                for: key, action: .togglePalette, name: String(localized: "App Launcher"))
         case .showInMenuBar: return bind(settings, \.showInMenuBar)
         case .popToRootTimeout: return bind(settings, \.popToRootTimeout)
         case .escapeKeyBehavior: return bind(settings, \.escapeKeyBehavior)
@@ -58,15 +64,11 @@ enum SettingsFileSchema {
         case .calcNumberStyle: return bind(settings, \.calcNumberStyle)
         case .launcherShowsSuggestions: return bind(settings, \.launcherShowsSuggestions)
         case .rootSearchSensitivity: return bind(settings, \.rootSearchSensitivity)
-        case .applicationsEnabled: return launcher.kindBinding(for: key, kind: .application)
+        case .applicationsEnabled: return bindKind(.application)
         case .searchScopes: return bind(settings, \.searchScopes) { SearchScopes.normalize($0) }
-        case .applications: return launcher.appsBinding(for: key)
-        case .systemSettingsEnabled: return launcher.kindBinding(for: key, kind: .systemSettings)
-        case .systemSettings: return launcher.panesBinding(for: key)
-        case .systemActionsEnabled: return launcher.kindBinding(for: key, kind: .systemAction)
-        case .systemActions: return launcher.systemActionsBinding(for: key)
-        case .builtInCommandsEnabled: return launcher.kindBinding(for: key, kind: .command)
-        case .builtInCommands: return launcher.commandsBinding(for: key, owner: nil)
+        case .systemSettingsEnabled: return bindKind(.systemSettings)
+        case .systemActionsEnabled: return bindKind(.systemAction)
+        case .builtInCommandsEnabled: return bindKind(.command)
         case .customCommandsEnabled: return bind(settings, \.customCommandsEnabled)
         case .customCommandsShowInLauncher: return bind(settings, \.customCommandsShowInLauncher)
         case .quicklinksEnabled: return bind(settings, \.quicklinksEnabled)
@@ -74,7 +76,6 @@ enum SettingsFileSchema {
         case .quicklinkOpensNewWindow: return bind(settings, \.quicklinkOpensNewWindow)
         case .quicklinkPassesSelectedText: return bind(settings, \.quicklinkPassesSelectedText)
         case .quicklinkConfirmsBeforeDelete: return bind(settings, \.quicklinkConfirmsBeforeDelete)
-        case .quicklinkCommands: return launcher.commandsBinding(for: key, owner: .quicklinks)
         case .appleShortcutsEnabled: return bind(settings, \.appleShortcutsEnabled)
         case .aiEnabled: return bind(settings, \.aiEnabled)
         case .aiWebSearch: return bind(ai, \.webSearchEnabled)
@@ -89,9 +90,7 @@ enum SettingsFileSchema {
         case .aiNewChatAfter: return bind(ai, \.newChatAfter)
         case .aiToolRounds: return bind(ai, \.toolRounds)
         case .aiSubtitlePreset: return bind(ai, \.subtitlePresetID)
-        case .aiCommands: return launcher.commandsBinding(for: key, owner: .ai)
         case .quickActionLanguage: return bind(quickActions, \.settings.targetLanguage)
-        case .quickActionCommands: return launcher.commandsBinding(for: key, owner: .quickActions)
         case .fileSearchEnabled: return bind(settings, \.fileSearchEnabled)
         case .fileSearchScopes: return bind(settings, \.fileSearchScopes)
         case .fileSearchIncludesHiddenFiles: return bind(settings, \.fileSearchIncludesHiddenFiles)
@@ -100,18 +99,13 @@ enum SettingsFileSchema {
             return bind(settings, \.fileSearchRemovedDefaultPatterns)
         case .fileSearchShowInLauncher: return bind(settings, \.fileSearchShowInLauncher)
         case .fileSearchTerminal: return bind(settings, \.fileSearchTerminal)
-        case .fileSearchCommands: return launcher.commandsBinding(for: key, owner: .fileSearch)
         case .screenshotFolders: return bind(settings, \.screenshotFolders)
         case .screenshotDefaultAction: return bind(settings, \.screenshotDefaultAction)
-        case .screenshotsCommands: return launcher.commandsBinding(for: key, owner: .screenshots)
         case .notesEnabled: return bind(settings, \.notesEnabled)
         case .notesRendersMarkdown: return bind(settings, \.notesRendersMarkdown)
         case .notesShowsFormattingBar: return bind(settings, \.notesShowsFormattingBar)
         case .notesShowsInMenuBar: return bind(settings, \.notesShowsInMenuBar)
-        case .notesCommands: return launcher.commandsBinding(for: key, owner: .notes)
         case .dictationMode: return bind(settings, \.dictationMode)
-        case .dictationShortcut:
-            return shortcuts.binding(for: key, action: .dictation, name: String(localized: "Dictation"))
         case .dictationPlaysSounds: return bind(settings, \.dictationPlaysSounds)
         case .dictationModel: return bind(settings, \.dictationModel)
         case .dictationMicrophone: return bind(settings, \.dictationMicrophone)
@@ -126,11 +120,9 @@ enum SettingsFileSchema {
             }
         case .snippetsShowInLauncher: return bind(settings, \.snippetsShowInLauncher)
         case .snippetDefaultAction: return bind(settings, \.snippetDefaultAction)
-        case .snippetsCommands: return launcher.commandsBinding(for: key, owner: .snippets)
         case .navigationEnabled: return bind(settings, \.navigationEnabled)
         case .menuSearchShowsAppleMenu: return bind(settings, \.menuSearchShowsAppleMenu)
         case .menuSearchDisabledApps: return bind(settings, \.menuSearchDisabledApps)
-        case .navigationCommands: return launcher.commandsBinding(for: key, owner: .navigation)
         case .windowManagementEnabled: return bind(settings, \.windowManagementEnabled)
         case .windowManagementShowInLauncher:
             return bind(settings, \.windowManagementShowInLauncher)
@@ -143,22 +135,16 @@ enum SettingsFileSchema {
         case .windowKeepsProportions: return bind(settings, \.windowKeepsProportions)
         case .windowLayoutsShowInLauncher: return bind(settings, \.windowLayoutsShowInLauncher)
         case .windowRoomsShowInLauncher: return bind(settings, \.windowRoomsShowInLauncher)
-        case .windowShortcuts: return windowManagement.commandShortcutsBinding(for: key)
-        case .windowAliases: return windowManagement.commandAliasesBinding(for: key)
         case .customWindowSizes: return windowManagement.customSizesBinding(for: key)
         case .windowLayouts: return windowManagement.layoutsBinding(for: key)
         case .windowRooms: return windowManagement.roomsBinding(for: key)
-        case .windowManagementCommands:
-            return launcher.commandsBinding(for: key, owner: .windowManagement)
         case .clipboardEnabled: return bind(settings, \.clipboardEnabled)
         case .clipboardRetention: return bind(settings, \.clipboardRetention)
         case .clipboardDefaultAction: return bind(settings, \.clipboardDefaultAction)
         case .clipboardDisabledApps: return bind(settings, \.clipboardDisabledApps)
-        case .clipboardCommands: return launcher.commandsBinding(for: key, owner: .clipboard)
         case .emojiEnabled: return bind(settings, \.emojiEnabled)
         case .emojiSkinTone: return bind(settings, \.emojiSkinTone)
         case .emojiGridColumns: return bind(settings, \.emojiGridColumns)
-        case .emojiCommands: return launcher.commandsBinding(for: key, owner: .emoji)
         case .calendarShowInLauncher: return bind(settings, \.calendarShowInLauncher)
         case .calendarLauncherLimit: return bind(settings, \.calendarLauncherLimit)
         case .calendarSpan: return bind(settings, \.calendarSpan)
@@ -171,7 +157,6 @@ enum SettingsFileSchema {
         case .menuBarLinkedEventsOnly: return bind(settings, \.menuBarLinkedEventsOnly)
         case .calendarMenuBarHidesWhenEmpty: return bind(settings, \.calendarMenuBarHidesWhenEmpty)
         case .hideCurrentEvent: return bind(settings, \.hideCurrentEvent)
-        case .calendarCommands: return launcher.commandsBinding(for: key, owner: .calendar)
         }
     }
 }

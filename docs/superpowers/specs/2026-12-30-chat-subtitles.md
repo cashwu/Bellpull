@@ -68,7 +68,7 @@
 | `Info.plist` | 新增 `NSServices` 與 `.srt` 的 `UTImportedTypeDeclarations` |
 | `ServicesMenu.xcstrings` | 新增，右鍵選單的翻譯 |
 
-受影響的消費者：`ChatAttachmentReader`、`SettingsBackupCoverage`、`SyncSettingScope`、`SettingsFileSchema`、`AppSettings` 的 exhaustive switch、`Package.swift` 的資源清單、`Scripts/check-localizations.js` 的 catalog 清單。`settings.json` 的舊檔沒有新的鍵，舊版會忽略它，不需要遷移。
+受影響的消費者：`ChatAttachmentReader`、`SettingsBackupCoverage`、`SettingsFileSchema`、`AppSettings` 的 exhaustive switch、`Package.swift` 的資源清單、`Scripts/check-localizations.js` 的 catalog 清單。`settings.json` 的舊檔沒有新的鍵，舊版會忽略它，不需要遷移。
 
 `.srt` 的類型：macOS 沒有內建，由已安裝的 app 宣告。同一個副檔名有多個宣告時，系統只採用其中一個，所以 `NSSendFileTypes` 除了 Tinycast 的 `com.tinycast.subrip`，也列出 Sift 的 `com.cash.sift.subrip`。其他 app 宣告的類型被採用時，右鍵選單可能不會出現，這時仍可拖入對話。`.vtt` 用系統的 `org.w3.webvtt`。
 

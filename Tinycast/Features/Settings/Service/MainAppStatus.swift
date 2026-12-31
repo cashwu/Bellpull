@@ -22,16 +22,6 @@ struct MainAppStatus: Codable, Equatable, Sendable {
         var diagnostics: HyperKeyDiagnostics?
     }
 
-    struct CloudSync: Codable, Equatable, Sendable {
-        var status: CloudSyncStatus = .off
-        var stopReason: CloudSyncStopReason?
-        var counts: [SyncCategory: SyncLedger.Counts] = [:]
-        var waiting: Set<SyncCategory> = []
-        var setup: Set<SetupFeature> = []
-        var thisMac = ""
-        var otherDevices: [SyncDevice] = []
-    }
-
     struct FolderSync: Codable, Equatable, Sendable {
         /// Nil while no folder is chosen, or before the first sync.
         var status: FolderSyncStatus?
@@ -62,7 +52,6 @@ struct MainAppStatus: Codable, Equatable, Sendable {
     var modifierTapsNeedAccessibility = false
     var snippetsNeedAccessibility = false
     var fileIndex: FileIndexer.Status = .off
-    var cloudSync = CloudSync()
     var folderSync = FolderSync()
     var dictationModels = DictationModels()
     var mcpStatuses: [UUID: MCPServerStatus] = [:]

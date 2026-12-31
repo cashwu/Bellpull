@@ -77,11 +77,6 @@ LaunchServices: its Settings row went with it, so nothing else could clear the c
 keeps a dropped search scope from deleting a working shortcut, and running on unchanged scans too
 covers LaunchServices still resolving an app for a few seconds after it is trashed.
 
-Shortcuts are also spelled as typeable chords (`ctrl+option+left`) in the
-[settings format](settings-file.md), all but those of content, Apple Shortcuts and Raycast commands.
-`HotKeySpelling` is that grammar; `HotKeySettingsFile` applies through `setBinding`, so `UserDefaults`
-stays the one store either way.
-
 System Settings panes use `boundPaneBundleIDs`. Custom commands, quicklinks, custom Quick Actions,
 window layouts, rooms and custom window sizes use their stable UUIDs in `boundCustomCommandIDs`,
 `boundQuicklinkIDs`, `boundQuickActionIDs`, `boundWindowLayoutIDs`, `boundWindowRoomIDs` and

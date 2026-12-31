@@ -353,29 +353,15 @@ final class FolderSyncMac {
         return (watched, hotKeySource)
     }
 
-    /// The launcher's records, with those left waiting for their app before.
-    func makeLauncherFile() -> LauncherSettingsFile { makeLauncherFile(HotKeySettingsFile(hotKeys: hotKeys)) }
-
-    private func makeLauncherFile(_ shortcuts: HotKeySettingsFile) -> LauncherSettingsFile {
-        LauncherSettingsFile(
-            installedEntries: { [index] in index.entries }, aliases: aliases, visibility: visibility,
-            shortcuts: shortcuts, defaults: preferences.defaults)
-    }
-
     /// The shipped bindings, over this Mac's own stores.
-    private func makeBindings() -> SettingsBindingSet {
+    private func makeBindings() -> [SettingsFileBinding] {
         let defaults = preferences.defaults
-        let shortcuts = HotKeySettingsFile(hotKeys: hotKeys)
-        let launcher = makeLauncherFile(shortcuts)
-        let bindings = SettingsFileSchema.bindings(
+        return SettingsFileSchema.bindings(
             settings: settings, ai: AISettingsStore(defaults: defaults),
-            quickActions: QuickActionSettingsStore(defaults: defaults), shortcuts: shortcuts,
-            launcher: launcher,
+            quickActions: QuickActionSettingsStore(defaults: defaults), visibility: visibility,
             windowManagement: WindowManagementSettingsFile(
-                sizes: sizes, layouts: layouts, rooms: rooms, aliases: aliases, shortcuts: shortcuts))
-        return SettingsBindingSet(
-            bindings: bindings.filter { !unknownSettings.contains($0.key) }, commit: shortcuts.commit,
-            launcher: launcher)
+                sizes: sizes, layouts: layouts, rooms: rooms, aliases: aliases, hotKeys: hotKeys)
+        ).filter { !unknownSettings.contains($0.key) }
     }
 
     // MARK: Apps

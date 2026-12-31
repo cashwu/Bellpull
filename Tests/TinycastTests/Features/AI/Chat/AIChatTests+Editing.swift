@@ -368,21 +368,6 @@ extension AISuite.AIChatTests {
         }
     }
 
-    @Test("R10: a title given up on one Mac is given up in the other's file as well")
-    func aTitleGivenUpIsSynced() async throws {
-        let scratch = try ChatScratch()
-        let chat = await Self.twoTurns(scratch)
-        let id = chat.session.id
-        scratch.store.setGeneratedTitle(nil, id: id)
-        let payload = ChatSyncPayload(
-            session: chat.session, conversation: try #require(scratch.store.conversation(id: id)))
-        scratch.store.setGeneratedTitle("About A", id: id)
-        #expect(scratch.store.applySynced(payload))
-        let reopened = scratch.reopened()
-        reopened.load()
-        #expect(try #require(reopened.conversation(id: id)).generatedTitle == nil)
-    }
-
     // MARK: Addressed questions
 
     @Test(

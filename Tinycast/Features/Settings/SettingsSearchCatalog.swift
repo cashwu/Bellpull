@@ -726,21 +726,6 @@ enum SettingsSearchCatalog {
             keywords: ["dictation", "recording", "privacy", "grant"])
     ]
 
-    /// Left out of `entries`: this fork hides the pane. Kept so upstream merges stay clean.
-    private static let iCloudSync: [SettingsSearchEntry] = [
-        .init(pane: .iCloudSync, keywords: ["icloud", "sync", "cloud", "cloudkit", "other macs"]),
-        .init(.iCloudSyncSwitch, "Sync with iCloud", keywords: ["turn on", "enable", "sync"]),
-        .init(
-            group: .iCloudSyncContent, "Synced Content",
-            keywords: [
-                "notes", "snippets", "quicklinks", "chats", "presets", "clipboard", "images"
-            ]),
-        .init(group: .iCloudSyncGeneral, "Synced Settings", keywords: ["appearance", "login", "menu bar"]),
-        .init(group: .iCloudSyncNotSynced, "Not Synced", keywords: ["copied files", "passwords", "excluded"]),
-        .init(group: .iCloudSyncMacs, "Synced Macs", keywords: ["devices", "remove", "rename", "computers"]),
-        .init(.iCloudSyncData, "Delete iCloud Data", keywords: ["reset", "erase", "remove", "cloud data"])
-    ]
-
     private static let backup: [SettingsSearchEntry] = [
         .init(
             pane: .backup,
