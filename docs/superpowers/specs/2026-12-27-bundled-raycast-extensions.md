@@ -190,7 +190,7 @@ node Scripts/raycast-extension.js build <name>
 | `raycast-extension-versions.json` | 部署後移除該 extension 的紀錄，格式不變 | T1 |
 | 已安裝 Store 版的 Mac（`raycast-extensions/<name>/`） | 第一次部署時取代，資料保留 | T1，T3 實機確認 |
 | `.gitignore`、兩個 `.gitattributes` | 見「檔案位置」 | T1；`RaycastExtensions/` 的由 T2 |
-| `AGENTS.md` 的「與上游同步」與 Repository 結構 | 上游檔案的接線；新的頂層目錄 | T1；T2 |
+| `AGENTS.md` 的「不可違反的設計約束」與 Repository 結構 | 上游檔案的接線；新的頂層目錄 | T1；T2 |
 | 原設計的 R5、R8 與「落選」以外的描述 | 加上連到本文件的說明：內建的不能移除、不能安裝同名版本 | T1 |
 
 查過不受影響：

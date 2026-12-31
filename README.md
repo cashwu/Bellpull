@@ -74,7 +74,7 @@
 - [AGENTS.md](AGENTS.md)：開發規則與設計約束
 - [docs/tdd.md](docs/tdd.md)：測試、驗證與安裝
 - [docs/task.md](docs/task.md)：還沒開始的 task
-- [docs/README.md](docs/README.md)：上游的參考文件
+- [docs/README.md](docs/README.md)：架構、設計系統與各功能的參考文件（英文，從上游接手）
 
 ## 授權
 
