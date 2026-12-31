@@ -52,7 +52,7 @@ extension DesktopTests {
             try await EndToEnd.run(.expanded, saved: { _ in saved }, prepare: savePreset) { desktop in
                 let pasteboard = try send("talk.srt", from: desktop.home)
                 defer { pasteboard.releaseGlobally() }
-                try desktop.app.staticTexts["Tinycast AI is off"].requireVisible()
+                try desktop.app.staticTexts["Bellpull AI is off"].requireVisible()
                 #expect(!desktop.app.windows["New Chat"].exists)
             }
         }
@@ -68,7 +68,7 @@ extension DesktopTests {
             let pasteboard = NSPasteboard.withUniqueName()
             pasteboard.writeObjects([file as NSURL])
             try #require(
-                NSPerformService("Send to Tinycast Dev E2E", pasteboard), "macOS did not run the service",
+                NSPerformService("Send to Bellpull Dev E2E", pasteboard), "macOS did not run the service",
                 sourceLocation: sourceLocation)
             return pasteboard
         }

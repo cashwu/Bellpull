@@ -252,7 +252,9 @@ shipped. Light is the same stop with the ink inverted, and is the only column op
 is an `adaptive` pair, not a `ramp`. So is `composerSendInk`, black 0.85 on the dark disc and white
 on the light one.
 `brand`, `primaryAction`, `destructive`, `success` and `dropGuideArmed` are fixed hues and adapt on
-their own.
+their own. `brand` is a fill, dark enough for a white label. Text and symbols drawn in the brand
+color use `brandInk`, an `adaptive` pair that keeps 4.5:1 on the light and the dark page alike; onboarding’s
+`emblemInk` mixes `brand` toward the text color instead.
 `Theme.Colors.Syntax` holds the code-colouring palette AI Chat paints into a fenced block: `keyword`,
 `string`, `number`, `comment`, `type`, `function`, `constant`, `attribute`, `property`, `inserted`
 and `deleted`. Each is an `adaptive` pair, a bright hue on the dark surface and a deeper one on the

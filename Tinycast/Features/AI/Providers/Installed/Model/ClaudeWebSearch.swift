@@ -7,12 +7,12 @@ enum ClaudeWebSearch {
     static let everyMCPTool = "mcp__*"
 
     static let safetyInstructions = """
-        You are generating text inside Tinycast. The only tool you may use is web search. Do not \
+        You are generating text inside Bellpull. The only tool you may use is web search. Do not \
         run commands, read files, inspect the environment, access any other external resource, or \
         modify anything.
         """
     static let toolSafetyInstructions = """
-        You are generating text inside Tinycast. The only tools you may use are web search and the \
+        You are generating text inside Bellpull. The only tools you may use are web search and the \
         MCP tools supplied with this request, and you may use those for anything they offer. Do not \
         run commands, read files, inspect the environment, access any other external resource, or \
         modify anything except through them.

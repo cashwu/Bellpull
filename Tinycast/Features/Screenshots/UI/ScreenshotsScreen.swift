@@ -213,7 +213,7 @@ struct ScreenshotsEmptyView: View {
             EmptyResults(
                 text: String(localized: "Can’t read your screenshot folders"),
                 detail: String(
-                    localized: "Check that they exist and that Tinycast has permission to open them."),
+                    localized: "Check that they exist and that Bellpull has permission to open them."),
                 systemImage: "exclamationmark.triangle")
         case .noImages:
             EmptyResults(

@@ -765,20 +765,7 @@
 
 ### 改名為 Bellpull
 
-共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）、T7（移除 `settings.json` 鏡像與其他隱藏的入口）、T8（移除原生延伸功能）、T9（更換匯率來源）與 T13（移除航班小工具）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)。建議順序是 T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
-
-- [ ] **BP-T10** app 名稱、介面文字與品牌色改為 Bellpull
-  - 狀態：可開工；必要
-  - 來源：共同背景
-  - 目的：使用者看到的名稱與顏色都是 Bellpull
-  - 範圍：
-    - 產品名稱：`Bellpull.app`、`Bellpull Dev.app`、`Bellpull Dev E2E.app`
-    - 介面文字：`Localizable.xcstrings` 有 123 個字串含有舊名稱，加上 `InfoPlist.xcstrings` 的 7 個與 `ServicesMenu.xcstrings` 的 2 個；英文與繁中一起改
-    - 品牌色從紫色改為圖示的磚紅色：`Theme.Colors.brand`、`brandHighlight` 與 `brandCanvas`，用於歡迎頁、關於頁與行事曆進行中的標記；確認淺色與深色外觀的對比足夠
-    - 匯出備份的預設檔名與說明文字；副檔名與檔案類型由 BP-T12 處理
-  - 不含：原作者的版權聲明、`NOTICE.md`，以及說明來源時提到的 Tinycast
-  - 依賴：BP-T2；建議在 BP-T4～BP-T8 之後，要改的字串比較少
-  - 驗收：完整驗證通過；介面、權限詢問與「服務」選單沒有舊名稱；翻譯檢查沒有缺漏
+共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）、T7（移除 `settings.json` 鏡像與其他隱藏的入口）、T8（移除原生延伸功能）、T9（更換匯率來源）與 T13（移除航班小工具）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)；T10（app 名稱、介面文字與品牌色）見 [plans/2026-12-31-rename-to-bellpull-bp-t10.md](superpowers/plans/2026-12-31-rename-to-bellpull-bp-t10.md)。建議順序是 T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
 
 - [ ] **BP-T11** 程式碼、target 與檔名改為 Bellpull
   - 狀態：可開工；必要

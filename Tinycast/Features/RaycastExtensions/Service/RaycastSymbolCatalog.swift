@@ -7,7 +7,7 @@ struct RaycastSymbolCategory: Identifiable, Hashable, Sendable {
 
     static let suggested = RaycastSymbolCategory(id: "tinycast.suggested", title: String(localized: "Suggested"))
     static let all = RaycastSymbolCategory(id: "tinycast.all", title: String(localized: "All Symbols"))
-    static let bundled = RaycastSymbolCategory(id: "tinycast.bundled", title: "Tinycast")
+    static let bundled = RaycastSymbolCategory(id: "tinycast.bundled", title: "Bellpull")
 }
 
 /// Read from `CoreGlyphs.bundle` at runtime; every read is optional, with a curated fallback.

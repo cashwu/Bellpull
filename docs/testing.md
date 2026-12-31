@@ -57,7 +57,7 @@ and [VS Code’s Testing view](development.md#tests-in-the-editor) can run a sin
 The Test action runs the host in English so assertions on localized text use the same language
 on every Mac. The Run action uses the system language.
 
-In Xcode, `Tinycast Dev.app` hosts `TinycastTests`. The SwiftPM runner used by VS Code loads the
+In Xcode, `Bellpull Dev.app` hosts `TinycastTests`. The SwiftPM runner used by VS Code loads the
 same tests without launching the app. Both use `@testable import Tinycast`. Use `Bundle.tinycast`
 for app resources and `Fixture.url` for files in the test bundle.
 The hosted test target includes the clipboard extractor and the dictation tensor, tokenizer and mel
@@ -121,7 +121,7 @@ and snippets.
 - Tab opens Quick AI with an empty query. A second Tab carries the unsent draft back to search
   with Clipboard disabled. Define Word uses the Mac’s enabled dictionaries.
 
-Command-Escape needs Accessibility access for **Tinycast Dev E2E**. On a Mac already set up
+Command-Escape needs Accessibility access for **Bellpull Dev E2E**. On a Mac already set up
 for that check, prefix the Xcode command with `TEST_RUNNER_TINYCAST_TEST_COMMAND_ESCAPE=1`
 or the SwiftPM command with `TINYCAST_TEST_COMMAND_ESCAPE=1` and select the command-Escape test.
 Keep the [physical keyboard check](#manual-regression-sweep) for the system-reserved chord.
@@ -225,7 +225,7 @@ with the reason in the message.
 
 ### Isolation
 
-Under the default Xcode scheme, `Bundle.main` in `TinycastTests` is `Tinycast Dev.app`, with access to the dev channel's
+Under the default Xcode scheme, `Bundle.main` in `TinycastTests` is `Bellpull Dev.app`, with access to the dev channel's
 real state. Under SwiftPM the runner supplies `Bundle.main`. Both have access to your login session.
 Keep test state separate from the apps you use.
 
@@ -315,7 +315,7 @@ xcodebuild build -project Tinycast.xcodeproj -scheme Tinycast -configuration Deb
   -derivedDataPath build/strings CODE_SIGNING_ALLOWED=NO
 xcodebuild build -project Tinycast.xcodeproj -scheme Tinycast -configuration Release \
   CODE_SIGNING_ALLOWED=NO
-find ~/Library/Developer/Xcode/DerivedData -name "Tinycast*.app" -maxdepth 6 -print -quit
+find ~/Library/Developer/Xcode/DerivedData -name "Bellpull*.app" -maxdepth 6 -print -quit
 ```
 
 - Zero **new** warnings. Pre-existing ones are not your problem; new ones are.
@@ -388,7 +388,7 @@ so any of them can be taken from `main` whenever a change makes it worth knowing
 Run the core sweep for any change that touches the palette. Run the scoped section for each
 feature you touched. Budget about five minutes plus three per section.
 
-Run against the **Debug channel** (`Tinycast Dev.app`, `com.abueammar.tinycast.dev`). It has its own
+Run against the **Debug channel** (`Bellpull Dev.app`, `com.abueammar.tinycast.dev`). It has its own
 prefs, caches, TCC grants and login item, so this cannot disturb an installed copy.
 
 ### Core
@@ -562,7 +562,7 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
   input-source switching on, a short press switches sources only while Caps Lock is off
 - Right Command as Hyper with Left Command held keeps the chord; Left Shift as Hyper with Include
   Shift off sends ⌃⌥⇧⌘K when Right Shift is held with K
-- Run Tinycast Dev next to Tinycast: the second reads Blocked and names the first; quitting the
+- Run Bellpull Dev next to Bellpull: the second reads Blocked and names the first; quitting the
   first hands the Hyper Key over without a relaunch
 - Revoke Accessibility while Hyper is live: the key goes back to normal. Grant it again: Hyper
   returns within a couple of seconds without a relaunch
@@ -578,9 +578,9 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
   Compatibility: a Hyper shortcut now fires there, and Diagnostics… names the Secure Input holder
 - With Secure Input held, record Hyper+J with and without Secure Input Compatibility: both save ✦J,
   never F18 or ⌃J, and a quick Hyper+J leaves Caps Lock off
-- Quit Tinycast: Caps Lock types capitals again on every keyboard, the built-in one included
+- Quit Bellpull: Caps Lock types capitals again on every keyboard, the built-in one included
 - With Karabiner-Elements running and Caps Lock left alone there, Hyper with Caps Lock still works;
-  quit Tinycast and Karabiner's own remaps keep working. Remap Caps Lock in Karabiner instead:
+  quit Bellpull and Karabiner's own remaps keep working. Remap Caps Lock in Karabiner instead:
   Diagnostics… reports a Karabiner conflict
 - Every binding survives quit and relaunch
 - `Enable Commands` off leaves every pane-owned command listed, searchable and firing: Notes,
@@ -954,7 +954,7 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 - The note switcher's link button, and Copy Deeplink in the AI Chat sidebar and window menu, copy a
   link that reopens that note or chat; a renamed note's old link reports the missing file
 - `open -g` each copied link with the palette closed: it runs what the row's shortcut runs
-- Quit Tinycast, then `open -g` a command link: the app starts and runs it
+- Quit Bellpull, then `open -g` a command link: the app starts and runs it
 - Open a window command's link with a plain `open` (no `-g`): after the question, it moves the
   window of the app you were in, not Tinycast
 - Open a command's link twice: it toggles, as its shortcut does. Turn the feature off: the link shows
@@ -995,7 +995,7 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 ### Settings and backup
 
 - Every pane renders and the sidebar switches without flicker
-- Activity Monitor shows a Tinycast Dev (Settings) row while Settings is open, and it is gone a moment
+- Activity Monitor shows a Bellpull Dev (Settings) row while Settings is open, and it is gone a moment
   after the window closes; the main app's own footprint stays flat after visiting every pane
 - Settings comes to the front from the menu bar, ⌘, in the palette, the launcher's Settings command,
   About, `tinycast-dev://settings/<pane>` sent from another app, and the Dock icon's reopen
@@ -1004,7 +1004,7 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
   pane. Repeat after saving a shortcut and verify the shortcut is still bound.
 - Rebuild the Debug app while it runs, then open Settings: a relaunch dialog appears instead, and
   Relaunch brings back a Tinycast whose Settings opens
-- Quit Tinycast from the app menu with dictation running and a note edited a moment before: it exits
+- Quit Bellpull from the app menu with dictation running and a note edited a moment before: it exits
   within a few seconds with the note saved, and a second ⌘Q during that wait changes nothing.
   Relaunch from the rebuild dialog brings back one responsive Tinycast after the old one has gone, and
   the relaunch opens the palette; opening it again from Finder shows it too
@@ -1080,7 +1080,7 @@ tccutil reset Accessibility com.abueammar.tinycast.dev 2>/dev/null || true
   becomes Next. Each short page is centered between the top of the window and the footer. Next and
   Back slide the pages in opposite directions.
   Escape leaves the wizard open on every step. Closing the wizard opens the launcher, as Get
-  Started does, and onboarding does not return on relaunch. Quit Tinycast partway, during the intro
+  Started does, and onboarding does not return on relaunch. Quit Bellpull partway, during the intro
   or on any step: the next launch shows onboarding again from the intro. Settings › General ›
   Welcome guide › Show Again replays it from the intro, in front of the Settings window.
 - On the last step, check Launch at login reflects the current setting.
@@ -1094,7 +1094,7 @@ tccutil reset Accessibility com.abueammar.tinycast.dev 2>/dev/null || true
   Spotlight binds ⌘ Space and unticks Spotlight in System Settings › Keyboard › Keyboard Shortcuts;
   it stays off after logging out and back in. Undo ticks it again and clears the binding. With
   another app using ⌘ Space, Replace Spotlight leaves Spotlight on and shows the warning below the
-  keys; record a different shortcut. Return activates the violet Get Started button even without a
+  keys; record a different shortcut. Return activates the brick-red Get Started button even without a
   binding.
   Settings still adds a Dock entry while open and removes it when the last ordinary window closes
 - Palette opens and lists apps; clipboard, quicklinks, snippets and calculator history are all empty

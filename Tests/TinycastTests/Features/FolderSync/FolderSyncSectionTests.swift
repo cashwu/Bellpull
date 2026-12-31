@@ -32,7 +32,7 @@ extension FolderSyncSuite {
         func aNewerMacAsksForAnUpdate() throws {
             let sync = Status(status: .synced(at: .now, newerMacs: ["Mac A", "Mac C"]))
             let notice = try #require(sync.updateNotice)
-            for part in ["Update Tinycast", "Mac A", "Mac C"] { #expect(notice.contains(part)) }
+            for part in ["Update Bellpull", "Mac A", "Mac C"] { #expect(notice.contains(part)) }
             #expect(sync.problem == nil)
             // Without that Mac's changes, it isn't up to date.
             #expect(sync.progress.hasPrefix("Last synced"))

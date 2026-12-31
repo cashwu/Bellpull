@@ -563,7 +563,7 @@ enum ChatAttachmentRefusal: Equatable, Sendable {
         case .textTooLong(let bytes):
             let limit = bytes / 1_024
             return String(localized: "That text file is too big to attach — \(limit) KB is the limit.")
-        case .undecodable: return String(localized: "That file isn't text Tinycast can read.")
+        case .undecodable: return String(localized: "That file isn't text Bellpull can read.")
         case .emptySubtitle: return String(localized: "That subtitle file has no text in it.")
         case .unreadable: return String(localized: "That file could not be read.")
         case .unsupported(let ext):

@@ -73,7 +73,7 @@ enum BackupActions {
     }
 
     static func runExportCommand(core: AppCore) async {
-        guard let destination = chooseSaveLocation(named: "Tinycast", type: .tinycastBackup) else { return }
+        guard let destination = chooseSaveLocation(named: "Bellpull", type: .tinycastBackup) else { return }
         do {
             let result = try await exportBackup(core: core, categories: BackupCategory.all, to: destination)
             await present(

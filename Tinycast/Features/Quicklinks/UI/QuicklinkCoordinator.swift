@@ -509,7 +509,7 @@ final class QuicklinkCoordinator {
                 String(localized: "You haven’t created any quicklinks yet."), Quicklink.sfSymbol, .neutral)
             return
         }
-        guard let url = BackupActions.chooseSaveLocation(named: "Tinycast-Quicklinks") else {
+        guard let url = BackupActions.chooseSaveLocation(named: "Bellpull-Quicklinks") else {
             return
         }
         do {

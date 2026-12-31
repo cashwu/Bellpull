@@ -213,7 +213,7 @@ final class ContentFolderCoordinator {
             showMessage(
                 String(
                     localized:
-                        "Couldn't copy everything into the sync folder. Tinycast will keep trying."))
+                        "Couldn't copy everything into the sync folder. Bellpull will keep trying."))
         }
         return .retry
     }

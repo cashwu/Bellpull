@@ -122,7 +122,7 @@ final class AppCore {
                 title: String(localized: "Enable Dictation?"),
                 message: String(
                     localized: """
-                        Dictation needs microphone access. To paste into other apps, allow Tinycast \
+                        Dictation needs microphone access. To paste into other apps, allow Bellpull \
                         under “\(Permissions.appControlName)”. Audio is processed on this Mac.
                         """),
                 symbol: "waveform", confirmTitle: String(localized: "Continue"), tone: .neutral,
@@ -317,10 +317,10 @@ final class AppCore {
         denied: { [unowned self] in
             Task { @MainActor in
                 let opensSettings = await reportFailure(
-                    title: String(localized: "Tinycast Can't Read Safari"),
+                    title: String(localized: "Bellpull Can't Read Safari"),
                     message: String(
                         localized: """
-                            Allow Tinycast to control Safari in System Settings › Privacy & Security › \
+                            Allow Bellpull to control Safari in System Settings › Privacy & Security › \
                             Automation, then try again.
                             """),
                     symbol: "safari", recovery: String(localized: "Open System Settings…"))
@@ -1045,8 +1045,8 @@ final class AppCore {
         Task {
             guard
                 await confirm(
-                    title: String(localized: "Relaunch Tinycast?"),
-                    message: String(localized: "The new language applies after Tinycast relaunches."),
+                    title: String(localized: "Relaunch Bellpull?"),
+                    message: String(localized: "The new language applies after Bellpull relaunches."),
                     symbol: "globe", confirmTitle: String(localized: "Relaunch"), tone: .neutral,
                     confirmRole: .standard, dismissTitle: String(localized: "Later")),
                 isLanguagePending

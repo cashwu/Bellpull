@@ -11,7 +11,7 @@ struct ChatPresetsSettingsView: View {
             if !appSettings.aiEnabled {
                 Section {
                     SettingsRow(
-                        title: String(localized: "Tinycast AI is off"),
+                        title: String(localized: "Bellpull AI is off"),
                         subtitle: String(localized: "Turn on AI to use chat presets.")
                     ) {
                         Button("AI Settings…") { navigation.select(.ai) }

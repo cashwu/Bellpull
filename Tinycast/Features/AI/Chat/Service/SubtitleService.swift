@@ -1,6 +1,6 @@
 import AppKit
 
-/// Finder's "Send to Tinycast" on subtitle files. macOS may launch the app for it, so files that come
+/// Finder's "Send to Bellpull" on subtitle files. macOS may launch the app for it, so files that come
 /// before the app has started wait for it.
 @MainActor
 final class SubtitleService: NSObject {

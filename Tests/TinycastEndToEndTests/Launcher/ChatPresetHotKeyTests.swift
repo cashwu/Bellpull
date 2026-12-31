@@ -111,7 +111,7 @@ extension DesktopTests {
             let gone = try #require(url("00000000-0000-4000-8000-000000000000"))
             let comic = try #require(url(Self.comic))
             for (isOn, link, message) in [
-                (false, comic, "“Chat Preset” is turned off"), (true, gone, "Tinycast can’t open this link")
+                (false, comic, "“Chat Preset” is turned off"), (true, gone, "Bellpull can’t open this link")
             ] {
                 try await EndToEnd.run(
                     .expanded, saved: { _ in preferences(isOn: isOn) }, prepare: savePresets

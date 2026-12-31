@@ -12,7 +12,7 @@ extension AppCore {
                 NSApp.activate(ignoringOtherApps: true)
                 Task { @MainActor in
                     let opensSettings = await reportFailure(
-                        title: String(localized: "Tinycast Can't Read Your Selection"), message: message,
+                        title: String(localized: "Bellpull Can't Read Your Selection"), message: message,
                         symbol: CommandID.askAboutSelection.sfSymbol,
                         recovery: String(localized: "Open System Settings"))
                     if opensSettings { Permissions.openAccessibilitySettings() }

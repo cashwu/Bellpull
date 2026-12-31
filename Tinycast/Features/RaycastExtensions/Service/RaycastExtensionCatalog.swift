@@ -216,7 +216,7 @@ enum RaycastExtensionCatalog {
             case .noBuiltCommands(let name):
                 return String(
                     localized: """
-                        \(name) has no built command bundles. Tinycast installs prebuilt extensions — run \
+                        \(name) has no built command bundles. Bellpull installs prebuilt extensions — run \
                         `ray build` in the extension folder first, or import one from an installed Raycast.
                         """)
             case .wrongPlatform(let name):
@@ -224,7 +224,7 @@ enum RaycastExtensionCatalog {
             case .nameTaken(let name):
                 return String(localized: "Its name is too close to \(name), which is already installed.")
             case .builtIn(let name):
-                return String(localized: "\(name) is built into Tinycast, so no other copy can be installed.")
+                return String(localized: "\(name) is built into Bellpull, so no other copy can be installed.")
             case .copyFailed(let reason):
                 return String(localized: "Couldn't install the extension: \(reason)")
             }

@@ -50,7 +50,7 @@ struct RaycastExtensionCommandView: View {
                     RaycastExtensionFailureView(
                         message: String(
                             localized: """
-                                This command renders \(type), which Tinycast doesn't support yet.
+                                This command renders \(type), which Bellpull doesn't support yet.
                                 """))
                 }
             }

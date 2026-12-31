@@ -81,7 +81,7 @@ extension AppSettings {
         guard FolderSyncFolder(url: url).isAccessible else {
             return String(
                 localized:
-                    "Tinycast can't read and write files in “\(url.lastPathComponent)”. Choose another folder."
+                    "Bellpull can't read and write files in “\(url.lastPathComponent)”. Choose another folder."
             )
         }
         folderSyncFolder = url.path
@@ -95,7 +95,7 @@ extension MainAppStatus.FolderSync {
         switch status {
         case .paused: String(localized: "The folder can't be found. Syncing resumes once it's back.")
         case .unwritable:
-            String(localized: "Tinycast can't read or write the folder or its own data. It will try again.")
+            String(localized: "Bellpull can't read or write the folder or its own data. It will try again.")
         case .synced, nil: nil
         }
     }
@@ -111,6 +111,6 @@ extension MainAppStatus.FolderSync {
 
     var updateNotice: String? {
         guard case .synced(_, let macs) = status, !macs.isEmpty else { return nil }
-        return String(localized: "Update Tinycast to get changes from \(macs.formatted(.list(type: .and))).")
+        return String(localized: "Update Bellpull to get changes from \(macs.formatted(.list(type: .and))).")
     }
 }

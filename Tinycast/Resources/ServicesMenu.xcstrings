@@ -1,24 +1,24 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Send to Tinycast" : {
+    "Send to Bellpull" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "送到 Tinycast"
+            "value" : "送到 Bellpull"
           }
         }
       }
     },
-    "Send to Tinycast Dev" : {
+    "Send to Bellpull Dev" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "送到 Tinycast Dev"
+            "value" : "送到 Bellpull Dev"
           }
         }
       }

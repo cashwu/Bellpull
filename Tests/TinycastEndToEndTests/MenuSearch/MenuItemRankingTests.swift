@@ -8,7 +8,7 @@ extension DesktopTests {
     @Suite(
         "Menu Item Ranking",
         // The same grant, and so the same switch, as the Command-Escape test.
-        .enabled(if: EndToEnd.testCommandEscape, "Needs Accessibility for Tinycast Dev E2E."))
+        .enabled(if: EndToEnd.testCommandEscape, "Needs Accessibility for Bellpull Dev E2E."))
     struct MenuItemRankingTests {
         @Test("E18: an item that was run leads the list for its app, and only there")
         func aUsedItemLeads() async throws {

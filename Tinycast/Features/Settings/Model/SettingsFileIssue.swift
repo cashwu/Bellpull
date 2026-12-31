@@ -7,7 +7,7 @@ enum SettingsFileIssue: Equatable, Sendable {
 
     var message: String {
         switch self {
-        case .invalidValue(let key): String(localized: "“\(key.rawValue)” has a value Tinycast can't use")
+        case .invalidValue(let key): String(localized: "“\(key.rawValue)” has a value Bellpull can't use")
         case .invalidEntry(let key, let detail): "“\(key.rawValue)”: \(detail)"
         }
     }

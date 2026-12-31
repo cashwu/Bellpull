@@ -77,7 +77,7 @@ struct OnboardingView: View {
             BrandArtwork.Mark(height: Theme.Onboarding.markSize)
                 .background { MarkAnchor(register: setMarkAnchor) }
             VStack(spacing: Theme.Spacing.md) {
-                Text("Welcome to Tinycast")
+                Text("Welcome to Bellpull")
                     .font(.system(size: Theme.Onboarding.titleSize, weight: .bold))
                     .accessibilityAddTraits(.isHeader)
                 Text("Everything on your Mac, one keystroke away.")

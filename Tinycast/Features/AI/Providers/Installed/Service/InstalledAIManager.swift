@@ -260,7 +260,7 @@ final class InstalledAIManager {
                         phase: .failed(
                             String(
                                 localized: """
-                                    Tinycast needs OpenCode 2. Update OpenCode, then Check Again.
+                                    Bellpull needs OpenCode 2. Update OpenCode, then Check Again.
                                     """)),
                         version: version, executable: executable)
                 )

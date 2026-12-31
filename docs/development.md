@@ -48,13 +48,13 @@ The app target builds and embeds `ClipboardTextHelper` under `Contents/Helpers`,
 Build the app scheme to include it; copying only the main executable omits OCR support. The helper's
 executable name is the same in Debug and Release.
 
-Dictation similarly embeds its Swift/Core ML helper, named `Tinycast Dev Dictation` in Debug and
-`Tinycast Dictation` in Release, in an accessory `.app` bundle without a bundled icon. Model weights
+Dictation similarly embeds its Swift/Core ML helper, named `Bellpull Dev Dictation` in Debug and
+`Bellpull Dictation` in Release, in an accessory `.app` bundle without a bundled icon. Model weights
 download on demand; none are app resources.
 
 ### The dev channel
 
-Debug builds are a separate channel: **`Tinycast Dev.app`**, bundle id `com.abueammar.tinycast.dev`.
+Debug builds are a separate channel: **`Bellpull Dev.app`**, bundle id `com.abueammar.tinycast.dev`.
 Every persisted thing is keyed by bundle id: `~/Library/Preferences/<id>.plist` (settings and hotkey
 bindings), `~/Library/Application Support/<id>/` (the onboarding marker, Notes, snippets, quicklinks,
 clipboard history, calculator history, launch ranking and frequent emoji; Notes and snippets unless
@@ -82,7 +82,7 @@ Consequences worth knowing:
 
 Settings runs as a second instance of the app, started with `--role=settings` and linked to the main app
 over its stdin and stdout, so it cannot be launched on its own. Open Settings, then attach Xcode's
-debugger to that process (Debug › Attach to Process, the `Tinycast Dev` entry whose arguments name the
+debugger to that process (Debug › Attach to Process, the `Bellpull Dev` entry whose arguments name the
 role). See [architecture.md](architecture.md#the-settings-process).
 
 ## Hardened runtime

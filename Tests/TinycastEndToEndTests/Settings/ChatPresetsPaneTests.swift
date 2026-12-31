@@ -25,7 +25,7 @@ extension DesktopTests {
                 try await drive(settings, notBeing: main, showing: "Chat Presets")
                 try settings.staticTexts[Self.preset].requireVisible()
                 try settings.staticTexts[Self.modelName].requireVisible()
-                try settings.staticTexts["Tinycast AI is off"].requireGone()
+                try settings.staticTexts["Bellpull AI is off"].requireGone()
 
                 try settings.buttons["Add Chat Preset"].clickWhenReady()
                 let name = settings.textFields["Writing Assistant"]
@@ -80,7 +80,7 @@ extension DesktopTests {
                 let settings = desktop.app
                 try await open("settings/chat-presets")
                 try await drive(settings, notBeing: main, showing: "Chat Presets")
-                let notice = settings.staticTexts["Tinycast AI is off"]
+                let notice = settings.staticTexts["Bellpull AI is off"]
                 let add = settings.buttons["Add Chat Preset"]
                 try notice.requireVisible()
                 try add.requireVisible()
@@ -107,7 +107,7 @@ extension DesktopTests {
                 let settings = desktop.app
                 try await open("settings/chat-presets")
                 try await drive(settings, notBeing: main, showing: "Chat Presets")
-                let notice = settings.staticTexts["Tinycast AI is off"]
+                let notice = settings.staticTexts["Bellpull AI is off"]
                 try notice.requireVisible()
 
                 let other = SyncedMac(home: desktop.home)

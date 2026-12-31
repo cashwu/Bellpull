@@ -8,7 +8,7 @@ extension UninstallSuite {
     struct UninstallTests {
         static let home = "/Users/tester"
         static let ownBundleID = "com.abueammar.tinycast"
-        static let ownBundleURL = URL(fileURLWithPath: "/Applications/Tinycast.app")
+        static let ownBundleURL = URL(fileURLWithPath: "/Applications/Bellpull.app")
         static let recentDocuments =
             "Application Support/com.apple.sharedfilelist/com.apple.LSSharedFileList.ApplicationRecentDocuments"
 
@@ -228,12 +228,12 @@ extension UninstallSuite {
 
         @Test func tinycastRefusesItsOwnUninstallByBundleID() {
             let target = Self.target(
-                "/Applications/Somewhere Else.app", bundleID: "com.abueammar.tinycast", name: "Tinycast")
+                "/Applications/Somewhere Else.app", bundleID: "com.abueammar.tinycast", name: "Bellpull")
             #expect(Self.make(target) == nil)
         }
 
         @Test func theDevChannelRefusesItselfToo() {
-            let devURL = URL(fileURLWithPath: "/Applications/Tinycast Dev.app")
+            let devURL = URL(fileURLWithPath: "/Applications/Bellpull Dev.app")
             #expect(
                 Self.make(Self.devTarget, ownBundleID: "com.abueammar.tinycast.dev", ownBundleURL: devURL)
                     == nil)
@@ -535,7 +535,7 @@ extension UninstallSuite {
         // MARK: - Fixtures
 
         private static let devTarget = target(
-            "/Applications/Tinycast Dev.app", bundleID: "com.abueammar.tinycast.dev", name: "Tinycast Dev")
+            "/Applications/Bellpull Dev.app", bundleID: "com.abueammar.tinycast.dev", name: "Bellpull Dev")
         private static let planTarget = target(
             "/Applications/Test App.app", bundleID: "com.foo.Bar", name: "Test App")
 

@@ -455,7 +455,7 @@ enum Theme {
         static let pageTravel: CGFloat = 48
         static let pageMotion = Animation.smooth(duration: 0.28, extraBounce: 0)
 
-        static let night = Color(red: 0.038, green: 0.025, blue: 0.072)
+        static let night = Color(red: 0.066, green: 0.028, blue: 0.022)
         static let featureIconFill = Colors.brand.opacity(0.14)
         static let emblemInk = Colors.brand.mix(with: .primary, by: 0.40)
         static let featureIconTopEdge = RadialGradient(
@@ -569,14 +569,14 @@ enum Theme {
             static let frameInterval = 1.0 / 60
             static let dimDuration = 1.30
             static let dimOpacity = 0.94
-            static let violetDelay = 0.14
-            static let violetDuration = 1.32
-            static let violetCurve = UnitCurve.bezier(
+            static let glowDelay = 0.14
+            static let glowDuration = 1.32
+            static let glowCurve = UnitCurve.bezier(
                 startControlPoint: .init(x: 0.16, y: 0), endControlPoint: .init(x: 0.35, y: 1))
             /// In screen diagonals, so the glow reaches every corner of any display.
-            static let violetRadius: CGFloat = 0.57
-            static let violetCenterOpacity = 0.40
-            static let violetMidOpacity = 0.18
+            static let glowRadius: CGFloat = 0.57
+            static let glowCenterOpacity = 0.40
+            static let glowMidOpacity = 0.18
             static let grainOpacity = 0.055
             static let zoomDelay = 0.99
             static let zoomDuration = 1.41
@@ -670,10 +670,15 @@ enum Theme {
         static let searchFlash = Color.accentColor.opacity(0.35)
         static let checkerLight = Color(nsColor: .srgbInk(1, alpha: 0.22))
         static let checkerDark = Color(nsColor: .srgbInk(0, alpha: 0.22))
-        static let brand = Color(red: 0.525, green: 0.231, blue: 1.0)
-        static let brandHighlight = Color(red: 0.87, green: 0.79, blue: 1)
+        /// The icon's brick red, dark enough for the white label on a button filled with it.
+        static let brand = Color(red: 0.722, green: 0.290, blue: 0.216)
+        /// Brand-colored text and symbols: no single red is legible on both a light and a dark page.
+        static let brandInk = adaptive(
+            dark: NSColor(srgbRed: 0.910, green: 0.514, blue: 0.416, alpha: 1),
+            light: NSColor(srgbRed: 0.612, green: 0.216, blue: 0.169, alpha: 1))
+        static let brandHighlight = Color(red: 0.96, green: 0.80, blue: 0.75)
         static let brandCanvas = adaptive(
-            dark: NSColor(srgbRed: 0.051, green: 0.044, blue: 0.073, alpha: 1),
+            dark: NSColor(srgbRed: 0.066, green: 0.047, blue: 0.043, alpha: 1),
             light: .windowBackgroundColor)
         /// The palette's drop guides while dragging, and once a release would snap it home.
         static let dropGuide = ramp(dark: 0.35, light: 0.35)

@@ -19,7 +19,7 @@ struct MenuItemRankingRow: View {
             Button("Reset Ranking", role: .destructive) { core.menuItemRanking.resetAll() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Tinycast will relearn the menu items you use in each app.")
+            Text("Bellpull will relearn the menu items you use in each app.")
         }
     }
 }

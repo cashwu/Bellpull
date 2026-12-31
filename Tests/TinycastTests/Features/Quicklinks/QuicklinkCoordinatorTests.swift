@@ -53,7 +53,7 @@ extension QuicklinksSuite {
             #expect(scenario.interactions.copyWhileVisible == [false])
             #expect(
                 scenario.interactions.messages == [
-                    "Allow Tinycast under “\(Permissions.appControlName)” in System Settings."
+                    "Allow Bellpull under “\(Permissions.appControlName)” in System Settings."
                 ])
             #expect(scenario.interactions.launched.isEmpty)
         }

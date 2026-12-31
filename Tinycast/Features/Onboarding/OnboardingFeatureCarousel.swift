@@ -54,7 +54,7 @@ struct OnboardingFeatureCarousel: View {
         let shape = RoundedRectangle(cornerRadius: Theme.Radius.formField)
         return Image(systemName: symbol)
             .font(.system(size: Theme.Onboarding.featureSymbolSize, weight: .medium))
-            .foregroundStyle(Theme.Colors.brand)
+            .foregroundStyle(Theme.Colors.brandInk)
             .frame(width: Theme.Onboarding.featureIconSize, height: Theme.Onboarding.featureIconSize)
             .background {
                 shape.fill(Theme.Onboarding.featureIconFill)

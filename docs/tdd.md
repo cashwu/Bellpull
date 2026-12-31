@@ -28,7 +28,7 @@
 ## 3. 測試規則
 
 - 用 Swift Testing，寫法見 testing.md 的 [Writing a suite](testing.md#writing-a-suite)。
-- 設定、檔案、剪貼簿與 Keychain 一律隔離，做法見 [Isolation](testing.md#isolation)。原因：測試由 `Tinycast Dev.app` 執行，沒有隔離時會碰到它的真實資料。
+- 設定、檔案、剪貼簿與 Keychain 一律隔離，做法見 [Isolation](testing.md#isolation)。原因：測試由 `Bellpull Dev.app` 執行，沒有隔離時會碰到它的真實資料。
 - 單元測試的偏好設定一律用 `ScratchDefaults`，不直接建立 `UserDefaults(suiteName:)`。`ScratchDefaults` 只把值放在記憶體，不產生設定檔。原因：寫入真的設定會讓 `cfprefsd` 為每個 domain 多開一個目錄約 10 秒，大量測試會超過它的上限，使所有 app 都無法儲存設定。
 - 時鐘、網路回應和系統操作用注入的方式替換，不依賴外部網路或測試順序。
 - 非同步與檔案流程要涵蓋成功、失敗，以及進行中被取消的情況。
@@ -75,7 +75,7 @@ git diff --check
 - 介面文字有變動時，先執行一次 `./Scripts/sync-strings.sh` 並補齊翻譯，再跑完整驗證。
 - 加入或修改內建 Raycast 延伸功能後，先執行下方「內建 Raycast 延伸功能」的檢查。
 - end-to-end 測試（`TinycastEndToEnd` scheme）會操作桌面並搶走焦點，不屬於平常的完整驗證。改到它涵蓋的流程時才跑，執行前先取得使用者同意，做法見 [End-to-end UI tests](testing.md#end-to-end-ui-tests)。
-- end-to-end 的 `ChatSafariPageTests` 有三個測試會啟動或檢查 Safari，只在設定 `TEST_RUNNER_TINYCAST_TEST_SAFARI=1` 時執行。執行前先關閉 Safari，否則這三個會失敗；也先關閉系統設定，它開著時曾在測試輸入文字時跳到最前面，使測試失敗；測試開啟的 Safari 在結束後關閉。Safari 裡需要的分頁先存起來，因為之後「重新打開上次工作階段的所有視窗」可能只找得到測試開的那一次。第一次執行時由使用者允許 `Tinycast Dev E2E` 控制 Safari；允許過就不會再問，要再驗證詢問時先執行 `tccutil reset AppleEvents com.abueammar.tinycast.dev.e2e`。
+- end-to-end 的 `ChatSafariPageTests` 有三個測試會啟動或檢查 Safari，只在設定 `TEST_RUNNER_TINYCAST_TEST_SAFARI=1` 時執行。執行前先關閉 Safari，否則這三個會失敗；也先關閉系統設定，它開著時曾在測試輸入文字時跳到最前面，使測試失敗；測試開啟的 Safari 在結束後關閉。Safari 裡需要的分頁先存起來，因為之後「重新打開上次工作階段的所有視窗」可能只找得到測試開的那一次。第一次執行時由使用者允許 `Bellpull Dev E2E` 控制 Safari；允許過就不會再問，要再驗證詢問時先執行 `tccutil reset AppleEvents com.abueammar.tinycast.dev.e2e`。
 - 沒有執行測試的 CI，完整驗證都在本機跑。
 - 完整測試出現失敗時，先在沒有修改的版本重跑同一組，分清是原本就有的失敗還是這次造成的，並在回報中列出。
 
@@ -104,14 +104,14 @@ node Scripts/raycast-extension.js build <name>
 - `build` 用在修改 `RaycastExtensions/<name>/source/` 之後，只更新建置結果。建置結果不手改，下次建置會蓋掉。
 - 兩者之後都要跑 `TinycastTests/RaycastBundledExtensionTests`，它安裝 app 內的每個 extension 並載入所有指令，但不執行指令。指令缺少 `.js` 或無法載入時，訊息會指出是哪個指令；無法載入的 extension 不 commit。
 - 執行 `git status --ignored -- RaycastExtensions Tinycast/Resources/RaycastExtensions`，不應列出被忽略的檔案。
-- 指令實際能不能用，依 §5 在 `Tinycast Dev` 試用。
+- 指令實際能不能用，依 §5 在 `Bellpull Dev` 試用。
 
 ## 5. 需要使用者配合的驗證
 
 步驟、執行的人與結果（日期、環境、觀察到的現象）記在該功能的 task 文件。需要檢查的項目可參考 testing.md 的 [Manual regression sweep](testing.md#manual-regression-sweep)。
 
 - 每次執行前都先說明範圍、大約多久和需要使用者做的事，等使用者同意後才開始；重做同樣的檢查也要再問一次，不沿用先前的同意。
-- 開發中用 Debug 建置的 `Tinycast Dev.app` 驗證。它的設定和資料與日常版本分開，但共用鍵盤：不要在兩邊設定同一個快捷鍵，Hyper Key 也只在其中一邊開啟。
+- 開發中用 Debug 建置的 `Bellpull Dev.app` 驗證。它的設定和資料與日常版本分開，但共用鍵盤：不要在兩邊設定同一個快捷鍵，Hyper Key 也只在其中一邊開啟。
 - 沒有執行的項目在收尾時列在「未執行或未同步」，不能寫成通過。
 
 ## 6. 完成條件
@@ -127,7 +127,7 @@ node Scripts/raycast-extension.js build <name>
 
 ## 7. 建置與安裝日常版本
 
-日常版本是 Release 建置的 `Tinycast.app`。改名完成前，它仍使用 Tinycast 的名稱，並和官方版共用 bundle ID、設定與資料。改名稱到換 bundle ID 之間不安裝日常版本，範圍與原因見 [task.md](task.md#改名為-bellpull)。
+日常版本是 Release 建置的 `Bellpull.app`。換 bundle ID 之前，它仍和官方版共用 bundle ID、設定與資料，所以這段期間不安裝日常版本，範圍與原因見 [task.md](task.md#改名為-bellpull)。
 
 | 項目 | 格式 | 範例 |
 |---|---|---|
@@ -144,14 +144,14 @@ set app_version 1.0.0
 set suffix ''
 xcodebuild clean -project Tinycast.xcodeproj -scheme Tinycast -configuration Release -destination "platform=macOS,arch=arm64" -derivedDataPath build/Release -quiet
 and xcodebuild build -project Tinycast.xcodeproj -scheme Tinycast -configuration Release -destination "platform=macOS,arch=arm64" -derivedDataPath build/Release -xcconfig Config/Local.xcconfig MARKETING_VERSION=$app_version CURRENT_PROJECT_VERSION=(date +%Y%m%d)$suffix -quiet
-and codesign --verify --deep --strict build/Release/Build/Products/Release/Tinycast.app
+and codesign --verify --deep --strict build/Release/Build/Products/Release/Bellpull.app
 ```
 
 - 建置前先 clean，它只刪除 `build/Release` 中的建置產物，不影響其他檔案。原因：增量建置不會刪除已移除語系的 `.lproj` 與表情符號關鍵字，它們會跟著裝進日常版本。
 - 版本號以參數傳入，不寫進專案檔。原因：build 號每次建置都不同，寫進專案檔就要多一個 commit；專案檔的版本固定是 `0.1.0`。
 - 從已 commit、沒有未提交修改的狀態建置，安裝後在該 commit 打附註 tag（`git tag -a`）。原因：tag 要能對應到實際安裝的程式碼。
 - tag 不用 `v` 開頭。原因：`vX.Y.Z` 是上游的 tag，每天檢查上游新版本的排程靠它判斷最後合併的版本。push tag 和 `git push` 一樣，要先取得使用者同意。
-- 安裝前取得使用者同意，由使用者結束 Tinycast。把 `/Applications/Tinycast.app`、`~/Library/Application Support/com.abueammar.tinycast` 與 `~/Library/Preferences/com.abueammar.tinycast.plist` 備份到 `~/tinycast-backup-<日期>`，舊版 app 不直接刪除。
+- 安裝前取得使用者同意，由使用者結束目前安裝的版本（改名前安裝的是 Tinycast）。把該版本的 app（改名前是 `/Applications/Tinycast.app`）、`~/Library/Application Support/com.abueammar.tinycast` 與 `~/Library/Preferences/com.abueammar.tinycast.plist` 備份到 `~/tinycast-backup-<日期>`，舊版 app 不直接刪除。
 - 備份還要包含設定中自訂的筆記與 snippets 資料夾（`defaults read com.abueammar.tinycast` 的 `notesFolder`、`snippetsFolder`）。
 - 已安裝的舊版仍開著 `settings.json` 鏡像時（`defaults read com.abueammar.tinycast settingsFileEnabled` 是 `1`），也要備份 `~/.config/tinycast` 的內容。它可能是指向其他資料夾的 symlink，要複製目標中的檔案，不能只複製連結。原因：更新後 Bellpull 不再讀寫這個檔案，偏好設定以上面的 plist 為準。
 - 鑰匙圈中的 API key 不在備份內，讀不到時要重新輸入。

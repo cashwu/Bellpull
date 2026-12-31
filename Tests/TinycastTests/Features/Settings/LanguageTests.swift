@@ -196,7 +196,7 @@ extension SettingsSuite {
         func theCameraPrivacyPromptLoads(_ language: AppLanguage) throws {
             let prompt = try Self.strings(for: language)
                 .localizedString(forKey: "NSCameraUsageDescription", value: nil, table: "InfoPlist")
-            #expect(prompt.contains("Tinycast"))
+            #expect(prompt.contains("Bellpull"))
         }
 
         @Test(arguments: AppLanguage.allCases, rootSearchTerms)

@@ -30,7 +30,7 @@ struct RaycastExtensionsSettingsView: View {
             FeatureSwitchSection(
                 anchor: .raycastExtensionsSwitch,
                 enableTitle: "Enable Raycast Extensions",
-                enableSubtitle: "Install extensions made for Raycast and run them in Tinycast.",
+                enableSubtitle: "Install extensions made for Raycast and run them in Bellpull.",
                 // Enabling is consent to run third-party code, so the setter confirms.
                 isEnabled: Binding(
                     get: { settings.raycastExtensionsEnabled },
@@ -469,7 +469,7 @@ private struct RaycastExtensionsDialogs: ViewModifier {
                 Text(
                     """
                     Extensions are third-party JavaScript. They run on this Mac with the access you \
-                    gave Tinycast, such as your files, without asking for each use. Install only \
+                    gave Bellpull, such as your files, without asking for each use. Install only \
                     extensions you trust.
                     """)
             }

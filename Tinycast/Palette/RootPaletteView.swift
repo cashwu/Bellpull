@@ -237,7 +237,7 @@ struct RootPaletteView: View {
             header: title,
             items: [
                 PopoverMenuItem(
-                    title: String(localized: "About Tinycast"), systemImage: "info.circle"
+                    title: String(localized: "About Bellpull"), systemImage: "info.circle"
                 ) {
                     core.settingsCoordinator.showAbout()
                 },

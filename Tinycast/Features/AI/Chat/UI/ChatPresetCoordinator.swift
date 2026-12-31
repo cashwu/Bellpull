@@ -62,7 +62,7 @@ final class ChatPresetCoordinator {
     /// Finder's subtitle files, staged in a chat with the preset chosen for them and never sent.
     func startSubtitleChat(files: [URL]) {
         guard isEnabled() else {
-            report(String(localized: "Tinycast AI is off"))
+            report(String(localized: "Bellpull AI is off"))
             return
         }
         if let preset = settings.subtitlePresetID.flatMap(presets.preset(id:)) {

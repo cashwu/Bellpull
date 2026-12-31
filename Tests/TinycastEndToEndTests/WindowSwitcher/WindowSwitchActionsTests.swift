@@ -8,7 +8,7 @@ extension DesktopTests {
     @Suite(
         "Window Switcher Actions",
         // The same grant, and so the same switch, as the Command-Escape test.
-        .enabled(if: EndToEnd.testCommandEscape, "Needs Accessibility for Tinycast Dev E2E."))
+        .enabled(if: EndToEnd.testCommandEscape, "Needs Accessibility for Bellpull Dev E2E."))
     struct WindowSwitchActionsTests {
         private static let file = "zq-saved.txt"
         private static let otherFile = "zq-other.txt"

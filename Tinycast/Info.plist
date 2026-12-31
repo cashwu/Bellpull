@@ -26,7 +26,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>Tinycast URL Scheme</string>
+			<string>Bellpull URL Scheme</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>$(TINYCAST_URL_SCHEME)</string>
@@ -44,7 +44,7 @@
 			<key>UTTypeIdentifier</key>
 			<string>com.tinycast.backup</string>
 			<key>UTTypeDescription</key>
-			<string>Tinycast Backup</string>
+			<string>Bellpull Backup</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>
@@ -111,18 +111,18 @@
 	<key>NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Tinycast uses automation for system actions you run and to show and control playback when you connect Music or Spotify. It also reads the page open in Safari when you attach it to a chat.</string>
+	<string>Bellpull uses automation for system actions you run and to show and control playback when you connect Music or Spotify. It also reads the page open in Safari when you attach it to a chat.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Tinycast shows a camera preview so you can check yourself, and take a photo to the clipboard.</string>
+	<string>Bellpull shows a camera preview so you can check yourself, and take a photo to the clipboard.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Tinycast records audio only while you use Dictation, to transcribe it on your Mac.</string>
+	<string>Bellpull records audio only while you use Dictation, to transcribe it on your Mac.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>Tinycast lets extensions you run read and edit your reminders.</string>
+	<string>Bellpull lets extensions you run read and edit your reminders.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Tinycast accesses your events to show your schedule and let you join meetings.</string>
+	<string>Bellpull accesses your events to show your schedule and let you join meetings.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Tinycast uses Bluetooth access only when you run the Toggle Bluetooth action.</string>
+	<string>Bellpull uses Bluetooth access only when you run the Toggle Bluetooth action.</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>Tinycast</string>
+	<string>© 2026 Abue Ammar · Released under AGPL-3.0</string>
 </dict>
 </plist>

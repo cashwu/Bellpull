@@ -64,7 +64,7 @@ struct ScreenshotFoldersSection: View {
                     path: ScreenshotFolderSetting.url(for: folder, homeDirectory: home)?.path ?? folder,
                     isMissing: problems[folder] != nil,
                     problem: problems[folder] == .unreadable
-                        ? "Tinycast can’t read this folder. Check its permissions."
+                        ? "Bellpull can’t read this folder. Check its permissions."
                         : "This location no longer exists.",
                     readsIcon: settings.screenshotsEnabled
                 ) {

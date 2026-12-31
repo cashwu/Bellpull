@@ -14,7 +14,7 @@ export function configureSystem(info) {
 
 export function unsupported(what) {
   return Promise.reject(
-    new Error(`${what} is not supported in Tinycast extensions yet. See docs/features/extensions.md.`),
+    new Error(`${what} is not supported in Bellpull extensions yet. See docs/features/extensions.md.`),
   );
 }
 

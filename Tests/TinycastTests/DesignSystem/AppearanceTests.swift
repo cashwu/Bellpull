@@ -49,7 +49,7 @@ extension DesignSystemSuite {
             DarkLiteral(testDescription: "dropGuide", color: colors.dropGuide, shipped: .white.opacity(0.35)),
             DarkLiteral(
                 testDescription: "brand", color: colors.brand,
-                shipped: Color(red: 0.525, green: 0.231, blue: 1.0)
+                shipped: Color(red: 0.722, green: 0.290, blue: 0.216)
             ),
             DarkLiteral(
                 testDescription: "iconPlaceholder", color: colors.iconPlaceholder,
@@ -183,6 +183,31 @@ extension DesignSystemSuite {
         func anInvalidCustomTintUsesTheAccent(_ components: String) {
             let theme = SystemIconTheme(stored: "TintedDark", storedTint: "Other", customTint: components)
             #expect(theme.tint == .accent)
+        }
+
+        /// WCAG's 4.5:1 for text: the button's white label, and the brand ink on a row or window.
+        @Test(arguments: [NSAppearance.Name.aqua, .darkAqua])
+        func brandColorsStayLegible(_ name: NSAppearance.Name) throws {
+            let brand = try Self.luminance(Theme.Colors.brand, in: name)
+            #expect(Self.contrast(1, brand) >= 4.5)
+            let ink = try Self.luminance(Theme.Colors.brandInk, in: name)
+            let row = try Self.luminance(Color(nsColor: .windowBackgroundColor), in: name)
+            #expect(Self.contrast(ink, row) >= 4.5)
+            let canvas = try Self.luminance(Theme.Colors.brandCanvas, in: name)
+            #expect(Self.contrast(ink, canvas) >= 4.5)
+            #expect(Self.contrast(brand, canvas) >= 3, "the step marker and the mark are graphics")
+        }
+
+        private static func contrast(_ first: Double, _ second: Double) -> Double {
+            (max(first, second) + 0.05) / (min(first, second) + 0.05)
+        }
+
+        private static func luminance(_ color: Color, in name: NSAppearance.Name) throws -> Double {
+            let linear = try components(color, in: name).prefix(3).map { part in
+                let value = Double(part) / 255
+                return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
         }
 
         /// Quantized to the 8 bits that reach the framebuffer: `CGFloat`s carry Float error.

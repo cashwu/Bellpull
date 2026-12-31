@@ -14,7 +14,7 @@ struct SubtitlePresetSection: View {
                 SettingsRowTitle(.chatPresets, "Subtitles from Finder")
                 Text(
                     """
-                    Right-click .srt or .vtt files in Finder and choose Send to Tinycast to start a \
+                    Right-click .srt or .vtt files in Finder and choose Send to Bellpull to start a \
                     chat with this preset.
                     """)
             }

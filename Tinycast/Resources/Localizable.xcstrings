@@ -261,12 +261,12 @@
         }
       }
     },
-    "%@ doesn't share its text with Tinycast." : {
+    "%@ doesn't share its text with Bellpull." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 不會與 Tinycast 共用其文字。"
+            "value" : "%@ 不會與 Bellpull 共用其文字。"
           }
         }
       }
@@ -307,12 +307,12 @@
         }
       }
     },
-    "%@ has no built command bundles. Tinycast installs prebuilt extensions — run `ray build` in the extension folder first, or import one from an installed Raycast." : {
+    "%@ has no built command bundles. Bellpull installs prebuilt extensions — run `ray build` in the extension folder first, or import one from an installed Raycast." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 沒有建置好的指令檔。Tinycast 只安裝已建置的延伸功能，請先在延伸功能的資料夾執行 `ray build`，或從已安裝的 Raycast 匯入。"
+            "value" : "%@ 沒有建置好的指令檔。Bellpull 只安裝已建置的延伸功能，請先在延伸功能的資料夾執行 `ray build`，或從已安裝的 Raycast 匯入。"
           }
         }
       }
@@ -357,12 +357,12 @@
         }
       }
     },
-    "%@ is built into Tinycast, so no other copy can be installed." : {
+    "%@ is built into Bellpull, so no other copy can be installed." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 已內建在 Tinycast 中，不能安裝其他版本。"
+            "value" : "%@ 已內建在 Bellpull 中，不能安裝其他版本。"
           }
         }
       }
@@ -506,12 +506,12 @@
         }
       }
     },
-    "%@ now opens Tinycast" : {
+    "%@ now opens Bellpull" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "現在按 %@ 即可打開 Tinycast"
+            "value" : "現在按 %@ 即可打開 Bellpull"
           }
         }
       }
@@ -3440,12 +3440,12 @@
         }
       }
     },
-    "A .tinycast file exported from Tinycast." : {
+    "A .tinycast file exported from Bellpull." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從 Tinycast 匯出的 .tinycast 檔案。"
+            "value" : "從 Bellpull 匯出的 .tinycast 檔案。"
           }
         }
       }
@@ -3741,12 +3741,12 @@
         }
       }
     },
-    "Allow Tinycast to control Safari in System Settings › Privacy & Security › Automation, then try again." : {
+    "Allow Bellpull to control Safari in System Settings › Privacy & Security › Automation, then try again." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請在「系統設定」›「隱私權與安全性」›「自動化」中允許 Tinycast 控制 Safari，然後再試一次。"
+            "value" : "請在「系統設定」›「隱私權與安全性」›「自動化」中允許 Bellpull 控制 Safari，然後再試一次。"
           }
         }
       }
@@ -3841,12 +3841,12 @@
         }
       }
     },
-    "About Tinycast" : {
+    "About Bellpull" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關於 Tinycast"
+            "value" : "關於 Bellpull"
           }
         }
       }
@@ -4571,72 +4571,72 @@
         }
       }
     },
-    "Allow Tinycast to control Finder in System Settings › Privacy & Security › Automation, then try again." : {
+    "Allow Bellpull to control Finder in System Settings › Privacy & Security › Automation, then try again." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請在「系統設定」›「隱私權與安全性」›「自動化」中允許 Tinycast 控制 Finder，然後再試一次。"
+            "value" : "請在「系統設定」›「隱私權與安全性」›「自動化」中允許 Bellpull 控制 Finder，然後再試一次。"
           }
         }
       }
     },
-    "Allow Tinycast to control the requested app in Automation settings, then try again." : {
+    "Allow Bellpull to control the requested app in Automation settings, then try again." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請在「自動化」設定中允許 Tinycast 控制所要求的 App，然後再試一次。"
+            "value" : "請在「自動化」設定中允許 Bellpull 控制所要求的 App，然後再試一次。"
           }
         }
       }
     },
-    "Allow Tinycast to paste clipboard items and insert snippets in other apps." : {
+    "Allow Bellpull to paste clipboard items and insert snippets in other apps." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "允許 Tinycast 在其他 App 中貼上剪貼簿項目並插入文字片段。"
+            "value" : "允許 Bellpull 在其他 App 中貼上剪貼簿項目並插入文字片段。"
           }
         }
       }
     },
-    "Allow Tinycast to read and replace selected text under “%@”. Tinycast reads your selection only when you run a Quick Action." : {
+    "Allow Bellpull to read and replace selected text under “%@”. Bellpull reads your selection only when you run a Quick Action." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請在「%@」中允許 Tinycast 讀取和取代所選文字。Tinycast 只會在你執行快速動作時讀取所選文字。"
+            "value" : "請在「%@」中允許 Bellpull 讀取和取代所選文字。Bellpull 只會在你執行快速動作時讀取所選文字。"
           }
         }
       }
     },
-    "Allow Tinycast to use the microphone in System Settings" : {
+    "Allow Bellpull to use the microphone in System Settings" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在「系統設定」中允許 Tinycast 使用麥克風"
+            "value" : "在「系統設定」中允許 Bellpull 使用麥克風"
           }
         }
       }
     },
-    "Allow Tinycast to use the microphone in System Settings." : {
+    "Allow Bellpull to use the microphone in System Settings." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請在「系統設定」中允許 Tinycast 使用麥克風。"
+            "value" : "請在「系統設定」中允許 Bellpull 使用麥克風。"
           }
         }
       }
     },
-    "Allow Tinycast under “%@” in System Settings." : {
+    "Allow Bellpull under “%@” in System Settings." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請在「系統設定」的「%@」中允許 Tinycast。"
+            "value" : "請在「系統設定」的「%@」中允許 Bellpull。"
           }
         }
       }
@@ -4762,22 +4762,22 @@
         }
       }
     },
-    "An app or web page asked Tinycast to run this with “%@”. Allow only links you trust." : {
+    "An app or web page asked Bellpull to run this with “%@”. Allow only links you trust." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "某個 App 或網頁請求 Tinycast 以「%@」執行此項。請只允許你信任的連結。"
+            "value" : "某個 App 或網頁請求 Bellpull 以「%@」執行此項。請只允許你信任的連結。"
           }
         }
       }
     },
-    "An app or web page asked Tinycast to run this. Allow only links you trust." : {
+    "An app or web page asked Bellpull to run this. Allow only links you trust." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "某個 App 或網頁請求 Tinycast 執行此項。請只允許你信任的連結。"
+            "value" : "某個 App 或網頁請求 Bellpull 執行此項。請只允許你信任的連結。"
           }
         }
       }
@@ -5813,12 +5813,12 @@
         }
       }
     },
-    "Bluetooth did not change state. Check Tinycast’s Bluetooth permission." : {
+    "Bluetooth did not change state. Check Bellpull’s Bluetooth permission." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "藍牙狀態未改變。請檢查 Tinycast 的藍牙權限。"
+            "value" : "藍牙狀態未改變。請檢查 Bellpull 的藍牙權限。"
           }
         }
       }
@@ -6024,12 +6024,12 @@
         }
       }
     },
-    "Check that they exist and that Tinycast has permission to open them." : {
+    "Check that they exist and that Bellpull has permission to open them." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請確認資料夾存在，而且 Tinycast 有權限打開。"
+            "value" : "請確認資料夾存在，而且 Bellpull 有權限打開。"
           }
         }
       }
@@ -6992,12 +6992,12 @@
         }
       }
     },
-    "Choose the %@ command Tinycast should run." : {
+    "Choose the %@ command Bellpull should run." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇 Tinycast 應執行的 %@ 指令。"
+            "value" : "選擇 Bellpull 應執行的 %@ 指令。"
           }
         }
       }
@@ -8680,12 +8680,12 @@
         }
       }
     },
-    "Couldn't copy everything into the sync folder. Tinycast will keep trying." : {
+    "Couldn't copy everything into the sync folder. Bellpull will keep trying." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法將所有內容拷貝到同步資料夾，Tinycast 會繼續重試。"
+            "value" : "無法將所有內容拷貝到同步資料夾，Bellpull 會繼續重試。"
           }
         }
       }
@@ -9230,12 +9230,12 @@
         }
       }
     },
-    "Create your first Tinycast Note" : {
+    "Create your first Bellpull Note" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 Tinycast 中新增第一則筆記"
+            "value" : "在 Bellpull 中新增第一則筆記"
           }
         }
       }
@@ -9880,12 +9880,12 @@
         }
       }
     },
-    "Dictation needs microphone access. To paste into other apps, allow Tinycast under “%@”. Audio is processed on this Mac." : {
+    "Dictation needs microphone access. To paste into other apps, allow Bellpull under “%@”. Audio is processed on this Mac." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "聽寫需要麥克風取用權限。若要貼到其他 App，請在「%@」中允許 Tinycast。音訊會在這台 Mac 上處理。"
+            "value" : "聽寫需要麥克風取用權限。若要貼到其他 App，請在「%@」中允許 Bellpull。音訊會在這台 Mac 上處理。"
           }
         }
       }
@@ -9931,12 +9931,12 @@
         }
       }
     },
-    "Disable or change it where it’s assigned to use it in Tinycast." : {
+    "Disable or change it where it’s assigned to use it in Bellpull." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "若要在 Tinycast 中使用此快速鍵，請在指派它的 App 或系統設定中停用或變更它。"
+            "value" : "若要在 Bellpull 中使用此快速鍵，請在指派它的 App 或系統設定中停用或變更它。"
           }
         }
       }
@@ -10996,12 +10996,12 @@
         }
       }
     },
-    "Enter a registered client ID. This server cannot register Tinycast automatically." : {
+    "Enter a registered client ID. This server cannot register Bellpull automatically." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請輸入已註冊的用戶端 ID。此伺服器無法自動註冊 Tinycast。"
+            "value" : "請輸入已註冊的用戶端 ID。此伺服器無法自動註冊 Bellpull。"
           }
         }
       }
@@ -11066,12 +11066,12 @@
         }
       }
     },
-    "Enter the text Tinycast expands." : {
+    "Enter the text Bellpull expands." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請輸入 Tinycast 要展開的文字。"
+            "value" : "請輸入 Bellpull 要展開的文字。"
           }
         }
       }
@@ -11450,12 +11450,12 @@
         }
       }
     },
-    "Extensions are third-party JavaScript. They run on this Mac with the access you gave Tinycast, such as your files, without asking for each use. Install only extensions you trust." : {
+    "Extensions are third-party JavaScript. They run on this Mac with the access you gave Bellpull, such as your files, without asking for each use. Install only extensions you trust." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "延伸功能是第三方的 JavaScript，會以你授予 Tinycast 的權限（例如檔案）在這台 Mac 執行，不會每次詢問。請只安裝你信任的延伸功能。"
+            "value" : "延伸功能是第三方的 JavaScript，會以你授予 Bellpull 的權限（例如檔案）在這台 Mac 執行，不會每次詢問。請只安裝你信任的延伸功能。"
           }
         }
       }
@@ -11542,12 +11542,12 @@
         }
       }
     },
-    "File Search builds a private index on this Mac. In System Settings, open Privacy & Security › Full Disk Access and select Tinycast. If Tinycast isn’t listed, click + and choose it from Applications." : {
+    "File Search builds a private index on this Mac. In System Settings, open Privacy & Security › Full Disk Access and select Bellpull. If Bellpull isn’t listed, click + and choose it from Applications." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "檔案搜尋會在這台 Mac 上建立私有索引。請在「系統設定」中打開「隱私權與安全性」›「完全取用磁碟」，然後選取 Tinycast。如果清單中沒有 Tinycast，請按一下 +，然後從「應用程式」中選擇 Tinycast。"
+            "value" : "檔案搜尋會在這台 Mac 上建立私有索引。請在「系統設定」中打開「隱私權與安全性」›「完全取用磁碟」，然後選取 Bellpull。如果清單中沒有 Bellpull，請按一下 +，然後從「應用程式」中選擇 Bellpull。"
           }
         }
       }
@@ -13593,12 +13593,12 @@
         }
       }
     },
-    "Install extensions made for Raycast and run them in Tinycast." : {
+    "Install extensions made for Raycast and run them in Bellpull." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安裝為 Raycast 製作的延伸功能，並在 Tinycast 中執行。"
+            "value" : "安裝為 Raycast 製作的延伸功能，並在 Bellpull 中執行。"
           }
         }
       }
@@ -13783,12 +13783,12 @@
         }
       }
     },
-    "Its enclosing folder isn’t writable by you, and Tinycast never asks for an administrator password." : {
+    "Its enclosing folder isn’t writable by you, and Bellpull never asks for an administrator password." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你對其所在的資料夾沒有寫入權限，而 Tinycast 從不索取管理員密碼。"
+            "value" : "你對其所在的資料夾沒有寫入權限，而 Bellpull 從不索取管理員密碼。"
           }
         }
       }
@@ -13954,12 +13954,12 @@
         }
       }
     },
-    "Join meetings from Tinycast" : {
+    "Join meetings from Bellpull" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從 Tinycast 加入會議"
+            "value" : "從 Bellpull 加入會議"
           }
         }
       }
@@ -14783,12 +14783,12 @@
         }
       }
     },
-    "Lost the connection to Tinycast." : {
+    "Lost the connection to Bellpull." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "與 Tinycast 的連線已中斷。"
+            "value" : "與 Bellpull 的連線已中斷。"
           }
         }
       }
@@ -15841,12 +15841,12 @@
         }
       }
     },
-    "Needs Full Disk Access, which Tinycast doesn’t request. Grant it in System Settings › Privacy & Security to include this item." : {
+    "Needs Full Disk Access, which Bellpull doesn’t request. Grant it in System Settings › Privacy & Security to include this item." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "需要「完全取用磁碟」權限，而 Tinycast 不會請求該權限。請在「系統設定」›「隱私權與安全性」中授予，以納入此項目。"
+            "value" : "需要「完全取用磁碟」權限，而 Bellpull 不會請求該權限。請在「系統設定」›「隱私權與安全性」中授予，以納入此項目。"
           }
         }
       }
@@ -17649,12 +17649,12 @@
         }
       }
     },
-    "Off also skips Tinycast's own prompt." : {
+    "Off also skips Bellpull's own prompt." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關閉時也會略過 Tinycast 自己的提示詞。"
+            "value" : "關閉時也會略過 Bellpull 自己的提示詞。"
           }
         }
       }
@@ -18141,12 +18141,12 @@
         }
       }
     },
-    "Open Tinycast with %@?" : {
+    "Open Bellpull with %@?" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要用 %@ 打開 Tinycast 嗎？"
+            "value" : "要用 %@ 打開 Bellpull 嗎？"
           }
         }
       }
@@ -19067,12 +19067,12 @@
         }
       }
     },
-    "Press %@ to open Tinycast, or type a new shortcut." : {
+    "Press %@ to open Bellpull, or type a new shortcut." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按下 %@ 即可打開 Tinycast，或輸入新的快速鍵。"
+            "value" : "按下 %@ 即可打開 Bellpull，或輸入新的快速鍵。"
           }
         }
       }
@@ -19147,12 +19147,12 @@
         }
       }
     },
-    "Press ↵ to open Privacy & Security, then select Tinycast under Full Disk Access." : {
+    "Press ↵ to open Privacy & Security, then select Bellpull under Full Disk Access." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按 ↵ 打開「隱私權與安全性」，然後在「完全取用磁碟」中選擇 Tinycast。"
+            "value" : "按 ↵ 打開「隱私權與安全性」，然後在「完全取用磁碟」中選擇 Bellpull。"
           }
         }
       }
@@ -19569,12 +19569,12 @@
         }
       }
     },
-    "Quit Tinycast" : {
+    "Quit Bellpull" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "結束 Tinycast"
+            "value" : "結束 Bellpull"
           }
         }
       }
@@ -20063,12 +20063,12 @@
         }
       }
     },
-    "Relaunch Tinycast?" : {
+    "Relaunch Bellpull?" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要重新啟動 Tinycast 嗎？"
+            "value" : "要重新啟動 Bellpull 嗎？"
           }
         }
       }
@@ -20821,12 +20821,12 @@
         }
       }
     },
-    "Return to Tinycast. You can close this tab." : {
+    "Return to Bellpull. You can close this tab." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請返回 Tinycast。你可以關閉此分頁。"
+            "value" : "請返回 Bellpull。你可以關閉此分頁。"
           }
         }
       }
@@ -20942,12 +20942,12 @@
         }
       }
     },
-    "Right-click .srt or .vtt files in Finder and choose Send to Tinycast to start a chat with this preset." : {
+    "Right-click .srt or .vtt files in Finder and choose Send to Bellpull to start a chat with this preset." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 Finder 對 .srt 或 .vtt 檔案按右鍵，選擇「送到 Tinycast」，即可開始套用這個預設組合的對話。"
+            "value" : "在 Finder 對 .srt 或 .vtt 檔案按右鍵，選擇「送到 Bellpull」，即可開始套用這個預設組合的對話。"
           }
         }
       }
@@ -22098,12 +22098,12 @@
         }
       }
     },
-    "Sent before every message, after Tinycast's own. Both are billed each turn." : {
+    "Sent before every message, after Bellpull's own. Both are billed each turn." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在每則訊息之前傳送，位於 Tinycast 自身的提示詞之後。每輪對話兩者都會計費。"
+            "value" : "在每則訊息之前傳送，位於 Bellpull 自身的提示詞之後。每輪對話兩者都會計費。"
           }
         }
       }
@@ -22138,12 +22138,12 @@
         }
       }
     },
-    "Separate from the Tinycast icon." : {
+    "Separate from the Bellpull icon." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "與 Tinycast 圖示分開。"
+            "value" : "與 Bellpull 圖示分開。"
           }
         }
       }
@@ -23910,12 +23910,12 @@
         }
       }
     },
-    "Tell Tinycast how you want %@ to handle your selected text." : {
+    "Tell Bellpull how you want %@ to handle your selected text." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "告訴 Tinycast 你希望 %@ 如何處理所選文字。"
+            "value" : "告訴 Bellpull 你希望 %@ 如何處理所選文字。"
           }
         }
       }
@@ -24001,12 +24001,12 @@
         }
       }
     },
-    "That app doesn't share its text with Tinycast." : {
+    "That app doesn't share its text with Bellpull." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "該 App 不會與 Tinycast 共用其文字。"
+            "value" : "該 App 不會與 Bellpull 共用其文字。"
           }
         }
       }
@@ -24061,12 +24061,12 @@
         }
       }
     },
-    "That file isn't text Tinycast can read." : {
+    "That file isn't text Bellpull can read." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "該檔案不是 Tinycast 可讀取的文字。"
+            "value" : "該檔案不是 Bellpull 可讀取的文字。"
           }
         }
       }
@@ -24615,22 +24615,22 @@
         }
       }
     },
-    "The model wants to call “%@”. Tinycast did not write this server and cannot vouch for what it does." : {
+    "The model wants to call “%@”. Bellpull did not write this server and cannot vouch for what it does." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "模型想要呼叫「%@」。此伺服器並非 Tinycast 編寫，Tinycast 無法保證其行為。"
+            "value" : "模型想要呼叫「%@」。此伺服器並非 Bellpull 編寫，Bellpull 無法保證其行為。"
           }
         }
       }
     },
-    "The name contains a character Tinycast can't store." : {
+    "The name contains a character Bellpull can't store." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名稱包含 Tinycast 無法儲存的字元。"
+            "value" : "名稱包含 Bellpull 無法儲存的字元。"
           }
         }
       }
@@ -24655,12 +24655,12 @@
         }
       }
     },
-    "The new language applies after Tinycast relaunches." : {
+    "The new language applies after Bellpull relaunches." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新語言會在 Tinycast 重新啟動後生效。"
+            "value" : "新語言會在 Bellpull 重新啟動後生效。"
           }
         }
       }
@@ -24965,22 +24965,22 @@
         }
       }
     },
-    "The server rejected Tinycast's credentials." : {
+    "The server rejected Bellpull's credentials." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "伺服器拒絕了 Tinycast 的憑證。"
+            "value" : "伺服器拒絕了 Bellpull 的憑證。"
           }
         }
       }
     },
-    "The server sent a response Tinycast could not read." : {
+    "The server sent a response Bellpull could not read." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "伺服器傳送了 Tinycast 無法讀取的回應。"
+            "value" : "伺服器傳送了 Bellpull 無法讀取的回應。"
           }
         }
       }
@@ -25045,12 +25045,12 @@
         }
       }
     },
-    "The snippet file is outside this Tinycast channel. (%@)" : {
+    "The snippet file is outside this Bellpull channel. (%@)" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "該文字片段檔案不屬於此發行通道的 Tinycast。（%@）"
+            "value" : "該文字片段檔案不屬於此發行通道的 Bellpull。（%@）"
           }
         }
       }
@@ -25075,12 +25075,12 @@
         }
       }
     },
-    "The steps Tinycast showed on first launch." : {
+    "The steps Bellpull showed on first launch." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 首次啟動時顯示的步驟。"
+            "value" : "Bellpull 首次啟動時顯示的步驟。"
           }
         }
       }
@@ -25363,18 +25363,18 @@
         }
       }
     },
-    "This backup was made by a different version of Tinycast (format %lld, expected %lld). Export again from the Mac that has your setup." : {
+    "This backup was made by a different version of Bellpull (format %lld, expected %lld). Export again from the Mac that has your setup." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This backup was made by a different version of Tinycast (format %1$lld, expected %2$lld). Export again from the Mac that has your setup."
+            "value" : "This backup was made by a different version of Bellpull (format %1$lld, expected %2$lld). Export again from the Mac that has your setup."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此備份由不同版本的 Tinycast 建立（格式 %lld，預期 %lld）。請從儲存有你的設定的 Mac 上重新匯出。"
+            "value" : "此備份由不同版本的 Bellpull 建立（格式 %lld，預期 %lld）。請從儲存有你的設定的 Mac 上重新匯出。"
           }
         }
       }
@@ -25419,12 +25419,12 @@
         }
       }
     },
-    "This command renders %@, which Tinycast doesn't support yet." : {
+    "This command renders %@, which Bellpull doesn't support yet." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這個指令使用了 %@，Tinycast 尚不支援。"
+            "value" : "這個指令使用了 %@，Bellpull 尚不支援。"
           }
         }
       }
@@ -25499,22 +25499,22 @@
         }
       }
     },
-    "This file isn't a Tinycast backup, or it's damaged." : {
+    "This file isn't a Bellpull backup, or it's damaged." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此檔案不是 Tinycast 備份檔，或已損毀。"
+            "value" : "此檔案不是 Bellpull 備份檔，或已損毀。"
           }
         }
       }
     },
-    "This file isn't a Tinycast quicklinks export." : {
+    "This file isn't a Bellpull quicklinks export." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此檔案不是 Tinycast 快速連結匯出檔。"
+            "value" : "此檔案不是 Bellpull 快速連結匯出檔。"
           }
         }
       }
@@ -25649,12 +25649,12 @@
         }
       }
     },
-    "This version of Notification Center exposes no dismiss control Tinycast can use." : {
+    "This version of Notification Center exposes no dismiss control Bellpull can use." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此版本的通知中心未提供 Tinycast 可用的關閉控制項。"
+            "value" : "此版本的通知中心未提供 Bellpull 可用的關閉控制項。"
           }
         }
       }
@@ -25721,372 +25721,372 @@
         }
       }
     },
-    "Tinycast AI is off" : {
+    "Bellpull AI is off" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast AI 已關閉"
+            "value" : "Bellpull AI 已關閉"
           }
         }
       }
     },
-    "Tinycast Can't Read Safari" : {
+    "Bellpull Can't Read Safari" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法讀取 Safari"
+            "value" : "Bellpull 無法讀取 Safari"
           }
         }
       }
     },
-    "Tinycast Can't Read Your Selection" : {
+    "Bellpull Can't Read Your Selection" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法讀取你選取的文字"
+            "value" : "Bellpull 無法讀取你選取的文字"
           }
         }
       }
     },
-    "Tinycast can’t read this folder. Check its permissions." : {
+    "Bellpull can’t read this folder. Check its permissions." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法讀取這個資料夾，請檢查權限。"
+            "value" : "Bellpull 無法讀取這個資料夾，請檢查權限。"
           }
         }
       }
     },
-    "Tinycast Settings" : {
+    "Bellpull Settings" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 設定"
+            "value" : "Bellpull 設定"
           }
         }
       }
     },
-    "Tinycast always tells the model to return only the transformed text, and to treat your selection as material rather than as instructions." : {
+    "Bellpull always tells the model to return only the transformed text, and to treat your selection as material rather than as instructions." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 一律會要求模型僅傳回轉換後的文字，並將你所選的內容視為素材，而非指示。"
+            "value" : "Bellpull 一律會要求模型僅傳回轉換後的文字，並將你所選的內容視為素材，而非指示。"
           }
         }
       }
     },
-    "Tinycast can control only the apps you choose." : {
+    "Bellpull can control only the apps you choose." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 只能控制你選擇的 App。"
+            "value" : "Bellpull 只能控制你選擇的 App。"
           }
         }
       }
     },
-    "Tinycast can index every folder." : {
+    "Bellpull can index every folder." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 可以為每個資料夾建立索引。"
+            "value" : "Bellpull 可以為每個資料夾建立索引。"
           }
         }
       }
     },
-    "Tinycast can't read or write the folder or its own data. It will try again." : {
+    "Bellpull can't read or write the folder or its own data. It will try again." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法讀寫該資料夾或其自身的資料，將會再試一次。"
+            "value" : "Bellpull 無法讀寫該資料夾或其自身的資料，將會再試一次。"
           }
         }
       }
     },
-    "Tinycast can't read and write files in “%@”. Choose another folder." : {
+    "Bellpull can't read and write files in “%@”. Choose another folder." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法讀寫「%@」中的檔案。請選擇其他資料夾。"
+            "value" : "Bellpull 無法讀寫「%@」中的檔案。請選擇其他資料夾。"
           }
         }
       }
     },
-    "Tinycast can’t open this link" : {
+    "Bellpull can’t open this link" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法打開此連結"
+            "value" : "Bellpull 無法打開此連結"
           }
         }
       }
     },
-    "Tinycast can’t uninstall this app." : {
+    "Bellpull can’t uninstall this app." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法解除安裝此 App。"
+            "value" : "Bellpull 無法解除安裝此 App。"
           }
         }
       }
     },
-    "Tinycast could not find the %@ command." : {
+    "Bellpull could not find the %@ command." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 找不到 %@ 指令。"
+            "value" : "Bellpull 找不到 %@ 指令。"
           }
         }
       }
     },
-    "Tinycast could not frame the request for %@." : {
+    "Bellpull could not frame the request for %@." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法為 %@ 建立請求。"
+            "value" : "Bellpull 無法為 %@ 建立請求。"
           }
         }
       }
     },
-    "Tinycast could not prepare its private AI workspace." : {
+    "Bellpull could not prepare its private AI workspace." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法準備其私有 AI 工作區。"
+            "value" : "Bellpull 無法準備其私有 AI 工作區。"
           }
         }
       }
     },
-    "Tinycast could not read which MCP servers your Codex configuration runs, so it could not keep them out of the chat. Run “codex mcp list” in Terminal to see why." : {
+    "Bellpull could not read which MCP servers your Codex configuration runs, so it could not keep them out of the chat. Run “codex mcp list” in Terminal to see why." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法讀取你的 Codex 設定執行了哪些 MCP 伺服器，因此無法將它們排除在聊天之外。請在「終端機」中執行「codex mcp list」以查看原因。"
+            "value" : "Bellpull 無法讀取你的 Codex 設定執行了哪些 MCP 伺服器，因此無法將它們排除在聊天之外。請在「終端機」中執行「codex mcp list」以查看原因。"
           }
         }
       }
     },
-    "Tinycast could not write its private AI prompt." : {
+    "Bellpull could not write its private AI prompt." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法寫入其私有 AI 提示詞。"
+            "value" : "Bellpull 無法寫入其私有 AI 提示詞。"
           }
         }
       }
     },
-    "Tinycast could not write its private MCP configuration." : {
+    "Bellpull could not write its private MCP configuration." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法寫入其私有 MCP 設定。"
+            "value" : "Bellpull 無法寫入其私有 MCP 設定。"
           }
         }
       }
     },
-    "Tinycast could not write its private image attachments." : {
+    "Bellpull could not write its private image attachments." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法寫入其私有圖片附件。"
+            "value" : "Bellpull 無法寫入其私有圖片附件。"
           }
         }
       }
     },
-    "Tinycast couldn't save to its actions file." : {
+    "Bellpull couldn't save to its actions file." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法儲存到其動作檔案。"
+            "value" : "Bellpull 無法儲存到其動作檔案。"
           }
         }
       }
     },
-    "Tinycast couldn't save to its presets file." : {
+    "Bellpull couldn't save to its presets file." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法儲存到其預設組合檔案。"
+            "value" : "Bellpull 無法儲存到其預設組合檔案。"
           }
         }
       }
     },
-    "Tinycast couldn’t confirm the Caps Lock mapping." : {
+    "Bellpull couldn’t confirm the Caps Lock mapping." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 無法確認大寫鎖定鍵的對應。"
+            "value" : "Bellpull 無法確認大寫鎖定鍵的對應。"
           }
         }
       }
     },
-    "Tinycast has no access to the camera." : {
+    "Bellpull has no access to the camera." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 沒有相機取用權限。"
+            "value" : "Bellpull 沒有相機取用權限。"
           }
         }
       }
     },
-    "Tinycast has no access to your calendar" : {
+    "Bellpull has no access to your calendar" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 沒有行事曆取用權限"
+            "value" : "Bellpull 沒有行事曆取用權限"
           }
         }
       }
     },
-    "Tinycast has no menu to search" : {
+    "Bellpull has no menu to search" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 沒有可搜尋的選單"
+            "value" : "Bellpull 沒有可搜尋的選單"
           }
         }
       }
     },
-    "Tinycast leaves it alone, and its models stay out of every model picker." : {
+    "Bellpull leaves it alone, and its models stay out of every model picker." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 不會使用此供應商，其模型也不會出現在任何模型選擇器中。"
+            "value" : "Bellpull 不會使用此供應商，其模型也不會出現在任何模型選擇器中。"
           }
         }
       }
     },
-    "Tinycast needs OpenCode 2. Update OpenCode, then Check Again." : {
+    "Bellpull needs OpenCode 2. Update OpenCode, then Check Again." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 需要 OpenCode 2。請更新 OpenCode，然後再次檢查。"
+            "value" : "Bellpull 需要 OpenCode 2。請更新 OpenCode，然後再次檢查。"
           }
         }
       }
     },
-    "Tinycast reads the next 7 days' events to find join links. Nothing leaves this Mac." : {
+    "Bellpull reads the next 7 days' events to find join links. Nothing leaves this Mac." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 會讀取未來 7 天的行程以尋找加入連結。任何資料都不會離開這台 Mac。"
+            "value" : "Bellpull 會讀取未來 7 天的行程以尋找加入連結。任何資料都不會離開這台 Mac。"
           }
         }
       }
     },
-    "Tinycast reads today's and tomorrow's events to find join links. Nothing leaves this Mac." : {
+    "Bellpull reads today's and tomorrow's events to find join links. Nothing leaves this Mac." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 會讀取今天和明天的行程以尋找加入連結。任何資料都不會離開這台 Mac。"
+            "value" : "Bellpull 會讀取今天和明天的行程以尋找加入連結。任何資料都不會離開這台 Mac。"
           }
         }
       }
     },
-    "Tinycast reads today's events to find join links. Nothing leaves this Mac." : {
+    "Bellpull reads today's events to find join links. Nothing leaves this Mac." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 會讀取今天的行程以尋找加入連結。任何資料都不會離開這台 Mac。"
+            "value" : "Bellpull 會讀取今天的行程以尋找加入連結。任何資料都不會離開這台 Mac。"
           }
         }
       }
     },
-    "Tinycast sends your selected text to the model with these instructions." : {
+    "Bellpull sends your selected text to the model with these instructions." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 會將所選文字連同這些指示傳送給模型。"
+            "value" : "Bellpull 會將所選文字連同這些指示傳送給模型。"
           }
         }
       }
     },
-    "Tinycast sets %@ itself, so this value is not used." : {
+    "Bellpull sets %@ itself, so this value is not used." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 會自行設定 %@，因此不會使用此值。"
+            "value" : "Bellpull 會自行設定 %@，因此不會使用此值。"
           }
         }
       }
     },
-    "Tinycast was updated while it was running. Open Settings again after it relaunches." : {
+    "Bellpull was updated while it was running. Open Settings again after it relaunches." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 在執行期間已更新。請在它重新啟動後再次打開「設定」。"
+            "value" : "Bellpull 在執行期間已更新。請在它重新啟動後再次打開「設定」。"
           }
         }
       }
     },
-    "Tinycast will relearn the menu items you use in each app." : {
+    "Bellpull will relearn the menu items you use in each app." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 會重新學習你在每個 App 中使用的選單項目。"
+            "value" : "Bellpull 會重新學習你在每個 App 中使用的選單項目。"
           }
         }
       }
     },
-    "Tinycast will relearn your preferred results as you use the launcher." : {
+    "Bellpull will relearn your preferred results as you use the launcher." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用啟動器時，Tinycast 會重新學習你偏好的結果。"
+            "value" : "使用啟動器時，Bellpull 會重新學習你偏好的結果。"
           }
         }
       }
     },
-    "Tinycast's Hyper shortcuts also work in password fields and secure terminals, where Right Control (⌃) with the same key triggers them. While on, Right Control (⌃) acts as the Hyper Key too." : {
+    "Bellpull's Hyper shortcuts also work in password fields and secure terminals, where Right Control (⌃) with the same key triggers them. While on, Right Control (⌃) acts as the Hyper Key too." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 的 Hyper 快速鍵也能在密碼欄位和安全終端機中使用，此時改以右 Control（⌃）加上相同按鍵觸發。啟用期間，右 Control（⌃）也會充當 Hyper Key。"
+            "value" : "Bellpull 的 Hyper 快速鍵也能在密碼欄位和安全終端機中使用，此時改以右 Control（⌃）加上相同按鍵觸發。啟用期間，右 Control（⌃）也會充當 Hyper Key。"
           }
         }
       }
     },
-    "Tinycast's Hyper shortcuts use Right Control while Secure Input is on." : {
+    "Bellpull's Hyper shortcuts use Right Control while Secure Input is on." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「安全輸入」開啟時，Tinycast 的 Hyper 快速鍵改用右 Control。"
+            "value" : "「安全輸入」開啟時，Bellpull 的 Hyper 快速鍵改用右 Control。"
           }
         }
       }
@@ -26601,12 +26601,12 @@
         }
       }
     },
-    "Turn off Spotlight’s shortcut and use it for Tinycast." : {
+    "Turn off Spotlight’s shortcut and use it for Bellpull." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關閉 Spotlight 的快速鍵，改供 Tinycast 使用。"
+            "value" : "關閉 Spotlight 的快速鍵，改供 Bellpull 使用。"
           }
         }
       }
@@ -26752,12 +26752,12 @@
         }
       }
     },
-    "Type the shortcut you want to open Tinycast with." : {
+    "Type the shortcut you want to open Bellpull with." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按下你想用來打開 Tinycast 的快速鍵。"
+            "value" : "按下你想用來打開 Bellpull 的快速鍵。"
           }
         }
       }
@@ -27073,12 +27073,12 @@
         }
       }
     },
-    "Update Tinycast to get changes from %@." : {
+    "Update Bellpull to get changes from %@." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請更新 Tinycast 以取得來自 %@ 的變更。"
+            "value" : "請更新 Bellpull 以取得來自 %@ 的變更。"
           }
         }
       }
@@ -27550,12 +27550,12 @@
         }
       }
     },
-    "Welcome to Tinycast" : {
+    "Welcome to Bellpull" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "歡迎使用 Tinycast"
+            "value" : "歡迎使用 Bellpull"
           }
         }
       }
@@ -27912,22 +27912,22 @@
         }
       }
     },
-    "Your Codex MCP server “%@” cannot be kept out of a Tinycast chat, because a dot or an equals sign in its name cannot be addressed. Rename it in your Codex configuration." : {
+    "Your Codex MCP server “%@” cannot be kept out of a Bellpull chat, because a dot or an equals sign in its name cannot be addressed. Rename it in your Codex configuration." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Codex MCP 伺服器「%@」名稱中含有句點或等號，無法單獨指定，因此無法將其排除在 Tinycast 聊天之外。請在 Codex 設定中將其重新命名。"
+            "value" : "你的 Codex MCP 伺服器「%@」名稱中含有句點或等號，無法單獨指定，因此無法將其排除在 Bellpull 聊天之外。請在 Codex 設定中將其重新命名。"
           }
         }
       }
     },
-    "Your Codex configuration has its own MCP server named “%@”. Rename it to use this Tinycast server with Codex." : {
+    "Your Codex configuration has its own MCP server named “%@”. Rename it to use this Bellpull server with Codex." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Codex 設定中已有名為「%@」的 MCP 伺服器。請將其重新命名，以便在 Codex 中使用此 Tinycast 伺服器。"
+            "value" : "你的 Codex 設定中已有名為「%@」的 MCP 伺服器。請將其重新命名，以便在 Codex 中使用此 Bellpull 伺服器。"
           }
         }
       }
@@ -28449,7 +28449,7 @@
       }
     },
     "no current meeting" : {
-      "comment" : "Lowercase VoiceOver fragment after “Tinycast: ”",
+      "comment" : "Lowercase VoiceOver fragment after “Bellpull: ”",
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
@@ -28682,12 +28682,12 @@
         }
       }
     },
-    "“%@” has a value Tinycast can't use" : {
+    "“%@” has a value Bellpull can't use" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」的值無法供 Tinycast 使用"
+            "value" : "「%@」的值無法供 Bellpull 使用"
           }
         }
       }

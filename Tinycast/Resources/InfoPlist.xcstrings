@@ -7,13 +7,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast uses automation for system actions you run and to show and control playback when you connect Music or Spotify. It also reads the page open in Safari when you attach it to a chat."
+            "value" : "Bellpull uses automation for system actions you run and to show and control playback when you connect Music or Spotify. It also reads the page open in Safari when you attach it to a chat."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 使用自動化來執行你選擇的系統動作，並在連線「音樂」或 Spotify 時顯示播放資訊並控制播放。在你把 Safari 目前的網頁附加到對話時，也用來讀取該網頁。"
+            "value" : "Bellpull 使用自動化來執行你選擇的系統動作，並在連線「音樂」或 Spotify 時顯示播放資訊並控制播放。在你把 Safari 目前的網頁附加到對話時，也用來讀取該網頁。"
           }
         }
       }
@@ -24,13 +24,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast uses Bluetooth access only when you run the Toggle Bluetooth action."
+            "value" : "Bellpull uses Bluetooth access only when you run the Toggle Bluetooth action."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 只在你執行「切換藍牙」動作時取用藍牙。"
+            "value" : "Bellpull 只在你執行「切換藍牙」動作時取用藍牙。"
           }
         }
       }
@@ -41,13 +41,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast accesses your events to show your schedule and let you join meetings."
+            "value" : "Bellpull accesses your events to show your schedule and let you join meetings."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 會取用你的行程，以顯示行程安排並讓你加入會議。"
+            "value" : "Bellpull 會取用你的行程，以顯示行程安排並讓你加入會議。"
           }
         }
       }
@@ -58,13 +58,30 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast shows a camera preview so you can check yourself, and take a photo to the clipboard."
+            "value" : "Bellpull shows a camera preview so you can check yourself, and take a photo to the clipboard."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 會顯示相機預覽，方便你檢查自己的外觀，並將拍下的照片拷貝到剪貼簿。"
+            "value" : "Bellpull 會顯示相機預覽，方便你檢查自己的外觀，並將拍下的照片拷貝到剪貼簿。"
+          }
+        }
+      }
+    },
+    "NSHumanReadableCopyright" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "© 2026 Abue Ammar · Released under AGPL-3.0"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "© 2026 Abue Ammar · 依 AGPL-3.0 授權發布"
           }
         }
       }
@@ -75,13 +92,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast records audio only while you use Dictation, to transcribe it on your Mac."
+            "value" : "Bellpull records audio only while you use Dictation, to transcribe it on your Mac."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 只在你使用聽寫時錄製音訊，並在你的 Mac 上轉為文字。"
+            "value" : "Bellpull 只在你使用聽寫時錄製音訊，並在你的 Mac 上轉為文字。"
           }
         }
       }
@@ -92,29 +109,29 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast lets extensions you run read and edit your reminders."
+            "value" : "Bellpull lets extensions you run read and edit your reminders."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 允許你執行的延伸功能讀取和編輯提醒事項。"
+            "value" : "Bellpull 允許你執行的延伸功能讀取和編輯提醒事項。"
           }
         }
       }
     },
-    "Tinycast Backup" : {
+    "Bellpull Backup" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast Backup"
+            "value" : "Bellpull Backup"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 備份"
+            "value" : "Bellpull 備份"
           }
         }
       }

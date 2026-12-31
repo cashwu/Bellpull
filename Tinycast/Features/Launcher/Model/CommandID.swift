@@ -126,9 +126,9 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .exportSettings: return "Export Backup"
         case .importSettings: return "Import Backup"
         case .manageWidgets: return "Manage Widgets"
-        case .settings: return "Tinycast Settings"
-        case .about: return "About Tinycast"
-        case .quit: return "Quit Tinycast"
+        case .settings: return "Bellpull Settings"
+        case .about: return "About Bellpull"
+        case .quit: return "Quit Bellpull"
         }
     }
 

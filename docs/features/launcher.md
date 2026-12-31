@@ -182,7 +182,7 @@ name. Rule 5 applies at any length, while rule 3 only protects an exact title pa
 
 `settings` is the case these were measured against. Apple declares `Settings` in System Settings'
 `CFBundleAlternateNames`, so it is an exact alternate title and wins rule 3; the command is named
-`Tinycast Settings`, like About and Quit Tinycast, so nothing ties it there.
+`Bellpull Settings`, like About and Quit Bellpull, so nothing ties it there.
 
 ## One fold, everywhere
 
@@ -668,7 +668,7 @@ id is what keeps "which pane owns this" out of the entry-ID namespace.
 Twelve panes own commands today: AI, Quick Actions, File Search, Screenshots, Notes, Snippets,
 Navigation, Window Management, Clipboard, Emoji, Calendar and Quicklinks. What is left in Settings › Commands is
 the set no feature switch governs: Calculator History, Open Camera, Define, Manage Widgets, the three
-backup commands, Tinycast Settings, About and Quit.
+backup commands, Bellpull Settings, About and Quit.
 
 A pane's list is also its display order, so `CommandID`'s declaration order is grouped by owner.
 Nothing keys on that order (`CommandCatalog.all` sorts by name and every preference keys on the raw
