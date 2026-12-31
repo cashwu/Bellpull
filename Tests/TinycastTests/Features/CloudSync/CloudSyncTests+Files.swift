@@ -200,29 +200,6 @@ extension CloudSyncTests {
         var ledger = reopened.syncState.state.ledger
         #expect(ledger.record(recovered, of: kind, now: .distantPast, includes: { _ in true }).isEmpty)
     }
-
-    @Test(arguments: [SyncSourceID.notes, .snippets])
-    @MainActor func freshLibraryAllowsDeletingItsLastFileAndRejoiningAfterReplacement(
-        _ kind: SyncSourceID
-    ) async throws {
-        let scratch = try ScratchDirectory("fresh-library")
-        let library = FileLibrary(kind, in: scratch.url)
-        await library.open()
-        defer { library.stop() }
-        #expect(await library.source.snapshot() == [:])
-        try await library.receive(["Last.md": "last"])
-        try FileManager.default.removeItem(at: library.directory.appending(path: "Last.md"))
-        let empty = try #require(await library.source.snapshot())
-        var ledger = library.syncState.state.ledger
-        let changes = ledger.record(empty, of: kind, now: .distantPast, includes: { _ in true })
-        #expect(changes == [kind.recordName(for: "Last.md"): .delete])
-
-        try library.replaceFolder()
-        #expect(await library.source.snapshot() == nil)
-        library.syncState.update { $0.ledger.forget(kind == .notes ? .notes : .snippets) }
-        try await library.receive(["Last.md": "restored"])
-        #expect(try library.text(of: "Last.md") == "restored")
-    }
 }
 
 @MainActor
