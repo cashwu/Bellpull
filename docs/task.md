@@ -34,6 +34,7 @@
 | `CA` | 行事曆 | [2026-12-29-event-editor-fields.md](superpowers/specs/2026-12-29-event-editor-fields.md)（T1） | T2 |
 | `CC` | 計算機 | [2026-12-29-calculator-dates.md](superpowers/specs/2026-12-29-calculator-dates.md)（T1、T4）、[2026-12-30-calculator-unix-dbm.md](superpowers/specs/2026-12-30-calculator-unix-dbm.md)（T3） | T4 |
 | `WG` | 小工具 | 尚無 | T1 |
+| `BP` | 改名為 Bellpull | 尚無 | T1 |
 
 ## 待辦
 
@@ -743,3 +744,17 @@
     - `Tinycast/`、`Sources/` 與 `Tests/` 沒有 `import CloudKit`，也沒有 iCloud 同步的設定與介面文字
     - 資料夾同步、筆記、文字片段、備份與設定的測試全部通過，完整驗證通過
     - 用移除前的設定、備份與同步資料夾啟動，資料不遺失，兩台 Mac 之間仍能同步
+
+### 改名為 Bellpull
+
+- [ ] **BP-T1** 重拍 README 的截圖
+  - 狀態：可開工；選做
+  - 來源：README 原本放的是上游的英文版截圖，使用者決定先拿掉，改名後再拍（2026-12-31）
+  - 目的：README 顯示 Bellpull 實際的繁中介面
+  - 範圍：
+    - 繁中介面的啟動器面板一張，搜尋結果同時有 app、指令與 fork 新增的功能，例如搜尋截圖或每日筆記
+    - 用開發版搭配示範資料與系統內建桌布拍攝，不使用日常版本。原因：repo 是公開的，日常版本會拍到剪貼簿、筆記、行事曆與常用的 app
+    - 拍攝會開啟視窗並搶走焦點，執行前先取得使用者同意
+    - README 已有示意圖時，用截圖取代它
+  - 依賴：app 名稱、介面文字與品牌色改為 Bellpull（task 尚未建立，建立後補上編號）
+  - 驗收：截圖中沒有 Tinycast 的名稱、舊圖示或個人資料；README 在 GitHub 的淺色與深色主題都清楚
