@@ -3,10 +3,19 @@ import SwiftUI
 struct WindowSwitchScreen: PaletteScreen {
     let session: WindowSwitchSession
     let core: AppCore
+    let vm: PaletteState
 
     var rows: [WindowSwitchEntry] { session.filtered }
 
-    var primaryActionTitle: String { String(localized: "Switch to Window") }
+    var primaryActionTitle: String {
+        let selection = vm.clampedSelection(rowCount: rows.count)
+        return entry(at: selection).map(switchTitle) ?? String(localized: "Switch to Window")
+    }
+
+    private func switchTitle(_ entry: WindowSwitchEntry) -> String {
+        entry.isWindowless
+            ? String(localized: "Switch to App") : String(localized: "Switch to Window")
+    }
 
     private func entry(at selection: Int) -> WindowSwitchEntry? {
         rows.indices.contains(selection) ? rows[selection] : nil
@@ -19,12 +28,12 @@ struct WindowSwitchScreen: PaletteScreen {
         let coordinator = core.windowSwitchCoordinator
         var items = [
             PopoverMenuItem(
-                title: String(localized: "Switch to Window"), systemImage: "macwindow", shortcut: "↵"
+                title: switchTitle(entry), systemImage: "macwindow", shortcut: "↵"
             ) {
                 coordinator.activate(entry)
             }
         ]
-        if !entry.isMinimized {
+        if entry.isOnDesktop {
             items.append(
                 PopoverMenuItem(
                     title: String(localized: "Minimize Window"), systemImage: "minus.rectangle",

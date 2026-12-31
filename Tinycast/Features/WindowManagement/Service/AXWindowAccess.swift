@@ -43,6 +43,24 @@ enum AXWindowAccess {
         return windows
     }
 
+    /// `isAnswered` is false when the app is hung or the window gone, so nil says nothing about it.
+    static func subrole(of window: AXUIElement) -> (value: String?, isAnswered: Bool) {
+        var value: CFTypeRef?
+        let status = AXUIElementCopyAttributeValue(window, kAXSubroleAttribute as CFString, &value)
+        return (value as? String, status != .cannotComplete && status != .invalidUIElement)
+    }
+
+    /// A web-based app can list no windows until asked through accessibility; ask, then stop.
+    static func reportedWindows(
+        of application: AXUIElement, app: NSRunningApplication
+    ) throws(WindowListFailure) -> [AXUIElement] {
+        let reported = try windows(in: application)
+        guard reported.isEmpty, !app.isHidden else { return reported }
+        setManualAccessibility(true, application: application)
+        defer { setManualAccessibility(false, application: application) }
+        return try windows(in: application)
+    }
+
     /// A real, restorable window: not a sheet, popover or minimized one, and it reports geometry.
     static func isEligible(_ window: AXUIElement) -> Bool {
         guard string(window, kAXRoleAttribute) == (kAXWindowRole as String) else { return false }

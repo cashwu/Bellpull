@@ -160,6 +160,8 @@ fork 功能的術語與對應的程式碼名稱。命名衝突時以本表為準
 | 關閉視窗 | `WindowSwitchActions.close(_:)`、`PaletteShortcut.closeWindow` | 在切換視窗的清單中按下該視窗的關閉按鈕。和關閉 Tinycast 自己的面板不同。介面英文為 Close Window |
 | 切換全螢幕 | `WindowSwitchActions.toggleFullScreen(_:)`、`PaletteShortcut.toggleFullScreen` | 對清單中選取的視窗切換全螢幕。和視窗管理的同名指令（`WindowCommand`，上游）不同，那個只作用在最前面的視窗。介面英文為 Toggle Fullscreen |
 | 關閉狀態 | `WindowCloseProgress` | 按下關閉按鈕後的結果：還開著、正在詢問使用者，或已關閉 |
+| 沒有視窗的 app | `WindowSwitchEntry.isWindowless` | 有 Dock 圖示、正在執行，但沒有可切換視窗的 app，在切換視窗的清單中自成一列（[設計](2026-12-31-window-switch-windowless.md)）。介面英文為 No open windows |
+| 重新打開 app | `WindowSwitchControls.reopen` | 對執行中的 app 送出和點 Dock 圖示相同的要求，由 app 決定顯示哪個視窗；不會多開一個 app |
 
 ## 選單項目的使用紀錄
 

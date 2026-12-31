@@ -28,7 +28,7 @@
 | `SN` | 文字片段 | [2026-12-29-text-replacement-import.md](superpowers/specs/2026-12-29-text-replacement-import.md)（T1） | T5 |
 | `QL` | 快速連結 | 尚無 | T2 |
 | `EM` | 表情符號 | 尚無 | T1 |
-| `WM` | 視窗管理與切換視窗 | [2026-12-29-window-switch-close.md](superpowers/specs/2026-12-29-window-switch-close.md)（T1） | T6 |
+| `WM` | 視窗管理與切換視窗 | [2026-12-29-window-switch-close.md](superpowers/specs/2026-12-29-window-switch-close.md)（T1）、[2026-12-31-window-switch-windowless.md](superpowers/specs/2026-12-31-window-switch-windowless.md)（T6） | T6 |
 | `MB` | 搜尋選單列項目 | [2026-12-29-menu-item-ranking.md](superpowers/specs/2026-12-29-menu-item-ranking.md)（T1） | T1 |
 | `SY` | 系統動作 | 尚無 | T6 |
 | `CA` | 行事曆 | [2026-12-29-event-editor-fields.md](superpowers/specs/2026-12-29-event-editor-fields.md)（T1） | T2 |
@@ -607,29 +607,12 @@
   - 現況（來自閱讀程式碼，沒有實際試按）：
     - ⌘Tab 由 macOS 保留，會先被系統攔下；`SpotlightShortcut` 已用非公開的介面停用 Spotlight 的快速鍵，做法可以沿用
     - 按一次只打開清單，按第二次再放開修飾鍵才會切換（[navigation.md](features/navigation.md#stepping-with-the-shortcut)）
-    - 清單以視窗為單位，沒有視窗的 app 不會出現；使用者已決定列出（2026-12-31），由 WM-T6 處理
+    - 清單以視窗為單位，沒有視窗的 app 不會出現；使用者已決定列出（2026-12-31），由 [WM-T6](superpowers/plans/2026-12-31-window-switch-windowless.md) 處理
   - 開工前要確認：
     - 先用 ⌥Tab 試用後，是否仍需要取代 ⌘Tab
     - 按一下就放開時，是否直接切換到上一個視窗；只限 ⌘Tab，或所有快速鍵都改
     - 系統的 ⌘Tab 與 ⌘⇧Tab 何時停用與恢復；Tinycast 當掉或非公開的介面失效時怎麼補救
   - 依賴：無
-- [ ] **WM-T6** 切換視窗時列出沒有視窗的 app
-  - 狀態：可開工；選做
-  - 來源：使用者回報切換視窗的清單找不到 GatherV2（2026-12-31）。它的主視窗按關閉後只是隱藏，app 仍在執行，而清單只列視窗；使用者決定把這種 app 也列出來
-  - 目的：app 還在執行但沒有打開的視窗時，也能從切換視窗的清單叫回它，不用去點 Dock 圖示
-  - 範圍：
-    - 有 Dock 圖示、正在執行，但沒有任何可切換視窗的 app，各列一列，排在所有視窗（包含已縮到最小的）之後；顯示 app 名稱，右側標示「沒有打開的視窗」，並能用 app 名稱搜尋。只有浮動小視窗或對話框的 app 也算，例如只剩子母畫面的 GatherV2
-    - 按 ↵ 等同點 Dock 圖示：收起面板並重新打開該 app，由 app 決定要顯示哪個視窗。只切到前景不夠，有些 app 收到重新打開的事件才會顯示視窗
-    - 動作選單只保留切換到 app、隱藏 App 與結束 App；縮到最小、切換全螢幕與關閉視窗的選單項目和快捷鍵都不適用
-    - 讀不到視窗清單的 app（沒有回應或不允許控制）不列，避免把有視窗的 app 標成沒有視窗
-    - 有些網頁技術做的 app 要先開啟 `AXManualAccessibility` 才會回報視窗；視窗清單是空的時候，比照 `RoomWindowSweep` 再讀一次，並確認打開清單沒有明顯變慢
-    - 用快捷鍵逐一移動時也會經過這些列，因此從第一列往回會先到最後一個沒有視窗的 app
-    - 新字串與繁中翻譯；設計文件記錄和上游 navigation.md 的差異，並更新術語表與 `README.md`
-  - 不含：沒有 Dock 圖示的選單列 app；加開關；關閉某個 app 的最後一個視窗後立即補上它的列（下次打開清單才出現）
-  - 依賴：無
-  - 驗收：
-    - 單元測試：排序、搜尋、可用的動作與快捷鍵；有視窗的 app 不會多一列；讀取失敗的 app 不列；↵ 走重新打開而不是切換視窗；選取後 app 已結束時提示，不重新啟動它
-    - 實機：關閉 GatherV2 主視窗後，清單最後有 GatherV2，按 ↵ 後主視窗出現；用 ⌘H 隱藏、視窗還在的 app 不會被標成沒有視窗
 
 #### 系統動作
 

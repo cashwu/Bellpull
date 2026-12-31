@@ -97,13 +97,12 @@ final class WindowSwitchCoordinator {
         guard let element = liveElement(for: entry) else { return }
         // Restoring focus reactivates the displaced app, which races the raise below.
         paletteCoordinator.hidePalette(restoreFocus: false)
-        if entry.isMinimized { _ = AXWindowAccess.unminimize(element.window) }
-        AXWindowAccess.focus(element.window, in: element.application, of: element.app)
+        WindowSwitchControls.live.bringForward(element, for: entry)
     }
 
     /// A full-screen window can't minimize, so its row must not join the minimized ones.
     func minimize(_ entry: WindowSwitchEntry) {
-        guard !entry.isMinimized, let element = liveElement(for: entry),
+        guard entry.isOnDesktop, let element = liveElement(for: entry),
             !AXWindowAccess.isFullScreen(element.window), AXWindowAccess.minimize(element.window)
         else { return }
         session.markMinimized(entry.handle)
@@ -156,7 +155,9 @@ final class WindowSwitchCoordinator {
     private func reportGone(_ entry: WindowSwitchEntry) async {
         await core.showNotice(
             title: String(localized: "Couldn’t Switch to “\(entry.displayTitle)”"),
-            message: String(localized: "It closed before the switch landed. Search again and retry."),
+            message: entry.isWindowless
+                ? String(localized: "It quit before the switch landed. Search again and retry.")
+                : String(localized: "It closed before the switch landed. Search again and retry."),
             symbol: "macwindow.on.rectangle", tone: .danger)
     }
 }

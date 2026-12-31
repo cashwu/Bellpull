@@ -14,6 +14,12 @@ struct WindowSwitchControls {
     /// False when nothing could be asked: no fullscreen support, no answer, or a failed press.
     /// True promises nothing, so read the state back.
     var requestFullScreen: @MainActor (Element, Bool) -> Bool
+    var raise: @MainActor (Element, _ isMinimized: Bool) -> Void = raiseWindow
+    var reopen: @MainActor (Element) -> Void = reopenApp
+
+    func bringForward(_ element: Element, for entry: WindowSwitchEntry) {
+        if entry.isWindowless { reopen(element) } else { raise(element, entry.isMinimized) }
+    }
 
     static let live = Self(
         pressClose: pressCloseButton, closeProgress: progress,
@@ -21,6 +27,30 @@ struct WindowSwitchControls {
 
     /// Set on every element read here: none inherits it, and a hung app must not stall the palette.
     private static let timeout: Float = 0.2
+
+    private static func raiseWindow(_ element: Element, isMinimized: Bool) {
+        if isMinimized { _ = AXWindowAccess.unminimize(element.window) }
+        AXWindowAccess.focus(element.window, in: element.application, of: element.app)
+    }
+
+    /// What a Dock click does: an app that hid its window shows it on the reopen event, where
+    /// activating alone may not.
+    private static func reopenApp(_ element: Element) {
+        let app = element.app
+        guard let url = app.bundleURL else {
+            app.activate()
+            return
+        }
+        // Unowned on purpose: the palette is already gone, and a sent reopen can't be taken back.
+        Task {
+            do {
+                _ = try await NSWorkspace.shared.openApplication(at: url, configuration: .init())
+            } catch {
+                // The bundle may have moved since launch, though the app still runs.
+                app.activate()
+            }
+        }
+    }
 
     private static func pressCloseButton(_ element: Element) -> Bool {
         guard let button = AXWindowAccess.element(element.window, kAXCloseButtonAttribute) else {

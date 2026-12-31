@@ -50,7 +50,8 @@ private struct WindowSwitchRow: View {
     }
 
     private var trailing: String {
-        entry.isMinimized ? String(localized: "\(entry.appName) · Minimized") : entry.appName
+        if entry.isWindowless { return String(localized: "No open windows") }
+        return entry.isMinimized ? String(localized: "\(entry.appName) · Minimized") : entry.appName
     }
 
     var body: some View {
@@ -63,10 +64,10 @@ private struct WindowSwitchRow: View {
                 }
             }
             .frame(width: metrics.size.resultRowIcon, height: metrics.size.resultRowIcon)
-            .opacity(entry.isMinimized ? 0.5 : 1)
+            .opacity(entry.isOnDesktop ? 1 : 0.5)
             Text(entry.displayTitle)
                 .font(metrics.typography.rowTitle)
-                .foregroundStyle(entry.isMinimized ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+                .foregroundStyle(entry.isOnDesktop ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer(minLength: metrics.spacing.md)

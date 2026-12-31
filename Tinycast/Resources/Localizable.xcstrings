@@ -15005,6 +15005,16 @@
         }
       }
     },
+    "It quit before the switch landed. Search again and retry." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 在切換完成前已結束。請重新搜尋並再試一次。"
+          }
+        }
+      }
+    },
     "Italic" : {
       "localizations" : {
         "zh-Hant" : {
@@ -25598,6 +25608,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "切換此聊天的模型"
+          }
+        }
+      }
+    },
+    "Switch to App" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換到 App"
           }
         }
       }

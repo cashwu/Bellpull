@@ -42,8 +42,9 @@ final class WindowSwitchActions {
     }
 
     func menuItems(for entry: WindowSwitchEntry) -> [PopoverMenuItem] {
+        guard !entry.isWindowless else { return [] }
         var items: [PopoverMenuItem] = []
-        if !entry.isMinimized {
+        if entry.isOnDesktop {
             items.append(
                 PopoverMenuItem(
                     title: String(localized: "Toggle Fullscreen"),
@@ -59,7 +60,8 @@ final class WindowSwitchActions {
 
     /// The row leaves once the window does, as an app may ask before it lets the window go.
     func close(_ entry: WindowSwitchEntry) {
-        guard !session.isFollowing(entry.handle), let listed = session.element(for: entry.handle)
+        guard !entry.isWindowless, !session.isFollowing(entry.handle),
+            let listed = session.element(for: entry.handle)
         else { return }
         // Before `resolve`, which would report an app that quit with the window.
         guard controls.closeProgress(listed) != .closed else { return session.remove([entry.handle]) }
@@ -81,9 +83,9 @@ final class WindowSwitchActions {
         }
     }
 
-    /// A minimized window has no screen to fill, so its row offers nothing to toggle.
+    /// Only a window on the desktop has a screen to fill, so the other rows offer nothing to toggle.
     func toggleFullScreen(_ entry: WindowSwitchEntry) {
-        guard !entry.isMinimized, !session.isFollowing(entry.handle), let element = resolve(entry)
+        guard entry.isOnDesktop, !session.isFollowing(entry.handle), let element = resolve(entry)
         else { return }
         guard let isFullScreen = controls.isFullScreen(element),
             controls.requestFullScreen(element, !isFullScreen)

@@ -46,7 +46,7 @@ enum RoomWindowSweep {
             }
             let reported: [AXUIElement]
             do {
-                reported = try reportedWindows(of: application, app: app)
+                reported = try AXWindowAccess.reportedWindows(of: application, app: app)
             } catch {
                 unavailableApps[bundleID] = error.status
                 continue
@@ -74,17 +74,6 @@ enum RoomWindowSweep {
         return Snapshot(
             screens: AXScreens.layoutScreens(geometry: geometry), windows: windows,
             unavailableApps: unavailableApps, elements: elements)
-    }
-
-    /// A web-based app can list no windows until asked through accessibility; ask, then stop.
-    private static func reportedWindows(
-        of application: AXUIElement, app: NSRunningApplication
-    ) throws(AXWindowAccess.WindowListFailure) -> [AXUIElement] {
-        let windows = try AXWindowAccess.windows(in: application)
-        guard windows.isEmpty, !app.isHidden else { return windows }
-        AXWindowAccess.setManualAccessibility(true, application: application)
-        defer { AXWindowAccess.setManualAccessibility(false, application: application) }
-        return try AXWindowAccess.windows(in: application)
     }
 
     /// A hidden or minimized app's windows read as dialogs for a while; a real one can minimize.

@@ -54,7 +54,8 @@ struct WindowSwitchTests {
     ) {
         #expect(
             WindowSwitchPolicy.isSwitchable(
-                isStandardWindow: standard, isMinimized: minimized, canMinimize: canMinimize) == offered)
+                isStandardWindow: standard, isMinimized: minimized, isAppHidden: false,
+                canMinimize: canMinimize) == offered)
     }
 
     @Test(arguments: [("", [0, 1, 2]), ("Safari", [1, 2]), ("zzz", [])])

@@ -1,6 +1,7 @@
 import Foundation
 
-/// One open window the switcher offers. A handle, not an `AXUIElement`: this layer stays pure.
+/// One open window the switcher offers, or a running app without one. A handle, not an
+/// `AXUIElement`: this layer stays pure.
 struct WindowSwitchEntry: Identifiable, Hashable, Sendable {
     /// The app's own front-to-back order, flattened across apps; also indexes the live elements.
     let handle: Int
@@ -12,9 +13,14 @@ struct WindowSwitchEntry: Identifiable, Hashable, Sendable {
     var isMinimized: Bool
     /// Lower is nearer the front; `.max` when the app has no on-screen window to rank it by.
     let appRank: Int
+    /// The row stands for a running app that has no window to switch to.
+    var isWindowless = false
 
     /// A string, because every palette list identifies its rows by one.
     var id: String { String(handle) }
+
+    /// False for a minimized window and for an app without one: nothing to minimize or fullscreen.
+    var isOnDesktop: Bool { !isMinimized && !isWindowless }
 
     /// A document window with no title yet reads as its app rather than as a blank row.
     var displayTitle: String {

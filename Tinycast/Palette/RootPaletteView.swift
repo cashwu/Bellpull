@@ -103,7 +103,7 @@ struct RootPaletteView: View {
                 session: menuSearch, core: core,
                 scrollToFollow: { scroll = ScrollIntent(kind: .follow) })
         case .switchWindows:
-            return WindowSwitchScreen(session: windowSwitch, core: core)
+            return WindowSwitchScreen(session: windowSwitch, core: core, vm: vm)
         case .rooms:
             return RoomsScreen(coordinator: core.roomCoordinator, session: core.roomSession, vm: vm)
         case .roomWindows:

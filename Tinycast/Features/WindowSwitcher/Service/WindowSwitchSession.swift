@@ -92,7 +92,7 @@ final class WindowSwitchSession {
         ) { [weak self] in self?.removeWindows(of: $0.application.processIdentifier) }
     }
 
-    private func removeWindows(of pid: pid_t) {
+    func removeWindows(of pid: pid_t) {
         let gone = Set(elements.compactMap { $0.value.app.processIdentifier == pid ? $0.key : nil })
         guard !gone.isEmpty else { return }
         remove(gone)
