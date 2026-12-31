@@ -34,7 +34,7 @@
 | `CA` | 行事曆 | [2026-12-29-event-editor-fields.md](superpowers/specs/2026-12-29-event-editor-fields.md)（T1） | T2 |
 | `CC` | 計算機 | [2026-12-29-calculator-dates.md](superpowers/specs/2026-12-29-calculator-dates.md)（T1、T4）、[2026-12-30-calculator-unix-dbm.md](superpowers/specs/2026-12-30-calculator-unix-dbm.md)（T3） | T4 |
 | `WG` | 小工具 | 尚無 | T1 |
-| `BP` | 改名為 Bellpull | 尚無 | T13 |
+| `BP` | 改名為 Bellpull | 尚無 | T14 |
 
 ## 待辦
 
@@ -744,7 +744,7 @@
 
 ### 改名為 Bellpull
 
-共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）見 [plans/2026-12-31-rename-to-bellpull.md](superpowers/plans/2026-12-31-rename-to-bellpull.md)。建議順序是 T2 → T3～T9、T13 與 `FS-T9` → T10、T11、T12 → T1。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
+共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）見 [plans/2026-12-31-rename-to-bellpull.md](superpowers/plans/2026-12-31-rename-to-bellpull.md)。建議順序是 T2 → T3～T9、T13 與 `FS-T9` → T10、T11、T12 → T1；T14（本機資料夾）在 T11 之後找時間做。先移除再改名，要改的檔案比較少。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
 
 - [ ] **BP-T3** 移除上游的官網、CI、發版與社群檔案
   - 狀態：可開工；必要
@@ -906,6 +906,27 @@
     - 官方版的 Tinycast 之後是否可能裝回來，決定要不要繼續註冊 `tinycast://`
     - 鑰匙圈的舊項目由舊簽章建立，讀取時 macOS 可能逐項詢問；可以接受，或改成重新輸入
   - 依賴：BP-T10、BP-T11
+
+- [ ] **BP-T14** 每台 Mac 的本機資料夾改名為 `Bellpull`
+  - 狀態：可開工；選做
+  - 來源：GitHub repo 改名後，使用者詢問本機資料夾與 T3 專案要不要一起改，決定等程式碼改名後再做（2026-12-31）
+  - 目的：本機資料夾和 repo、程式碼使用同一個名稱
+  - 範圍：每台有這個 repo 的 Mac（目前是 M5 與 M2）各做一次，先做完一台並確認正常，再做下一台
+    - `~/Github/tinycast` 改為 `~/Github/Bellpull`；既有的 git worktree 用 `git worktree repair` 修復
+    - T3 專案的路徑與標題；不是新增專案，否則舊的對話會留在另一個專案
+    - `~/.claude/projects/` 中依路徑存放的專案記憶與對話紀錄
+    - 每天檢查上游新版本的 T3 排程，以及 repo 以外其他寫死路徑的個人設定
+    - `AGENTS.md` 的 Repository 結構中的根目錄名稱
+    - `build/` 的建置快取記錄舊路徑，要重新建置
+  - 注意：
+    - 改名會讓進行中的工作階段失去工作目錄。執行前確認那台 Mac 沒有工作在跑、沒有未 commit 的修改，並取得使用者同意
+    - 不能從這個資料夾裡的工作階段執行，改由使用者在終端機執行，或從別的專案的工作階段執行
+    - 先確認 T3 改路徑後舊對話能不能繼續；不能的話，由使用者決定要不要改
+  - 依賴：BP-T11
+  - 驗收：
+    - 兩台的專案在 T3 仍併在一起，舊對話看得到，新對話能讀到原本的專案記憶
+    - `git worktree list` 沒有失效的路徑（原本就失效的除外），`git status` 正常
+    - 完整驗證通過，每日排程能執行
 
 - [ ] **BP-T1** 重拍 README 的截圖
   - 狀態：可開工；選做
