@@ -250,21 +250,21 @@ extension AppEntry {
     init(_ layout: WindowLayout) {
         self.init(
             id: layout.entryID, name: layout.name,
-            url: URL(string: "tinycast://window-layout/" + layout.id.uuidString)!,
+            url: URL(string: "bellpull://window-layout/" + layout.id.uuidString)!,
             bundleID: nil, kind: .windowLayout, symbolName: layout.iconSymbol)
     }
 
     init(_ room: Room) {
         self.init(
             id: room.entryID, name: room.name,
-            url: URL(string: "tinycast://window-room/" + room.id.uuidString)!,
+            url: URL(string: "bellpull://window-room/" + room.id.uuidString)!,
             bundleID: nil, kind: .windowRoom)
     }
 
     init(_ command: WindowCommand) {
         self.init(
             id: command.entryID, name: command.name,
-            url: URL(string: "tinycast://window-command/" + command.id.rawValue)!,
+            url: URL(string: "bellpull://window-command/" + command.id.rawValue)!,
             bundleID: nil, kind: .windowCommand, alternateTitles: [command.englishName])
     }
 
@@ -272,14 +272,14 @@ extension AppEntry {
     init(_ size: CustomWindowSize) {
         self.init(
             id: size.entryID, name: size.name,
-            url: URL(string: "tinycast://window-size/" + size.id.uuidString)!,
+            url: URL(string: "bellpull://window-size/" + size.id.uuidString)!,
             bundleID: nil, kind: .windowCommand)
     }
 
     init(_ action: CustomQuickAction) {
         self.init(
             id: action.entryID, name: action.name,
-            url: URL(string: "tinycast://quick-action/" + action.id.uuidString)!,
+            url: URL(string: "bellpull://quick-action/" + action.id.uuidString)!,
             bundleID: nil, kind: .quickAction, symbolName: action.iconSymbol)
     }
 
@@ -287,21 +287,21 @@ extension AppEntry {
     init(_ preset: ChatPreset) {
         self.init(
             id: preset.entryID, name: preset.name,
-            url: URL(string: "tinycast://chat-preset/" + preset.id.uuidString)!,
+            url: URL(string: "bellpull://chat-preset/" + preset.id.uuidString)!,
             bundleID: nil, kind: .chatPreset, settingsOwner: .ai, symbolName: preset.iconSymbol)
     }
 
     init(_ command: CustomCommand) {
         self.init(
             id: command.entryID, name: command.name,
-            url: URL(string: "tinycast://custom-command/" + command.id.uuidString)!,
+            url: URL(string: "bellpull://custom-command/" + command.id.uuidString)!,
             bundleID: nil, kind: .customCommand, symbolName: command.iconSymbol)
     }
 
     init(_ quicklink: Quicklink) {
         self.init(
             id: quicklink.entryID, name: quicklink.name,
-            url: URL(string: "tinycast://quicklink/" + quicklink.id.uuidString)!,
+            url: URL(string: "bellpull://quicklink/" + quicklink.id.uuidString)!,
             bundleID: nil, kind: .quicklink,
             symbolName: quicklink.iconSymbol
                 ?? QuicklinkDestination.detect(quicklink.link)?.defaultSymbol)
@@ -396,7 +396,7 @@ final class AppIndex {
         .map { command in
             AppEntry(
                 id: command.entryID, name: command.name,
-                url: URL(string: "tinycast://system-action/" + command.id.rawValue)!,
+                url: URL(string: "bellpull://system-action/" + command.id.rawValue)!,
                 bundleID: nil, kind: .systemAction, alternateTitles: [command.englishName])
         }
         .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
@@ -866,7 +866,7 @@ final class AppIndex {
         }
     }
 
-    private static let ownBundlePrefix = "com.abueammar.tinycast"
+    private static let ownBundlePrefix = "com.cash.bellpull"
 
     private func signals(
         for entry: AppEntry, usage: LauncherRankingStore.Snapshot

@@ -61,7 +61,7 @@
 | 指令參數、偏好設定、OAuth 登入 | 恢復 | |
 | 選單列指令、背景更新 | 恢復 | |
 | 快速鍵、別名、最愛、隱藏、自訂圖示 | 恢復 | |
-| `raycast://`、`com.raycast://` 與 `tinycast://extensions/…` 連結 | 恢復，但改為先詢問 | 見 R8 |
+| `raycast://`、`com.raycast://` 與 `bellpull://extensions/…` 連結 | 恢復，但改為先詢問 | 見 R8 |
 | 清理安裝殘留檔案 | 恢復 | |
 | 備份帶入「顯示於啟動器」與自訂圖示 | 不恢復 | 見 R3 |
 | iCloud 同步 | 不恢復 | 見「不做」 |
@@ -90,7 +90,7 @@
 - **R6 安裝失敗或取消**：不留下安裝到一半的 extension；重新安裝失敗時，原本的版本保留。
 - **R7 執行位置**：只在主程式執行。設定視窗的程序只讀取清單與狀態，修改都交給主程式。
 - **R8 連結**：
-  - `raycast://extensions/<owner>/<extension>/<command>`、`com.raycast://` 與 `tinycast://extensions/…` 執行已安裝的指令。連結來自 Bellpull 以外時，先詢問使用者，可以選擇一律允許；和其他 `tinycast://` 連結的規則相同。原因：上游後來規定所有會執行指令的外部連結都要詢問，這裡沒有理由例外。舊版不會詢問。
+  - `raycast://extensions/<owner>/<extension>/<command>`、`com.raycast://` 與 `bellpull://extensions/…` 執行已安裝的指令。連結來自 Bellpull 以外時，先詢問使用者，可以選擇一律允許；和其他 `bellpull://` 連結的規則相同。原因：上游後來規定所有會執行指令的外部連結都要詢問，這裡沒有理由例外。舊版不會詢問。
   - `raycast://extensions/<owner>/<extension>?source=webstore` 只開啟設定頁並找到該 extension，不會自動安裝；內建的標示「內建」，沒有安裝按鈕。
   - 功能關閉時不執行，提示到設定開啟。
   - 同時安裝 Raycast 時，由 macOS 決定 `raycast://` 由哪個 app 開啟。

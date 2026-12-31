@@ -809,8 +809,8 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
-				BELLPULL_BUNDLE_IDENTIFIER = com.abueammar.tinycast.dev;
-				BELLPULL_URL_SCHEME = "tinycast-dev";
+				BELLPULL_BUNDLE_IDENTIFIER = com.cash.bellpull.dev;
+				BELLPULL_URL_SCHEME = "bellpull-dev";
 			};
 			name = Debug;
 		};
@@ -823,7 +823,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.abueammar.tinycast.ClipboardTextHelper;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cash.bellpull.ClipboardTextHelper;
 				PRODUCT_MODULE_NAME = ClipboardTextHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -840,7 +840,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.abueammar.tinycast.FileIndexHelper;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cash.bellpull.FileIndexHelper;
 				PRODUCT_MODULE_NAME = FileIndexHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -874,7 +874,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.abueammar.tinycast.FileIndexHelper;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cash.bellpull.FileIndexHelper;
 				PRODUCT_MODULE_NAME = FileIndexHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -948,8 +948,8 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
-				BELLPULL_BUNDLE_IDENTIFIER = com.abueammar.tinycast;
-				BELLPULL_URL_SCHEME = tinycast;
+				BELLPULL_BUNDLE_IDENTIFIER = com.cash.bellpull;
+				BELLPULL_URL_SCHEME = bellpull;
 			};
 			name = Release;
 		};
@@ -963,7 +963,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.abueammar.tinycast.ClipboardTextHelper;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cash.bellpull.ClipboardTextHelper;
 				PRODUCT_MODULE_NAME = ClipboardTextHelper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1003,8 +1003,8 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
-				BELLPULL_BUNDLE_IDENTIFIER = com.abueammar.tinycast.dev.e2e;
-				BELLPULL_URL_SCHEME = "tinycast-dev-e2e";
+				BELLPULL_BUNDLE_IDENTIFIER = com.cash.bellpull.dev.e2e;
+				BELLPULL_URL_SCHEME = "bellpull-dev-e2e";
 			};
 			name = EndToEnd;
 		};

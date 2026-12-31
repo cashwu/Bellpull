@@ -23,7 +23,7 @@ extension DesktopTests {
                 try desktop.search("clipboard").requireGone()
                 try desktop.app.staticTexts["Copied text from 1 QR code"].requireVisible()
                 #expect(board.string(forType: .string) == Self.content)
-                try await desktop.reopen(url: URL(string: "tinycast-dev-e2e://command/clipboard-history"))
+                try await desktop.reopen(url: URL(string: "bellpull-dev-e2e://command/clipboard-history"))
                 try desktop.app.scrollViews.firstMatch.staticTexts[Self.content].requireVisible()
             }
         }

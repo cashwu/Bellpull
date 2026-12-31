@@ -4,6 +4,16 @@
     "" : {
 
     },
+    "%@ is still running." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 仍在執行。"
+          }
+        }
+      }
+    },
     "%@ %@ limit at %lld%%" : {
       "localizations" : {
         "en" : {
@@ -3440,12 +3450,12 @@
         }
       }
     },
-    "A .tinycast file exported from Bellpull." : {
+    "A .bellpull file, or a .tinycast file from an earlier version." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從 Bellpull 匯出的 .tinycast 檔案。"
+            "value" : "一個 .bellpull 檔案，或舊版匯出的 .tinycast 檔案。"
           }
         }
       }
@@ -5762,6 +5772,16 @@
         }
       }
     },
+    "Bellpull starts with a copy of your settings and data from %@. The originals stay where they are." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bellpull 會先拷貝你在 %@ 的設定與資料。原本的資料會留在原處。"
+          }
+        }
+      }
+    },
     "Between tiled windows and screen edges." : {
       "localizations" : {
         "zh-Hant" : {
@@ -6060,6 +6080,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "中日韓符號"
+          }
+        }
+      }
+    },
+    "Couldn't copy the data from %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法拷貝 %@ 的資料"
           }
         }
       }
@@ -19494,6 +19524,26 @@
         }
       }
     },
+    "Quit %@ and Continue" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束 %@ 並繼續"
+          }
+        }
+      }
+    },
+    "Quit %@ to copy its data?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要結束 %@ 並拷貝它的資料嗎？"
+          }
+        }
+      }
+    },
     "Quit %@ to use the Hyper Key" : {
       "localizations" : {
         "zh-Hant" : {
@@ -25105,12 +25155,12 @@
         }
       }
     },
-    "The ticked items, as one .tinycast file." : {
+    "The ticked items, as one .bellpull file." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已勾選的項目，合併為一個 .tinycast 檔案。"
+            "value" : "已勾選的項目，合併為一個 .bellpull 檔案。"
           }
         }
       }

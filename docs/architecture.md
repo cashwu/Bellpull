@@ -138,8 +138,10 @@ store starts the helper on demand and reaps it after the selected idle delay or 
 
 ## Entry points and windows
 
-`BellpullLaunch` (`@main`) pins the interface language, then runs `BellpullApp`, which declares
-only two `MenuBarExtra` scenes: Bellpull's own item and the
+`BellpullLaunch` (`@main`) first copies Tinycast's data when there is any to copy
+([migrations.md](migrations.md#data-from-tinycasts-bundle-identifier)); with something to ask, a small
+app of its own runs instead and then opens Bellpull again. Otherwise it pins the interface language
+and runs `BellpullApp`, which declares only two `MenuBarExtra` scenes: Bellpull's own item and the
 calendar's, each inserted by one preference and independent of the other; everything else visible is
 driven imperatively from AppKit. Notes' item and the AI usage gauge are `NSStatusItem`s their
 coordinators add and remove (`NotesCoordinator`, `PlanUsageCoordinator`), since a gauge drawn per

@@ -17,7 +17,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         self = tab
     }
 
-    /// `tinycast://settings/<slug>`; spelled out, so renaming a case never breaks a saved link.
+    /// `bellpull://settings/<slug>`; spelled out, so renaming a case never breaks a saved link.
     var slug: String {
         switch self {
         case .general: "general"

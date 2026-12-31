@@ -35,7 +35,7 @@ struct RaycastExtensionDeepLink: Sendable, Equatable {
 
     static func claims(_ url: URL) -> Bool {
         guard let scheme = url.scheme?.lowercased() else { return false }
-        return ["raycast", "tinycast", "tinycast-dev", "com.raycast", "raycastinternal"].contains(scheme)
+        return ["raycast", "bellpull", "bellpull-dev", "com.raycast", "raycastinternal"].contains(scheme)
     }
 
     /// Raycast's own schemes, and the one host of this app's scheme that names its extensions.

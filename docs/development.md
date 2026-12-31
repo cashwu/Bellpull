@@ -54,13 +54,13 @@ download on demand; none are app resources.
 
 ### The dev channel
 
-Debug builds are a separate channel: **`Bellpull Dev.app`**, bundle id `com.abueammar.tinycast.dev`.
+Debug builds are a separate channel: **`Bellpull Dev.app`**, bundle id `com.cash.bellpull.dev`.
 Every persisted thing is keyed by bundle id: `~/Library/Preferences/<id>.plist` (settings and hotkey
 bindings), `~/Library/Application Support/<id>/` (the onboarding marker, Notes, snippets, quicklinks,
 clipboard history, calculator history, launch ranking and frequent emoji; Notes and snippets unless
 they are kept in another folder),
-`~/Library/Caches/<id>/` (exchange rates, downloaded models and scratch files), the `tinycast-dev://` link scheme
-(`tinycast://` on stable), the `SMAppService`
+`~/Library/Caches/<id>/` (exchange rates, downloaded models and scratch files), the `bellpull-dev://` link scheme
+(`bellpull://` on stable), the `SMAppService`
 login item, and the Accessibility / Input Monitoring (TCC) grants, so a local build can neither read
 nor clobber an installed app's state, and both run side by side.
 

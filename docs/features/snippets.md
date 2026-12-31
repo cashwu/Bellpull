@@ -41,7 +41,7 @@ version. Nothing in the app chooses another.
 `SnippetsStore.relocate` stops, swaps and reloads. The folder is excluded from backups and never
 synced, since it names a place on this Mac.
 
-Debug (`com.abueammar.tinycast.dev`), beta, and stable therefore never share snippet files. The storage
+Debug (`com.cash.bellpull.dev`), beta, and stable therefore never share snippet files. The storage
 root and bundle identifier are injectable, so `SnippetsTests` uses its own temporary libraries.
 
 A stored snippet's identity is the standardized path of its Markdown file. Changing `name` or other

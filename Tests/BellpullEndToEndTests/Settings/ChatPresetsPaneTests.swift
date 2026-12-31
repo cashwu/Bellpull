@@ -287,7 +287,7 @@ extension DesktopTests {
 
         /// `Desktop.reopen` expects one process, and Settings' own is a second.
         private func open(_ route: String) async throws {
-            let url = try #require(URL(string: "tinycast-dev-e2e://\(route)"))
+            let url = try #require(URL(string: "bellpull-dev-e2e://\(route)"))
             let bundle = try #require(instances.first?.bundleURL)
             _ = try await NSWorkspace.shared.open(
                 [url], withApplicationAt: bundle, configuration: NSWorkspace.OpenConfiguration())

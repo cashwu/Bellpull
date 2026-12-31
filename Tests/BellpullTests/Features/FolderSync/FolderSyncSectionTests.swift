@@ -87,7 +87,7 @@ extension FolderSyncSuite {
 
         @Test(
             "A folder that can't be written to says so and changes nothing",
-            arguments: ["", Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast"], [0o500, 0o300])
+            arguments: ["", Bundle.main.bundleIdentifier ?? "com.cash.bellpull"], [0o500, 0o300])
         func anUnwritableFolderIsRefused(locked: String, permissions: Int) throws {
             let scratch = try ScratchDirectory("folder-sync-section")
             let preferences = try ScratchDefaults("folder-sync-section")

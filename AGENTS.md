@@ -2,7 +2,7 @@
 
 本文件提供 AI coding agent 在 Bellpull（喚鈴）repository 工作時共用的背景與規則。
 
-Bellpull 修改自 [abue-ammar/tinycast](https://github.com/abue-ammar/tinycast)（以下稱「上游」），現在獨立開發：只加使用者自己要的功能，不合併上游的更新，也不送 PR 回上游。使用者日常使用的就是這個 repo 建置的版本。改名還沒完成：bundle ID、網址 scheme（`tinycast://`）、備份副檔名（`.tinycast`）與少數會影響已存資料的識別碼仍使用 Tinycast 的名稱，由 [BP-T12](docs/task.md#改名為-bellpull) 處理；在那之前不要順手改掉。
+Bellpull 修改自 [abue-ammar/tinycast](https://github.com/abue-ammar/tinycast)（以下稱「上游」），現在獨立開發：只加使用者自己要的功能，不合併上游的更新，也不送 PR 回上游。使用者日常使用的就是這個 repo 建置的版本。少數會影響已存資料或和舊版互相辨識的識別碼仍使用 Tinycast 的名稱，清單與原因見[設計](docs/superpowers/specs/2027-01-01-bundle-id.md)的 R9，不要順手改掉。
 
 文件：
 
@@ -65,7 +65,7 @@ tinycast/
 - **設定視窗是另一個程序**：設定視窗在 `UserDefaults` 以外寫入的 store 需要 `SharedDomain`，否則主程式會用舊資料蓋掉新資料（architecture.md 的 Processes）。
 - **Model 保持純粹**：`Model/`、`Sources/`、package，以及 `.swiftlint.yml` 的 `model_purity` 列出的檔案不 import AppKit、SwiftUI、Cocoa；時鐘、匯率等環境輸入用注入的，這樣才能獨立測試。
 - **嚴格並行檢查**：遵守 Swift 6 strict concurrency，不為了通過編譯關閉檢查。耗時工作離開 main actor；每個 task 要有擁有者並處理取消，`await` 之後重新確認狀態是否還有效。
-- **保護使用者資料**：安裝版目前仍和官方版 Tinycast 共用 bundle ID、設定與資料，升級時不能遺失。持久化資料依 `Bundle.main.bundleIdentifier` 分開，讓開發用的 `Bellpull Dev` 碰不到日常資料。需要資料遷移時先說明做法，並把移除條件記在該功能的設計文件。
+- **保護使用者資料**：使用者的設定與資料在升級時不能遺失。持久化資料依 `Bundle.main.bundleIdentifier` 分開，讓開發用的 `Bellpull Dev` 碰不到日常資料。需要資料遷移時先說明做法，並把移除條件記在該功能的設計文件。
 - **設定項目**：新增偏好設定時，分別決定要不要進備份與資料夾同步；加入 `SettingsFileKey` 的設定會同步到其他 Mac，所以使用者內容、這台電腦專屬的狀態與各台不同的位置（例如筆記與文字片段的資料夾）不能加入。備份與同步都不能用來授予權限。新增的設定頁要列在 `SettingsSection.tabs`，漏列時頁面不會出現，測試也不會失敗（[backup.md](docs/features/backup.md)、[settings-file.md](docs/features/settings-file.md)）。
 - **網路**：使用私有的 `.ephemeral` session 並設 `urlCache = nil`，不用 `URLSession.shared`。
 - **介面**：設計數值用 `Theme.swift`。詢問用 `DialogController`，回報用 `HUDPresenter`，設定頁用 SwiftUI 的 `confirmationDialog` 或 `alert`；不用 `NSAlert`。不修改 `DesignSystem/Scrolling/` 的 `EdgeDissolve.swift` 與 `ThinScrollbar.swift`。

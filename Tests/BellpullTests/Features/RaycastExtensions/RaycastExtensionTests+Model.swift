@@ -205,22 +205,22 @@ extension RaycastExtensionTests {
             String(describing: canonical?.extensionCandidates))
 
         let tiny = RaycastExtensionDeepLink.parse(
-            url: URL(string: "tinycast://extensions/linear/linear/create-issue")!)
-        check("deeplink mirrors raycast:// as tinycast://", tiny == canonical)
+            url: URL(string: "bellpull://extensions/linear/linear/create-issue")!)
+        check("deeplink mirrors raycast:// as bellpull://", tiny == canonical)
         let copied = RaycastExtensionDeepLink.url(
-            extensionName: "linear/linear", commandName: "create-issue", arguments: [:], scheme: "tinycast")
+            extensionName: "linear/linear", commandName: "create-issue", arguments: [:], scheme: "bellpull")
         check(
             "a copied scoped deeplink parses back to its command",
             copied.flatMap(RaycastExtensionDeepLink.parse) == canonical, String(describing: copied))
         let copiedBare = RaycastExtensionDeepLink.url(
-            extensionName: "demo", commandName: "search", arguments: [:], scheme: "tinycast-dev")
+            extensionName: "demo", commandName: "search", arguments: [:], scheme: "bellpull-dev")
         check(
             "a copied bare deeplink parses back to its command",
             copiedBare.flatMap(RaycastExtensionDeepLink.parse)?.extensionCandidates == ["demo"],
             String(describing: copiedBare))
         let typed = ["query": "a & b = c + d", "tag": "café ✓"]
         let copiedTyped = RaycastExtensionDeepLink.url(
-            extensionName: "demo", commandName: "search", arguments: typed, scheme: "tinycast")
+            extensionName: "demo", commandName: "search", arguments: typed, scheme: "bellpull")
         check(
             "a copied deeplink carries the arguments typed into the row",
             copiedTyped.flatMap(RaycastExtensionDeepLink.parse)?.arguments == typed, String(describing: copiedTyped))
@@ -240,7 +240,7 @@ extension RaycastExtensionTests {
         check(
             "store Install accepts the Bellpull scheme",
             RaycastExtensionDeepLink.route(
-                url: URL(string: "tinycast://extensions/linear/linear?source=webstore")!) == install)
+                url: URL(string: "bellpull://extensions/linear/linear?source=webstore")!) == install)
         check(
             "store Install accepts the path-based scheme",
             RaycastExtensionDeepLink.route(

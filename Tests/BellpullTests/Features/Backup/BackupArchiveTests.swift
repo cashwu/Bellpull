@@ -17,7 +17,9 @@ extension BackupSuite {
             scratch = try ScratchDirectory("backup-archive")
         }
 
-        @Test func anArchivePreservesContentsAndManifestAndExtractsAsTheCurrentUser() throws {
+        /// `2027-01-01-bundle-id.md` E13: a file with the old extension opens like a new one.
+        @Test(arguments: ["bellpull", "tinycast"])
+        func anArchivePreservesContentsAndManifestAndExtractsAsTheCurrentUser(_ type: String) throws {
             let bundle = BackupBundle(root: root.appending(path: "seal"))
             try bundle.prepare(BackupCategory.all)
             let png = Data((0..<200_000).map { UInt8($0 % 251) })
@@ -29,7 +31,7 @@ extension BackupSuite {
                 appVersion: "1.2.3", createdAt: date, counts: ["clipboard": 1, "notes": 1])
             try bundle.writeManifest(manifest)
 
-            let archive = root.appending(path: "out.tinycast")
+            let archive = root.appending(path: "out.\(type)")
             let reopened = BackupBundle(root: root.appending(path: "open"))
             try BackupArchive.seal(directory: bundle.root, into: archive)
             try BackupArchive.open(file: archive, into: reopened.root)
@@ -120,7 +122,7 @@ extension BackupSuite {
         }
 
         @Test func openingNonArchiveDataThrows() throws {
-            let file = root.appending(path: "garbage.tinycast")
+            let file = root.appending(path: "garbage.bellpull")
             try Data("not an archive".utf8).write(to: file)
             #expect(throws: (any Error).self) {
                 try BackupArchive.open(file: file, into: root.appending(path: "garbage-out"))
@@ -138,7 +140,7 @@ extension BackupSuite {
         @Test func anArchiveEntryCannotWriteOutsideTheDestination() throws {
             let payload = Data("escaped".utf8)
             let path = "../escape.txt"
-            let archive = try archiveWithOneEntry(named: "evil.tinycast") { encoder in
+            let archive = try archiveWithOneEntry(named: "evil.bellpull") { encoder in
                 let header = ArchiveHeader()
                 header.append(
                     .uint(
@@ -165,7 +167,7 @@ extension BackupSuite {
         }
 
         @Test func anArchiveContainingASymlinkIsRejected() throws {
-            let archive = try archiveWithOneEntry(named: "linked.tinycast") { encoder in
+            let archive = try archiveWithOneEntry(named: "linked.bellpull") { encoder in
                 let header = ArchiveHeader()
                 header.append(.uint(key: ArchiveHeader.FieldKey("TYP"), value: UInt64(UInt8(ascii: "L"))))
                 header.append(.string(key: ArchiveHeader.FieldKey("PAT"), value: "notes"))

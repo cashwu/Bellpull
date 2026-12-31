@@ -8,7 +8,7 @@ extension PlatformSuite {
     struct ProductNameTests {
         static let tables = ["Localizable.strings", "Localizable.stringsdict", "InfoPlist.strings"]
 
-        /// The backup extension keeps the old name so that existing exports still open.
+        /// Import still takes `.tinycast` files, and says so.
         private static func namesTheOldApp(_ text: String) -> Bool {
             text.replacing(".tinycast", with: "").localizedCaseInsensitiveContains("tinycast")
         }
@@ -29,15 +29,17 @@ extension PlatformSuite {
             #expect(texts.filter(Self.namesTheOldApp) == [])
         }
 
-        /// Export still writes `.tinycast`, so a translation may not name another file type.
+        /// A translation may not name other file types than its key does.
         @Test func aTranslationNamesTheSameBackupFileAsItsKey() throws {
             let folder = try #require(Bundle.bellpull.url(forResource: "zh-Hant", withExtension: "lproj"))
             let data = try Data(contentsOf: folder.appending(path: "Localizable.strings"))
             let table = try #require(
                 try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: String])
-            let backups = table.filter { $0.key.contains(".tinycast") }
-            try #require(!backups.isEmpty)
-            #expect(backups.filter { !$0.value.contains(".tinycast") } == [:])
+            for type in [".bellpull", ".tinycast"] {
+                let backups = table.filter { $0.key.contains(type) }
+                try #require(!backups.isEmpty)
+                #expect(backups.filter { !$0.value.contains(type) } == [:])
+            }
         }
 
         @Test func theAssistantIsToldTheCurrentName() {
@@ -114,6 +116,15 @@ extension PlatformSuite {
                 #expect(copyright.contains("© 2026 Abue Ammar") && !Self.namesTheOldApp(copyright))
                 let types = try #require(info["UTExportedTypeDeclarations"] as? [[String: Any]])
                 #expect(types.compactMap { $0["UTTypeDescription"] as? String } == ["Bellpull Backup"])
+            }
+
+            @Test("E14") func theOldLinksAreNotClaimed() throws {
+                let types = try #require(
+                    Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]])
+                #expect(
+                    types.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }
+                        == ["bellpull-dev", "raycast", "com.raycast"])
+                #expect(Bundle.main.bundleIdentifier == "com.cash.bellpull.dev")
             }
         #endif
     }

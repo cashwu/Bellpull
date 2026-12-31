@@ -1,7 +1,7 @@
 import AppKit
 import OSLog
 
-/// Runs `tinycast://` links. See docs/features/deeplinks.md.
+/// Runs `bellpull://` links. See docs/features/deeplinks.md.
 @MainActor
 final class DeepLinkCoordinator {
     struct AllowedLink: Identifiable {
@@ -169,7 +169,7 @@ final class DeepLinkCoordinator {
     }
 
     private func accepts(_ input: DeepLinkInput, for action: HotKeyAction) -> Bool {
-        // Its input travels in its own link, `tinycast://extensions/…`.
+        // Its input travels in its own link, `bellpull://extensions/…`.
         if case .raycastCommand = action { return input.isEmpty }
         guard case .systemAction(.setVolume) = action, let typed = Self.typedVolume(in: input) else {
             return true

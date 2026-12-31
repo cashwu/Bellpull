@@ -112,7 +112,7 @@ extension DesktopTests {
             try desktop.note.requireText("")
             desktop.app.typeText(note)
             try desktop.note.requireText(note)
-            try await desktop.reopen(url: URL(string: "tinycast-dev-e2e://command/ai-chat"))
+            try await desktop.reopen(url: URL(string: "bellpull-dev-e2e://command/ai-chat"))
             try desktop.search("ai").requireText("")
         }
 

@@ -21,7 +21,7 @@ enum Launch: String, Sendable {
 }
 
 enum EndToEnd {
-    static let bundleID = "com.abueammar.tinycast.dev.e2e"
+    static let bundleID = "com.cash.bellpull.dev.e2e"
     static let testCommandEscape = ProcessInfo.processInfo.environment["BELLPULL_TEST_COMMAND_ESCAPE"] == "1"
     static let testClipboard = ProcessInfo.processInfo.environment["BELLPULL_TEST_CLIPBOARD"] == "1"
     static let testSafari = ProcessInfo.processInfo.environment["BELLPULL_TEST_SAFARI"] == "1"

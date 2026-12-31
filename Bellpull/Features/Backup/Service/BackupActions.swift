@@ -3,7 +3,9 @@ import UniformTypeIdentifiers
 
 extension UTType {
     /// Not per-channel: a UTI names an interchange format, so Dev must read stable's exports.
-    static let bellpullBackup = UTType(exportedAs: "com.tinycast.backup")
+    static let bellpullBackup = UTType(exportedAs: "com.cash.bellpull.backup")
+    /// The same format under its old name; import only.
+    static let tinycastBackup = UTType(importedAs: "com.tinycast.backup")
 }
 
 @MainActor
@@ -22,13 +24,15 @@ enum BackupActions {
         return panel.url
     }
 
-    static func chooseJSONFile() -> URL? { chooseFile(ofType: .json) }
+    static func chooseJSONFile() -> URL? { chooseFile(ofTypes: [.json]) }
 
-    static func chooseBackupFile() -> URL? { chooseFile(ofType: .bellpullBackup) }
+    static let importedTypes: [UTType] = [.bellpullBackup, .tinycastBackup]
 
-    private static func chooseFile(ofType type: UTType) -> URL? {
+    static func chooseBackupFile() -> URL? { chooseFile(ofTypes: importedTypes) }
+
+    private static func chooseFile(ofTypes types: [UTType]) -> URL? {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [type]
+        panel.allowedContentTypes = types
         panel.allowsMultipleSelection = false
         NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK else { return nil }

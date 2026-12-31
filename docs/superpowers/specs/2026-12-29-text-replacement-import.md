@@ -45,7 +45,7 @@ macOS 把文字替代放在全域偏好設定的 `NSUserDictionaryReplacementIte
 | `SnippetCoordinator` | 新增 `textReplacements` |
 | `SnippetsSettingsView`、`SettingsSearchCatalog` | 各多一列 |
 
-`.tinycast` 備份與連結的匯入沿用上游的行為：關鍵字重複時兩個都保留。文字片段的檔案格式與偏好設定不變，不需要遷移。
+`.bellpull` 備份與連結的匯入沿用上游的行為：關鍵字重複時兩個都保留。文字片段的檔案格式與偏好設定不變，不需要遷移。
 
 ## 驗收範例
 

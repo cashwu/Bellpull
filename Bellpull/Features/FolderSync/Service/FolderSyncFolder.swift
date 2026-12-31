@@ -21,7 +21,7 @@ struct FolderSyncFolder: Sendable {
     let url: URL
     fileprivate let directory: URL
 
-    init(url: URL, bundleID: String = Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast") {
+    init(url: URL, bundleID: String = Bundle.main.bundleIdentifier ?? "com.cash.bellpull") {
         self.url = url
         directory = url.appending(path: bundleID, directoryHint: .isDirectory)
     }

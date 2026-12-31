@@ -85,7 +85,7 @@ extension DesktopTests {
                 try quickAI.requireGone()
 
                 // Quick AI's own command drops a preset nothing was sent with.
-                try await desktop.reopen(url: URL(string: "tinycast-dev-e2e://command/ai-chat"))
+                try await desktop.reopen(url: URL(string: "bellpull-dev-e2e://command/ai-chat"))
                 try quickAI.requireText("")
                 try pill.requireGone()
                 app.typeText("abc")
@@ -126,7 +126,7 @@ extension DesktopTests {
 
         // MARK: Setup
 
-        private func url(_ preset: String) -> URL? { URL(string: "tinycast-dev-e2e://chat-preset/\(preset)") }
+        private func url(_ preset: String) -> URL? { URL(string: "bellpull-dev-e2e://chat-preset/\(preset)") }
 
         /// The only provider is on this Mac; nothing listens on the default port, the discard one.
         private func preferences(isOn: Bool = true, port: UInt16 = 9) -> [String: Any] {

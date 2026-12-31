@@ -325,7 +325,7 @@ extension QuicklinksSuite {
             #expect(scenario.interactions.copyWhileVisible.isEmpty)
         }
 
-        @Test(arguments: ["tinycast", "tinycast-dev"])
+        @Test(arguments: ["bellpull", "bellpull-dev"])
         func ownSchemeLinkRoutesInternallyWithTrustedSource(_ scheme: String) async throws {
             let scenario = try makeScenario(
                 template: "\(scheme)://command/search-files?fallbackText={argument}")
@@ -372,7 +372,7 @@ extension QuicklinksSuite {
             let initialY = name.convert(name.bounds, to: mounted.hosting).minY
             let initialHeight = link.bounds.height
 
-            for value in ["t", "tinycast:/", "example.com", "example.com/{argument}", ""] {
+            for value in ["t", "bellpull:/", "example.com", "example.com/{argument}", ""] {
                 editor.link = value
                 mounted.render()
                 #expect(link.string == value)

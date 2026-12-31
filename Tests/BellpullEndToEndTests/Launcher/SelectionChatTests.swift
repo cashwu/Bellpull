@@ -42,12 +42,12 @@ extension DesktopTests {
             try await EndToEnd.run(.expanded, saved: { _ in preferences() }) { desktop in
                 try await openLauncher(over: Self.original, selecting: true, in: desktop)
                 try desktop.search().requireText("")
-                try await desktop.reopen(url: URL(string: "tinycast-dev-e2e://command/ai-chat"))
+                try await desktop.reopen(url: URL(string: "bellpull-dev-e2e://command/ai-chat"))
                 let field = desktop.search("ai")
                 try field.requireText("")
                 desktop.app.typeText("abc")
                 try field.requireText("abc")
-                try await desktop.reopen(url: URL(string: "tinycast-dev-e2e://command/ask-about-selection"))
+                try await desktop.reopen(url: URL(string: "bellpull-dev-e2e://command/ask-about-selection"))
                 try control("Attached \(Self.original)", in: desktop.app).requireVisible()
                 try field.requireText("abc")
             }
@@ -80,7 +80,7 @@ extension DesktopTests {
             desktop.app.typeText(text)
             try desktop.note.requireText(text)
             if selecting { desktop.command("a") }
-            try await desktop.reopen(url: URL(string: "tinycast-dev-e2e://search"))
+            try await desktop.reopen(url: URL(string: "bellpull-dev-e2e://search"))
         }
 
         /// The only provider is on this Mac; nothing listens on the default port, the discard one.

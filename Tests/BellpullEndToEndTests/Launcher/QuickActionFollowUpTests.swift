@@ -99,7 +99,7 @@ extension DesktopTests {
             desktop.app.typeText(Self.original)
             try desktop.note.requireText(Self.original)
             desktop.command("a")
-            try await desktop.reopen(url: URL(string: "tinycast-dev-e2e://search"))
+            try await desktop.reopen(url: URL(string: "bellpull-dev-e2e://search"))
             try desktop.launch("Summarize")
         }
 

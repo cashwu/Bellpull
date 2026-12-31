@@ -98,7 +98,7 @@ xcodebuild test -project Bellpull.xcodeproj -scheme BellpullEndToEnd -destinatio
 ```
 
 The `EndToEnd` configuration builds the same app target with Debug behavior and the
-`com.abueammar.tinycast.dev.e2e` identifier. Swift Testing drives the app through XCUIAutomation. Each
+`com.cash.bellpull.dev.e2e` identifier. Swift Testing drives the app through XCUIAutomation. Each
 case gets a temporary home with a fresh exchange rate cache. Relaunches within a case reuse that home.
 The runner terminates the test app and restores the previous app after each case.
 
@@ -114,7 +114,7 @@ and snippets.
   testing that it survives `relaunch()`.
 - The Settings tests check the child process lifetime and change Emoji through a synced
   folder in the temporary home, as another Mac would. Verify the controls inside the Settings window in the manual sweep.
-- Quicklinks and outside links use `tinycast-dev-e2e://`. The custom command prints its arguments
+- Quicklinks and outside links use `bellpull-dev-e2e://`. The custom command prints its arguments
   and appends them to a file in the temporary home.
 - Snippets expand into a test note. The emoji test checks the selected tone without pasting.
   Notes cancels Move to Trash. The store tests cover actual removal with an injected Trash folder.
@@ -388,7 +388,7 @@ so any of them can be taken from `main` whenever a change makes it worth knowing
 Run the core sweep for any change that touches the palette. Run the scoped section for each
 feature you touched. Budget about five minutes plus three per section.
 
-Run against the **Debug channel** (`Bellpull Dev.app`, `com.abueammar.tinycast.dev`). It has its own
+Run against the **Debug channel** (`Bellpull Dev.app`, `com.cash.bellpull.dev`). It has its own
 prefs, caches, TCC grants and login item, so this cannot disturb an installed copy.
 
 ### Core
@@ -942,11 +942,11 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 
 ### Deeplinks
 
-Debug answers `tinycast-dev://`; use that scheme for every link below.
+Debug answers `bellpull-dev://`; use that scheme for every link below.
 
 - ⇧⌘C on a command, window command, system action and quicklink row says Deeplink copied; ⌘K lists
   Copy Deeplink there, and not on an application or a System Settings pane. A row's link starts
-  `tinycast-dev://`
+  `bellpull-dev://`
 - Type into a quicklink's and a custom command's argument fields, then ⇧⌘C: the link carries the
   values, and opening it fills the same fields
 - Right-click a shortcut field in Settings (a command, a quicklink): Copy
@@ -989,7 +989,7 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
   window to 800 pt by 60%; `"width":"0"` reports the link
 - `?arguments=nope` on any link: a HUD says it can't open it, and nothing runs
 - `settings/permissions` opens Settings on Permissions; `settings/nope` shows the HUD
-- A quicklink whose link is `tinycast-dev://window-command/left-half` moves the window without
+- A quicklink whose link is `bellpull-dev://window-command/left-half` moves the window without
   asking. One whose link is another quicklink's says it can't, and nothing loops
 
 ### Settings and backup
@@ -998,7 +998,7 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 - Activity Monitor shows a Bellpull Dev (Settings) row while Settings is open, and it is gone a moment
   after the window closes; the main app's own footprint stays flat after visiting every pane
 - Settings comes to the front from the menu bar, ⌘, in the palette, the launcher's Settings command,
-  About, `tinycast-dev://settings/<pane>` sent from another app, and the Dock icon's reopen
+  About, `bellpull-dev://settings/<pane>` sent from another app, and the Dock icon's reopen
 - ⌘Q in Settings closes only Settings; quitting or killing the main app closes Settings too
 - Close Settings and immediately open it on another pane. The new process lands on the requested
   pane. Repeat after saving a shortcut and verify the shortcut is still bound.
@@ -1019,13 +1019,13 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 - Mirrored status updates live: File Search indexing, a dictation model download,
   MCP server state, Hyper Key status and diagnostics
 - A feature switch takes effect in the launcher immediately; every setting survives relaunch
-- Export produces a `.tinycast`; import applies it and reports a per-category summary, and the
+- Export produces a `.bellpull`; import applies it and reports a per-category summary, and the
   launcher shows the imported ranking, frequent emoji, calculator history, pins, notes and clips at once
 - Untick a category on export, and the import picker greys that row out rather than offering it
 - Untick a category on **import** and confirm it did not arrive, while the ticked ones did
 - An image clip round-trips and still renders; the archive can then be deleted without breaking it
 - A file whose `manifest.json` `format` was hand-edited is refused **with a message naming it**
-- Cancelling the save panel leaves nothing in `~/Library/Caches/com.abueammar.tinycast.dev/backup-staging/`
+- Cancelling the save panel leaves nothing in `~/Library/Caches/com.cash.bellpull.dev/backup-staging/`
 - **`snippetsEnabled` is not in the exported file**, and importing does not enable snippets
 - Nothing in the extracted tree names a Keychain item or an AI conversation
 - Export only Quicklinks: the file holds `quicklinks.json` with their shortcuts, and importing it
@@ -1060,11 +1060,13 @@ The realistic storage failure is a store that crashes on an absent file rather t
 Wipe the Dev channel and check that path directly:
 
 ```sh
-rm -rf ~/Library/Caches/com.abueammar.tinycast.dev
-rm -rf "$HOME/Library/Application Support/com.abueammar.tinycast.dev"
+rm -rf ~/Library/Caches/com.cash.bellpull.dev
+rm -rf "$HOME/Library/Application Support/com.cash.bellpull.dev"
 rm -rf ~/.config/tinycast-dev
-defaults delete com.abueammar.tinycast.dev 2>/dev/null || true
-tccutil reset Accessibility com.abueammar.tinycast.dev 2>/dev/null || true
+defaults delete com.cash.bellpull.dev 2>/dev/null || true
+# Without this, a launch copies the old channel's data again (docs/migrations.md).
+defaults write com.cash.bellpull.dev tinycastMigrationDone -bool true
+tccutil reset Accessibility com.cash.bellpull.dev 2>/dev/null || true
 ```
 
 - Launches with every store directory absent: no crash, no hang; onboarding runs
@@ -1103,5 +1105,5 @@ tccutil reset Accessibility com.abueammar.tinycast.dev 2>/dev/null || true
 - **Every setting shows its intended default.** Walk the panes: this is what catches a broken
   absence-versus-`false` read
 - Quit and relaunch: everything created above persisted
-- Nothing was written outside `com.abueammar.tinycast.dev/`. Channel isolation is not negotiable: a
+- Nothing was written outside `com.cash.bellpull.dev/`. Channel isolation is not negotiable: a
   Dev build writing into the stable app's directory is a defect even though the data is disposable

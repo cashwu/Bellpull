@@ -198,7 +198,7 @@ enum SettingsSearchCatalog {
             keywords: ["reset", "history", "order", "privacy"]),
         .init(
             group: .generalDeepLinks, "Deeplinks",
-            keywords: ["link", "url", "tinycast://", "allow", "karabiner", "shortcuts", "automation"])
+            keywords: ["link", "url", "bellpull://", "allow", "karabiner", "shortcuts", "automation"])
     ]
 
     private static let applications: [SettingsSearchEntry] = [
@@ -738,10 +738,10 @@ enum SettingsSearchCatalog {
             ]),
         .init(
             .backupExport, "Export Backup",
-            keywords: ["save", "tinycast file", "archive"]),
+            keywords: ["save", "bellpull file", "archive"]),
         .init(
             .backupImport, "Backup File",
-            keywords: ["restore", "choose", "tinycast file"])
+            keywords: ["restore", "choose", "bellpull file", "tinycast file"])
     ]
 
     private static let about: [SettingsSearchEntry] = [

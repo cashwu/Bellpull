@@ -1,6 +1,6 @@
 import Foundation
 
-/// A `tinycast://` link. See deeplinks.md.
+/// A `bellpull://` link. See deeplinks.md.
 enum DeepLink: Equatable, Sendable {
     case launcher(fallbackText: String?)
     /// `<kind>/<id>` for the launcher row `<kind>:<id>`, run as its shortcut would be.

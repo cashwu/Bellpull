@@ -307,3 +307,12 @@
 | 新增草稿、編輯草稿 | `EditorSession.itemID` | 前者的 `itemID` 是 nil，同一種表單可以有多份；後者對應一個已儲存的項目，每個項目最多一份 |
 | 回到表單 | `PaletteState.returnsToForm`、`popToForm(pasting:)` | 剪貼簿歷史從表單打開時，貼上、拷貝或按 Esc 後回到那張表單 |
 | 貼進表單 | `ClipboardFormPaste` | 剪貼簿歷史從表單打開時，把選到的項目貼進表單離開時的欄位。和一般的貼上（`Paster.paste`，上游）不同，後者貼到面板後面的 app |
+
+## 從 Tinycast 遷移
+
+設計見 [2027-01-01-bundle-id.md](2027-01-01-bundle-id.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 資料遷移 | `TinycastMigration` | 第一次啟動時，把舊 bundle ID 的資料與偏好設定複製到新的位置，並改寫其中的路徑。舊的內容不變 |
+| 遷移流程 | `TinycastMigrationSession` | 遷移前後的詢問：結束執行中的舊版，以及失敗時再試一次 |

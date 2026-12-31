@@ -76,7 +76,7 @@
 
 ### 設定頁面
 
-- **R21 獨立頁面**：設定側邊欄的「AI」與「快速動作」之間有「聊天預設組合」頁，內容是原本 AI 頁的同名區段，AI 頁不再顯示它。AI 聊天視窗的「新增聊天預設組合…」與「管理預設組合…」、設定搜尋的結果都打開這一頁，`tinycast://settings/chat-presets` 也可以。
+- **R21 獨立頁面**：設定側邊欄的「AI」與「快速動作」之間有「聊天預設組合」頁，內容是原本 AI 頁的同名區段，AI 頁不再顯示它。AI 聊天視窗的「新增聊天預設組合…」與「管理預設組合…」、設定搜尋的結果都打開這一頁，`bellpull://settings/chat-presets` 也可以。
 - **R22 AI 關閉時**：頁面仍在側邊欄，內容停用，最上方說明要先開啟 AI，並有按鈕前往 AI 頁。原因：AI 的開關在另一頁，只停用內容會看不出原因。
 
 ### 資料夾同步
@@ -144,7 +144,7 @@ case .deleteChatPreset(let id): core.chatPresetCoordinator.remove(id: id)
 - 取捨：接受多一個 `AppEntry.Kind`（幾處 switch 要跟著改），換取獨立的區段與分類搜尋，也符合「啟動器分類依 `AppEntry.Kind`」的約束。
 - 落選：把邏輯加在 `AIChatCoordinator`。它持有 `AppCore`，單元測試建不起來，也會加大與上游的差異。
 - 落選：把 preset 做成 `.command` 或 `.quickAction` 的項目。前者的 ID 要對應固定的 `CommandID`，後者代表處理選取的文字，區段與動作名稱都不對。
-- 落選：讓快速連結開啟 `tinycast://chat-preset/<id>`。使用者要替每個 preset 另外建立快速連結，改名與刪除也不會同步。
+- 落選：讓快速連結開啟 `bellpull://chat-preset/<id>`。使用者要替每個 preset 另外建立快速連結，改名與刪除也不會同步。
 - 落選：保留 AI 頁的區段，另外加一個頁面。同一份清單有兩個入口，設定搜尋也會出現兩個結果。
 - 落選：開啟位置另存在偏好設定。它會和 preset 分開，刪除、同步都要另外處理。
 

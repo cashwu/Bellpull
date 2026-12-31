@@ -5,8 +5,8 @@ and a one-off window size. Karabiner-Elements, a Shortcut, a script, a Stream De
 drive Bellpull without a chord of its own:
 
 ```sh
-open -g "tinycast://command/clipboard-history"
-open -g "tinycast://command/search-files?fallbackText=~/Downloads/"
+open -g "bellpull://command/clipboard-history"
+open -g "bellpull://command/search-files?fallbackText=~/Downloads/"
 ```
 
 A link can carry input: text, field values and an editor's contents. **Copy Deeplink** gives the
@@ -42,7 +42,7 @@ Settings shortcut field; only the Settings window sets it.
   or a link opened at login before the first scan, still runs.
 - **A link that launches the app waits for `start`.** `AppCore.handleOpenURL` queues until every
   handler is wired, then runs the queue in order.
-- **The scheme is the channel's own.** Release answers `tinycast://`, Debug `tinycast-dev://`, set by
+- **The scheme is the channel's own.** Release answers `bellpull://`, Debug `bellpull-dev://`, set by
   `BELLPULL_URL_SCHEME` in the Xcode project and read through `AppURLScheme`.
 - **A link never runs shell text unasked.** Open in Browser, Run Shell Command and Quit have no link,
   and any link from outside that carries input asks first, so typed text is never one Return from
@@ -58,26 +58,26 @@ Settings shortcut field; only the Settings window sets it.
 
 | Link                                        | Does                                                            |
 | ------------------------------------------- | --------------------------------------------------------------- |
-| `tinycast://`                               | Opens the launcher                                              |
-| `tinycast://search?fallbackText=2%2B2`      | Opens the launcher with the text typed                          |
-| `tinycast://command/<slug>`                 | Runs a built-in command                                         |
-| `tinycast://window-command/left-half`       | Runs a window command                                           |
-| `tinycast://system-action/lock-screen`      | Runs a system action                                            |
-| `tinycast://window-size/<uuid>`             | Applies a saved window size                                     |
-| `tinycast://window-size?arguments={…}`      | Applies a size spelled out in the link                          |
-| `tinycast://window-layout/<uuid>`           | Applies a window layout                                         |
-| `tinycast://window-room/<uuid>`             | Enters a room                                                   |
-| `tinycast://quick-action/<uuid>`            | Runs a custom Quick Action                                      |
-| `tinycast://custom-command/<uuid>`          | Runs a custom command                                           |
-| `tinycast://quicklink/<uuid>`               | Opens a quicklink                                               |
-| `tinycast://apple-shortcut/<uuid>`          | Runs an Apple Shortcut                                          |
-| `tinycast://snippet/<percent-encoded path>` | Expands a snippet                                               |
-| `tinycast://note/<file name>`               | Opens that note                                                 |
-| `tinycast://chat/<uuid>`                    | Opens that saved chat in the AI Chat window                     |
-| `tinycast://settings/<tab>`                 | Opens Settings on a tab (`SettingsTab.slug`)                    |
+| `bellpull://`                               | Opens the launcher                                              |
+| `bellpull://search?fallbackText=2%2B2`      | Opens the launcher with the text typed                          |
+| `bellpull://command/<slug>`                 | Runs a built-in command                                         |
+| `bellpull://window-command/left-half`       | Runs a window command                                           |
+| `bellpull://system-action/lock-screen`      | Runs a system action                                            |
+| `bellpull://window-size/<uuid>`             | Applies a saved window size                                     |
+| `bellpull://window-size?arguments={…}`      | Applies a size spelled out in the link                          |
+| `bellpull://window-layout/<uuid>`           | Applies a window layout                                         |
+| `bellpull://window-room/<uuid>`             | Enters a room                                                   |
+| `bellpull://quick-action/<uuid>`            | Runs a custom Quick Action                                      |
+| `bellpull://custom-command/<uuid>`          | Runs a custom command                                           |
+| `bellpull://quicklink/<uuid>`               | Opens a quicklink                                               |
+| `bellpull://apple-shortcut/<uuid>`          | Runs an Apple Shortcut                                          |
+| `bellpull://snippet/<percent-encoded path>` | Expands a snippet                                               |
+| `bellpull://note/<file name>`               | Opens that note                                                 |
+| `bellpull://chat/<uuid>`                    | Opens that saved chat in the AI Chat window                     |
+| `bellpull://settings/<tab>`                 | Opens Settings on a tab (`SettingsTab.slug`)                    |
 
 A row's path is its `AppEntry.id` with the first `:` turned into `/`: `command:clipboard-history`
-becomes `tinycast://command/clipboard-history`. Built-in commands use their `CommandID` slug. Quick
+becomes `bellpull://command/clipboard-history`. Built-in commands use their `CommandID` slug. Quick
 AI keeps the slug it shipped with, `ai-chat`, and the AI Chat window is `ai-chat-window`. Rows you
 create are keyed by UUID, which survives a rename. A note is known only by its file name, so
 renaming a note breaks its link; the store then reports the missing file.
@@ -200,7 +200,7 @@ Sequentially want `open -g`.
         }
       },
       "to": [
-        { "shell_command": "open -g 'tinycast://command/clipboard-history'" }
+        { "shell_command": "open -g 'bellpull://command/clipboard-history'" }
       ]
     }
   ]

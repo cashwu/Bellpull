@@ -1,6 +1,6 @@
 import Foundation
 
-/// This channel's own link scheme: `tinycast`, or `tinycast-dev` for Debug. Set in the Xcode project.
+/// This channel's own link scheme: `bellpull`, or `bellpull-dev` for Debug. Set in the Xcode project.
 enum AppURLScheme {
     static let current: String = {
         guard let scheme = Bundle.main.object(forInfoDictionaryKey: "BellpullURLScheme") as? String

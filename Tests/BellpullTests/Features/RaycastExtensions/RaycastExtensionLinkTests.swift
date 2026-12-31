@@ -16,14 +16,15 @@ struct RaycastExtensionLinkTests {
         arguments: [
             ("raycast://extensions/a/hello/greet", true),
             ("com.raycast:/extensions/a/hello/greet", true),
-            ("tinycast://extensions/hello/greet", true),
-            ("tinycast://command/clipboard-history", false),
-            ("tinycast://extension-command/hello/greet", false),
+            ("bellpull://extensions/hello/greet", true),
+            ("bellpull://command/clipboard-history", false),
+            ("bellpull://extension-command/hello/greet", false),
+            ("tinycast://extensions/hello/greet", false),
             ("https://raycast.com/a/hello", false)
         ])
     func claimed(_ text: String, _ isTaken: Bool) throws {
         let url = try #require(URL(string: text))
-        #expect(RaycastExtensionDeepLink.isExtensionLink(url, appScheme: "tinycast") == isTaken)
+        #expect(RaycastExtensionDeepLink.isExtensionLink(url, appScheme: "bellpull") == isTaken)
     }
 
     @Test("E16: a command from outside asks first")

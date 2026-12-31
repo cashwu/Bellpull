@@ -14,7 +14,7 @@ extension DesktopTests {
         func theWindowOpensAChatAtTheMatch() async throws {
             try await EndToEnd.run(.expanded, saved: { _ in preferences }) { desktop in
                 let app = desktop.app
-                try await desktop.reopen(url: URL(string: "tinycast-dev-e2e://command/ai-chat-window"))
+                try await desktop.reopen(url: URL(string: "bellpull-dev-e2e://command/ai-chat-window"))
                 let composer = app.textViews["Message"]
                 try composer.requireText("")
                 for line in ["alpha", "the comet is near", Self.filler, Self.filler] {

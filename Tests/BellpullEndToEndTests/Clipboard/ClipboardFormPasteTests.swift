@@ -93,7 +93,7 @@ extension DesktopTests {
         }
 
         private func openHistory(_ desktop: Desktop) async throws {
-            let url = try #require(URL(string: "tinycast-dev-e2e://command/clipboard-history"))
+            let url = try #require(URL(string: "bellpull-dev-e2e://command/clipboard-history"))
             try await desktop.reopen(url: url)
             try desktop.search("clipboard").requireText("")
             try desktop.app.scrollViews.firstMatch.staticTexts["abc"].firstMatch.requireVisible()

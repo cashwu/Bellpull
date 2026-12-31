@@ -36,10 +36,34 @@
 		</dict>
 	</array>
 	<!-- Exported, but deliberately no CFBundleDocumentTypes: claiming the type would make a
-	     double-clicked .tinycast launch straight into writing over someone's data. The identifier
+	     double-clicked .bellpull launch straight into writing over someone's data. The identifier
 	     is fixed rather than per-channel so Dev and stable can read each other's exports. -->
 	<key>UTExportedTypeDeclarations</key>
 	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.cash.bellpull.backup</string>
+			<key>UTTypeDescription</key>
+			<string>Bellpull Backup</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+				<string>public.archive</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>bellpull</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+	<!-- macOS declares no type for .srt. Where another app's type wins, only that type matches, so
+	     Sift's is accepted beside this one. -->
+	<key>UTImportedTypeDeclarations</key>
+	<array>
+		<!-- Backups from before the app had a bundle identifier of its own. -->
 		<dict>
 			<key>UTTypeIdentifier</key>
 			<string>com.tinycast.backup</string>
@@ -58,11 +82,6 @@
 				</array>
 			</dict>
 		</dict>
-	</array>
-	<!-- macOS declares no type for .srt. Where another app's type wins, only that type matches, so
-	     Sift's is accepted beside this one. -->
-	<key>UTImportedTypeDeclarations</key>
-	<array>
 		<dict>
 			<key>UTTypeIdentifier</key>
 			<string>com.tinycast.subrip</string>

@@ -65,7 +65,7 @@ extension BackupSuite {
                 categories: [.notes, .snippets], appVersion: "1",
                 snippetsDirectory: folder, notesDirectory: folder)
             _ = try BackupComposer.write(plan, into: bundle)
-            let archive = root.appending(path: "backup.tinycast")
+            let archive = root.appending(path: "backup.bellpull")
             try BackupArchive.seal(directory: bundle.root, into: archive)
             let opened = BackupBundle(root: root.appending(path: "open"))
             try BackupArchive.open(file: archive, into: opened.root)

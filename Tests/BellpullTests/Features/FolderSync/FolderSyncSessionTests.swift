@@ -42,6 +42,32 @@ extension FolderSyncSuite {
             #expect(try macs.agree())
         }
 
+        /// `2027-01-01-bundle-id.md` E12: each Mac moves to the new subfolder when it is updated.
+        @Test func macsThatMoveToAnEmptySubfolderOneByOneMergeTheirEdits() async throws {
+            let (macs, id) = try await sharedJira()
+            let deleted = try macs.a.addLink("Old")
+            try await macs.settle()
+            macs.at(10)
+            try macs.b.editLink(id, link: "https://b.example.com")
+            try macs.b.quicklinks.remove(id: deleted)
+            await macs.b.sync()
+
+            try FileManager.default.removeItem(at: macs.a.shared.files)
+            macs.at(11)
+            let added = try macs.a.addLink("From A")
+            await macs.a.sync()
+            #expect(macs.a.links.contains("Jira|https://b.example.com") == false)
+
+            macs.at(12)
+            try await macs.settle()
+            for mac in macs.all {
+                #expect(Set(mac.linkNames) == ["Jira", "From A"])
+                #expect(mac.links.contains("Jira|https://b.example.com"))
+                #expect(mac.entry(added) != nil)
+            }
+            #expect(try macs.agree())
+        }
+
         @Test("E3: edits at the same time go to the smaller identifier")
         func editsAtTheSameTimeGoToTheSmallerIdentifier() async throws {
             let (macs, id) = try await sharedJira()

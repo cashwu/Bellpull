@@ -8,9 +8,15 @@ enum BellpullLaunch {
     static func main() {
         // A test host starts no app, so no suite ever runs under its hotkeys, monitors or prefs.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else {
+            // Scroll bars as the app has them, whatever this Mac shows; only in memory.
+            let defaults = UserDefaults.standard
+            var arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+            arguments["AppleShowScrollBars"] = "WhenScrolling"
+            defaults.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
             return NSApplication.shared.run()
         }
         LaunchedExecutable.pin()
+        if ProcessRole.current == .main { TinycastMigrationApp.runIfNeeded() }
         AppSettings.pinLanguage()
         if ProcessRole.current == .settings {
             SettingsApp.main()

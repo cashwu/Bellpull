@@ -67,7 +67,7 @@ struct RaycastExtensionLocations: Sendable {
         let base =
             FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
             .first ?? FileManager.default.homeDirectoryForCurrentUser
-        let bundleID = Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast"
+        let bundleID = Bundle.main.bundleIdentifier ?? "com.cash.bellpull"
         return RaycastExtensionLocations(
             root: base.appendingPathComponent(bundleID, isDirectory: true))
     }()

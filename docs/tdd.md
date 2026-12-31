@@ -75,7 +75,7 @@ git diff --check
 - 介面文字有變動時，先執行一次 `./Scripts/sync-strings.sh` 並補齊翻譯，再跑完整驗證。
 - 加入或修改內建 Raycast 延伸功能後，先執行下方「內建 Raycast 延伸功能」的檢查。
 - end-to-end 測試（`BellpullEndToEnd` scheme）會操作桌面並搶走焦點，不屬於平常的完整驗證。改到它涵蓋的流程時才跑，執行前先取得使用者同意，做法見 [End-to-end UI tests](testing.md#end-to-end-ui-tests)。
-- end-to-end 的 `ChatSafariPageTests` 有三個測試會啟動或檢查 Safari，只在設定 `TEST_RUNNER_BELLPULL_TEST_SAFARI=1` 時執行。執行前先關閉 Safari，否則這三個會失敗；也先關閉系統設定，它開著時曾在測試輸入文字時跳到最前面，使測試失敗；測試開啟的 Safari 在結束後關閉。Safari 裡需要的分頁先存起來，因為之後「重新打開上次工作階段的所有視窗」可能只找得到測試開的那一次。第一次執行時由使用者允許 `Bellpull Dev E2E` 控制 Safari；允許過就不會再問，要再驗證詢問時先執行 `tccutil reset AppleEvents com.abueammar.tinycast.dev.e2e`。
+- end-to-end 的 `ChatSafariPageTests` 有三個測試會啟動或檢查 Safari，只在設定 `TEST_RUNNER_BELLPULL_TEST_SAFARI=1` 時執行。執行前先關閉 Safari，否則這三個會失敗；也先關閉系統設定，它開著時曾在測試輸入文字時跳到最前面，使測試失敗；測試開啟的 Safari 在結束後關閉。Safari 裡需要的分頁先存起來，因為之後「重新打開上次工作階段的所有視窗」可能只找得到測試開的那一次。第一次執行時由使用者允許 `Bellpull Dev E2E` 控制 Safari；允許過就不會再問，要再驗證詢問時先執行 `tccutil reset AppleEvents com.cash.bellpull.dev.e2e`。
 - 沒有執行測試的 CI，完整驗證都在本機跑。
 - 完整測試出現失敗時，先在沒有修改的版本重跑同一組，分清是原本就有的失敗還是這次造成的，並在回報中列出。
 
@@ -127,7 +127,7 @@ node Scripts/raycast-extension.js build <name>
 
 ## 7. 建置與安裝日常版本
 
-日常版本是 Release 建置的 `Bellpull.app`。換 bundle ID 之前，它仍和官方版共用 bundle ID、設定與資料，所以這段期間不安裝日常版本，範圍與原因見 [task.md](task.md#改名為-bellpull)。
+日常版本是 Release 建置的 `Bellpull.app`，bundle ID 是 `com.cash.bellpull`。
 
 | 項目 | 格式 | 範例 |
 |---|---|---|
@@ -151,9 +151,16 @@ and codesign --verify --deep --strict build/Release/Build/Products/Release/Bellp
 - 版本號以參數傳入，不寫進專案檔。原因：build 號每次建置都不同，寫進專案檔就要多一個 commit；專案檔的版本固定是 `0.1.0`。
 - 從已 commit、沒有未提交修改的狀態建置，安裝後在該 commit 打附註 tag（`git tag -a`）。原因：tag 要能對應到實際安裝的程式碼。
 - tag 不用 `v` 開頭。原因：`vX.Y.Z` 是上游的 tag，每天檢查上游新版本的排程靠它判斷最後合併的版本。push tag 和 `git push` 一樣，要先取得使用者同意。
-- 安裝前取得使用者同意，由使用者結束目前安裝的版本（改名前安裝的是 Tinycast）。把該版本的 app（改名前是 `/Applications/Tinycast.app`）、`~/Library/Application Support/com.abueammar.tinycast` 與 `~/Library/Preferences/com.abueammar.tinycast.plist` 備份到 `~/tinycast-backup-<日期>`，舊版 app 不直接刪除。
-- 備份還要包含設定中自訂的筆記與 snippets 資料夾（`defaults read com.abueammar.tinycast` 的 `notesFolder`、`snippetsFolder`）。
-- 已安裝的舊版仍開著 `settings.json` 鏡像時（`defaults read com.abueammar.tinycast settingsFileEnabled` 是 `1`），也要備份 `~/.config/tinycast` 的內容。它可能是指向其他資料夾的 symlink，要複製目標中的檔案，不能只複製連結。原因：更新後 Bellpull 不再讀寫這個檔案，偏好設定以上面的 plist 為準。
+- 安裝前取得使用者同意，由使用者結束目前安裝的版本。把該版本的 app、`~/Library/Application Support/com.cash.bellpull` 與 `~/Library/Preferences/com.cash.bellpull.plist` 備份到 `~/bellpull-backup-<日期>`。
+- 備份還要包含設定中自訂的筆記與 snippets 資料夾（`defaults read com.cash.bellpull` 的 `notesFolder`、`snippetsFolder`）。
 - 鑰匙圈中的 API key 不在備份內，讀不到時要重新輸入。
-- 首次安裝前確認 Homebrew 沒有管理 Tinycast（`brew list --cask`）。原因：`brew upgrade` 可能用官方版蓋掉 Bellpull。要移除時由使用者決定，在備份之後、安裝之前執行，不加 `--zap`。
-- 從官方版換過來時簽章不同，macOS 會要求重新授權輔助使用等權限，也可能詢問是否允許存取鑰匙圈。
+
+### 從 Tinycast 換過來
+
+每台 Mac 第一次安裝 `com.cash.bellpull` 的版本時做一次，規則見[設計](superpowers/specs/2027-01-01-bundle-id.md)。上面的備份改成備份舊的內容：`/Applications/Tinycast.app`、`~/Library/Application Support/com.abueammar.tinycast`、`~/Library/Preferences/com.abueammar.tinycast.plist`，以及 `defaults read com.abueammar.tinycast` 中的筆記與 snippets 資料夾。
+
+1. 在 Tinycast 的設定關閉「登入時打開」。原因：兩個 app 都在登入時啟動會搶用快速鍵。
+2. 安裝並打開 `Bellpull.app`。Tinycast 還在執行時會先詢問是否結束它。
+3. 在設定重新輸入 API key、自訂標頭與 MCP 密鑰，開啟「登入時打開」，並授予輔助使用等隱私權限。
+4. 確認剪貼簿的圖片、AI 聊天、快速連結與延伸功能都在，再移除 `Tinycast.app`。用 Homebrew 安裝的由使用者決定何時移除，不加 `--zap`，原因：它會刪除舊資料。
+5. 舊的資料夾、偏好設定與鑰匙圈項目不會自動刪除，確認一段時間後由使用者決定。同步資料夾中的 `com.abueammar.tinycast/` 等所有 Mac 都換完才刪。

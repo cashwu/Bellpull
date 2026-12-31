@@ -1,7 +1,8 @@
 # Backup
 
-Export and import of Bellpull's own data as a single `.tinycast` file. The feature lives in
-`Features/Backup/`.
+Export and import of Bellpull's own data as a single `.bellpull` file. The feature lives in
+`Features/Backup/`. Import also takes the `.tinycast` files older versions wrote; the format is the
+same.
 
 A backup carries one independently selectable category per feature with data of its own, ticked on
 export and again on import: **Settings & Shortcuts**, **Clipboard History**, **Snippets**, **Notes**,
@@ -51,7 +52,7 @@ travels is listed under Invariants.
 | `Model/BackupCategory.swift`                              | The categories and the descriptor every one of them must name                          |
 | `Model/BackupManifest.swift`                              | The table of contents, the format constant and its guard                               |
 | `Model/BackupBundle.swift`                                | The payload directory's layout and part-by-part encode/decode                          |
-| `Model/BackupArchive.swift`                               | Directory ⇄ `.tinycast`; the only file importing `AppleArchive`                        |
+| `Model/BackupArchive.swift`                               | Directory ⇄ `.bellpull`; the only file importing `AppleArchive`                        |
 | `Model/BackupClipboardItem.swift`                         | The portable clip, with bundle-relative image names                                    |
 | `Model/SettingsBackup.swift`                              | The settings, hotkey payloads, one slice per JSON category, and their `Codable` shape  |
 | `Model/SettingsBackupCoverage.swift`                      | The coverage declaration checked by `SettingsBackupTests`                                            |

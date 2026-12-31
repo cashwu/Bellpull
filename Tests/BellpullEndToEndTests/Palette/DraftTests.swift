@@ -242,7 +242,7 @@ extension DesktopTests {
                 try command.requireGone()
 
                 let url = try #require(
-                    URL(string: "tinycast-dev-e2e://command/create-snippet?fallbackText=Linked"))
+                    URL(string: "bellpull-dev-e2e://command/create-snippet?fallbackText=Linked"))
                 try await desktop.reopen(url: url)
                 try desktop.app.buttons["Run Once"].clickWhenReady()
                 try fill(template, startingAt: "Linked", " text", name: "Fresh", in: desktop)

@@ -197,8 +197,8 @@ extension AISuite {
         func aPresetHasADeepLinkThatAsks() throws {
             let comic = ChatPreset(name: "html comic", instructions: "Draw.")
             let action = HotKeyAction.chatPreset(id: comic.id)
-            let url = try #require(DeepLink.url(forEntryID: comic.entryID, scheme: "tinycast"))
-            #expect(url.absoluteString == "tinycast://chat-preset/\(comic.id.uuidString.lowercased())")
+            let url = try #require(DeepLink.url(forEntryID: comic.entryID, scheme: "bellpull"))
+            #expect(url.absoluteString == "bellpull://chat-preset/\(comic.id.uuidString.lowercased())")
             #expect(HotKeyAction(entryID: comic.entryID) == action)
             #expect(action.entryID == comic.entryID)
             #expect(DeepLinkConsentPolicy.requiresConsent(action))

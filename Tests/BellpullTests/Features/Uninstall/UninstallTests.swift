@@ -7,7 +7,7 @@ extension UninstallSuite {
     @Suite("Removal")
     struct UninstallTests {
         static let home = "/Users/tester"
-        static let ownBundleID = "com.abueammar.tinycast"
+        static let ownBundleID = "com.cash.bellpull"
         static let ownBundleURL = URL(fileURLWithPath: "/Applications/Bellpull.app")
         static let recentDocuments =
             "Application Support/com.apple.sharedfilelist/com.apple.LSSharedFileList.ApplicationRecentDocuments"
@@ -228,14 +228,14 @@ extension UninstallSuite {
 
         @Test func bellpullRefusesItsOwnUninstallByBundleID() {
             let target = Self.target(
-                "/Applications/Somewhere Else.app", bundleID: "com.abueammar.tinycast", name: "Bellpull")
+                "/Applications/Somewhere Else.app", bundleID: "com.cash.bellpull", name: "Bellpull")
             #expect(Self.make(target) == nil)
         }
 
         @Test func theDevChannelRefusesItselfToo() {
             let devURL = URL(fileURLWithPath: "/Applications/Bellpull Dev.app")
             #expect(
-                Self.make(Self.devTarget, ownBundleID: "com.abueammar.tinycast.dev", ownBundleURL: devURL)
+                Self.make(Self.devTarget, ownBundleID: "com.cash.bellpull.dev", ownBundleURL: devURL)
                     == nil)
         }
 
@@ -535,7 +535,7 @@ extension UninstallSuite {
         // MARK: - Fixtures
 
         private static let devTarget = target(
-            "/Applications/Bellpull Dev.app", bundleID: "com.abueammar.tinycast.dev", name: "Bellpull Dev")
+            "/Applications/Bellpull Dev.app", bundleID: "com.cash.bellpull.dev", name: "Bellpull Dev")
         private static let planTarget = target(
             "/Applications/Test App.app", bundleID: "com.foo.Bar", name: "Test App")
 

@@ -74,6 +74,17 @@ Replace the active entry with a single history row below.
 | Keep | The cleanup of `bellpull-mcp-*` and `bellpull-prompt-*`. |
 | Verify | Search for `tinycast-mcp` and `tinycast-prompt`. Run `AIProviderTests`. |
 
+### Data from Tinycast's bundle identifier
+
+| Field | Details |
+| --- | --- |
+| Added | 2027-01-01, with the change of bundle identifier. |
+| Purpose | Before anything else at launch, the main app copies `~/Library/Application Support/com.abueammar.tinycast` and the preferences of that domain to `com.cash.bellpull`, and points saved paths at the new folder. The Debug build does the same from `com.abueammar.tinycast.dev`. It runs while the new folder is missing or empty and the `tinycastMigrationDone` preference is not set. The old data is never changed. |
+| Safe to remove when | Every Mac in use has launched a version with this once. A Mac that skips it starts empty; its old data stays where it was. |
+| Remove | `Bellpull/App/TinycastMigration.swift`, `Bellpull/App/TinycastMigrationSession.swift`, the call in `BellpullLaunch.main()`, `Tests/BellpullTests/App/TinycastMigrationTests.swift`, the strings only these use, and the notes in `docs/architecture.md`, `docs/tdd.md` and `docs/testing.md`. |
+| Keep | `UTType.tinycastBackup` and its Info.plist entry, which import old backups, and the old names listed in the [design](superpowers/specs/2027-01-01-bundle-id.md) (R9). |
+| Verify | Search for `TinycastMigration`. Run `AppSuite`. |
+
 ## Removed migrations
 
 | Migration                       | Added                     | Removed                                                              |

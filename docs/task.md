@@ -34,7 +34,7 @@
 | `CA` | 行事曆 | [2026-12-29-event-editor-fields.md](superpowers/specs/2026-12-29-event-editor-fields.md)（T1） | T2 |
 | `CC` | 計算機 | [2026-12-29-calculator-dates.md](superpowers/specs/2026-12-29-calculator-dates.md)（T1、T4）、[2026-12-30-calculator-unix-dbm.md](superpowers/specs/2026-12-30-calculator-unix-dbm.md)（T3） | T4 |
 | `WG` | 小工具 | 尚無 | T1 |
-| `BP` | 改名為 Bellpull | 尚無 | T14 |
+| `BP` | 改名為 Bellpull | [2027-01-01-bundle-id.md](superpowers/specs/2027-01-01-bundle-id.md)（T12） | T14 |
 | `DC` | 聽寫 | 尚無 | T1 |
 
 ## 待辦
@@ -765,35 +765,7 @@
 
 ### 改名為 Bellpull
 
-共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）、T7（移除 `settings.json` 鏡像與其他隱藏的入口）、T8（移除原生延伸功能）、T9（更換匯率來源）與 T13（移除航班小工具）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)；T10（app 名稱、介面文字與品牌色）見 [plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md)。T11（程式碼、target 與檔名）見 [plans/archive/2026-12-31-rename-to-bellpull-bp-t11.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull-bp-t11.md)。建議順序是 T12 → T1；T14（本機資料夾）找時間做。T10 開始之後，到 T12 完成之前不安裝日常版本，原因：只改名稱、還沒換 bundle ID 的版本會和舊的 `Tinycast.app` 被 macOS 當成同一個 app。
-
-- [ ] **BP-T12** 換成新的 bundle ID 並遷移資料
-  - 狀態：待釐清；必要
-  - 來源：共同背景；bundle ID 要和使用者其他 app 的格式一致
-  - 目的：Bellpull 和官方的 Tinycast 是兩個獨立的 app，升級後設定與資料都還在
-  - 現況（換 ID 後不會自動帶過來的內容）：
-    - 偏好設定：`com.abueammar.tinycast` 的 `UserDefaults`
-    - `~/Library/Application Support/com.abueammar.tinycast/`：剪貼簿、AI 聊天、快速連結、排名、截圖文字、Raycast 延伸功能與它們的資料；SQLite 要連同 `-wal` 一起搬
-    - 鑰匙圈：`<bundle ID>.ai-api-keys`、`ai-request-headers`、`mcp-secrets`、`installed-ai-environment`
-    - 同步資料夾中的 `<bundle ID>/`：名稱不同的 Mac 彼此看不到；`Notes` 與 `Snippets` 不受影響
-    - 隱私權限、登入時打開：macOS 依 bundle ID 記錄，要重新授予與開啟
-    - `~/.config/tinycast/`、快取可以不搬
-  - 現況（BP-T11 刻意保留的舊名稱，換 ID 時逐項決定）：
-    - 會存進資料：聊天附件的 `text/x-tinycast-web-page` 與 `text/x-tinycast-selected-text`、內建 extension 的 `.tinycast-bundled`、備份檔的類型 `com.tinycast.backup`
-    - 和仍安裝的舊版 Tinycast 互相辨識：剪貼簿標記 `com.tinycast.internal`、Hyper Key 的鎖定檔 `com.tinycast.hyper-key.lock`
-    - 字幕檔的類型 `com.tinycast.subrip`：同時安裝舊版時，macOS 可能採用舊版的宣告；只改一邊會讓右鍵選單找不到 Bellpull
-    - 環境變數 `TINYCAST=1`：和 `BELLPULL=1` 並存，不需要處理
-  - 範圍：
-    - 改為 `com.cash.bellpull`，開發版為 `com.cash.bellpull.dev`、`.dev.e2e`；helper 跟著改
-    - 第一次啟動時遷移：只複製，不移動也不刪除舊資料；舊 app 執行中不遷移；中途失敗可以重來，已有新資料時不覆蓋
-    - 深層連結改為 `bellpull://`，仍接受 `tinycast://`。原因：已存的快速連結、腳本與其他工具可能還在使用
-    - 備份副檔名改為 `.bellpull`，仍能匯入 `.tinycast`
-    - 先寫設計文件與驗收範例；遷移程式依 [migrations.md](migrations.md) 登記移除條件
-  - 開工前要確認：
-    - 同步資料夾：自動從舊的子資料夾帶入，或要求每台 Mac 一起升級；要避免新舊版本並存時資料分岔
-    - 官方版的 Tinycast 之後是否可能裝回來，決定要不要繼續註冊 `tinycast://`
-    - 鑰匙圈的舊項目由舊簽章建立，讀取時 macOS 可能逐項詢問；可以接受，或改成重新輸入
-  - 依賴：BP-T10、BP-T11
+共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）、T7（移除 `settings.json` 鏡像與其他隱藏的入口）、T8（移除原生延伸功能）、T9（更換匯率來源）與 T13（移除航班小工具）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)；T10（app 名稱、介面文字與品牌色）見 [plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md)。T11（程式碼、target 與檔名）見 [plans/archive/2026-12-31-rename-to-bellpull-bp-t11.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull-bp-t11.md)。T12（bundle ID 與資料遷移）見 [plans/archive/2027-01-01-bundle-id.md](superpowers/plans/archive/2027-01-01-bundle-id.md)。接下來做 T1；T14（本機資料夾）找時間做。
 
 - [ ] **BP-T14** 每台 Mac 的本機資料夾改名為 `Bellpull`
   - 狀態：可開工；選做

@@ -106,7 +106,7 @@ extension DesktopTests {
         @Test("E2: the window lists the page and files, and Escape attaches nothing")
         func theWindowListsBoth() async throws {
             try await EndToEnd.run(.expanded, saved: { _ in preferences() }) { desktop in
-                try await desktop.reopen(url: URL(string: "tinycast-dev-e2e://command/ai-chat-window"))
+                try await desktop.reopen(url: URL(string: "bellpull-dev-e2e://command/ai-chat-window"))
                 let window = desktop.app.windows["New Chat"]
                 try window.requireVisible()
                 desktop.command("a", shift: true)
@@ -154,7 +154,7 @@ extension DesktopTests {
         }
 
         private func openQuickAI(in desktop: Desktop) async throws {
-            try await desktop.reopen(url: URL(string: "tinycast-dev-e2e://command/ai-chat"))
+            try await desktop.reopen(url: URL(string: "bellpull-dev-e2e://command/ai-chat"))
             try desktop.search("ai").requireText("")
         }
 

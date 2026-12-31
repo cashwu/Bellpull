@@ -3,13 +3,13 @@ import Foundation
 /// The per-channel storage roots. Keyed by bundle id so a Dev build never shares a stable's dirs.
 enum AppPaths {
     static func caches(
-        bundleID: String = Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast"
+        bundleID: String = Bundle.main.bundleIdentifier ?? "com.cash.bellpull"
     ) -> URL {
         root(.cachesDirectory, bundleID: bundleID)
     }
 
     static func applicationSupport(
-        bundleID: String = Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast"
+        bundleID: String = Bundle.main.bundleIdentifier ?? "com.cash.bellpull"
     ) -> URL {
         root(.applicationSupportDirectory, bundleID: bundleID)
     }

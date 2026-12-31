@@ -60,7 +60,7 @@ extension DesktopTests {
             try await EndToEnd.run(.expanded, saved: { _ in kept }) { desktop in
                 let app = desktop.app
                 let field = desktop.search("ai")
-                let quickAI = URL(string: "tinycast-dev-e2e://command/ai-chat")
+                let quickAI = URL(string: "bellpull-dev-e2e://command/ai-chat")
                 desktop.key(.tab)
                 try field.requireText("")
                 app.typeText("alpha")
@@ -85,7 +85,7 @@ extension DesktopTests {
         func theWindowEditsItsLastQuestion() async throws {
             try await EndToEnd.run(.expanded, saved: { _ in preferences }) { desktop in
                 let app = desktop.app
-                try await desktop.reopen(url: URL(string: "tinycast-dev-e2e://command/ai-chat-window"))
+                try await desktop.reopen(url: URL(string: "bellpull-dev-e2e://command/ai-chat-window"))
                 let composer = app.textViews["Message"]
                 try composer.requireText("")
                 app.typeText("alpha")
