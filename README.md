@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/images/icon.png" alt="Bellpull 目前沿用的 Tinycast 圖示" width="128" height="128"><br>
+  <img src="docs/images/icon.png" alt="Bellpull app 圖示" width="128" height="128"><br>
   Bellpull（喚鈴）
 </h1>
 
@@ -15,7 +15,7 @@
 
 > [!NOTE]
 > Bellpull 是 Tinycast 的修改版，自 2026 年起獨立開發，不再合併上游的更新，也不是官方版本。它只依個人需求修改，不提供下載檔，要自行建置。
-> 改名還在進行中：目前只改了 repository 名稱與這份說明，建置出來的 app、圖示和程式碼仍使用 Tinycast 的名稱。
+> 改名還在進行中：目前已改 repository 名稱、圖示與這份說明，建置出來的 app 和程式碼仍使用 Tinycast 的名稱。
 > 想安裝官方版、回報官方版的問題或支持原作者，請到 [Tinycast 的 repository](https://github.com/abue-ammar/tinycast) 或[官網](https://tinycast.dev)。
 
 ## 新增的功能

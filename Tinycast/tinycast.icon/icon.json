@@ -1,11 +1,16 @@
 {
-  "fill": "automatic",
+  "fill": {
+    "linear-gradient": [
+      "srgb:0.85882,0.39608,0.28235,1.00000",
+      "srgb:0.61176,0.21569,0.16863,1.00000"
+    ]
+  },
   "groups": [
     {
       "layers": [
         {
-          "image-name": "thunder.svg",
-          "name": "thunder"
+          "image-name": "key-top.svg",
+          "name": "key-top"
         }
       ],
       "shadow": {
@@ -13,7 +18,23 @@
         "opacity": 0.5
       },
       "translucency": {
-        "enabled": true,
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "layers": [
+        {
+          "image-name": "key-base.svg",
+          "name": "key-base"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
         "value": 0.5
       }
     }
