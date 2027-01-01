@@ -1,6 +1,6 @@
 # 針對選取的文字詢問 AI：設計
 
-狀態：使用者已確認範圍，已實作（2026-12-31）；E12 還沒有實機確認。task 見 [2026-12-31-chat-selected-text.md](../plans/2026-12-31-chat-selected-text.md)，術語見 [glossary.md](glossary.md)。
+狀態：使用者已確認範圍，已實作並實機確認（2027-01-01）。task 見 [2026-12-31-chat-selected-text.md](../plans/archive/2026-12-31-chat-selected-text.md)，術語見 [glossary.md](glossary.md)。
 
 ## 要解決的問題
 

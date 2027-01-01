@@ -630,7 +630,7 @@
   - 現況（來自閱讀程式碼，沒有實際試按）：
     - ⌘Tab 由 macOS 保留，會先被系統攔下；`SpotlightShortcut` 已用非公開的介面停用 Spotlight 的快速鍵，做法可以沿用
     - 按一次只打開清單，按第二次再放開修飾鍵才會切換（[navigation.md](features/navigation.md#stepping-with-the-shortcut)）
-    - 清單以視窗為單位，沒有視窗的 app 不會出現；使用者已決定列出（2026-12-31），由 [WM-T6](superpowers/plans/2026-12-31-window-switch-windowless.md) 處理
+    - 清單以視窗為單位，沒有視窗的 app 不會出現；使用者已決定列出（2026-12-31），由 [WM-T6](superpowers/plans/archive/2026-12-31-window-switch-windowless.md) 處理
   - 開工前要確認：
     - 先用 ⌥Tab 試用後，是否仍需要取代 ⌘Tab
     - 按一下就放開時，是否直接切換到上一個視窗；只限 ⌘Tab，或所有快速鍵都改

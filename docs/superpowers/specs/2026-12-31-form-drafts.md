@@ -1,6 +1,6 @@
 # 表單草稿與從剪貼簿貼進表單：設計
 
-狀態：使用者已確認範圍（2026-12-31），表單草稿（LN-T9）與從剪貼簿貼進表單（LN-T10）已實作。task 見 [LN-T9](../plans/archive/2026-12-31-form-drafts-ln-t9.md) 與 [LN-T10](../plans/2026-12-31-form-drafts.md)，術語見 [glossary.md](glossary.md#表單草稿)。
+狀態：使用者已確認範圍（2026-12-31），表單草稿（LN-T9）與從剪貼簿貼進表單（LN-T10）已實作並實機確認（2027-01-01）。task 見 [LN-T9](../plans/archive/2026-12-31-form-drafts-ln-t9.md) 與 [LN-T10](../plans/archive/2026-12-31-form-drafts-ln-t10.md)，術語見 [glossary.md](glossary.md#表單草稿)。
 
 「表單」指啟動器面板中的四種：快速連結、文字片段、行程與自訂指令（`PaletteMode.isNativeEditor`）。
 
@@ -184,4 +184,4 @@ if palette.returnsToForm { return formPaste.paste(item) }
 - 還原後貼上會觸發內容變更的 delegate 通知。
 - 探針沒有經過 SwiftUI，也沒有用 `FormTextInput`、`FormTextArea` 或呼叫 `paste(_:)`。SwiftUI 重新掛載後的焦點時序與繫結更新由 LN-T10 最先寫的單元測試驗證：在不顯示的 `PalettePanel(rootView:)` 中，依 `PaletteState.mode` 在搜尋欄與真正的表單之間切換，兩種欄位都測。和 ⌘V 結果相同需要系統剪貼簿，由 LN-T10 的 end-to-end 測試在名稱欄位（單行）比對。SwiftUI 只在 key window 給焦點，`PalettePanel` 又是 `final`，需要時比照 `EventEditorFocusTests` 處理。若時序無法可靠還原，先回報使用者，再評估落選的第二個方案。
 - 表單中的 ⌃X 與 ⌘K 比照 Esc 在 `PalettePanel` 處理，不經過 AppKit 欄位；⌃X 由 LN-T9 的 E10 驗證。
-- 待驗證：全域快捷鍵與輸入法組字中的行為，自動測試到不了，由使用者在 E28 實機確認。
+- 全域快捷鍵與輸入法組字中的行為，自動測試到不了；使用者已在 E28 實機確認（2027-01-01）。

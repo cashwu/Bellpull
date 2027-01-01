@@ -13,7 +13,7 @@
     - [x] 仍有效的文件、`AGENTS.md`、`tdd.md` 的指令與連結
     - [x] 目錄搬移用 `git mv`，和內容修改分開 commit。原因：git 才能追蹤檔案的歷史
   - 不含：會影響已存資料的識別碼，由 BP-T12 處理；`plans/archive/` 的歷史文件不改
-  - 依賴：BP-T3～BP-T9、BP-T13、[`FS-T9`](../2026-12-31-remove-icloud-sync.md)；BP-T10
+  - 依賴：BP-T3～BP-T9、BP-T13、[`FS-T9`](2026-12-31-remove-icloud-sync.md)；BP-T10
   - 驗收：
     - [x] 完整驗證與 `Scripts/raycast-runtime/` 的測試通過
     - [x] `git grep -i tinycast` 剩下的每一處都有保留的理由（授權、來源、相容舊資料、歷史文件）

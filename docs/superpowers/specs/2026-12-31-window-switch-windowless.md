@@ -1,6 +1,6 @@
 # 切換視窗時列出沒有視窗的 app：設計
 
-狀態：使用者已確認範圍，已實作，等實機確認（2026-12-31）。task 見 [2026-12-31-window-switch-windowless.md](../plans/2026-12-31-window-switch-windowless.md)，術語見 [glossary.md](glossary.md)。
+狀態：使用者已確認範圍，已實作並實機確認（2027-01-01）。task 見 [2026-12-31-window-switch-windowless.md](../plans/archive/2026-12-31-window-switch-windowless.md)，術語見 [glossary.md](glossary.md)。
 
 ## 要解決的問題
 
