@@ -36,6 +36,7 @@
 | `WG` | 小工具 | 尚無 | T1 |
 | `BP` | 改名為 Bellpull | [2027-01-01-bundle-id.md](superpowers/specs/2027-01-01-bundle-id.md)（T12） | T15 |
 | `DC` | 聽寫 | 尚無 | T1 |
+| `ST` | 設定視窗 | 尚無 | T1 |
 
 ## 待辦
 

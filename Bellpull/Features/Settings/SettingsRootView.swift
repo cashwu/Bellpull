@@ -16,6 +16,7 @@ struct SettingsRootView: View {
             SettingsDetailView()
                 .frame(minWidth: Theme.Size.settingsDetailMinimum)
         }
+        .opensWithoutFocus()
         .navigationTitle(navigation.tab.title)
         .toolbar {
             ToolbarItem(placement: .navigation) {

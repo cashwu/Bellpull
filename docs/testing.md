@@ -113,7 +113,8 @@ and snippets.
   entitlement names only that domain. Leave a preference out of the launch arguments when
   testing that it survives `relaunch()`.
 - The Settings tests check the child process lifetime and change Emoji through a synced
-  folder in the temporary home, as another Mac would. Verify the controls inside the Settings window in the manual sweep.
+  folder in the temporary home, as another Mac would. The focus tests check that Settings opens with
+  nothing focused. Verify the controls inside the Settings window in the manual sweep.
 - Quicklinks and outside links use `bellpull-dev-e2e://`. The custom command prints its arguments
   and appends them to a file in the temporary home.
 - Snippets expand into a test note. The emoji test checks the selected tone without pasting.
@@ -995,6 +996,8 @@ Debug answers `bellpull-dev://`; use that scheme for every link below.
 ### Settings and backup
 
 - Every pane renders and the sidebar switches without flicker
+- With Keyboard navigation on in System Settings, no pane has a focus ring when Settings opens on it, when
+  the sidebar or Back/Forward reaches it, or when Settings returns from ⌘H. Tab still shows one
 - Activity Monitor shows a Bellpull Dev (Settings) row while Settings is open, and it is gone a moment
   after the window closes; the main app's own footprint stays flat after visiting every pane
 - Settings comes to the front from the menu bar, ⌘, in the palette, the launcher's Settings command,

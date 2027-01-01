@@ -798,6 +798,10 @@ system-drawn and a pane reads exactly as macOS System Settings does.
   with a hairline, which no `scrollEdgeEffectStyle` or accessory style could soften.
   `.toolbar(removing: .sidebarToggle)` goes _before_ `navigationSplitViewColumnWidth`, or the column
   shrinks to AppKit's default thickness.
+- **Settings opens with nothing focused.** Whenever a window comes on screen with nothing focused, when it
+  opens or after ⌘H, AppKit focuses its `initialFirstResponder`, or the first control when it has none.
+  `opensWithoutFocus()` on the split view supplies an unseen view for that, which refuses focus once the
+  window is visible, so it is never a stop for Tab. A field in use keeps its focus across ⌘H.
 - **The pane's own title is not in the pane.** `.navigationTitle` puts it in the titlebar beside the
   Back/Forward chevrons. `SettingsWindowChrome` installs _before_ the content mounts: the bridged toolbar
   restores the title flags it mounted over, so a later `titleVisibility = .visible` is undone on the

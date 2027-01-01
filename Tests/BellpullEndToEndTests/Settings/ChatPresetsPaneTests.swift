@@ -6,7 +6,7 @@ extension DesktopTests {
     /// The pane this fork gives chat presets. The example numbers are the design's.
     @MainActor
     @Suite("Chat Presets Pane")
-    struct ChatPresetsPaneTests {
+    struct ChatPresetsPaneTests: DrivesSettings {
         private static let preset = "html comic"
         private static let added = "Reviewer"
         private static let aliases = ["chat-preset:6f1b0c52-6a0b-4b7e-9c55-0d5b8f0e7a11": "comic"]
@@ -206,14 +206,7 @@ extension DesktopTests {
                     try savePreset(support)
                 }
             ) { desktop in
-                let main = try #require(instances.first)
-                var failure: (any Error)?
-                do { try await steps(desktop) } catch { failure = error }
-                // Settings outlives the main app for a moment, which would block the next launch.
-                follow(main, in: desktop.app)
-                desktop.app.terminate()
-                try await waitFor { instances.isEmpty }
-                if let failure { throw failure }
+                try await closingSettings(in: desktop, after: steps)
             }
         }
 
@@ -243,68 +236,6 @@ extension DesktopTests {
             let file = desktop.support.appending(path: "chat-presets.json")
             let presets = (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([Preset].self, from: $0) }
             return presets?.map(\.name) ?? []
-        }
-
-        // MARK: Settings' own process
-
-        private func drive(
-            _ app: XCUIApplication, notBeing main: NSRunningApplication, showing window: String
-        ) async throws {
-            try await waitFor { instances.contains { $0 != main } }
-            let settings = try #require(instances.first { $0 != main })
-            try await drive(app, being: settings, showing: window)
-        }
-
-        /// Both processes share a bundle ID, and XCUITest has no public way to pick one of them: it
-        /// follows one PID and state for the bundle, and goes back to the main app's by itself when
-        /// focus moves. So this insists until the choice has held for a moment.
-        private func drive(
-            _ app: XCUIApplication, being instance: NSRunningApplication, showing window: String
-        ) async throws {
-            try await drive(app, being: instance, showing: app.windows[window])
-        }
-
-        private func drive(
-            _ app: XCUIApplication, being instance: NSRunningApplication, showing element: XCUIElement
-        ) async throws {
-            var held = 0
-            let deadline = ContinuousClock.now + .seconds(10)
-            while held < 3, ContinuousClock.now < deadline {
-                if app.value(forKey: "processID") as? Int32 != instance.processIdentifier {
-                    held = 0
-                }
-                follow(instance, in: app)
-                held = element.exists ? held + 1 : 0
-                try await Task.sleep(for: .milliseconds(200))
-            }
-            try #require(held == 3, "No \(element)")
-        }
-
-        private func follow(_ instance: NSRunningApplication, in app: XCUIApplication) {
-            app.setValue(instance.processIdentifier, forKey: "processID")
-            app.setValue(XCUIApplication.State.runningForeground.rawValue, forKey: "state")
-        }
-
-        /// `Desktop.reopen` expects one process, and Settings' own is a second.
-        private func open(_ route: String) async throws {
-            let url = try #require(URL(string: "bellpull-dev-e2e://\(route)"))
-            let bundle = try #require(instances.first?.bundleURL)
-            _ = try await NSWorkspace.shared.open(
-                [url], withApplicationAt: bundle, configuration: NSWorkspace.OpenConfiguration())
-        }
-
-        private var instances: [NSRunningApplication] {
-            NSRunningApplication.runningApplications(withBundleIdentifier: EndToEnd.bundleID)
-        }
-
-        private func waitFor(
-            _ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation
-        ) async throws {
-            let deadline = ContinuousClock.now + .seconds(5)
-            while !condition() && ContinuousClock.now < deadline {
-                try await Task.sleep(for: .milliseconds(50))
-            }
-            try #require(condition(), sourceLocation: sourceLocation)
         }
     }
 }
