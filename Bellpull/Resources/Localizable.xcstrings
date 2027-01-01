@@ -9678,12 +9678,42 @@
         }
       }
     },
+    "Delete All Permanently…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部永久刪除…"
+          }
+        }
+      }
+    },
+    "Delete all recently deleted chats permanently?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要永久刪除所有最近刪除的聊天嗎？"
+          }
+        }
+      }
+    },
     "Delete Chat" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除聊天"
+          }
+        }
+      }
+    },
+    "Delete chat permanently?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要永久刪除聊天嗎？"
           }
         }
       }
@@ -9724,6 +9754,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除項目"
+          }
+        }
+      }
+    },
+    "Delete Permanently…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永久刪除…"
           }
         }
       }
@@ -11244,6 +11284,16 @@
         }
       }
     },
+    "Every chat in Recently Deleted will be removed. This can't be undone." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「最近刪除」中的所有聊天都將移除。此操作無法還原。"
+          }
+        }
+      }
+    },
     "Every past calculation goes. This can't be undone." : {
       "localizations" : {
         "zh-Hant" : {
@@ -11264,12 +11314,12 @@
         }
       }
     },
-    "Every saved conversation except pinned ones will be removed. This can't be undone." : {
+    "Every saved conversation except pinned ones will be moved to Recently Deleted in AI Chat, where it can be restored for up to 30 days." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "除已釘選的聊天外，所有已儲存的聊天都將刪除。此操作無法還原。"
+            "value" : "除已釘選的聊天外，所有已儲存的聊天都將移到 AI 聊天的「最近刪除」，最長可在 30 天內回復。"
           }
         }
       }
@@ -16283,6 +16333,16 @@
         }
       }
     },
+    "No Recently Deleted Chats" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有最近刪除的聊天"
+          }
+        }
+      }
+    },
     "No Results" : {
       "localizations" : {
         "zh-Hant" : {
@@ -17759,12 +17819,12 @@
         }
       }
     },
-    "Older ones are deleted, except pinned chats." : {
+    "Older ones are permanently deleted, except pinned chats." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "較舊的聊天會被刪除，已釘選的聊天除外。"
+            "value" : "較舊的聊天會被永久刪除，已釘選的聊天除外。"
           }
         }
       }
@@ -19978,6 +20038,16 @@
         }
       }
     },
+    "Recently Deleted" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近刪除"
+          }
+        }
+      }
+    },
     "Reclaimed %@" : {
       "localizations" : {
         "zh-Hant" : {
@@ -20835,6 +20905,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要將你的 Mac 重新啟動嗎？"
+          }
+        }
+      }
+    },
+    "Restore Chat" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回復聊天"
           }
         }
       }
@@ -26852,6 +26932,16 @@
         }
       }
     },
+    "Until %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留到 %@"
+          }
+        }
+      }
+    },
     "URL" : {
       "comment" : "Subtitle on the Open in Browser row for a typed web address",
       "shouldTranslate" : false
@@ -28828,6 +28918,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要「%@」權限"
+          }
+        }
+      }
+    },
+    "“%@” will be moved to Recently Deleted, where it can be restored for up to 30 days." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」將移到「最近刪除」，最長可在 30 天內回復。"
           }
         }
       }

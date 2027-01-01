@@ -19,7 +19,7 @@
 | 前綴 | 功能 | 設計文件 | 已用到 |
 |---|---|---|---|
 | `SS` | 搜尋截圖 | [2026-12-27-screenshots.md](superpowers/specs/2026-12-27-screenshots.md) | T7 |
-| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12、T39）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15）、[2026-12-30-chat-preset-hotkey.md](superpowers/specs/2026-12-30-chat-preset-hotkey.md)（T5）、[2026-12-30-chat-subtitles.md](superpowers/specs/2026-12-30-chat-subtitles.md)（T7）、[2026-12-30-chat-safari-page.md](superpowers/specs/2026-12-30-chat-safari-page.md)（T37）、[2026-12-30-chat-earlier-attachments.md](superpowers/specs/2026-12-30-chat-earlier-attachments.md)（T35）、[2026-12-31-chat-selected-text.md](superpowers/specs/2026-12-31-chat-selected-text.md)（T26） | T39 |
+| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12、T39）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15）、[2026-12-30-chat-preset-hotkey.md](superpowers/specs/2026-12-30-chat-preset-hotkey.md)（T5）、[2026-12-30-chat-subtitles.md](superpowers/specs/2026-12-30-chat-subtitles.md)（T7）、[2026-12-30-chat-safari-page.md](superpowers/specs/2026-12-30-chat-safari-page.md)（T37）、[2026-12-30-chat-earlier-attachments.md](superpowers/specs/2026-12-30-chat-earlier-attachments.md)（T35）、[2026-12-31-chat-selected-text.md](superpowers/specs/2026-12-31-chat-selected-text.md)（T26）、[2027-01-01-chat-recently-deleted.md](superpowers/specs/2027-01-01-chat-recently-deleted.md)（T22） | T39 |
 | `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T9 |
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1）、[2026-12-31-form-drafts.md](superpowers/specs/2026-12-31-form-drafts.md)（T9、T10） | T10 |
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2）、[2026-12-30-clipboard-qr-code.md](superpowers/specs/2026-12-30-clipboard-qr-code.md)（T3） | T6 |
@@ -123,16 +123,6 @@
   - 現況：`AIAttachmentPolicy` 不接受 `.fish`、`.vue`、`.tex`、`.rst` 等副檔名
   - 開工前要確認：
     - 要加入哪些副檔名；沒有副檔名的檔案（例如 `Dockerfile`）是否支援
-  - 依賴：無
-- [ ] **AI-T22** 刪除對話後可以復原
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/ai/chat)
-  - 目的：誤刪對話時救得回來
-  - 現況：`ChatHistoryStore.remove` 直接從資料庫刪除
-  - 開工前要確認：
-    - 提供「最近刪除」清單，或只有刪除後短時間內可以復原
-    - 保留多久；Raycast 是 60 天
-    - 「刪除所有對話」與依保留期限清除時是否也適用
   - 依賴：無
 - [ ] **AI-T23** 用 ⌘1～⌘9 切換對話
   - 狀態：待釐清；選做

@@ -181,8 +181,8 @@ extension AISuite {
             let other = Self.chat([Self.message(.user, "Hi"), Self.message(.user, "A comet", at: 1)])
             scratch.store.save(other)
             #expect(scratch.store.search("comet").count == 2)
-            scratch.store.remove(id: other.id)
-            scratch.store.remove(id: session.id)
+            scratch.store.delete(id: other.id)
+            scratch.store.delete(id: session.id)
             #expect(scratch.store.search("comet").isEmpty)
 
             scratch.store.save(session)

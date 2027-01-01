@@ -12,6 +12,8 @@ final class ChatHistoryStore {
     private(set) var conversations: [ChatConversation] = [] {
         didSet { lastSearch = nil }
     }
+    /// Chats that can still be restored, the latest deleted first.
+    private(set) var deletedChats: [DeletedChat] = []
     private(set) var isAvailable = true
 
     private static let schema = """
@@ -78,6 +80,11 @@ final class ChatHistoryStore {
             REFERENCES conversations(id) ON DELETE CASCADE,
           preset TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS conversation_deletions(
+          conversation_id TEXT PRIMARY KEY NOT NULL
+            REFERENCES conversations(id) ON DELETE CASCADE,
+          deleted_at REAL NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS message_details(
           message_id TEXT PRIMARY KEY NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
           tool_scope TEXT,
@@ -115,31 +122,45 @@ final class ChatHistoryStore {
         sqlite3_close(database)
     }
 
-    func load() {
-        guard ensureDatabase(), let database else { return }
+    func load(at now: Date = Date()) {
+        guard ensureDatabase() else { return }
+        change(Self.purgeSQL, date: now - DeletedChat.lifetime)
+        reload()
+    }
+
+    private func reload() {
+        guard let database else { return }
         let sql = """
             SELECT c.id, c.title, c.preview, c.created_at, c.updated_at, c.message_count,
-              m.custom_title, COALESCE(m.pinned, 0), m.generated_title
+              m.custom_title, COALESCE(m.pinned, 0), m.generated_title, d.deleted_at
             FROM conversations c
             LEFT JOIN conversation_details m ON m.conversation_id = c.id
+            LEFT JOIN conversation_deletions d ON d.conversation_id = c.id
             ORDER BY c.updated_at DESC;
             """
         guard let statement = prepare(sql, in: database) else { return }
         defer { sqlite3_finalize(statement) }
         var loaded: [ChatConversation] = []
+        var deleted: [DeletedChat] = []
         while sqlite3_step(statement) == SQLITE_ROW {
             guard let id = UUID(uuidString: text(statement, 0)) else { continue }
-            loaded.append(
-                ChatConversation(
-                    id: id, title: text(statement, 1), preview: text(statement, 2),
-                    createdAt: Date(timeIntervalSince1970: sqlite3_column_double(statement, 3)),
-                    updatedAt: Date(timeIntervalSince1970: sqlite3_column_double(statement, 4)),
-                    messageCount: Int(sqlite3_column_int64(statement, 5)),
-                    customTitle: optionalText(statement, 6),
-                    isPinned: sqlite3_column_int64(statement, 7) != 0,
-                    generatedTitle: optionalText(statement, 8)))
+            let conversation = ChatConversation(
+                id: id, title: text(statement, 1), preview: text(statement, 2),
+                createdAt: Date(timeIntervalSince1970: sqlite3_column_double(statement, 3)),
+                updatedAt: Date(timeIntervalSince1970: sqlite3_column_double(statement, 4)),
+                messageCount: Int(sqlite3_column_int64(statement, 5)),
+                customTitle: optionalText(statement, 6),
+                isPinned: sqlite3_column_int64(statement, 7) != 0,
+                generatedTitle: optionalText(statement, 8))
+            if sqlite3_column_type(statement, 9) == SQLITE_NULL {
+                loaded.append(conversation)
+            } else {
+                let deletedAt = Date(timeIntervalSince1970: sqlite3_column_double(statement, 9))
+                deleted.append(DeletedChat(conversation: conversation, deletedAt: deletedAt))
+            }
         }
         conversations = loaded
+        deletedChats = deleted.sorted { $0.deletedAt > $1.deletedAt }
     }
 
     /// Off means fully off: the handle and the resident summaries go, the file on disk stays.
@@ -147,6 +168,7 @@ final class ChatHistoryStore {
         sqlite3_close(database)
         database = nil
         conversations = []
+        deletedChats = []
     }
 
     func search(_ query: String) -> [ChatConversation] {
@@ -176,7 +198,7 @@ final class ChatHistoryStore {
         FROM (
           SELECT conversation_id, position, role, text, instr(lower(text), lower(?)) AS at,
             instr(lower(text), 'choices') AS choices, instr(text, char(10) || '```choices') AS fence
-          FROM messages)
+          FROM messages WHERE conversation_id NOT IN (\(deletedIDs)))
         WHERE at > 0 AND NOT (
           role = 'assistant' AND fence > 0 AND at > fence AND substr(text, fence - 1, 1) <> char(13)
           AND (instr(substr(text, fence + 11), '```') = 0
@@ -247,7 +269,8 @@ final class ChatHistoryStore {
     func session(id: UUID) -> ChatSession? {
         guard ensureDatabase(), let database else { return nil }
         let conversationSQL = """
-            SELECT created_at, updated_at FROM conversations WHERE id = ? LIMIT 1;
+            SELECT created_at, updated_at FROM conversations
+            WHERE id = ? AND id NOT IN (\(Self.deletedIDs)) LIMIT 1;
             """
         guard let conversation = prepare(conversationSQL, in: database) else { return nil }
         defer { sqlite3_finalize(conversation) }
@@ -305,7 +328,8 @@ final class ChatHistoryStore {
         guard !session.messages.isEmpty, ensureDatabase(), let database else { return }
         guard sqlite3_exec(database, "BEGIN IMMEDIATE", nil, nil, nil) == SQLITE_OK else { return }
         guard saveConversation(session, in: database), rewriteTail(of: session, database: database),
-            saveModel(of: session), savePreset(of: session, in: database)
+            saveModel(of: session), savePreset(of: session, in: database),
+            change(Self.restoreSQL, id: session.id) != nil
         else {
             sqlite3_exec(database, "ROLLBACK", nil, nil, nil)
             return
@@ -316,11 +340,13 @@ final class ChatHistoryStore {
         }
         var summary = session.summary
         // The summary is derived afresh; a rename and a pin are the reader's, so they carry over.
-        if let existing = conversation(id: session.id) {
+        let deleted = deletedChats.first { $0.id == session.id }
+        if let existing = conversation(id: session.id) ?? deleted?.conversation {
             summary.customTitle = existing.customTitle
             summary.isPinned = existing.isPinned
             summary.generatedTitle = existing.generatedTitle
         }
+        if deleted != nil { deletedChats.removeAll { $0.id == session.id } }
         replace(summary)
     }
 
@@ -370,48 +396,85 @@ final class ChatHistoryStore {
         return sqlite3_step(statement) == SQLITE_DONE
     }
 
-    func remove(id: UUID) {
-        guard ensureDatabase(), let database,
-            let statement = prepare("DELETE FROM conversations WHERE id = ?;", in: database)
-        else { return }
-        defer { sqlite3_finalize(statement) }
-        bind(id.uuidString, to: statement, at: 1)
-        guard sqlite3_step(statement) == SQLITE_DONE else { return }
-        conversations.removeAll { $0.id == id }
+    /// Only marks the chat: its messages stay until it is erased or its time runs out.
+    func delete(id: UUID, at now: Date = Date()) {
+        change(
+            """
+            INSERT OR IGNORE INTO conversation_deletions(conversation_id, deleted_at)
+            SELECT id, ? FROM conversations WHERE id = ?;
+            """, date: now, id: id)
+        reload()
+        purgeDeleted(at: now)
     }
 
     /// Pinned chats are the ones the reader asked to keep, so clearing the rest spares them.
-    func clearAll() {
-        guard ensureDatabase(), let database,
-            sqlite3_exec(
-                database, "DELETE FROM conversations WHERE id NOT IN (\(Self.pinnedIDs))", nil,
-                nil, nil) == SQLITE_OK
+    func deleteAll(at now: Date = Date()) {
+        change(
+            """
+            INSERT OR IGNORE INTO conversation_deletions(conversation_id, deleted_at)
+            SELECT id, ? FROM conversations WHERE id NOT IN (\(Self.pinnedIDs));
+            """, date: now)
+        reload()
+        purgeDeleted(at: now)
+    }
+
+    func restore(id: UUID) {
+        change(Self.restoreSQL, id: id)
+        reload()
+    }
+
+    /// Only a chat already deleted can be erased.
+    func erase(id: UUID) {
+        change("DELETE FROM conversations WHERE id = ? AND id IN (\(Self.deletedIDs));", id: id)
+        reload()
+    }
+
+    func eraseAllDeleted() {
+        change("DELETE FROM conversations WHERE id IN (\(Self.deletedIDs));")
+        reload()
+    }
+
+    /// Erases what was deleted longer ago than a chat can be restored, pinned or not. It runs on a
+    /// click, so unlike `prune` it never shrinks the file: that takes over a second in a large one.
+    func purgeDeleted(at now: Date = Date()) {
+        guard let removed = change(Self.purgeSQL, date: now - DeletedChat.lifetime), removed > 0
         else { return }
-        conversations.removeAll { !$0.isPinned }
+        reload()
+    }
+
+    /// Retention reaches deleted chats too, so deleting one never keeps it longer.
+    /// Inline BLOBs make this the one store where a delete frees pages without shrinking the file.
+    @discardableResult
+    func prune(before cutoff: Date) -> Int {
+        let sql = "DELETE FROM conversations WHERE updated_at < ? AND id NOT IN (\(Self.pinnedIDs));"
+        guard let removed = change(sql, date: cutoff), removed > 0 else { return 0 }
+        sqlite3_exec(database, "VACUUM", nil, nil, nil)
+        reload()
+        return removed
     }
 
     private static let pinnedIDs =
         "SELECT conversation_id FROM conversation_details WHERE pinned = 1"
+    private static let deletedIDs = "SELECT conversation_id FROM conversation_deletions"
+    private static let restoreSQL = "DELETE FROM conversation_deletions WHERE conversation_id = ?;"
 
-    /// Inline BLOBs make this the one store where a delete frees pages without shrinking the file.
+    private static let purgeSQL =
+        "DELETE FROM conversations WHERE id IN (\(deletedIDs) WHERE deleted_at < ?);"
+
+    /// Binds the date, then the id, and returns how many rows changed; nil when it failed. Never
+    /// opens the file: a dialog answered after AI went off must leave it alone.
     @discardableResult
-    func prune(before cutoff: Date) -> Int {
-        guard ensureDatabase(), let database,
-            let statement = prepare(
-                "DELETE FROM conversations WHERE updated_at < ? AND id NOT IN (\(Self.pinnedIDs));",
-                in: database)
-        else { return 0 }
-        var removed = 0
-        defer {
-            sqlite3_finalize(statement)
-            if removed > 0 { sqlite3_exec(database, "VACUUM", nil, nil, nil) }
+    private func change(_ sql: String, date: Date? = nil, id: UUID? = nil) -> Int? {
+        guard let database, let statement = prepare(sql, in: database) else { return nil }
+        defer { sqlite3_finalize(statement) }
+        var index: Int32 = 1
+        if let date {
+            sqlite3_bind_double(statement, index, date.timeIntervalSince1970)
+            index += 1
         }
-        sqlite3_bind_double(statement, 1, cutoff.timeIntervalSince1970)
-        guard sqlite3_step(statement) == SQLITE_DONE else { return 0 }
-        removed = Int(sqlite3_changes(database))
-        guard removed > 0 else { return 0 }
-        conversations.removeAll { $0.updatedAt < cutoff && !$0.isPinned }
-        return removed
+        if let id { bind(id.uuidString, to: statement, at: index) }
+        guard sqlite3_step(statement) == SQLITE_DONE else { return nil }
+        return Int(sqlite3_changes(database))
     }
 
     private func ensureDatabase() -> Bool {

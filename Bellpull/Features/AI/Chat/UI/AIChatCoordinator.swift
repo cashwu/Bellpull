@@ -223,7 +223,10 @@ final class AIChatCoordinator {
         guard
             await core.confirm(
                 title: String(localized: "Delete chat?"),
-                message: String(localized: "“\(title)” will be removed. This can't be undone."),
+                message: String(
+                    localized: """
+                        “\(title)” will be moved to Recently Deleted, where it can be restored for up to 30 days.
+                        """),
                 symbol: "trash", confirmTitle: String(localized: "Delete"))
         else { return }
         core.chatGPTSubscription.turns.discardConversation(id: id)
@@ -236,7 +239,8 @@ final class AIChatCoordinator {
                 title: String(localized: "Delete all chats?"),
                 message: String(
                     localized: """
-                        Every saved conversation except pinned ones will be removed. This can't be undone.
+                        Every saved conversation except pinned ones will be moved to Recently Deleted in AI \
+                        Chat, where it can be restored for up to 30 days.
                         """),
                 symbol: "trash", confirmTitle: String(localized: "Delete All"))
         else { return }
@@ -244,6 +248,39 @@ final class AIChatCoordinator {
             core.chatGPTSubscription.turns.discardConversation(id: conversation.id)
         }
         chats.deleteAll()
+    }
+
+    // MARK: - Recently Deleted
+
+    func restoreChat(id: UUID) {
+        history.restore(id: id)
+    }
+
+    /// Opening the list drops what expired since it was last looked at.
+    func purgeDeletedChats() {
+        history.purgeDeleted()
+    }
+
+    func eraseChat(_ chat: DeletedChat) async {
+        let title = chat.conversation.displayTitle
+        guard
+            await core.confirm(
+                title: String(localized: "Delete chat permanently?"),
+                message: String(localized: "“\(title)” will be removed. This can't be undone."),
+                symbol: "trash", confirmTitle: String(localized: "Delete"))
+        else { return }
+        history.erase(id: chat.id)
+    }
+
+    func eraseAllDeletedChats() async {
+        guard
+            await core.confirm(
+                title: String(localized: "Delete all recently deleted chats permanently?"),
+                message: String(
+                    localized: "Every chat in Recently Deleted will be removed. This can't be undone."),
+                symbol: "trash", confirmTitle: String(localized: "Delete All"))
+        else { return }
+        history.eraseAllDeleted()
     }
 
     // MARK: - Presets

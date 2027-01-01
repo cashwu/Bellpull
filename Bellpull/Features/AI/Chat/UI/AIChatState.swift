@@ -321,7 +321,7 @@ final class AIChatState {
             cancel()
             clearSession()
         }
-        history.remove(id: id)
+        history.delete(id: id)
     }
 
     /// The latest reply's report, so a reopened chat still knows what its last turn cost.

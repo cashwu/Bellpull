@@ -201,7 +201,7 @@ struct AISettingsView: View {
                 ForEach(AIRetention.allCases) { Text($0.title).tag($0) }
             } label: {
                 SettingsRowTitle(.aiConversations, "Keep conversations")
-                Text("Older ones are deleted, except pinned chats.")
+                Text("Older ones are permanently deleted, except pinned chats.")
             }
         } header: {
             SettingsSectionHeader(.aiConversations)

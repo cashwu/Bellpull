@@ -201,7 +201,7 @@ final class AIChatSurfacesState {
     func deleteAll() {
         let doomed = live.filter { history.conversation(id: $0.session.id)?.isPinned != true }
         for state in doomed { state.cancel() }
-        history.clearAll()
+        history.deleteAll()
         for state in doomed { state.startNewChat() }
         answeringElsewhere = answeringElsewhere.filter { entry in
             !doomed.contains { $0 === entry.value }

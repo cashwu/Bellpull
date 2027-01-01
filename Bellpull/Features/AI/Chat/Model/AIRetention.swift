@@ -20,6 +20,15 @@ enum AIRetention: Int, CaseIterable, Identifiable, Sendable {
 
     /// The instant before which a conversation is too old to keep, or `nil` when nothing expires.
     func cutoff(from now: Date) -> Date? {
-        self == .forever ? nil : now.addingTimeInterval(-TimeInterval(rawValue) * 86_400)
+        lifetime.map { now - $0 }
+    }
+
+    /// When a conversation last updated then grows too old, or `nil` when nothing expires.
+    func expiry(of updated: Date) -> Date? {
+        lifetime.map { updated + $0 }
+    }
+
+    private var lifetime: TimeInterval? {
+        self == .forever ? nil : TimeInterval(rawValue) * 86_400
     }
 }

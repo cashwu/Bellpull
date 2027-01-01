@@ -325,9 +325,17 @@ and streaming, with installed command integrations in `Providers/Installed/`. `M
   hands the title back. The same row holds the harness's title and the chat's model, each column
   upserted on its own so no write clobbers another; `message_details` is its per-message twin, for a
   question's `@server` scope and a reply's usage. Both tables are `CREATE TABLE IF NOT EXISTS` with
-  `ON DELETE CASCADE`, so they needed no migration and a deleted chat takes its facts with it.
+  `ON DELETE CASCADE`, so they needed no migration and an erased chat takes its facts with it.
 - **Pinned chats are the ones asked to be kept.** Retention skips them, and so does Delete All Chats
   (which says so in its confirmation), the way a clipboard clear keeps its pins.
+- **Deleting a chat only marks it.** `ChatHistoryStore.delete` and `deleteAll` add a row to
+  `conversation_deletions`; the messages stay, and the chat leaves `conversations`, search and
+  `session(id:)`, so no list, widget or deeplink reaches it. The sidebar's Recently Deleted restores it as it
+  was or erases it after a confirmation. Saving a deleted chat restores it. `purgeDeleted` erases
+  what was deleted over 30 days ago, pinned or not: on load, when Recently Deleted opens and on
+  another delete, never on a schedule. It never `VACUUM`s, because it runs on a click. Retention reaches deleted chats too, by their last message,
+  so deleting one never keeps it longer. Design:
+  [2027-01-01-chat-recently-deleted.md](../superpowers/specs/2027-01-01-chat-recently-deleted.md).
 - **Retention is enforced only while AI is on.** `Keep conversations` prunes on the enable transition
   and whenever the setting changes, through `AIChatCoordinator.applyRetention`, never on a schedule
   and never while `aiEnabled` is false, because age passes while the feature is off and "off means
@@ -612,7 +620,8 @@ and the Actions menu's own chords, and dies with the window.
   shape) never blinks off crossing between rows.
   The context menu pins, renames in place, copies or exports the chat as Markdown
   (`ChatSession.markdownTranscript`), and deletes one or all through `DialogController`; ⌫ deletes
-  the selected chat the same way. Renaming swaps only the row's title for a field: a `ForEach` row
+  the selected chat the same way. While anything can be restored, Recently Deleted sits under the
+  list and swaps the sidebar for `RecentlyDeletedView`; Back or Escape swaps it back. Renaming swaps only the row's title for a field: a `ForEach` row
   that is itself an `if`/`else` makes the sidebar `List` diff in quadratic time, which held the main
   thread for seconds on opening the window and on every selection with a few thousand chats.
 - **Transcript**: `ChatTranscriptView` with `surface: .window`, which drops the palette's edge

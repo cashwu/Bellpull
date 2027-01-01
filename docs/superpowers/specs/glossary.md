@@ -233,6 +233,17 @@
 | 在對話中尋找 | `ChatFindState`（上游） | AI 聊天視窗的 ⌘F，在開著的對話中標示並逐一移動到符合處。介面英文為 Find in Chat |
 | 帶入的搜尋 | `ChatFindState.carry(_:into:)` | 從側邊欄的搜尋結果打開對話時，自動放進「在對話中尋找」的文字 |
 
+## 最近刪除的對話
+
+設計見 [2027-01-01-chat-recently-deleted.md](2027-01-01-chat-recently-deleted.md)。
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 最近刪除 | `DeletedChat`、`ChatHistoryStore.deletedChats` | 已刪除但還能回復的對話。介面英文為 Recently Deleted |
+| 刪除 | `ChatHistoryStore.delete(id:at:)`、`deleteAll(at:)` | 把對話移到「最近刪除」，內容還在 |
+| 回復 | `ChatHistoryStore.restore(id:)` | 把對話從「最近刪除」移回。介面英文為 Restore |
+| 永久刪除 | `ChatHistoryStore.erase(id:)`、`eraseAllDeleted()`、`purgeDeleted(at:)` | 從資料庫移除內容，救不回來。`purgeDeleted` 只處理超過 30 天的。介面英文為 Delete Permanently |
+
 ## 貼上上一則回覆
 
 設計見 [2026-12-29-paste-last-response.md](2026-12-29-paste-last-response.md)。

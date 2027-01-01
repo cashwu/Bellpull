@@ -45,7 +45,7 @@ extension AISuite.AIChatTests {
         scratch.store.save(session)
         let reopened = scratch.reopened()
         reopened.load()
-        reopened.remove(id: session.id)
+        reopened.delete(id: session.id)
         #expect(reopened.conversations.isEmpty)
         #expect(reopened.session(id: session.id) == nil)
     }
@@ -235,14 +235,15 @@ extension AISuite.AIChatTests {
         #expect(scratch.store.session(id: pinned) != nil)
     }
 
-    @Test func deleteAllKeepsThePinnedChatAndCascadesAwayDeletedRenames() throws {
+    @Test func deleteAllKeepsThePinnedChatAndErasingCascadesAwayDeletedRenames() throws {
         let scratch = try ChatScratch()
         let fresh = scratch.saved("a fresh question", at: Self.renameNow)
         let pinned = scratch.saved("a keeper", at: Self.renameNow)
         scratch.store.rename(id: fresh, to: "Trip planning")
         scratch.store.setPinned(true, id: pinned)
-        scratch.store.clearAll()
+        scratch.store.deleteAll()
         #expect(scratch.store.conversations.map(\.id) == [pinned])
+        scratch.store.eraseAllDeleted()
         #expect(try scratch.scalar("SELECT COUNT(*) FROM conversation_details") == 1)
     }
 

@@ -7,6 +7,7 @@ struct AIChatSidebarView: View {
     @State private var query = ""
     @State private var renaming: UUID?
     @State private var renameText = ""
+    @State private var showsDeleted = false
     @FocusState private var searchFocused: Bool
     @FocusState private var renameFocused: Bool
 
@@ -38,15 +39,22 @@ struct AIChatSidebarView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ChatSearchField(query: $query, focused: $searchFocused)
-                .padding(.horizontal, Theme.Spacing.lg)
-                .padding(.bottom, Theme.Spacing.md)
-            list
+            if showsDeleted {
+                RecentlyDeletedView { showsDeleted = false }
+            } else {
+                ChatSearchField(query: $query, focused: $searchFocused)
+                    .padding(.horizontal, Theme.Spacing.lg)
+                    .padding(.bottom, Theme.Spacing.md)
+                list
+                if !history.deletedChats.isEmpty { recentlyDeleted }
+            }
         }
         // The field sits under the toolbar's material, so it needs its own clearance from the top.
         .padding(.top, Theme.Spacing.md)
         .onExitCommand {
-            if query.isEmpty {
+            if showsDeleted {
+                showsDeleted = false
+            } else if query.isEmpty {
                 _ = coordinator.closeWindowIfKey()
             } else {
                 query = ""
@@ -96,6 +104,22 @@ struct AIChatSidebarView: View {
                 Task { await coordinator.deleteChat(id: id) }
             }
         }
+    }
+
+    private var recentlyDeleted: some View {
+        Button {
+            if let renaming { commitRename(renaming) }
+            coordinator.purgeDeletedChats()
+            showsDeleted = true
+        } label: {
+            Label("Recently Deleted", systemImage: "trash")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, Theme.Spacing.xl)
+        .padding(.vertical, Theme.Spacing.md)
     }
 
     @ViewBuilder private var emptyState: some View {
