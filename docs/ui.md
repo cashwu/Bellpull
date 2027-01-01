@@ -471,7 +471,7 @@ feature lists use the same plain symbols as Clipboard History.
   subtitle. A Settings list of user-made items, window commands or quick actions draws the same symbol
   and tint as the launcher row; a custom command or quicklink row has no subtitle. The Permissions
   pane's rows are `.feature`: Accessibility takes the Permissions tab's tint, Full Disk Access gray,
-  and Calendars and Microphone the Calendar and Dictation tabs' tints. The Backup pane's checkbox
+  and Calendars, Microphone and Screen Recording the Calendar, Dictation and AI tabs' tints. The Backup pane's checkbox
   grids give a row for a whole feature that feature's tab icon, and a row for part of one its own
   symbol in that feature's tint; General settings are gray.
 - **Vector only.** `IconCache` cannot draw the rounded design off-main, so `AppIconView` draws

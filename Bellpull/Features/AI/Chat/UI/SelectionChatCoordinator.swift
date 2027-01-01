@@ -56,12 +56,10 @@ final class SelectionChatCoordinator {
     }
 
     private func open(with document: AIDocument, typed: String?) {
-        let keepsChat = chats.quickAI.session.messages.isEmpty
-        chats.newQuickAIChat()
-        let refusal = chats.quickAI.attach(
+        let (keepsLine, refusal) = chats.attachInNewQuickAIChat(
             ChatAttachment(payload: .document(document), name: document.name, preview: nil))
         // The closed palette may have forgotten the line meanwhile, or been opened and typed into.
-        show(keepsChat ? typedLine() ?? typed ?? "" : "")
+        show(keepsLine ? typedLine() ?? typed ?? "" : "")
         if let refusal { refuse(refusal.message) }
     }
 }

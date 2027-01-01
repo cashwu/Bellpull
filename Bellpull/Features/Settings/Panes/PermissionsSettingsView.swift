@@ -9,6 +9,7 @@ struct PermissionsSettingsView: View {
     @State private var fullDiskAccess = Permissions.hasFullDiskAccess()
     @State private var calendarAccess = Permissions.calendarAccess()
     @State private var microphoneAccess = Permissions.microphoneAccess()
+    @State private var screenRecording: ScreenCaptureAccess.Status?
     private let refreshTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
@@ -163,6 +164,48 @@ struct PermissionsSettingsView: View {
             } header: {
                 SettingsSectionHeader(.permissionsMicrophone)
             }
+
+            Section {
+                LabeledContent {
+                    HStack(spacing: Theme.Spacing.lg) {
+                        HStack(spacing: Theme.Spacing.xs) {
+                            Image(systemName: screenRecordingStatus.symbol)
+                                .accessibilityHidden(true)
+                            Text(screenRecordingStatus.title)
+                        }
+                        .foregroundStyle(screenRecordingStatus.tint)
+                        Button(screenRecording == .notAsked ? "Grant Access…" : "Open…") {
+                            if screenRecording == .notAsked {
+                                ScreenCaptureAccess.live.ask()
+                                refresh()
+                            } else {
+                                ScreenCaptureAccess.live.openSettings()
+                            }
+                        }
+                        .help(
+                            screenRecording == .notAsked
+                                ? "Asks macOS for screen recording access."
+                                : "Opens Privacy & Security › Screen & System Audio Recording.")
+                    }
+                } label: {
+                    HStack(spacing: Theme.Spacing.lg) {
+                        SettingsSymbolTile(
+                            symbol: CommandID.askAboutScreenshot.sfSymbol, tint: SettingsTab.ai.tint,
+                            scale: .feature)
+                        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
+                            SettingsRowTitle(.permissionsScreenRecording, "Screen Recording")
+                            Text("Allows asking AI about a screenshot.")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            } header: {
+                SettingsSectionHeader(.permissionsScreenRecording)
+            } footer: {
+                if screenRecording == .denied {
+                    Text("After allowing it, reopen Bellpull if this still says Not granted.")
+                }
+            }
         }
         .formStyle(.grouped)
         .settingsScrollTarget(.permissions)
@@ -196,6 +239,16 @@ struct PermissionsSettingsView: View {
         }
     }
 
+    private var screenRecordingStatus: (title: String, symbol: String, tint: Color) {
+        switch screenRecording {
+        case .granted: return (String(localized: "Granted"), "checkmark.circle.fill", .green)
+        // Nil only until the first answer, a moment after the pane opens.
+        case .notAsked, nil:
+            return (String(localized: "Not asked yet"), "questionmark.circle.fill", .secondary)
+        case .denied: return (String(localized: "Not granted"), "exclamationmark.triangle.fill", .orange)
+        }
+    }
+
     private func refresh() {
         let access = Permissions.appControlAccess()
         if access != appControl { appControl = access }
@@ -208,5 +261,9 @@ struct PermissionsSettingsView: View {
         if calendar != calendarAccess { calendarAccess = calendar }
         let microphone = Permissions.microphoneAccess()
         if microphone != microphoneAccess { microphoneAccess = microphone }
+        Task {
+            let recording = await ScreenCaptureAccess.live.statusOffMain()
+            if recording != screenRecording { screenRecording = recording }
+        }
     }
 }

@@ -64,13 +64,17 @@ extension DesktopTests {
             }
         }
 
-        @Test("E11: with AI off the launcher has no such command")
+        @Test("E11: with AI off the launcher has neither command that asks about something")
         func withoutAIThereIsNoCommand() async throws {
             try await EndToEnd.run(.expanded, saved: { _ in preferences(aiEnabled: false) }) { desktop in
                 try desktop.search().requireText("")
                 desktop.app.typeText(Self.command)
                 try desktop.search().requireText(Self.command)
                 try desktop.app.staticTexts[Self.command].requireGone()
+                desktop.command("a")
+                desktop.app.typeText("Ask AI About Screenshot")
+                try desktop.search().requireText("Ask AI About Screenshot")
+                try desktop.app.staticTexts["Ask AI About Screenshot"].requireGone()
             }
         }
 

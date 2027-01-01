@@ -233,10 +233,11 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
     /// does not.
     private var keepsHiddenScreen: Bool {
         core.raycastExtensions.isSigningIn || core.safariPageCoordinator.isAsking
+            || core.screenshotChatCoordinator.holdsQuickAI
     }
 
-    /// True while a hidden palette keeps its screen: a reset is pending, or a sign-in or macOS's
-    /// question about Safari holds it.
+    /// True while a hidden palette keeps its screen: a reset is pending, or a sign-in, macOS's
+    /// question about Safari or a screenshot for Quick AI holds it.
     func consumePreservedState() -> Bool {
         guard let timer = popToRootTimer else { return keepsHiddenScreen }
         timer.invalidate()

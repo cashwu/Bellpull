@@ -40,7 +40,7 @@ final class AIChatCoordinator {
     }
 
     func applyEnabled() {
-        appIndex.setCommandsVisible([.aiChat, .quickAI, .askAboutSelection], settings.aiEnabled)
+        appIndex.setCommandsVisible(Set(SettingsTab.ai.ownedCommands), settings.aiEnabled)
         guard settings.aiEnabled else {
             for request in naming.values { request.cancel() }
             naming = [:]
@@ -526,7 +526,18 @@ final class AIChatCoordinator {
 
     /// What the chat's model can take; the composer offers only what applies.
     func capabilities(for chat: AIChatState) -> AIModelCapabilities {
-        switch model(for: chat) {
+        capabilities(of: model(for: chat))
+    }
+
+    /// Only a model known not to see says no: a list still being read, or no model chosen yet, is for
+    /// the open chat to deal with.
+    func mayReadImages(_ selection: AIModelSelection?) -> Bool {
+        guard let model = core.aiSettings.effectiveModel(for: selection) else { return true }
+        return attachmentLimits(of: model).images
+    }
+
+    private func capabilities(of model: AIModelSelection?) -> AIModelCapabilities {
+        switch model {
         case .appleIntelligence?: return .appleIntelligence
         case .codex?: return .codex
         case .claude?: return .claudeCommand
@@ -551,13 +562,16 @@ final class AIChatCoordinator {
     }
 
     private func attachmentLimits(for chat: AIChatState) -> EarlierAttachments.Limits {
-        let model = model(for: chat)
+        attachmentLimits(of: model(for: chat))
+    }
+
+    private func attachmentLimits(of model: AIModelSelection?) -> EarlierAttachments.Limits {
         if case .openCode(let id, _)? = model {
             return EarlierAttachments.Limits(
                 openCodeModel: id, in: core.installedAI.status(for: .openCode).models)
         }
         return EarlierAttachments.Limits(
-            capabilities(for: chat), isOnDevice: model?.isOnDevice == true)
+            capabilities(of: model), isOnDevice: model?.isOnDevice == true)
     }
 
     /// The context card's facts; the gauge redraws per flush, so it skips the card's model title.
@@ -637,6 +651,10 @@ final class AIChatCoordinator {
 
     func attachSafariPage(to chat: AIChatState, afterAsking: @escaping () -> Void = {}) async {
         await core.safariPageCoordinator.attach(to: chat, afterAsking: afterAsking)
+    }
+
+    func attachScreenshot(to chat: AIChatState) {
+        core.screenshotChatCoordinator.attach(to: chat)
     }
 
     func clearAttachments(in chat: AIChatState) {

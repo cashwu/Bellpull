@@ -3650,6 +3650,16 @@
         }
       }
     },
+    "After allowing it, reopen Bellpull if this still says Not granted." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許後如果仍顯示「未授權」，請重新打開 Bellpull。"
+          }
+        }
+      }
+    },
     "AI" : {
       "comment" : "Speaker heading in exported Markdown; also the feature name",
       "localizations" : {
@@ -3751,12 +3761,32 @@
         }
       }
     },
+    "Allow Bellpull in System Settings › Privacy & Security › Screen & System Audio Recording, then try again. macOS may ask you to reopen Bellpull first." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在「系統設定」›「隱私權與安全性」›「螢幕與系統錄音」中允許 Bellpull，然後再試一次。macOS 可能會要求先重新打開 Bellpull。"
+          }
+        }
+      }
+    },
     "Allow Bellpull to control Safari in System Settings › Privacy & Security › Automation, then try again." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "請在「系統設定」›「隱私權與安全性」›「自動化」中允許 Bellpull 控制 Safari，然後再試一次。"
+          }
+        }
+      }
+    },
+    "Allows asking AI about a screenshot." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許針對螢幕截圖詢問 AI。"
           }
         }
       }
@@ -5326,6 +5356,16 @@
         }
       }
     },
+    "Ask AI About Screenshot" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "針對螢幕截圖詢問 AI"
+          }
+        }
+      }
+    },
     "Ask AI About Selection" : {
       "localizations" : {
         "zh-Hant" : {
@@ -5423,6 +5463,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "向 macOS 要求麥克風取用權限。"
+          }
+        }
+      }
+    },
+    "Asks macOS for screen recording access." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向 macOS 要求螢幕錄製權限。"
           }
         }
       }
@@ -5768,6 +5818,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "行為"
+          }
+        }
+      }
+    },
+    "Bellpull Can't Take Screenshots" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bellpull 無法截圖"
           }
         }
       }
@@ -18481,6 +18541,16 @@
         }
       }
     },
+    "Opens Privacy & Security › Screen & System Audio Recording." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「隱私權與安全性」›「螢幕與系統錄音」。"
+          }
+        }
+      }
+    },
     "Opens to" : {
       "localizations" : {
         "zh-Hant" : {
@@ -21486,6 +21556,16 @@
         }
       }
     },
+    "Screen Recording" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "螢幕錄製"
+          }
+        }
+      }
+    },
     "Screenshot commands" : {
       "localizations" : {
         "zh-Hant" : {
@@ -21512,6 +21592,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "截圖"
+          }
+        }
+      }
+    },
+    "Screenshot…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "螢幕截圖…"
           }
         }
       }
@@ -24365,6 +24455,16 @@
         }
       }
     },
+    "The chat changed, so the screenshot was not attached." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對話已變更，因此沒有附加螢幕截圖。"
+          }
+        }
+      }
+    },
     "The Codex connection failed." : {
       "localizations" : {
         "zh-Hant" : {
@@ -25011,6 +25111,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已儲存的金鑰仍對應其原本的端點。請為此端點輸入金鑰。"
+          }
+        }
+      }
+    },
+    "The screenshot could not be taken." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法截圖。"
           }
         }
       }

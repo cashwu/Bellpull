@@ -95,6 +95,10 @@ final class QuickAICoordinator {
         }
     }
 
+    func attachScreenshot() {
+        chatCoordinator.attachScreenshot(to: chat)
+    }
+
     /// The one place deciding whether summoning resumes; Pop to Root only forgets the screen.
     private func applyOpenPolicy() {
         chats.dropUnusedQuickAIPreset()

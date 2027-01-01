@@ -19,7 +19,7 @@ final class AIChatState {
     /// This chat's tools menu; a new chat starts with every connected server on.
     var toolScope = ChatToolScope()
 
-    /// Pasted or dropped files and web pages still being read, which are not in `pendingAttachments` yet.
+    /// Pasted or dropped files, web pages and screenshots still on their way, which are not in `pendingAttachments` yet.
     var stagingReads = 0
 
     /// Every path that consumes or drops the staged images moves this on, so a late decode knows
@@ -566,6 +566,8 @@ enum ChatAttachmentRefusal: Equatable, Sendable {
     case webPageTooLong(limit: Int)
     case webPageUnreadable
     case webPageStale
+    case screenshotFailed
+    case screenshotStale
 
     var message: String {
         switch self {
@@ -593,6 +595,9 @@ enum ChatAttachmentRefusal: Equatable, Sendable {
         case .webPageUnreadable: return String(localized: "Safari's page could not be read.")
         case .webPageStale:
             return String(localized: "That page was still loading and did not make it into the chat.")
+        case .screenshotFailed: return String(localized: "The screenshot could not be taken.")
+        case .screenshotStale:
+            return String(localized: "The chat changed, so the screenshot was not attached.")
         }
     }
 }

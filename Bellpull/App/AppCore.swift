@@ -375,6 +375,7 @@ final class AppCore {
         chats: aiChats, settings: settings, palette: palette,
         paletteCoordinator: paletteCoordinator, core: self)
     @ObservationIgnored private(set) lazy var selectionChatCoordinator = makeSelectionChatCoordinator()
+    @ObservationIgnored private(set) lazy var screenshotChatCoordinator = makeScreenshotChatCoordinator()
     @ObservationIgnored private(set) lazy var deepLinkCoordinator = DeepLinkCoordinator(
         scheme: AppURLScheme.current, settings: settings, hotKeys: hotKeys,
         paletteCoordinator: paletteCoordinator, settingsCoordinator: settingsCoordinator,

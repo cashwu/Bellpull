@@ -181,6 +181,22 @@ final class AIChatSurfacesState {
         dropUnusedQuickAIPreset()
     }
 
+    /// The model `newQuickAIChat()` leaves the chat with; nil follows the default.
+    var newQuickAIModel: AIModelSelection? {
+        let session = quickAI.session
+        return session.messages.isEmpty && session.preset == nil ? session.model : nil
+    }
+
+    /// What was brought from elsewhere waits in a chat with no messages; `keepsLine` is whether that is
+    /// the chat Quick AI was already on, with a line typed into it.
+    func attachInNewQuickAIChat(_ attachment: ChatAttachment) -> (
+        keepsLine: Bool, refusal: ChatAttachmentRefusal?
+    ) {
+        let keepsLine = quickAI.session.messages.isEmpty
+        newQuickAIChat()
+        return (keepsLine, quickAI.attach(attachment))
+    }
+
     /// A preset called up but never sent with goes; what was staged for it stays.
     func dropUnusedQuickAIPreset() {
         if quickAI.session.preset != nil { quickAI.usePreset(nil) }

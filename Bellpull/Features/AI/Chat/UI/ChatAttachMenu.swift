@@ -4,7 +4,9 @@ import AppKit
 @MainActor
 enum ChatAttachMenu {
     static let id = "attach"
+    static let screenshotSymbol = "camera.viewfinder"
     static var safariTitle: String { String(localized: "Current Safari Page") }
+    static var screenshotTitle: String { String(localized: "Screenshot…") }
     private static var filesTitle: String { String(localized: "Attach Files…") }
 
     static func item(coordinator: QuickAICoordinator) -> PopoverMenuItem {
@@ -20,6 +22,9 @@ enum ChatAttachMenu {
                         },
                         PopoverMenuItem(title: filesTitle, systemImage: "paperclip") {
                             coordinator.chooseFiles()
+                        },
+                        PopoverMenuItem(title: screenshotTitle, systemImage: screenshotSymbol) {
+                            coordinator.attachScreenshot()
                         }
                     ])))
     }
@@ -32,6 +37,10 @@ enum ChatAttachMenu {
             })
         menu.addItem(
             ClosureMenuItem(filesTitle, symbol: "paperclip") { coordinator.chooseFiles(for: chat) })
+        menu.addItem(
+            ClosureMenuItem(screenshotTitle, symbol: screenshotSymbol) {
+                coordinator.attachScreenshot(to: chat)
+            })
         return menu
     }
 }

@@ -103,8 +103,8 @@ extension DesktopTests {
             }
         }
 
-        @Test("E2: the window lists the page and files, and Escape attaches nothing")
-        func theWindowListsBoth() async throws {
+        @Test("E2: the window lists the page, files and a screenshot, and Escape attaches nothing")
+        func theWindowListsThem() async throws {
             try await EndToEnd.run(.expanded, saved: { _ in preferences() }) { desktop in
                 try await desktop.reopen(url: URL(string: "bellpull-dev-e2e://command/ai-chat-window"))
                 let window = desktop.app.windows["New Chat"]
@@ -112,6 +112,7 @@ extension DesktopTests {
                 desktop.command("a", shift: true)
                 try desktop.app.menuItems["Current Safari Page"].firstMatch.requireVisible()
                 try desktop.app.menuItems["Attach Files…"].firstMatch.requireVisible()
+                try desktop.app.menuItems["Screenshot…"].firstMatch.requireVisible()
                 desktop.key(.escape)
                 try desktop.app.menuItems["Current Safari Page"].firstMatch.requireGone()
                 desktop.app.typeText("Still typing")

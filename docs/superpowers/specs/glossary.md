@@ -139,6 +139,9 @@
 | 網頁附件 | `WebPageText`、`AIAttachmentPolicy.webPageMIMEType` | 附加到對話的網頁標題、網址與文字，以文字附件保存。和模型自己搜尋的「網頁搜尋」（`aiWebSearch`，上游）不同 |
 | 選取的文字（附件） | `SelectedTextAttachment`、`AIAttachmentPolicy.selectedTextMIMEType` | 從其他 app、筆記或 AI 聊天視窗的輸入區帶進對話的選取內容，以文字附件保存（[設計](2026-12-31-chat-selected-text.md)） |
 | 針對選取的文字詢問 AI | `CommandID.askAboutSelection`、`SelectionChatCoordinator` | 讀取選取的文字，附加到快速 AI 的對話，等使用者提問。介面英文為 Ask AI About Selection。和執行固定指示的快速動作（`QuickAction`，上游）不同 |
+| 螢幕截圖 | `ScreenCaptureTool`、`ScreenCaptureAccess` | 用 macOS 的框選畫面當場拍下的區域或視窗，直接附加到對話，不存檔。介面英文為 Screenshot。和「搜尋截圖」中截圖資料夾裡的圖片（`ScreenshotImage`）不同（[設計](2027-01-01-chat-screenshot.md)） |
+| 針對螢幕截圖詢問 AI | `CommandID.askAboutScreenshot`、`ScreenshotChatCoordinator` | 拍下螢幕截圖，附加到快速 AI 的對話，等使用者提問。介面英文為 Ask AI About Screenshot |
+| 螢幕錄製 | `ScreenCaptureAccess`、`SettingsAnchor.permissionsScreenRecording` | macOS 允許 app 取得畫面的權限，系統設定中稱為「螢幕與系統錄音」。介面英文為 Screen Recording |
 | 暫時不在 | `FolderSyncOwners.Kind.switchable` | 別名或快速鍵所屬的項目因功能關閉或檔案無法讀取而讀不到，不是被使用者刪除。和 app 解除安裝後的「不在這台」（`.installed`）用同樣的方式恢復 |
 | 留下的舊內容 | `FolderSyncStateStore.State.leftovers`、`FolderSyncSource.leftoverKeys()` | app 或系統設定面板不在這台，本機卻還留著的別名、快捷鍵或隱藏狀態。只記在本機，不寫入同步資料夾，app 裝回後不算使用者的操作。設計見 [2026-12-26-folder-sync-settings.md](2026-12-26-folder-sync-settings.md) 的 R28 |
 

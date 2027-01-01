@@ -180,6 +180,8 @@ final class LauncherCoordinator {
             core.aiChatCoordinator.toggleWindow()
         case .askAboutSelection:
             core.selectionChatCoordinator.ask()
+        case .askAboutScreenshot:
+            core.screenshotChatCoordinator.ask()
         case .fixGrammar:
             core.quickActionCoordinator.run(.fixGrammar)
         case .rewrite:

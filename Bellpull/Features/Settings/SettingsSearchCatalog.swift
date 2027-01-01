@@ -726,7 +726,10 @@ enum SettingsSearchCatalog {
             keywords: ["events", "privacy", "grant", "eventkit"]),
         .init(
             .permissionsMicrophone, "Microphone",
-            keywords: ["dictation", "recording", "privacy", "grant"])
+            keywords: ["dictation", "recording", "privacy", "grant"]),
+        .init(
+            .permissionsScreenRecording, "Screen Recording",
+            keywords: ["screenshot", "capture", "ai", "privacy", "grant"])
     ]
 
     private static let backup: [SettingsSearchEntry] = [

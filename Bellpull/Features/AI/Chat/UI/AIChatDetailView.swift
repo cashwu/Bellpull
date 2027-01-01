@@ -351,6 +351,9 @@ private struct AIAddMenu: View {
             Button(ChatAttachMenu.safariTitle, systemImage: "safari") {
                 Task { await coordinator.attachSafariPage(to: chat) }
             }
+            Button(ChatAttachMenu.screenshotTitle, systemImage: ChatAttachMenu.screenshotSymbol) {
+                coordinator.attachScreenshot(to: chat)
+            }
             Divider()
             if offersSearch {
                 Toggle("Web Search", systemImage: "globe", isOn: $settings.webSearchEnabled)
