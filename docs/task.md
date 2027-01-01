@@ -30,7 +30,7 @@
 | `EM` | 表情符號 | 尚無 | T1 |
 | `WM` | 視窗管理與切換視窗 | [2026-12-29-window-switch-close.md](superpowers/specs/2026-12-29-window-switch-close.md)（T1）、[2026-12-31-window-switch-windowless.md](superpowers/specs/2026-12-31-window-switch-windowless.md)（T6） | T6 |
 | `MB` | 搜尋選單列項目 | [2026-12-29-menu-item-ranking.md](superpowers/specs/2026-12-29-menu-item-ranking.md)（T1） | T1 |
-| `SY` | 系統動作 | 尚無 | T6 |
+| `SY` | 系統動作 | [2027-01-01-audio-devices.md](superpowers/specs/2027-01-01-audio-devices.md)（T3） | T6 |
 | `CA` | 行事曆 | [2026-12-29-event-editor-fields.md](superpowers/specs/2026-12-29-event-editor-fields.md)（T1） | T2 |
 | `CC` | 計算機 | [2026-12-29-calculator-dates.md](superpowers/specs/2026-12-29-calculator-dates.md)（T1、T4）、[2026-12-30-calculator-unix-dbm.md](superpowers/specs/2026-12-30-calculator-unix-dbm.md)（T3） | T4 |
 | `WG` | 小工具 | 尚無 | T1 |
@@ -604,15 +604,6 @@
   - 開工前要確認：
     - 是否先詢問
     - app 因未儲存的內容而沒有結束時怎麼處理
-  - 依賴：無
-- [ ] **SY-T3** 選擇音訊輸出與輸入裝置
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/system-commands)
-  - 目的：不用打開系統設定就能切換耳機、喇叭與麥克風
-  - 現況：有音量與麥克風靜音，沒有切換裝置
-  - 開工前要確認：
-    - 做成清單，或每個裝置各是一個可設快捷鍵的指令
-    - 裝置中斷連線後怎麼處理
   - 依賴：無
 - [ ] **SY-T4** Wi-Fi 開關與切換網路
   - 狀態：待釐清；選做

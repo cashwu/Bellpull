@@ -725,11 +725,15 @@ A dialog carries at most one control beyond its buttons, and `DialogAccessory` m
 rather than a convention: `.volume` for the Set Volume prompt, `.snippetArguments` for a snippet's
 `{argument}` values and `.clipboardText` for Edit Entry. Text fields take `dialogTextField()`; an
 `options=` argument is a list of `dialogButtonHeight` rows that scrolls past `menuVisibleRows`, its
-choice checked and filled with `selection` while the list has focus. A prompt of lists alone uses
+choice checked and filled with `selection` while the list has focus. A snippet prompt of lists alone uses
 `dialogCompactWidth`, and a lone unnamed argument drops its label. `DialogPanel.handlesArrowKeys`
 is set from `DialogAccessory.claimsArrowKeys`, so the slider steps on ←/→ while snippet argument
 text fields keep their caret, and `acceptsLineBreaks` from the accessory of the same name, so only
 Edit Entry's `dialogTextHeight` text area takes ↵. Create Event uses the launcher form instead.
+
+The `.audioDevices` accessory uses `dialogWidth`. Up and Down move the selection among online
+devices. Disconnected Bluetooth devices appear below them as disabled rows. When only offline
+devices remain, the sole button is Cancel.
 
 The first text field or text view takes focus from `DialogController.windowDidBecomeKey`, never from
 the view. A snippet prompt that opens on an options list sets `SnippetArgumentsState.focusedIndex`

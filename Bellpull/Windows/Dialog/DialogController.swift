@@ -72,6 +72,17 @@ final class DialogController: NSObject, NSWindowDelegate {
         return await present(request) == recoveryIndex
     }
 
+    func pickAudioDevice(_ picker: AudioDevicePicker, action: SystemAction) async -> Bool {
+        let cancel = DialogAction(title: String(localized: "Cancel"), role: .cancel)
+        let select = DialogAction(title: String(localized: "Select"))
+        let request = DialogRequest(
+            title: action.name, symbol: action.sfSymbol,
+            actions: picker.devices.isEmpty ? [cancel] : [select, cancel],
+            defaultIndex: 0, cancelIndex: picker.devices.isEmpty ? 0 : 1,
+            accessory: .audioDevices(picker))
+        return await present(request) != request.cancelIndex
+    }
+
     func pickVolume(current: Float32) async -> Float32? {
         let volume = VolumeState(level: Double(current))
         let request = DialogRequest(
@@ -187,7 +198,7 @@ final class DialogController: NSObject, NSWindowDelegate {
             case nil, .volume, .hotKey: metrics.size.dialogCompactWidth
             case .snippetArguments(let arguments) where arguments.asksOnlyForChoices:
                 metrics.size.dialogCompactWidth
-            case .snippetArguments, .clipboardText, .clipboardName, .alias: metrics.size.dialogWidth
+            case .audioDevices, .snippetArguments, .clipboardText, .clipboardName, .alias: metrics.size.dialogWidth
             }
         let content = hostingView(
             DialogView(
@@ -209,8 +220,13 @@ final class DialogController: NSObject, NSWindowDelegate {
             case .confirm:
                 finish(request.defaultIndex, for: id)
             case .increment, .decrement:
-                guard case .volume(let volume) = request.accessory else { return }
-                volume.level = VolumeLevel.stepped(volume.level, up: key == .increment)
+                switch request.accessory {
+                case .volume(let volume):
+                    volume.level = VolumeLevel.stepped(volume.level, up: key == .increment)
+                case .audioDevices(let picker):
+                    picker.pick(picker.choice + (key == .increment ? -1 : 1))
+                default: break
+                }
             case .tab, .backtab:
                 guard case .snippetArguments(let arguments) = request.accessory else { return }
                 arguments.moveFocus(backwards: key == .backtab)

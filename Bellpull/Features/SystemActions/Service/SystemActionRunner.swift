@@ -72,8 +72,8 @@ enum SystemActionRunner {
             try stepVolume(up: true)
         case .volumeDown:
             try stepVolume(up: false)
-        case .setVolume:
-            break  // AppCore owns the value-picking dialog and calls setVolume directly.
+        case .setVolume, .selectAudioInput, .selectAudioOutput:
+            break  // SystemActionCoordinator handles actions that need a picker.
         case .volume0:
             try setVolume(0)
         case .volume25:

@@ -57,6 +57,16 @@ extension SystemActionsSuite {
             #expect(!SystemActionCatalog.all.contains { $0.id.rawValue == "quit-all-apps-except-frontmost" })
         }
 
+        // E1
+        @Test(arguments: [("select-audio-output", "Select Audio Output Device…"),
+                          ("select-audio-input", "Select Audio Input Device…")])
+        func audioPickersHaveDistinctLauncherAndHotKeyIdentities(id: String, name: String) throws {
+            let entry = "system-action:" + id
+            let action = try #require(SystemActionCatalog.action(forEntryID: entry))
+            #expect(action.englishName == name)
+            #expect(HotKeyAction(entryID: entry)?.defaultsKey == "hotkey.systemAction." + id)
+        }
+
         @Test func microphoneMuteIsItsOwnDirectRowApartFromOutputMute() {
             let microphone = SystemActionCatalog.action(id: .toggleMicrophoneMute)
             #expect(microphone.name == "Toggle Microphone Mute")

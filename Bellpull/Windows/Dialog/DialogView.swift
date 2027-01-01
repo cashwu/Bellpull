@@ -47,6 +47,13 @@ struct DialogView: View {
                 }
 
                 switch request.accessory {
+                case .audioDevices(let picker):
+                    DialogOptionList(
+                        options: picker.devices.map { $0.current ? String(localized: "Current: \($0.name)") : $0.name }
+                            + picker.offline.map { String(localized: "Not Connected: \($0)") },
+                        choice: picker.devices.isEmpty ? -1 : picker.choice,
+                        isFocused: true, disabledFrom: picker.devices.count,
+                        onPick: picker.pick, onSubmit: { onChoose(request.defaultIndex) })
                 case .volume(let volume): VolumeSlider(state: volume)
                 case .snippetArguments(let arguments):
                     SnippetArgumentFields(
@@ -185,6 +192,7 @@ struct DialogOptionList: View {
     let options: [String]
     let choice: Int
     let isFocused: Bool
+    var disabledFrom = Int.max
     let onPick: (Int) -> Void
     let onSubmit: () -> Void
 
@@ -197,8 +205,9 @@ struct DialogOptionList: View {
                             title: options[option], isChosen: option == choice,
                             isFocused: isFocused,
                             onPick: { onPick(option) },
-                            onSubmit: onSubmit
+                            onSubmit: { if option < disabledFrom { onSubmit() } }
                         )
+                        .disabled(option >= disabledFrom)
                         .id(option)
                     }
                 }
@@ -206,6 +215,9 @@ struct DialogOptionList: View {
             .scrollIndicators(.never)
             .scrollBounceBehavior(.basedOnSize)
             .frame(height: height)
+            .onAppear {
+                if choice > 0 { proxy.scrollTo(choice) }
+            }
             .onChange(of: choice) { proxy.scrollTo(choice) }
         }
     }

@@ -4,6 +4,7 @@ import AppKit
 @MainActor
 final class SystemActionCoordinator {
     private let paletteCoordinator: PaletteCoordinator
+    private var audioSelection: Task<Void, Never>?
     private var isTogglingMicrophone = false
     @ObservationIgnored private lazy var volumeHUD = VolumeHUDController(settings: core.settings)
     /// Dialog and message-HUD presentation only — never for state this type owns.
@@ -27,7 +28,34 @@ final class SystemActionCoordinator {
     private func run(_ action: SystemAction, volume: Float32?) {
         let target = paletteCoordinator.targetApp
         if paletteCoordinator.isVisible { paletteCoordinator.hidePalette(restoreFocus: false) }
+        if action.id == .selectAudioInput || action.id == .selectAudioOutput {
+            guard audioSelection == nil else { return }
+            audioSelection = Task {
+                defer { audioSelection = nil }
+                await selectAudioDevice(action)
+            }
+            return
+        }
         Task { await perform(action, previousApp: target, volume: volume) }
+    }
+
+    private func selectAudioDevice(_ action: SystemAction) async {
+        do {
+            try await AudioDevicePicker.run(
+                action.id == .selectAudioInput ? .input : .output,
+                defaults: .standard, audio: .system
+            ) { picker in
+                await core.pickAudioDevice(picker, action: action)
+            } disconnected: {
+                core.showMessage(String(localized: "Audio device disconnected."), tone: .neutral)
+            }
+        } catch is CancellationError {
+            return
+        } catch let failure as SystemActionFailure {
+            await presentFailure(action: action, failure: failure)
+        } catch {
+            await presentFailure(action: action, failure: SystemActionFailure(error.localizedDescription))
+        }
     }
 
     private func perform(

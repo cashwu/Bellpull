@@ -38,6 +38,7 @@ struct DialogRequest {
 /// A dialog carries at most one control, so the cases are exclusive by construction.
 enum DialogAccessory {
     case volume(VolumeState)
+    case audioDevices(AudioDevicePicker)
     case snippetArguments(SnippetArgumentsState)
     case clipboardText(ClipboardEditState)
     case clipboardName(ClipboardNameState)
@@ -47,7 +48,7 @@ enum DialogAccessory {
     /// Whether ←/→/↑/↓ belong to the control rather than to whatever has focus inside it.
     var claimsArrowKeys: Bool {
         switch self {
-        case .volume: true
+        case .volume, .audioDevices: true
         case .snippetArguments, .clipboardText, .clipboardName, .alias, .hotKey: false
         }
     }

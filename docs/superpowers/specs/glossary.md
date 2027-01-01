@@ -336,3 +336,12 @@
 |---|---|---|
 | 資料遷移 | `TinycastMigration` | 第一次啟動時，把舊 bundle ID 的資料與偏好設定複製到新的位置，並改寫其中的路徑。舊的內容不變 |
 | 遷移流程 | `TinycastMigrationSession` | 遷移前後的詢問：結束執行中的舊版，以及失敗時再試一次 |
+
+## 選擇音訊裝置
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 選擇音訊輸出裝置 | `SystemAction.ID.selectAudioOutput` | 開啟預設輸出裝置清單 |
+| 選擇音訊輸入裝置 | `SystemAction.ID.selectAudioInput` | 開啟預設輸入裝置清單 |
+| 音訊裝置清單 | `AudioDevicePicker` | 一次選擇操作的裝置、目前選項與離線紀錄 |
+| 音訊方向 | `AudioDirection` | 輸入或輸出，決定預設裝置與本機紀錄的範圍 |

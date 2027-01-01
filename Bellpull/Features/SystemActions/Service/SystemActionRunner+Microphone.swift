@@ -2,7 +2,7 @@ import CoreAudio
 import Foundation
 
 extension SystemActionRunner {
-    /// The four CoreAudio calls the toggle makes, so a suite can stand in for the hardware.
+    /// Tests supply the CoreAudio property calls without touching live audio devices.
     struct AudioProperties: Sendable {
         let get:
             @Sendable (
@@ -19,6 +19,8 @@ extension SystemActionRunner {
                 AudioObjectID, UnsafePointer<AudioObjectPropertyAddress>, UInt32, UnsafeRawPointer?, UInt32,
                 UnsafeRawPointer
             ) -> OSStatus
+
+        var deviceIDs: @Sendable () throws -> [AudioDeviceID] = systemDeviceIDs
 
         static let system = AudioProperties(
             get: { AudioObjectGetPropertyData($0, $1, $2, $3, $4, $5) },

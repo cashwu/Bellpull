@@ -547,6 +547,12 @@ the read-back level alone would aim at the same line again and never move.
 `.success` for a change such as `Trash Emptied` and `.neutral` when `isNoOp` is true.
 Show Desktop, Hide Others, Quit All and the power actions need no additional feedback.
 
+**Select Audio Output Device…** and **Select Audio Input Device…** open separate pickers
+for the default output and input. The current device is marked. Arrow keys change the selection,
+Return confirms, and Escape cancels. Bellpull remembers Bluetooth devices seen in each picker
+on this Mac only, outside backups and folder sync. Disconnected Bluetooth rows are disabled.
+Reconnect in macOS and reopen the picker to use them. Other disconnected devices disappear.
+
 **Toggle Microphone Mute** reads the current default macOS input device on each activation and
 toggles its native CoreAudio input mute control without changing input gain or output audio.
 It is available in Settings › System Actions with the same global hotkey recorder as output mute.

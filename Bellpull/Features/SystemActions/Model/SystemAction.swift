@@ -14,6 +14,8 @@ struct SystemAction: Identifiable, Hashable, Sendable {
         case previousTrack = "previous-track"
         case toggleMute = "toggle-mute"
         case toggleMicrophoneMute = "toggle-microphone-mute"
+        case selectAudioOutput = "select-audio-output"
+        case selectAudioInput = "select-audio-input"
         case volumeUp = "volume-up"
         case volumeDown = "volume-down"
         case setVolume = "set-volume"
@@ -91,6 +93,8 @@ enum SystemActionCatalog {
         case .previousTrack: return "Previous Track"
         case .toggleMute: return "Toggle Mute"
         case .toggleMicrophoneMute: return "Toggle Microphone Mute"
+        case .selectAudioOutput: return "Select Audio Output Device…"
+        case .selectAudioInput: return "Select Audio Input Device…"
         case .volumeUp: return "Turn Volume Up"
         case .volumeDown: return "Turn Volume Down"
         case .setVolume: return "Set Volume…"
@@ -128,6 +132,8 @@ enum SystemActionCatalog {
         case .previousTrack: return "backward.end.fill"
         case .toggleMute: return "speaker.slash.fill"
         case .toggleMicrophoneMute: return "mic.slash.fill"
+        case .selectAudioOutput: return "hifispeaker.fill"
+        case .selectAudioInput: return "mic.fill"
         case .volumeUp: return "speaker.plus.fill"
         case .volumeDown: return "speaker.minus.fill"
         case .volume0: return "speaker.fill"
@@ -161,7 +167,8 @@ enum SystemActionCatalog {
         case .showDesktop, .toggleStageManager, .toggleHiddenFiles, .hideOtherApps, .unhideAllApps,
             .toggleBluetooth:
             return .blue
-        case .shutDown, .toggleMute, .toggleMicrophoneMute, .volumeUp, .volumeDown, .setVolume, .volume0,
+        case .selectAudioInput, .selectAudioOutput, .shutDown, .toggleMute, .toggleMicrophoneMute,
+            .volumeUp, .volumeDown, .setVolume, .volume0,
             .volume25, .volume50, .volume75, .volume100, .emptyTrash, .quitAllApps, .dismissNotifications:
             return .red
         }

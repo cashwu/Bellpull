@@ -5649,6 +5649,16 @@
         }
       }
     },
+    "Audio device disconnected." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音訊裝置已中斷連線。"
+          }
+        }
+      }
+    },
     "Authentication" : {
       "localizations" : {
         "zh-Hant" : {
@@ -8730,6 +8740,16 @@
         }
       }
     },
+    "Could not read audio devices." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取音訊裝置。"
+          }
+        }
+      }
+    },
     "Could not refresh" : {
       "localizations" : {
         "zh-Hant" : {
@@ -8746,6 +8766,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法執行選單項目"
+          }
+        }
+      }
+    },
+    "Could not switch audio devices." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法切換音訊裝置。"
           }
         }
       }
@@ -9429,6 +9459,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Safari 目前的網頁"
+          }
+        }
+      }
+    },
+    "Current: %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前使用：%@"
           }
         }
       }
@@ -16503,6 +16543,16 @@
         }
       }
     },
+    "No audio devices are available." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有可用的音訊裝置。"
+          }
+        }
+      }
+    },
     "No audio found" : {
       "localizations" : {
         "zh-Hant" : {
@@ -17362,6 +17412,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在這台 Mac 上無法使用。"
+          }
+        }
+      }
+    },
+    "Not Connected: %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未連線：%@"
           }
         }
       }
@@ -22287,12 +22347,42 @@
         }
       }
     },
+    "Select Audio Input Device…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇音訊輸入裝置…"
+          }
+        }
+      }
+    },
+    "Select Audio Output Device…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇音訊輸出裝置…"
+          }
+        }
+      }
+    },
     "Select File" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇檔案"
+          }
+        }
+      }
+    },
+    "Select" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇"
           }
         }
       }

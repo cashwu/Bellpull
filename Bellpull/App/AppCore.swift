@@ -1200,6 +1200,10 @@ final class AppCore {
         messageHUD.dismiss()
     }
 
+    func pickAudioDevice(_ picker: AudioDevicePicker, action: SystemAction) async -> Bool {
+        await dialogs.pickAudioDevice(picker, action: action)
+    }
+
     func pickVolume(current: Float32) async -> Float32? {
         await dialogs.pickVolume(current: current)
     }
