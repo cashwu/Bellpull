@@ -24,7 +24,6 @@ enum EndToEnd {
     static let bundleID = "com.cash.bellpull.dev.e2e"
     static let testCommandEscape = ProcessInfo.processInfo.environment["BELLPULL_TEST_COMMAND_ESCAPE"] == "1"
     static let testClipboard = ProcessInfo.processInfo.environment["BELLPULL_TEST_CLIPBOARD"] == "1"
-    static let testScreenCapture = ProcessInfo.processInfo.environment["BELLPULL_TEST_SCREEN_CAPTURE"] == "1"
     static let testSafari = ProcessInfo.processInfo.environment["BELLPULL_TEST_SAFARI"] == "1"
 
     static var isSelected: Bool {
@@ -189,7 +188,6 @@ enum EndToEnd {
                 environment["TEST_RUNNER_BELLPULL_UI_LAYOUT"] = launch.rawValue
                 if testCommandEscape { environment["TEST_RUNNER_BELLPULL_TEST_COMMAND_ESCAPE"] = "1" }
                 if testClipboard { environment["TEST_RUNNER_BELLPULL_TEST_CLIPBOARD"] = "1" }
-                if testScreenCapture { environment["TEST_RUNNER_BELLPULL_TEST_SCREEN_CAPTURE"] = "1" }
                 if testSafari { environment["TEST_RUNNER_BELLPULL_TEST_SAFARI"] = "1" }
                 process.environment = environment
             }

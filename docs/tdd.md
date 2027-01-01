@@ -76,7 +76,7 @@ git diff --check
 - 加入或修改內建 Raycast 延伸功能後，先執行下方「內建 Raycast 延伸功能」的檢查。
 - end-to-end 測試（`BellpullEndToEnd` scheme）會操作桌面並搶走焦點，不屬於平常的完整驗證。改到它涵蓋的流程時才跑，執行前先取得使用者同意，做法見 [End-to-end UI tests](testing.md#end-to-end-ui-tests)。
 - end-to-end 的 `ChatSafariPageTests` 有三個測試會啟動或檢查 Safari，只在設定 `TEST_RUNNER_BELLPULL_TEST_SAFARI=1` 時執行。執行前先關閉 Safari，否則這三個會失敗；也先關閉系統設定，它開著時曾在測試輸入文字時跳到最前面，使測試失敗；測試開啟的 Safari 在結束後關閉。Safari 裡需要的分頁先存起來，因為之後「重新打開上次工作階段的所有視窗」可能只找得到測試開的那一次。第一次執行時由使用者允許 `Bellpull Dev E2E` 控制 Safari；允許過就不會再問，要再驗證詢問時先執行 `tccutil reset AppleEvents com.cash.bellpull.dev.e2e`。
-- end-to-end 的 `ScreenshotChatTests` 有兩個測試會框選畫面，只在設定 `TEST_RUNNER_BELLPULL_TEST_SCREEN_CAPTURE=1` 時執行。第一次執行前，由使用者在系統設定的「螢幕與系統錄音」允許 `Bellpull Dev E2E`；沒有權限時這兩個會失敗。
+- 針對螢幕截圖詢問 AI 的框選沒有 end-to-end 測試，改到時由使用者用 `Bellpull Dev` 實機驗證[設計](superpowers/specs/2027-01-01-chat-screenshot.md#驗收範例)的 E1 與 E3。原因：XCUITest 的滑鼠與鍵盤事件傳不進 macOS 的框選畫面，框選畫面會留著並攔住之後的輸入。
 - 沒有執行測試的 CI，完整驗證都在本機跑。
 - 完整測試出現失敗時，先在沒有修改的版本重跑同一組，分清是原本就有的失敗還是這次造成的，並在回報中列出。
 
