@@ -239,7 +239,8 @@
 | 術語 | 程式碼名稱 | 意思 |
 |---|---|---|
 | 可貼上的回答 | `AIChatState.pastableResponse` | 對話最後一則、已完成的回答，去掉建議選項。介面英文為 Last Response。和 `lastAssistantText`（上游）不同，那個給「拷貝上一則回覆」用，也包含失敗或產生中的回答 |
-| ↵ 的動作 | `AIChatState.ReturnAction` | 快速 AI 按 ↵ 時停止、貼上或送出 |
+| ↵ 的動作 | `AIChatState.ReturnAction` | 快速 AI 按 ↵ 時停止、送出，或執行預設動作 |
+| 快速 AI 的預設動作 | `QuickAIDefaultAction`、`quickAIDefaultAction` | 有可貼上的回答而輸入列空白時 ↵ 做什麼：貼上、拷貝或在 AI 聊天中繼續。介面英文為 Default action |
 
 ## 快速動作的結果接到 AI 聊天
 

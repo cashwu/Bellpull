@@ -16,15 +16,21 @@ struct AIScreen: PaletteScreen {
 
     let rows = [Row()]
 
+    private var returnAction: AIChatState.ReturnAction {
+        chat.returnAction(for: vm.query, defaultAction: coordinator.defaultAction)
+    }
+
     var primaryActionTitle: String {
-        switch chat.returnAction(for: vm.query) {
+        switch returnAction {
         case .stop: String(localized: "Stop")
-        case .paste: vm.pasteTarget?.pasteTitle ?? String(localized: "Paste")
+        case .perform(.paste): vm.pasteTarget?.pasteTitle ?? String(localized: "Paste")
+        case .perform(let action): action.title
         case .send: String(localized: "Send")
         }
     }
 
     func actions(at selection: Int) -> PopoverMenuContent? {
+        let onReturn = returnAction
         var items: [PopoverMenuItem] = []
         if chat.isStreaming {
             items.append(
@@ -38,7 +44,8 @@ struct AIScreen: PaletteScreen {
             PopoverMenuItem(
                 title: chat.session.messages.isEmpty
                     ? String(localized: "Open AI Chat") : String(localized: "Continue in AI Chat"),
-                systemImage: "bubble.left.and.bubble.right", shortcut: "⌘J"
+                systemImage: "bubble.left.and.bubble.right",
+                shortcut: onReturn.keycap(of: .continueInChat)
             ) {
                 coordinator.continueInChat()
             })
@@ -74,7 +81,7 @@ struct AIScreen: PaletteScreen {
                     title: vm.pasteTarget.map { String(localized: "Paste Last Response to \($0.name)") }
                         ?? String(localized: "Paste Last Response"),
                     icon: .paste(vm.pasteTarget, fallback: "doc.on.clipboard"), startsSection: true,
-                    shortcut: "⌘↵"
+                    shortcut: onReturn.keycap(of: .paste)
                 ) {
                     coordinator.pasteLastResponse()
                 })
@@ -84,9 +91,14 @@ struct AIScreen: PaletteScreen {
                 PopoverMenuItem(
                     title: String(localized: "Copy Last Response"), systemImage: "doc.on.doc",
                     startsSection: !pastes,
-                    shortcut: "⇧⌘C"
+                    shortcut: onReturn.keycap(of: .copy)
                 ) {
-                    coordinator.copyLastResponse()
+                    // The row that shows ↵ does what ↵ does, which closes the palette too.
+                    if onReturn == .perform(.copy) {
+                        coordinator.perform(.copy)
+                    } else {
+                        coordinator.copyLastResponse()
+                    }
                 })
         }
         if !chat.pendingAttachments.isEmpty {
@@ -118,9 +130,9 @@ struct AIScreen: PaletteScreen {
 
     func activate(at selection: Int) {
         let setAside = chat.edit?.draft ?? ""
-        switch chat.returnAction(for: vm.query) {
+        switch returnAction {
         case .stop: coordinator.stopResponse()
-        case .paste: coordinator.pasteLastResponse()
+        case .perform(let action): coordinator.perform(action)
         case .send: if coordinator.send(vm.query) { vm.query = setAside }
         }
     }

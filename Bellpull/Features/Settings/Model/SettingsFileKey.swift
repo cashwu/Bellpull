@@ -52,6 +52,7 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case aiNewChatAfter = "ai.newChatAfterMinutes"
     case aiToolRounds = "ai.toolRounds"
     case aiSubtitlePreset = "ai.subtitlePreset"
+    case quickAIDefaultAction = "ai.defaultAction"
     case quickActionLanguage = "quickActions.targetLanguage"
     case dictationMode = "dictation.mode"
     case dictationPlaysSounds = "dictation.playsSounds"

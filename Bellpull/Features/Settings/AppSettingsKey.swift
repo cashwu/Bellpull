@@ -91,6 +91,7 @@ enum AppSettingsKey: String, CaseIterable {
     case calendarMenuBarHidesWhenEmpty = "calendarMenuBarHidesWhenEmpty"
     case hideCurrentEvent = "hideCurrentEvent"
     case aiEnabled = "aiEnabled"
+    case quickAIDefaultAction = "quickAIDefaultAction"
     case aiInstalledProviders = "aiInstalledProviders"
     case aiConnections = "aiConnections"
     case aiDefaultModel = "aiDefaultModel"

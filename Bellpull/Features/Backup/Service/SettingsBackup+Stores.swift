@@ -51,6 +51,7 @@ extension SettingsBackup {
             customCommandsShowInLauncher: s.customCommandsShowInLauncher,
             snippetsShowInLauncher: s.snippetsShowInLauncher,
             snippetDefaultAction: s.snippetDefaultAction.rawValue,
+            quickAIDefaultAction: s.quickAIDefaultAction.rawValue,
             navigationEnabled: s.navigationEnabled,
             menuSearchDisabledApps: s.menuSearchDisabledApps,
             menuSearchShowsAppleMenu: s.menuSearchShowsAppleMenu,
@@ -386,6 +387,10 @@ extension SettingsBackup {
         }
         if let raw = s.snippetDefaultAction, let action = SnippetDefaultAction(rawValue: raw) {
             settings.snippetDefaultAction = action
+            count += 1
+        }
+        if let raw = s.quickAIDefaultAction, let action = QuickAIDefaultAction(rawValue: raw) {
+            settings.quickAIDefaultAction = action
             count += 1
         }
         if let flag = s.navigationEnabled {

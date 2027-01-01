@@ -6084,6 +6084,16 @@
         }
       }
     },
+    "Copy Response" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝回答"
+          }
+        }
+      }
+    },
     "Couldn't copy the data from %@" : {
       "localizations" : {
         "zh-Hant" : {
@@ -18684,6 +18694,16 @@
         }
       }
     },
+    "Paste Response" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "貼上回答"
+          }
+        }
+      }
+    },
     "Paste Sequentially" : {
       "localizations" : {
         "zh-Hant" : {
@@ -27646,6 +27666,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已支援"
+          }
+        }
+      }
+    },
+    "What ↵ does in Quick AI when a reply is ready and there is nothing to send." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速 AI 有回答，而且沒有要送出的內容時，按 ↵ 執行的動作。"
           }
         }
       }

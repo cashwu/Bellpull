@@ -49,6 +49,7 @@ enum SettingsBackupCoverage {
         "customCommandsShowInLauncher": .customCommandsShowInLauncher,
         "snippetsShowInLauncher": .snippetsShowInLauncher,
         "snippetDefaultAction": .snippetDefaultAction,
+        "quickAIDefaultAction": .quickAIDefaultAction,
         "navigationEnabled": .navigationEnabled,
         "menuSearchDisabledApps": .menuSearchDisabledApps,
         "menuSearchShowsAppleMenu": .menuSearchShowsAppleMenu,
@@ -134,7 +135,7 @@ enum SettingsBackupCoverage {
         AppSettingsKey.cameraPreview.rawValue:
             "Turns the camera on before a meeting; an import must not grant that.",
         AppSettingsKey.aiEnabled.rawValue:
-            "No other AI setting travels in a backup, so an import would arm a feature it cannot "
+            "No model or connection travels in a backup, so an import would arm a feature it cannot "
             + "configure.",
         AppSettingsKey.aiInstalledProviders.rawValue:
             "Installed commands and their accounts belong to this Mac; an import must not enable "
@@ -146,12 +147,11 @@ enum SettingsBackupCoverage {
         AppSettingsKey.aiWebSearch.rawValue:
             "Whether prompts may reach a search engine is a choice each Mac makes for itself.",
         AppSettingsKey.aiChoices.rawValue:
-            "Changes the instructions every turn carries, and no other AI setting travels.",
+            "Changes the instructions every turn carries, which an import must not do unseen.",
         AppSettingsKey.aiExpandsReasoning.rawValue:
-            "How much of a reply a reader sees unasked is this Mac's own choice, and no other AI "
-            + "setting travels.",
+            "How much of a reply a reader sees unasked is this Mac's own choice.",
         AppSettingsKey.aiUsageMenuBar.rawValue:
-            "Reads the limits of commands signed in on this Mac, and no other AI setting travels.",
+            "Reads the limits of commands signed in on this Mac.",
         AppSettingsKey.aiUsageAlerts.rawValue:
             "Accompanies the menu bar switch it serves, which stays on the Mac that set it.",
         AppSettingsKey.aiSystemPrompt.rawValue:
@@ -170,8 +170,8 @@ enum SettingsBackupCoverage {
             "Paces the same decision as the setting it accompanies, against conversations that stay "
             + "on the Mac that had them.",
         AppSettingsKey.aiToolRounds.rawValue:
-            "Decides how much a tool-driven reply may spend on this Mac's own connections; no other "
-            + "AI setting travels, and an import must not raise a spending limit unasked.",
+            "Decides how much a tool-driven reply may spend on this Mac's own connections; an import "
+            + "must not raise a spending limit unasked.",
         AppSettingsKey.aiSubtitlePreset.rawValue:
             "Names a chat preset, and presets travel in no backup.",
         AppSettingsKey.aiShownModels.rawValue:

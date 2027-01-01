@@ -128,8 +128,15 @@ struct AISettingsView: View {
     }
 
     private var chatSection: some View {
+        @Bindable var appSettings = appSettings
         @Bindable var settings = settings
         return Section {
+            Picker(selection: $appSettings.quickAIDefaultAction) {
+                ForEach(QuickAIDefaultAction.allCases) { Text($0.title).tag($0) }
+            } label: {
+                SettingsRowTitle(.aiChat, "Default action")
+                Text("What ↵ does in Quick AI when a reply is ready and there is nothing to send.")
+            }
             Toggle(isOn: $settings.webSearchEnabled) {
                 SettingsRowTitle(.aiChat, "Web search")
                 Text("Codex, Claude, OpenRouter, OpenAI and Anthropic. Prompts go to a search engine.")

@@ -502,8 +502,12 @@ The built-in `Quick AI` launcher command enters `AIScreen`, and carries a bindab
 third way in. Settings → AI holds the recorder and a checkbox for the command's place in launcher
 search, beside `AI Chat`'s; either shortcut keeps working while its command is hidden, and does
 nothing at all while the feature is off. The palette search field becomes the single-line composer.
-The footer pill and Return are one action, `activate`: Send, or Stop while a response streams; an
-empty composer sends nothing, so the pill never needs a disabled state. The header's trailing model
+The footer pill and Return are one action, `activate`, decided by `AIChatState.returnAction`: Stop
+while a response streams; over an empty composer with nothing staged, no edit under way and a finished
+reply, the **Default action** from Settings → AI (`AppSettings.quickAIDefaultAction`); otherwise Send.
+That action pastes the reply into the app behind the palette (the default), copies the same text and
+closes the palette, or continues in the AI Chat window. ⌘↵ always pastes, over a typed draft too.
+Otherwise an empty composer sends nothing, so the pill never needs a disabled state. The header's trailing model
 switcher opens by click or ⌘P, uses the same in-window menu control as Clipboard's type filter and
 changes the chat route for the next message. For installed routes and OpenRouter models whose catalog
 reports the capability, it also shows the supported reasoning efforts and changes the chat effort for
@@ -513,8 +517,10 @@ the pill's job, so the header never has to fit a third control beside the switch
 
 The second footer control is the palette's normal Actions (`⌘K`) menu. It owns Continue in AI Chat
 (`⌘J`; Open AI Chat while the chat is empty), New Chat (`⌘N`), Chat History (`⌘Y`) and AI Settings
-(`⌥⌘,`), plus Stop Response (`⌘.`), Regenerate Response (`⌘R`), Copy Last Response (`⇧⌘C`) and
-Remove Attachments when those apply. `AIScreen.perform` maps each `PaletteShortcut` to its action.
+(`⌥⌘,`), plus Stop Response (`⌘.`), Regenerate Response (`⌘R`), Paste Last Response (`⌘↵`), Copy Last
+Response (`⇧⌘C`) and Remove Attachments when those apply. While Return would copy or continue, that
+row shows `↵` in place of its chord and does what Return does; the chords keep working, and ⇧⌘C
+leaves the palette open. `AIScreen.perform` maps each `PaletteShortcut` to its action.
 AI Settings takes ⌥⌘, because ⌘, stays the app's own Settings on every screen. Continuing closes the
 palette and carries the half-typed line into the window's composer with the conversation. Chat
 History is the palette's own browser over the same saved chats the window's sidebar lists: ↵ opens
@@ -683,8 +689,8 @@ Two palette modes carry Quick AI, and neither changes the shell's rules:
 Chat History backs out to Quick AI; both are sub-screens, so the header shows the back chevron.
 Quick AI keeps the `command:ai-chat` id it shipped with while it was the only chat, so a hotkey,
 alias or fallback order recorded then still reaches it with nothing migrated; the window's command
-is the new id. The search field is the composer: Return submits, or stops a streaming response, and the footer pill
-reads Send `↵` / Stop `↵` to match. The model switcher is a `HeaderMenuButton` (the
+is the new id. The search field is the composer: Return submits, stops a streaming response or runs the default
+action on a finished one, and the footer pill names which. The model switcher is a `HeaderMenuButton` (the
 active label, glyph and disclosure chevron layered over `BarButton`), which is also what Clipboard's
 type filter is now, so the two header menus hover and open identically. Its menu is the palette's
 fourth `OpenMenu` case, `.topTrailing` like the type filter, and it opens on the selected model. Each
@@ -1205,7 +1211,8 @@ join them: all three are decisions about conversations that never leave the Mac 
 an import must not arrive carrying an instruction to delete them. `aiToolRounds` stays behind too: it
 limits what a tool-driven reply may spend, and an import must not raise that unasked.
 `aiUsageMenuBar` and `aiUsageAlerts` stay behind as well: they read the commands signed in on this
-Mac, and no other AI setting travels.
+Mac. `quickAIDefaultAction` is the one AI setting a backup carries: it picks which key runs an action
+the reader already has, and names no model, account or conversation.
 `aiShownModels` and `aiDisabledRoutes` name this Mac's own tools, connections and their models, which
 another Mac may not have. `aiInstalledOverrides` names a command to run and the variables to run it
 with, and an import must never decide which program a Mac launches. None of the three has a

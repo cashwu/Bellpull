@@ -362,15 +362,28 @@ final class AIChatState {
         return answer.allSatisfy(\.isWhitespace) ? nil : answer
     }
 
-    enum ReturnAction { case stop, paste, send }
+    enum ReturnAction: Equatable {
+        case stop, send
+        case perform(QuickAIDefaultAction)
+
+        /// The keycap beside an action in the ⌘K menu: ↵ while that is what ↵ runs.
+        func keycap(of action: QuickAIDefaultAction) -> String {
+            if self == .perform(action), action != .paste { return "↵" }
+            return switch action {
+            case .paste: "⌘↵"
+            case .copy: "⇧⌘C"
+            case .continueInChat: "⌘J"
+            }
+        }
+    }
 
     /// What ↵ does in Quick AI, where `input` is the palette's query.
-    func returnAction(for input: String) -> ReturnAction {
+    func returnAction(for input: String, defaultAction: QuickAIDefaultAction) -> ReturnAction {
         if isStreaming { return .stop }
         guard input.allSatisfy(\.isWhitespace), pendingAttachments.isEmpty, stagingReads == 0,
             edit == nil, pastableResponse != nil
         else { return .send }
-        return .paste
+        return .perform(defaultAction)
     }
 
     private func receive(_ event: AIStreamEvent) {

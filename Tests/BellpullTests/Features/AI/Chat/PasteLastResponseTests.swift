@@ -30,7 +30,7 @@ extension AISuite {
             let scratch = try Chat.ChatScratch()
             let chat = await Self.answered(scratch)
             #expect(chat.pastableResponse == "Answer A")
-            #expect(chat.returnAction(for: query) == .paste)
+            #expect(chat.returnAction(for: query, defaultAction: .paste) == .perform(.paste))
         }
 
         @Test("E1: a saved chat opened again pastes the same reply")
@@ -40,17 +40,17 @@ extension AISuite {
             let chat = AIChatState(history: scratch.reopened())
             #expect(chat.open(id: id))
             #expect(chat.pastableResponse == "Answer A")
-            #expect(chat.returnAction(for: "") == .paste)
+            #expect(chat.returnAction(for: "", defaultAction: .paste) == .perform(.paste))
         }
 
         @Test("E2: ↵ still sends what is typed or attached, and the reply can be pasted another way")
         func returnSendsWhatIsThere() async throws {
             let scratch = try Chat.ChatScratch()
             let chat = await Self.answered(scratch)
-            #expect(chat.returnAction(for: "Ask B") == .send)
+            #expect(chat.returnAction(for: "Ask B", defaultAction: .paste) == .send)
             #expect(chat.pastableResponse == "Answer A")
             chat.attach(Chat.image(1))
-            #expect(chat.returnAction(for: "") == .send)
+            #expect(chat.returnAction(for: "", defaultAction: .paste) == .send)
             #expect(chat.pastableResponse == "Answer A")
         }
 
@@ -59,10 +59,10 @@ extension AISuite {
             let scratch = try Chat.ChatScratch()
             let chat = await Self.answered(scratch)
             chat.stagingReads += 1
-            #expect(chat.returnAction(for: "") == .send)
+            #expect(chat.returnAction(for: "", defaultAction: .paste) == .send)
             #expect(chat.pastableResponse == "Answer A")
             chat.stagingReads -= 1
-            #expect(chat.returnAction(for: "") == .paste)
+            #expect(chat.returnAction(for: "", defaultAction: .paste) == .perform(.paste))
         }
 
         @Test("E2: ↵ over a question emptied while editing does not paste")
@@ -71,7 +71,7 @@ extension AISuite {
             let chat = await Self.answered(scratch)
             let question = try #require(chat.session.lastQuestion)
             try #require(chat.beginEditing(question.id, settingAside: "") != nil)
-            #expect(chat.returnAction(for: "") == .send)
+            #expect(chat.returnAction(for: "", defaultAction: .paste) == .send)
             #expect(chat.pastableResponse == "Answer A")
         }
 
@@ -81,7 +81,7 @@ extension AISuite {
             let chat = await Self.answered(scratch)
             let stalled = Chat.StalledProvider()
             chat.send("Ask B", using: stalled)
-            #expect(chat.returnAction(for: "") == .stop)
+            #expect(chat.returnAction(for: "", defaultAction: .paste) == .stop)
             #expect(chat.pastableResponse == nil)
             stalled.finishAll()
             await Chat.settled(chat)
@@ -95,7 +95,7 @@ extension AISuite {
             await Self.asked(chat, question: "Ask B", [.text("Half an")])
             #expect(chat.session.messages.last?.state == .failed)
             #expect(chat.pastableResponse == nil)
-            #expect(chat.returnAction(for: "") == .send)
+            #expect(chat.returnAction(for: "", defaultAction: .paste) == .send)
         }
 
         @Test("E4: a reply the reader stopped is not pasted")
@@ -107,7 +107,7 @@ extension AISuite {
             chat.cancel()
             stalled.finishAll()
             #expect(chat.pastableResponse == nil)
-            #expect(chat.returnAction(for: "") == .send)
+            #expect(chat.returnAction(for: "", defaultAction: .paste) == .send)
         }
 
         @Test("E4: a reply with no text, and an empty chat, have nothing to paste")
@@ -115,11 +115,11 @@ extension AISuite {
             let scratch = try Chat.ChatScratch()
             let chat = AIChatState(history: scratch.store)
             #expect(chat.pastableResponse == nil)
-            #expect(chat.returnAction(for: "") == .send)
+            #expect(chat.returnAction(for: "", defaultAction: .paste) == .send)
             await Self.asked(chat, [.finished])
             #expect(chat.session.messages.last?.state == .complete)
             #expect(chat.pastableResponse == nil)
-            #expect(chat.returnAction(for: "") == .send)
+            #expect(chat.returnAction(for: "", defaultAction: .paste) == .send)
         }
 
         @Test("E4: a reply saved with no text stays unpastable in the app's other language", arguments: ["No response", "無回應"])
@@ -129,7 +129,7 @@ extension AISuite {
             let chat = AIChatState(history: scratch.reopened())
             try #require(chat.open(id: id))
             #expect(chat.pastableResponse == nil)
-            #expect(chat.returnAction(for: "") == .send)
+            #expect(chat.returnAction(for: "", defaultAction: .paste) == .send)
         }
 
         @Test("E5: the Markdown goes over as written, without thinking or suggested replies")
@@ -147,7 +147,7 @@ extension AISuite {
             let scratch = try Chat.ChatScratch()
             let chat = await Self.answered(scratch, "```choices\nWhy?\nMore\n```")
             #expect(chat.pastableResponse == nil)
-            #expect(chat.returnAction(for: "") == .send)
+            #expect(chat.returnAction(for: "", defaultAction: .paste) == .send)
         }
 
         /// The transcript hides these too, though the fence may not start a line of the whole text.

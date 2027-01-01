@@ -19,7 +19,7 @@
 | 前綴 | 功能 | 設計文件 | 已用到 |
 |---|---|---|---|
 | `SS` | 搜尋截圖 | [2026-12-27-screenshots.md](superpowers/specs/2026-12-27-screenshots.md) | T7 |
-| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15）、[2026-12-30-chat-preset-hotkey.md](superpowers/specs/2026-12-30-chat-preset-hotkey.md)（T5）、[2026-12-30-chat-subtitles.md](superpowers/specs/2026-12-30-chat-subtitles.md)（T7）、[2026-12-30-chat-safari-page.md](superpowers/specs/2026-12-30-chat-safari-page.md)（T37）、[2026-12-30-chat-earlier-attachments.md](superpowers/specs/2026-12-30-chat-earlier-attachments.md)（T35）、[2026-12-31-chat-selected-text.md](superpowers/specs/2026-12-31-chat-selected-text.md)（T26） | T39 |
+| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12、T39）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15）、[2026-12-30-chat-preset-hotkey.md](superpowers/specs/2026-12-30-chat-preset-hotkey.md)（T5）、[2026-12-30-chat-subtitles.md](superpowers/specs/2026-12-30-chat-subtitles.md)（T7）、[2026-12-30-chat-safari-page.md](superpowers/specs/2026-12-30-chat-safari-page.md)（T37）、[2026-12-30-chat-earlier-attachments.md](superpowers/specs/2026-12-30-chat-earlier-attachments.md)（T35）、[2026-12-31-chat-selected-text.md](superpowers/specs/2026-12-31-chat-selected-text.md)（T26） | T39 |
 | `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T9 |
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1）、[2026-12-31-form-drafts.md](superpowers/specs/2026-12-31-form-drafts.md)（T9、T10） | T10 |
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2）、[2026-12-30-clipboard-qr-code.md](superpowers/specs/2026-12-30-clipboard-qr-code.md)（T3） | T6 |
@@ -274,27 +274,6 @@
     - 擴充功能沒有啟用或沒有網站權限時，是否退回 AppleScript
     - 第一版是否只做目前分頁；選擇其他分頁、YouTube 字幕與讓 AI 操作網頁另開 task
   - 依賴：無；以 AI-T37 的附加流程為基礎
-
-### AI 功能（使用時提出）
-
-- [ ] **AI-T39** 選擇快速 AI 的預設動作
-  - 狀態：可開工；選做
-  - 來源：使用者詢問右下角的主動作能不能更換（2026-12-31），看過建議的範圍後同意列為 task；現行規則見[快速 AI 的回答貼到原本的 app](superpowers/specs/2026-12-29-paste-last-response.md)的 R1
-  - 目的：看到回答後按 ↵，就執行自己最常用的動作，不一定是貼上
-  - 現況：↵ 依 `AIChatState.returnAction(for:)` 決定停止、貼上或送出，不能更換；剪貼簿歷史、搜尋截圖與文字片段已有「預設動作」設定
-  - 範圍：
-    - AI 設定頁加入「預設動作」，選項是「貼上回答」（預設）、「拷貝回答」與「在 AI 對話中繼續」
-    - 只改變目前 ↵ 會貼上的情況：輸入列空白、沒有附件、不在編輯提問，而且有可貼上的回答。停止與送出不變
-    - 以 ↵ 執行「拷貝回答」後關閉面板；⇧⌘C 照舊拷貝後保留面板
-    - 面板底部的動作名稱與 ⌘K 選單的按鍵標示依設定顯示；⌘↵ 一律是貼上，⇧⌘C 與 ⌘J 照舊可用
-    - 設定進備份，也透過資料夾同步到其他 Mac，和現有的三個「預設動作」相同；讀到不認得的值時，啟動時使用「貼上回答」，匯入備份時保留目前的設定
-    - 不做：從「動作」清單任選一個動作。原因：清單隨項目與狀態變動，選定的動作可能不存在，也可能把刪除之類的動作設成 ↵
-  - 依賴：無
-  - 驗收：
-    - 沒有改過設定時，行為和現在相同
-    - 設為「拷貝回答」時，↵ 拷貝回答並關閉面板，不貼上；⇧⌘C 拷貝後面板仍開著；設為「在 AI 對話中繼續」時，↵ 在 AI 聊天視窗打開這個對話；兩者的底部名稱與選單標示都正確，⌘↵ 仍然貼上
-    - 三種設定下，回答還在產生時 ↵ 都是停止，輸入列有文字時都是送出
-    - 備份匯出再匯入後，設定不變
 
 ### 其他功能（和 Raycast 比較）
 

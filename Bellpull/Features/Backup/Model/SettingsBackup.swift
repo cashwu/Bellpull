@@ -69,6 +69,7 @@ struct SettingsBackup: Codable {
         var customCommandsShowInLauncher: Bool?
         var snippetsShowInLauncher: Bool?
         var snippetDefaultAction: String?
+        var quickAIDefaultAction: String?
         // Safe to carry: it grants no permission class paste doesn't already prompt for.
         var navigationEnabled: Bool?
         var menuSearchDisabledApps: [String]?

@@ -90,6 +90,7 @@ enum SettingsFileSchema {
         case .aiNewChatAfter: return bind(ai, \.newChatAfter)
         case .aiToolRounds: return bind(ai, \.toolRounds)
         case .aiSubtitlePreset: return bind(ai, \.subtitlePresetID)
+        case .quickAIDefaultAction: return bind(settings, \.quickAIDefaultAction)
         case .quickActionLanguage: return bind(quickActions, \.settings.targetLanguage)
         case .fileSearchEnabled: return bind(settings, \.fileSearchEnabled)
         case .fileSearchScopes: return bind(settings, \.fileSearchScopes)
@@ -176,6 +177,7 @@ extension WindowCycle: SettingsFileRawValue {}
 extension ClipboardDefaultAction: SettingsFileRawValue {}
 extension SnippetDefaultAction: SettingsFileRawValue {}
 extension ScreenshotDefaultAction: SettingsFileRawValue {}
+extension QuickAIDefaultAction: SettingsFileRawValue {}
 extension EmojiSkinTone: SettingsFileRawValue {}
 extension EmojiGridColumns: SettingsFileRawValue {}
 extension DictationModel: SettingsFileRawValue {}

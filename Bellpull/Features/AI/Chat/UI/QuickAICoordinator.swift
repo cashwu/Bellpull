@@ -209,6 +209,25 @@ final class QuickAICoordinator {
         chatCoordinator.copyLastResponse(in: chat)
     }
 
+    /// What ↵ does over a finished reply.
+    var defaultAction: QuickAIDefaultAction { settings.quickAIDefaultAction }
+
+    func perform(_ action: QuickAIDefaultAction) {
+        switch action {
+        case .paste: pasteLastResponse()
+        case .copy: copyLastResponseAndClose()
+        case .continueInChat: continueInChat()
+        }
+    }
+
+    /// The text a paste would have delivered, unmarked so clipboard history keeps it like any copy.
+    private func copyLastResponseAndClose() {
+        guard let text = chat.pastableResponse else { return }
+        paletteCoordinator.hidePalette()
+        guard Paster.copyPlainText(text) else { return }
+        core.showMessage(String(localized: "Copied"))
+    }
+
     @discardableResult
     func pasteLastResponse() -> Bool {
         guard let text = chat.pastableResponse else { return false }
