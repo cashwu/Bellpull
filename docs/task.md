@@ -37,6 +37,7 @@
 | `BP` | 改名為 Bellpull | [2027-01-01-bundle-id.md](superpowers/specs/2027-01-01-bundle-id.md)（T12） | T15 |
 | `DC` | 聽寫 | 尚無 | T1 |
 | `ST` | 設定視窗 | 尚無 | T1 |
+| `NE` | 原生延伸功能 | 尚無 | T8 |
 
 ## 待辦
 
@@ -680,6 +681,88 @@
     - 結果可以接受時，是否同意引入第三方的 Rust 函式庫與建置步驟，或改用 Swift 重寫推論；目前的 app 沒有第三方依賴
   - 依賴：無
   - 驗收：有使用者錄音的比較結果，使用者決定加入或不做；決定加入時，另開實作 task 並寫設計文件
+
+### 原生延伸功能
+
+使用者希望以 [Tinycast v0.23.0 的執行端與協定](https://github.com/abue-ammar/tinycast/tree/v0.23.0/Tinycast/Features/Extensions)為基礎，獨立開發 Bellpull 的 Swift SDK（2027-01-01）。[BP-T8](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md) 已移除舊執行端。調查時無法公開取得[上游腳本](https://github.com/abue-ammar/tinycast/blob/v0.23.0/Scripts/sync-extension-protocol.sh)指向的完整 SDK，以下工作不依賴它。搬移期間保留尚未替換的 Raycast 延伸功能，首版不做商店、線上安裝或自動更新。
+
+- [ ] **NE-T1** 用 BellpullKit 在 Bellpull Dev 執行 Hello World
+  - 狀態：可開工；必要
+  - 來源：上述調查與 [BP-T8](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)
+  - 目的：開發者能用 Swift 寫一個本機延伸功能，在啟動器看到結果並操作
+  - 範圍：
+    - 從本機 `v0.23.0` 取用 TinycastProtocol v1.0.0（API 1.0）與範例需要的執行端程式碼，記錄來源、保留授權與版權聲明，不合併上游
+    - 依公開協定建立 `BellpullKit` Swift Package 和 Hello World 範例。延伸功能以獨立程序執行，不使用 `ProcessRole`，透過標準輸入與輸出傳送 JSON，由主程式繪製畫面
+    - 只在 Debug 版載入開發者明確指定的本機範例，保留[舊資料處理規則](migrations.md#native-extension-leftovers)
+  - 依賴：無
+  - 驗收：範例可建置，啟動器顯示問候文字，執行動作後文字更新。離開後子程序結束，子程序異常退出時啟動器仍可用。Release 版不載入開發範例，Raycast 指令與既有深層連結仍可用
+
+- [ ] **NE-T2** 建置、打包並在日常版本執行原生延伸功能
+  - 狀態：待釐清；必要
+  - 來源：上述調查。舊執行端要求指定簽章團隊，當時日常版本未設定，所有原生延伸功能都無法執行
+  - 目的：開發者能重複建置及打包，使用者能在日常版本執行受信任的本機延伸功能
+  - 開工前要確認：日常版本信任哪些簽章身分、如何安裝與更新本機套件，以及使用者如何核准與撤銷權限
+  - 依賴：NE-T1
+
+- [ ] **NE-T3** 按需求擴充原生延伸功能的整合入口
+  - 狀態：待釐清；選做
+  - 來源：上述調查與 [BP-T8 移除的整合入口](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)
+  - 目的：使用者能從常用入口操作已安裝的原生延伸功能
+  - 開工前要確認：哪些實際指令需要設定頁、快速鍵、小工具或背景排程，以及如何區分新指令與舊資料中的識別碼
+  - 依賴：NE-T2
+
+#### 內建延伸功能原生化與移除 JavaScriptCore Extension runtime
+
+使用者決定將[內建的 4 個 Raycast 延伸功能](superpowers/specs/2026-12-27-bundled-raycast-extensions.md)共 40 個指令逐一改用 BellpullKit，最後移除 JavaScriptCore Extension runtime（2027-01-01）。建議依 NE-T4～T7 的順序搬移，依實際指令補足 SDK。NE-T3 的選做項目不擋搬移。
+
+NE-T4～T7 共同驗收：
+
+- 以各自的 `package.json` 建立新舊指令對照，逐項驗證輸入、輸出、錯誤與取消行為。原生指令可在日常版本獨立執行，不載入舊 JS，啟動器不重複列出同一指令。尚未搬移的指令仍能使用。
+- 在[舊版部署清理規則 R4](superpowers/specs/2026-12-27-bundled-raycast-extensions.md)生效前，保留或轉移指令的快速鍵、別名、最愛、隱藏狀態、排名、自訂圖示、偏好設定與紀錄。驗證重跑不重複匯入、失敗不遺失原資料。既有深層連結仍指向正確指令，外部呼叫維持確認流程，不自動授予新權限。
+- 沿用原始碼、資產或執行檔前核對授權並保留必要聲明。新增第三方依賴前另行確認。
+
+- [ ] **NE-T4** 將 UUID Generator 的 9 個指令移到 BellpullKit
+  - 狀態：可開工；必要
+  - 來源：上述搬移決定與 [UUID Generator 指令清單](../RaycastExtensions/uuid-generator/source/package.json)
+  - 目的：使用者能直接產生、轉換識別碼並查閱既有紀錄
+  - 範圍：UUID v4、v5、v7、ULID、TypeID 產生、解析與組裝、UUID 格式轉換及歷史紀錄。保留批次數量、大小寫、命名空間、編碼及複製或貼上偏好
+  - 依賴：NE-T2
+  - 驗收：通過共同驗收。以固定輸入核對 v5 和格式轉換，驗證 TypeID 組裝與解析可還原原值、批次數量正確，舊 `uuidHistory` 可查閱與刪除
+
+- [ ] **NE-T5** 將 Speedtest 的 2 個指令移到 BellpullKit
+  - 狀態：待釐清；必要
+  - 來源：上述搬移決定與 [Speedtest 指令清單](../RaycastExtensions/speedtest/source/package.json)、[現有 CLI 下載流程](../RaycastExtensions/speedtest/source/src/lib/cli.ts)
+  - 目的：使用者能查看即時測速進度、取消測速並查閱歷史結果
+  - 開工前要確認：核對 Ookla CLI 的使用與散布條款後，決定如何取得及驗證執行檔、如何由使用者接受條款與資料處理方式
+  - 依賴：NE-T2
+  - 驗收：通過共同驗收。未同意條款或檔案驗證失敗時不執行，取消後程序結束，成功結果只記錄一次，舊紀錄與保留筆數、天數設定仍可用
+
+- [ ] **NE-T6** 將 Safari 的 16 個指令移到 BellpullKit
+  - 狀態：可開工；必要
+  - 來源：上述搬移決定與 [Safari 指令清單](../RaycastExtensions/safari/source/package.json)
+  - 目的：使用者能搜尋 Safari 資料、操作分頁與視窗、管理閱讀列表及複製連結
+  - 範圍：本機與 iCloud 分頁、書籤、瀏覽紀錄、整合搜尋、閱讀列表、視窗與分頁操作及複製。涵蓋拼音與模糊搜尋、書籤標籤顏色及選用的 AI 標題整理，分別處理自動化與完整磁碟取用權限
+  - 依賴：NE-T2
+  - 驗收：通過共同驗收。用隔離資料驗證搜尋與篩選，拒絕權限時說明受限功能，不影響其他指令。分頁切換或關閉後不誤操作其他分頁，未啟用 AI 整理時不傳送標題
+
+- [ ] **NE-T7** 將 Image Modification 的 13 個指令移到 BellpullKit
+  - 狀態：待釐清；必要
+  - 來源：上述搬移決定與 [Image Modification 指令清單](../RaycastExtensions/sips/source/package.json)、[既有轉檔驗收紀錄](superpowers/plans/archive/2026-12-27-bundled-raycast-extensions.md)
+  - 目的：使用者能從 Finder 或剪貼簿批次處理圖片，保留預覽、格式選項與輸出方式
+  - 開工前要確認：盤點 WebP、AVIF、JPEG XL、SVG 最佳化等格式的原生替代方案、外部工具與授權，確認支援範圍及可接受的輸出差異
+  - 依賴：NE-T2
+  - 驗收：通過共同驗收。逐項驗證水平與垂直翻轉、旋轉、轉檔、調整尺寸、縮放、補邊、濾鏡、最佳化、建立圖片、清除 EXIF、去背與移除透明度。驗證 HEIC 轉 WebP 的處理結果，批次失敗或取消不得損毀原檔
+
+- [ ] **NE-T8** 移除 JavaScriptCore Extension runtime
+  - 狀態：待釐清；必要
+  - 來源：使用者指定的最終目標（2027-01-01）、[Raycast 延伸功能設計](superpowers/specs/2026-12-26-raycast-extensions.md)與 [AGENTS.md](../AGENTS.md) 的內建延伸功能打包約束
+  - 目的：日常版本只用原生 SDK 執行延伸功能，不再提供 Raycast JS 的安裝、更新或執行入口
+  - 開工前要確認：盤點另行安裝的 Raycast 延伸功能與資料，確認停用通知及資料保留方式。先取得使用者同意修改現行打包約束，再移除舊執行端、相容層、設定與安裝入口、JS 資源、建置腳本和兩份建置設定中的相關項目
+  - 依賴：NE-T4、NE-T5、NE-T6、NE-T7
+  - 驗收：
+    - 檢查原始碼、建置設定與 Release app，確認沒有延伸功能專用的 JavaScriptCore 引用、JS runtime 或舊指令包。設定、快捷鍵、深層連結及背景工作都不能再啟動 JS 延伸功能
+    - 全新安裝及從尚未搬移的舊版直接升級，4 個原生延伸功能共 40 個指令均通過共同驗收。跳版升級不依賴舊 runtime，未對應的外部指令不誤觸其他指令
+    - 以原生延伸功能驗證取代舊 JS 載入檢查，同步更新開發規則、測試文件、功能清單和相關設計
 
 ### 改名為 Bellpull
 
