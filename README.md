@@ -15,7 +15,7 @@
 使用 SwiftUI 與 AppKit 開發，支援 Apple 晶片、macOS 26 以上的 Mac。
 
 > [!NOTE]
-> Bellpull 是 Tinycast 的修改版，自 2026 年起獨立開發，不再合併上游的更新，也不是官方版本。它只依個人需求修改，不提供下載檔，要自行建置。
+> Bellpull 是 Tinycast 的修改版，2026 年 12 月 24 日從上游 fork，現在獨立開發，不再合併上游的更新，也不是官方版本。它只依個人需求修改，不提供下載檔，要自行建置。
 > 想安裝官方版、回報官方版的問題或支持原作者，請到 [Tinycast 的 repository](https://github.com/abue-ammar/tinycast) 或[官網](https://tinycast.dev)。
 
 ## 新增的功能
