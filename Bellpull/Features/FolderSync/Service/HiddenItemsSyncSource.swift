@@ -20,6 +20,8 @@ final class HiddenItemsSyncSource: FolderSyncSource {
 
     func refreshOwners() { owners.refresh() }
 
+    func leftoverKeys() -> Set<String> { Set(visibility.hiddenItemKeys.filter(owners.isGone(entry:))) }
+
     func snapshot() async -> [String: Data]? {
         guard let hidden = SyncPayload.encode(true) else { return nil }
         return Dictionary(

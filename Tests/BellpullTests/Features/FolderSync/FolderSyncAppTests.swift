@@ -283,6 +283,163 @@ extension FolderSyncSuite {
             #expect(!opened.state.isApplying)
         }
 
+        @Test(
+            "E112: what is left here of an app that was gone when this Mac joined gives way",
+            arguments: [true, false])
+        func leftoversFromBeforeJoiningGiveWay(isRelaunched: Bool) async throws {
+            let macs = try await joinedWithoutApp()
+            if isRelaunched { await macs.b.relaunch() }
+            macs.at(10)
+            try await changeApp(on: macs.a)
+            macs.at(12)
+            try macs.b.install(app)
+            try await macs.settle([macs.a, macs.b])
+            for mac in [macs.a, macs.b] { expect(mac, alias: "y", digit: 2, isHidden: false) }
+            // From now on it changes as any other.
+            macs.at(13)
+            macs.b.aliases.setAlias("z", for: app)
+            try await macs.settle([macs.a, macs.b])
+            for mac in [macs.a, macs.b] { expect(mac, alias: "z", digit: 2, isHidden: false) }
+        }
+
+        @Test("E113: what is left here of an app stays out of the folder until the app returns")
+        func leftoversReachOtherMacsOnlyWithTheirApp() async throws {
+            let macs = try await joinedWithoutApp()
+            let items = try macs.shared.document(of: macs.b).items
+            #expect(!items.contains { $0.key == app || $0.key.hasSuffix(app) })
+            expect(macs.a, alias: nil, digit: nil, isHidden: false)
+            expect(macs.b, alias: "old", digit: 1, isHidden: true)
+            macs.at(10)
+            try macs.b.install(app)
+            try await macs.settle([macs.a, macs.b])
+            for mac in [macs.a, macs.b] { expect(mac, alias: "old", digit: 1, isHidden: true) }
+        }
+
+        @Test("R28: what is left here of a settings pane gives way as well")
+        func leftoversOfAPaneGiveWay() async throws {
+            let pane = "com.example.pane"
+            func list(_ mac: FolderSyncMac) {
+                mac.list(pane, at: URL(filePath: "/System/pane.appex"), kind: .systemSettings)
+            }
+            let action = HotKeyAction.settingsPane(bundleID: pane)
+            let macs = try await ThreeMacs(syncsSettings: true)
+            list(macs.a)
+            macs.b.aliases.setAlias("old", for: pane)
+            macs.b.hotKeys.setBinding(FolderSyncMac.command(1), for: action)
+            macs.at(8)
+            try await macs.settle([macs.a, macs.b])
+            macs.at(10)
+            macs.a.aliases.setAlias("y", for: pane)
+            macs.a.hotKeys.setBinding(FolderSyncMac.command(2), for: action)
+            await macs.a.sync()
+            macs.at(12)
+            list(macs.b)
+            try await macs.settle([macs.a, macs.b])
+            for mac in [macs.a, macs.b] {
+                #expect(mac.aliases.aliases == [pane: "y"])
+                #expect(mac.hotKeys.binding(for: action) == FolderSyncMac.command(2))
+            }
+        }
+
+        @Test("R28: an alias a backup brings for an app that is gone gives way")
+        func anAliasImportedWithoutItsAppGivesWay() async throws {
+            let macs = try await ThreeMacs.joined(syncsSettings: true) { try $0.a.install(app) }
+            macs.at(10)
+            macs.b.aliases.replace([app: "old"])
+            await macs.b.sync()
+            macs.at(11)
+            macs.a.aliases.setAlias("y", for: app)
+            await macs.a.sync()
+            macs.at(12)
+            try macs.b.install(app)
+            try await macs.settle()
+            for mac in [macs.a, macs.b] { #expect(mac.aliases.aliases == [app: "y"]) }
+        }
+
+        @Test(
+            "R28: an alias given to an app once its leftovers were cleared counts", arguments: [true, false])
+        func anAliasGivenAfterClearingLeftoversCounts(isUninstalled: Bool) async throws {
+            let macs = try await joinedWithoutApp()
+            macs.at(10)
+            try await changeApp(on: macs.a)
+            if isUninstalled {
+                macs.b.clearReferences(to: app)
+            } else {
+                // Cleared by an imported backup, which a sync sees while nothing of A's can arrive.
+                try macs.b.loseFolder()
+                macs.b.aliases.replace([:])
+                await macs.b.sync()
+                try macs.b.findFolder()
+            }
+            macs.at(12)
+            try macs.b.install(app)
+            macs.b.aliases.setAlias("z", for: app)
+            try await macs.settle([macs.a, macs.b])
+            for mac in [macs.a, macs.b] { #expect(mac.aliases.aliases == [app: "z"]) }
+        }
+
+        @Test("R28: leftovers seen while the quicklinks can't be read give way")
+        func leftoversSeenWhileUnavailableGiveWay() async throws {
+            let macs = try await ThreeMacs.joined(syncsSettings: true) { try $0.a.install(app) }
+            macs.at(10)
+            try hideQuicklinks(of: macs.b)
+            macs.b.aliases.setAlias("old", for: app)
+            await macs.b.sync()
+            macs.at(11)
+            macs.a.aliases.setAlias("y", for: app)
+            await macs.a.sync()
+            macs.at(12)
+            try macs.b.install(app)
+            try showQuicklinks(of: macs.b)
+            try await macs.settle()
+            for mac in [macs.a, macs.b] { #expect(mac.aliases.aliases == [app: "y"]) }
+        }
+
+        @Test(
+            "R28: leftovers of an alias that has synced give way, though the quicklinks couldn't be read",
+            arguments: [true, false])
+        func syncedLeftoversSeenWhileUnavailableGiveWay(wasCleared: Bool) async throws {
+            let macs = try await withApp()
+            if wasCleared {
+                macs.at(9)
+                macs.a.aliases.setAlias("", for: app)
+                try await macs.settle()
+            }
+            macs.at(10)
+            try hideQuicklinks(of: macs.b)
+            try macs.b.removeFromDisk(app)
+            macs.b.aliases.replace([app: "old"])
+            await macs.b.sync()
+            macs.at(11)
+            macs.a.aliases.setAlias("y", for: app)
+            await macs.a.sync()
+            macs.at(12)
+            try macs.b.install(app)
+            try showQuicklinks(of: macs.b)
+            try await macs.settle()
+            for mac in macs.all { expect(mac, alias: "y", digit: 1, isHidden: true) }
+        }
+
+        @Test("R28: leftovers of an app that returned before this Mac could join undo no deletion")
+        func leftoversSeenBeforeJoiningUndoNoDeletion() async throws {
+            let macs = try await ThreeMacs(syncsSettings: true)
+            try macs.a.install(app)
+            macs.a.aliases.setAlias("old", for: app)
+            macs.at(8)
+            await macs.a.sync()
+            macs.at(9)
+            macs.a.aliases.setAlias("", for: app)
+            await macs.a.sync()
+            macs.b.aliases.setAlias("old", for: app)
+            try macs.b.loseFolder()
+            await macs.b.sync()
+            try macs.b.install(app)
+            try macs.b.findFolder()
+            macs.at(10)
+            try await macs.settle([macs.a, macs.b])
+            for mac in [macs.a, macs.b] { #expect(mac.aliases.aliases.isEmpty) }
+        }
+
         @Test("E81: once an app that returned has synced, a change to it counts")
         func aChangeAfterTheReturnCounts() async throws {
             let macs = try await withApp()
@@ -540,6 +697,29 @@ extension FolderSyncSuite {
                 macs.a.setHidden(true, app)
             }
             for mac in macs.all { expect(mac, alias: "x", digit: 1, isHidden: true) }
+            return macs
+        }
+
+        /// Another alias and hotkey, and a hidden mark that is taken back.
+        private func changeApp(on mac: FolderSyncMac) async throws {
+            mac.aliases.setAlias("y", for: app)
+            mac.bind(app: app, to: 2)
+            mac.setHidden(true, app)
+            await mac.sync()
+            mac.setHidden(false, app)
+            await mac.sync()
+        }
+
+        /// B joined with an alias, a hotkey and a hidden mark from before its app went, which A, having the
+        /// app, has none of.
+        private func joinedWithoutApp() async throws -> ThreeMacs {
+            let macs = try await ThreeMacs(syncsSettings: true)
+            try macs.a.install(app)
+            macs.b.aliases.setAlias("old", for: app)
+            macs.b.bind(app: app, to: 1)
+            macs.b.setHidden(true, app)
+            macs.at(8)
+            try await macs.settle([macs.a, macs.b])
             return macs
         }
 

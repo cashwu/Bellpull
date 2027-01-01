@@ -556,6 +556,7 @@ private final class WatchedSource: FolderSyncSource {
 
     func observe() { source.observe() }
     func refreshOwners() { source.refreshOwners() }
+    func leftoverKeys() -> Set<String> { source.leftoverKeys() }
     func snapshot() async -> [String: Data]? { await source.snapshot() }
     func canHold(_ key: String) -> Bool { source.canHold(key) }
     func ownerKind(of key: String) -> FolderSyncOwners.Kind? { source.ownerKind(of: key) }

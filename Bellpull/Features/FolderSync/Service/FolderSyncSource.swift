@@ -10,6 +10,9 @@ protocol FolderSyncSource: AnyObject {
     /// Looks again at which apps are here. Called before a sync reads anything: until the next one,
     /// `snapshot` and `canHold` have to agree, or an app that comes or goes would look like an edit.
     func refreshOwners()
+    /// What is still here of apps and panes that aren't, which `snapshot` leaves out: other Macs must not
+    /// take it, but it is old by the time its owner returns.
+    func leftoverKeys() -> Set<String>
     /// Every local item's payload, or nil while the source can't speak for its data. It can name items
     /// that `canHold` refuses, whose content is still on this Mac while their owner isn't.
     func snapshot() async -> [String: Data]?
@@ -32,6 +35,8 @@ protocol FolderSyncSource: AnyObject {
 
 extension FolderSyncSource {
     func refreshOwners() {}
+
+    func leftoverKeys() -> Set<String> { [] }
 
     func canHold(_ key: String) -> Bool { true }
 
@@ -130,6 +135,9 @@ struct FolderSyncOwners {
         return HotKeyAction(entryID: key).map(contains) ?? true
     }
 
+    /// Whether `key` belongs to an app or pane that isn't on this Mac.
+    func isGone(entry key: String) -> Bool { kind(ofEntry: key) == .installed && !contains(entry: key) }
+
     /// Whether `key` can be hidden from the launcher on every Mac.
     func syncsVisibility(ofEntry key: String) -> Bool {
         switch kind(ofEntry: key) {
@@ -172,6 +180,9 @@ struct FolderSyncOwners {
         default: true
         }
     }
+
+    /// Whether `action` belongs to an app or pane that isn't on this Mac.
+    func isGone(_ action: HotKeyAction) -> Bool { kind(of: action) == .installed && !contains(action) }
 
     // MARK: Apps and panes
 

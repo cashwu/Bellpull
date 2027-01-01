@@ -21,6 +21,8 @@ final class AliasSyncSource: FolderSyncSource {
 
     func refreshOwners() { owners.refresh() }
 
+    func leftoverKeys() -> Set<String> { Set(aliases.aliases.keys.filter(owners.isGone(entry:))) }
+
     func snapshot() async -> [String: Data]? {
         guard owners.isAvailable else { return nil }
         // Those of presets that can't be found are still here, and the session has to know them as old.

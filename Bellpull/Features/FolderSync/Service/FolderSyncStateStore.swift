@@ -33,6 +33,9 @@ final class FolderSyncStateStore {
         /// The conflicts the user has been told about, so a relaunch doesn't repeat them.
         var announcedConflicts: Set<HotKeyConflict> = []
         var entries: [FolderSyncItem.ID: Entry] = [:]
+        /// Names what was still here of apps and panes that weren't. Never published; kept until it is read
+        /// with its owner back, which makes it no edit, or until it is cleared.
+        var leftovers: Set<FolderSyncItem.ID> = []
     }
 
     private nonisolated static let logger = Logger(subsystem: "com.bellpull", category: "FolderSync")
@@ -164,7 +167,8 @@ extension FolderSyncStateStore.Entry {
 
 extension FolderSyncStateStore.State: Codable {
     private enum CodingKeys: String, CodingKey {
-        case deviceID, hardwareID, folder, joined, widened, endedAt, isApplying, announcedConflicts, entries
+        case deviceID, hardwareID, folder, joined, widened, endedAt, isApplying, announcedConflicts, entries,
+            leftovers
     }
 
     init(from decoder: any Decoder) throws {
@@ -181,6 +185,8 @@ extension FolderSyncStateStore.State: Codable {
             (try? container.decode(Set<HotKeyConflict>.self, forKey: .announcedConflicts)) ?? []
         let stored = try container.decode([FolderSyncStateStore.Entry].self, forKey: .entries)
         entries = Dictionary(stored.map { ($0.item.id, $0) }) { first, _ in first }
+        // Missing in the state of an earlier version.
+        leftovers = (try? container.decode(Set<FolderSyncItem.ID>.self, forKey: .leftovers)) ?? []
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -194,5 +200,6 @@ extension FolderSyncStateStore.State: Codable {
         try container.encode(isApplying, forKey: .isApplying)
         try container.encode(announcedConflicts, forKey: .announcedConflicts)
         try container.encode(Array(entries.values), forKey: .entries)
+        try container.encode(leftovers, forKey: .leftovers)
     }
 }

@@ -6,7 +6,7 @@ enum FolderSyncSourceID: String, CaseIterable, Codable, Sendable {
 }
 
 struct FolderSyncItem: Codable, Equatable, Identifiable, Sendable {
-    struct ID: Hashable, Sendable {
+    struct ID: Codable, Hashable, Sendable {
         let source: FolderSyncSourceID
         let key: String
     }

@@ -39,6 +39,10 @@ final class HotKeySyncSource: FolderSyncSource {
 
     func refreshOwners() { owners.refresh() }
 
+    func leftoverKeys() -> Set<String> {
+        Set(hotKeys.boundActions.filter { owners.isGone($0) }.map(Self.key))
+    }
+
     func snapshot() async -> [String: Data]? {
         guard owners.isAvailable else { return nil }
         var payloads: [String: Data] = [:]

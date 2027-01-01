@@ -46,6 +46,7 @@ final class FolderSyncSession {
         guard !ids.isEmpty else { return }
         clearedDuringSync.formUnion(ids)
         for id in ids { setAside(id, isAbsent: true) }
+        store.state.leftovers.subtract(ids)
         store.saveAtOnce()
     }
 
@@ -135,6 +136,7 @@ final class FolderSyncSession {
                 for id in returned { local[id] = nil }
             }
         }
+        for source in sources { noteLeftovers(of: source) }
         unavailable = Set(sources.map(\.id)).subtracting(local.keys)
         let time = min(store.state.endedAt ?? started, started)
         for source in sources where store.state.joined[source.id] != nil {
@@ -154,6 +156,21 @@ final class FolderSyncSession {
         return content
     }
 
+    /// Done even for a source that is unavailable or hasn't joined: the app may be back by the time it has.
+    private func noteLeftovers(of source: any FolderSyncSource) {
+        let left = Set(source.leftoverKeys().map { FolderSyncItem.ID(source: source.id, key: $0) })
+        store.state.leftovers = store.state.leftovers.filter {
+            $0.source != source.id || left.contains($0) || source.canHold($0.key)
+        }.union(left)
+    }
+
+    /// The leftovers whose owners are back, which from now on are content like any other.
+    private func takeReturnedLeftovers(of source: any FolderSyncSource) -> Set<FolderSyncItem.ID> {
+        let returned = store.state.leftovers.filter { $0.source == source.id && isHeld($0, by: source) }
+        store.state.leftovers.subtract(returned)
+        return returned
+    }
+
     /// Returns whether any item has another version now.
     @discardableResult
     private func record(
@@ -161,6 +178,7 @@ final class FolderSyncSession {
     ) -> Bool {
         let known = store.state.entries.filter { $0.key.source == source.id }
         let isWidening = source.isWidened && !store.state.widened.contains(source.id)
+        let returned = takeReturnedLeftovers(of: source)
         var hasEdits = false
         for key in Set(known.keys.map(\.key)).union(local.keys) {
             let id = FolderSyncItem.ID(source: source.id, key: key)
@@ -177,7 +195,7 @@ final class FolderSyncSession {
             let version = local[key].map(SyncVersion.of)
             let isFirstRead =
                 source.isAlwaysSet && entry?.localVersion == nil || entry?.isAbsent == true
-                || isWidening && ownerKind != .library
+                || returned.contains(id) || isWidening && ownerKind != .library
             if isFirstRead {
                 store.state.entries[id] = firstRead(local[key], of: id, known: entry)
                 continue
@@ -269,8 +287,9 @@ final class FolderSyncSession {
         let returned = Set(
             store.state.entries.filter {
                 $0.value.isAbsent && $0.key.source == source.id && isHeld($0.key, by: source)
-            }.map(\.key.key))
-        for key in returned { store.state.entries[.init(source: source.id, key: key)]?.isAbsent = false }
+            }.map(\.key)
+        ).union(takeReturnedLeftovers(of: source))
+        for id in returned { store.state.entries[id]?.isAbsent = false }
         return local.map { key, payload in
             let id = FolderSyncItem.ID(source: source.id, key: key)
             let same = byID[id, default: []].filter { $0.payload == payload }
@@ -282,7 +301,7 @@ final class FolderSyncSession {
                     payload: payload)
             store.state.entries[id] = FolderSyncStateStore.Entry(
                 item: item, localVersion: SyncVersion.of(payload), isApplied: true,
-                isFromJoin: restoresDeleted && !returned.contains(key))
+                isFromJoin: restoresDeleted && !returned.contains(id))
             return item
         } + known
     }

@@ -194,6 +194,7 @@ extension FolderSyncSuite {
 
         func observe() { source.observe() }
         func refreshOwners() { source.refreshOwners() }
+        func leftoverKeys() -> Set<String> { source.leftoverKeys().filter(Self.isKnown) }
         func snapshot() async -> [String: Data]? {
             await source.snapshot()?.filter { Self.isKnown($0.key) }
         }

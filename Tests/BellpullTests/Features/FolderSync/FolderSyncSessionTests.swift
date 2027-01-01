@@ -396,6 +396,7 @@ extension FolderSyncSuite {
 
         func observe() { source.observe() }
         func refreshOwners() { source.refreshOwners() }
+        func leftoverKeys() -> Set<String> { source.leftoverKeys() }
         func canHold(_ key: String) -> Bool { source.canHold(key) }
         func ownerKind(of key: String) -> FolderSyncOwners.Kind? { source.ownerKind(of: key) }
 

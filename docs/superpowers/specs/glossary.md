@@ -140,6 +140,7 @@
 | 選取的文字（附件） | `SelectedTextAttachment`、`AIAttachmentPolicy.selectedTextMIMEType` | 從其他 app、筆記或 AI 聊天視窗的輸入區帶進對話的選取內容，以文字附件保存（[設計](2026-12-31-chat-selected-text.md)） |
 | 針對選取的文字詢問 AI | `CommandID.askAboutSelection`、`SelectionChatCoordinator` | 讀取選取的文字，附加到快速 AI 的對話，等使用者提問。介面英文為 Ask AI About Selection。和執行固定指示的快速動作（`QuickAction`，上游）不同 |
 | 暫時不在 | `FolderSyncOwners.Kind.switchable` | 別名或快速鍵所屬的項目因功能關閉或檔案無法讀取而讀不到，不是被使用者刪除。和 app 解除安裝後的「不在這台」（`.installed`）用同樣的方式恢復 |
+| 留下的舊內容 | `FolderSyncStateStore.State.leftovers`、`FolderSyncSource.leftoverKeys()` | app 或系統設定面板不在這台，本機卻還留著的別名、快捷鍵或隱藏狀態。只記在本機，不寫入同步資料夾，app 裝回後不算使用者的操作。設計見 [2026-12-26-folder-sync-settings.md](2026-12-26-folder-sync-settings.md) 的 R28 |
 
 ## 用其他 app 打開檔案
 
