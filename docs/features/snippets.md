@@ -235,7 +235,7 @@ shortcut, file name and character count.
 ↵ runs `AppSettings.snippetDefaultAction` and ⌘↵ the other one, exactly as the clipboard's
 **Default action** swaps its chords; the ⌘K menu lists the two in that order with those keycaps.
 **Paste Snippet** goes through `SnippetCoordinator.expandSnippetFromPalette`, which reads
-`previousApp` before hiding the panel and then calls the same `expandSnippet` funnel a launcher row
+`previousTarget` before hiding the panel and then calls the same `expandSnippet` funnel a launcher row
 does, so template expansion, cursor placement, the Accessibility prompt, the confirmation HUD and the
 pasteboard lease are the ones described below, not a second copy of them.
 
@@ -312,6 +312,18 @@ for permissions or activates Bellpull. Failed, cancelled, rejected, or prompt-ca
 not report completion and therefore cannot show it.
 
 ## Text delivery and pasteboard safety
+
+Manual expansion (launcher, Paste Snippet, shortcut or authorized snippet link) keeps a plain-text
+copy even if the destination has no focused field. After the initial target and permission checks
+and any argument prompt, the serial delivery queue copies the final text before rechecking delivery.
+Canceling, failing the initial checks, or expanding to an empty string leaves the clipboard alone.
+Whitespace counts. A failed copy does not prevent insertion. Keyword expansion keeps its previous
+clipboard behavior, including when it prompts for arguments.
+
+The copy follows normal history filters and can include private text. Each expansion reads the
+current clipboard, so expanding `[{clipboard}]` twice in succession turns A into [A] and then [[A]].
+A pending copy waits for selection capture to finish and skips the write if another copy intervened.
+Temporary pastes below restore the snapshot taken after this decision, never an older clipboard.
 
 There are two delivery tiers, and the target picks which one runs.
 

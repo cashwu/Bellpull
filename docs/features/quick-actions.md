@@ -286,7 +286,8 @@ Bellpull asserts, so it is the part worth checking by hand.
 that quietly did nothing is indistinguishable from a shortcut that is not bound. `DeliveryCompletion`
 now settles either way, so a delivery that returned early reports failure exactly once; Quick Actions
 put the generated text on the clipboard and raise a HUD rather than dropping it. Snippets pass no
-failure handler, so automatic expansion stays silent as before.
+failure handler. Manual snippet expansion already keeps a copy before insertion, and automatic
+expansion stays silent.
 
 ### Manual sweep
 

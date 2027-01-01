@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Testing
 import XCUIAutomation
 
@@ -28,9 +28,13 @@ extension DesktopTests {
             }
         }
 
-        @Test(arguments: Launch.palettes)
+        @Test(
+            .enabled(if: EndToEnd.testClipboard, "Expansion needs an empty Mac clipboard."),
+            arguments: Launch.palettes)
         func createEditCancelAndExpandFromSearchIntoTheOriginalNote(_ layout: Launch) async throws {
             try await EndToEnd.run(layout, preferences: features) { desktop in
+                let clipboard = try ExpansionClipboard()
+                defer { clipboard.cleanUp() }
                 try desktop.launch("Create Note")
                 try desktop.note.requireText("")
                 try await desktop.reopen()
@@ -63,6 +67,7 @@ extension DesktopTests {
                 try expand.requireVisible()
                 desktop.app.typeText("Ada")
                 desktop.key(.return)
+                try await clipboard.requireCopy("Hello Ada!")
                 try expand.requireGone()
                 try desktop.note.requireText("Hello Ada!")
                 desktop.command("z")
@@ -70,7 +75,9 @@ extension DesktopTests {
             }
         }
 
-        @Test(arguments: Launch.palettes)
+        @Test(
+            .enabled(if: EndToEnd.testClipboard, "Expansion needs an empty Mac clipboard."),
+            arguments: Launch.palettes)
         func escapeCancelsArgumentsAndRetryCollectsTextChoicesAndDefaults(_ layout: Launch) async throws {
             let template =
                 #"{argument name="Name"}: {argument name="Color" options="Red,Blue"} "#
@@ -81,6 +88,8 @@ extension DesktopTests {
                     try writeSnippet("Ribbon", template: template, in: support)
                 }
             ) { desktop in
+                let clipboard = try ExpansionClipboard()
+                defer { clipboard.cleanUp() }
                 try desktop.launch("Create Note")
                 try desktop.note.requireText("")
                 desktop.app.typeText("Keep ")
@@ -95,6 +104,7 @@ extension DesktopTests {
                 desktop.key(.escape)
                 try expand.requireGone()
                 try desktop.note.requireText("Keep ")
+                try clipboard.requireUnchanged()
 
                 try await desktop.reopen()
                 try desktop.launch("Ribbon")
@@ -108,12 +118,15 @@ extension DesktopTests {
                 desktop.app.typeText("Eve")
                 try name.requireText("Eve")
                 desktop.key(.return)
+                try await clipboard.requireCopy("Eve: Blue Eve one")
                 try expand.requireGone()
                 try desktop.note.requireText("Keep Eve: Blue Eve one")
             }
         }
 
-        @Test(arguments: Launch.palettes)
+        @Test(
+            .enabled(if: EndToEnd.testClipboard, "Expansion needs an empty Mac clipboard."),
+            arguments: Launch.palettes)
         func nestedSnippetsPromptInOrderAndInsertEachAnswerLiterally(_ layout: Launch) async throws {
             try await EndToEnd.run(
                 layout, preferences: features,
@@ -125,6 +138,8 @@ extension DesktopTests {
                         in: support)
                 }
             ) { desktop in
+                let clipboard = try ExpansionClipboard()
+                defer { clipboard.cleanUp() }
                 try desktop.launch("Create Note")
                 try desktop.note.requireText("")
                 try await desktop.reopen()
@@ -138,12 +153,15 @@ extension DesktopTests {
                 desktop.command("a")
                 desktop.app.typeText("Eve")
                 desktop.key(.return)
+                try await clipboard.requireCopy("Hi Eve, {date} for Eve")
                 try expand.requireGone()
                 try desktop.note.requireText("Hi Eve, {date} for Eve")
             }
         }
 
-        @Test(arguments: Launch.palettes)
+        @Test(
+            .enabled(if: EndToEnd.testClipboard, "Expansion needs an empty Mac clipboard."),
+            arguments: Launch.palettes)
         func selectionAndCursorPlaceholdersReplaceOnlyTheSelectedText(_ layout: Launch) async throws {
             try await EndToEnd.run(
                 layout, preferences: features,
@@ -151,6 +169,8 @@ extension DesktopTests {
                     try writeSnippet("Wrap Text", template: "[{selection}]{cursor}!", in: support)
                 }
             ) { desktop in
+                let clipboard = try ExpansionClipboard()
+                defer { clipboard.cleanUp() }
                 try desktop.launch("Create Note")
                 let editor = desktop.note
                 try editor.requireText("")
@@ -158,6 +178,7 @@ extension DesktopTests {
                 desktop.key(.leftArrow, [.option, .shift])
                 try await desktop.reopen()
                 try desktop.launch("Wrap Text")
+                try await clipboard.requireCopy("[word]!")
                 try editor.requireText("Before [word]!")
                 desktop.app.typeText(" here")
                 try editor.requireText("Before [word] here!")
@@ -205,6 +226,42 @@ extension DesktopTests {
                 desktop.key(.return)
                 try desktop.app.staticTexts["No snippets yet"].requireVisible()
                 #expect(!FileManager.default.fileExists(atPath: file.path))
+            }
+        }
+
+        // E2/E3 need the same clipboard as the running app. Never clear a newer copy.
+        @MainActor
+        private final class ExpansionClipboard {
+            // swiftlint:disable:next test_shared_pasteboard
+            private let board = NSPasteboard.general
+            private let initial: Int
+            private var written: Int?
+
+            init() throws {
+                initial = board.changeCount
+                try #require(board.types?.isEmpty != false && board.changeCount == initial)
+            }
+
+            func requireUnchanged() throws {
+                try #require(board.changeCount == initial)
+            }
+
+            func requireCopy(_ text: String) async throws {
+                // Delivery can still be queued when Return is released.
+                let deadline = ContinuousClock.now + .seconds(5)
+                repeat {
+                    let count = board.changeCount
+                    if count != initial, board.string(forType: .string) == text {
+                        written = count
+                        return
+                    }
+                    try await Task.sleep(for: .milliseconds(20))
+                } while ContinuousClock.now < deadline
+                try #require(written != nil, "Expected the expanded snippet on the clipboard.")
+            }
+
+            func cleanUp() {
+                if board.changeCount == written { board.clearContents() }
             }
         }
 

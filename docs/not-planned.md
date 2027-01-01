@@ -109,7 +109,8 @@ launchers. We accept that to keep the app simple.
 
 ## Snippets
 
-- **Put a snippet on the clipboard instead of typing it.** ([#1595](https://github.com/abue-ammar/tinycast/issues/1595))
+- **Replace all snippet insertion with copying.** Search Snippets already offers Copy Snippet.
+  [Manual expansion](features/snippets.md#text-delivery-and-pasteboard-safety) keeps a copy and still attempts insertion. ([#1595](https://github.com/abue-ammar/tinycast/issues/1595))
 - **Pin snippets.** ([#1027](https://github.com/abue-ammar/tinycast/issues/1027))
 - **Sort snippets by last used.** ([#1015](https://github.com/abue-ammar/tinycast/issues/1015))
 

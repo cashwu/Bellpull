@@ -499,6 +499,7 @@ final class SnippetCoordinator {
             expectedKeyword: expectedKeyword,
             keywordLength: keywordLength,
             automaticGeneration: automaticGeneration,
+            copyBeforeInsertion: automaticGeneration == nil,
             onDelivered: { [weak self] in
                 guard let self, let confirmation else { return }
                 self.showMessage(confirmation, .success)

@@ -25,7 +25,7 @@
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2）、[2026-12-30-clipboard-qr-code.md](superpowers/specs/2026-12-30-clipboard-qr-code.md)（T3） | T6 |
 | `FL` | 檔案搜尋 | [2026-12-29-file-open-with.md](superpowers/specs/2026-12-29-file-open-with.md) | T6 |
 | `NT` | 筆記 | [2026-12-30-daily-note.md](superpowers/specs/2026-12-30-daily-note.md)（T1） | T8 |
-| `SN` | 文字片段 | [2026-12-29-text-replacement-import.md](superpowers/specs/2026-12-29-text-replacement-import.md)（T1） | T5 |
+| `SN` | 文字片段 | [2026-12-29-text-replacement-import.md](superpowers/specs/2026-12-29-text-replacement-import.md)（T1）、[2027-01-01-snippet-clipboard.md](superpowers/specs/2027-01-01-snippet-clipboard.md)（T6） | T6 |
 | `QL` | 快速連結 | 尚無 | T2 |
 | `EM` | 表情符號 | 尚無 | T1 |
 | `WM` | 視窗管理與切換視窗 | [2026-12-29-window-switch-close.md](superpowers/specs/2026-12-29-window-switch-close.md)（T1）、[2026-12-31-window-switch-windowless.md](superpowers/specs/2026-12-31-window-switch-windowless.md)（T6） | T6 |

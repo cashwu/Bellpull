@@ -366,3 +366,13 @@
 |---|---|---|
 | 背景提示 | `ChatBackgroundNotice` | AI 聊天視窗切到別的對話、關閉或最小化時，提示回答完成、失敗或需要工具授權的 HUD |
 | MCP 工具授權 | `MCPToolPermissions` | 依伺服器信任與對話授權決定是否詢問，記住使用者允許的範圍 |
+
+## 文字片段的手動展開
+
+[設計](2027-01-01-snippet-clipboard.md) · [任務](../plans/archive/2027-01-01-snippet-clipboard.md)
+
+| 術語 | 程式碼名稱 | 定義 |
+|---|---|---|
+| 手動展開 | `SnippetCoordinator.expandSnippet` 的 `automaticGeneration == nil` | 從啟動器、搜尋文字片段的貼上動作、文字片段快捷鍵或通過同意流程的深層連結要求插入。排除只拷貝與輸入關鍵字觸發的自動展開 |
+| 展開結果 | `SnippetTemplateEngine.ExpansionResult.text` | 代入參數與其他預留位置後的完整純文字，游標位置另計 |
+| 插入佇列 | `DeliveryQueue` | `TextInjector` 依序執行插入工作的共用佇列，手動展開的副本與插入屬於同一筆工作 |

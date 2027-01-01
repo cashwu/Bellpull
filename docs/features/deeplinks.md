@@ -71,7 +71,7 @@ Settings shortcut field; only the Settings window sets it.
 | `bellpull://custom-command/<uuid>`          | Runs a custom command                                           |
 | `bellpull://quicklink/<uuid>`               | Opens a quicklink                                               |
 | `bellpull://apple-shortcut/<uuid>`          | Runs an Apple Shortcut                                          |
-| `bellpull://snippet/<percent-encoded path>` | Expands a snippet                                               |
+| `bellpull://snippet/<percent-encoded path>` | Expands a snippet and keeps a copy under [manual expansion rules](snippets.md#text-delivery-and-pasteboard-safety) |
 | `bellpull://note/<file name>`               | Opens that note                                                 |
 | `bellpull://chat/<uuid>`                    | Opens that saved chat in the AI Chat window                     |
 | `bellpull://settings/<tab>`                 | Opens Settings on a tab (`SettingsTab.slug`)                    |

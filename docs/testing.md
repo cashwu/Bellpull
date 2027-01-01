@@ -119,7 +119,7 @@ and snippets.
   nothing focused. Verify the controls inside the Settings window in the manual sweep.
 - Quicklinks and outside links use `bellpull-dev-e2e://`. The custom command prints its arguments
   and appends them to a file in the temporary home.
-- Snippets expand into a test note. The emoji test checks the selected tone without pasting.
+- With clipboard testing enabled, snippets expand into a test note and leave a copy. The emoji test checks the selected tone without pasting.
   Notes cancels Move to Trash. The store tests cover actual removal with an injected Trash folder.
 - Tab opens Quick AI with an empty query. A second Tab carries the unsent draft back to search
   with Clipboard disabled. Define Word uses the Mac’s enabled dictionaries.
@@ -134,7 +134,8 @@ opt-in and requires an empty Mac clipboard. Prefix the Xcode command with
 `TEST_RUNNER_BELLPULL_TEST_CLIPBOARD=1` or the SwiftPM command with `BELLPULL_TEST_CLIPBOARD=1`.
 This case puts a unique sample on the Mac’s clipboard. Other clipboard managers can record it.
 The runner removes its sample after the check and leaves any newer copy alone. The same variable
-enables pasting an entry into a quicklink form, which needs the empty clipboard too.
+enables pasting an entry into a quicklink form and the four snippet expansion cases. These also
+require an empty clipboard. Run both palette layouts and leave the clipboard alone until completion.
 
 Add suites in `Tests/BellpullEndToEndTests/<Feature>/` as nested types in `extension DesktopTests`.
 The parent suite serializes keyboard use and gates desktop access. Follow
@@ -245,8 +246,8 @@ Keep test state separate from the apps you use.
   `Fixtures/` stands in, as `DictationWorkerTests`' worker and `AIProviderTests`' Codex app-server do.
 - **Keyboard focus.** Keep unit-test windows hidden. Send synthetic events directly to a private
   responder or test the routing decision. An offscreen key window can still intercept typing.
-- Use `NSPasteboard.withUniqueName()` for **pasteboard** tests. Only the opt-in
-  [Clipboard History UI test](#end-to-end-ui-tests) drives the Mac’s clipboard.
+- Use `NSPasteboard.withUniqueName()` for **pasteboard** tests. Only opt-in
+  [desktop clipboard tests](#end-to-end-ui-tests) drive the Mac’s clipboard.
 - **Keychain:** a scope unique to the run, removed on completion.
 
 `NotesEditorTests` exercises native editing with `writeSelection(to:types:)` and
@@ -810,7 +811,9 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 - Declining leaves the feature off and prompts for nothing
 - After enabling, a keyword expands in a text field; an argument-bearing snippet prompts then delivers
 - A `{selection}` snippet inserted from Search Snippets or its shortcut wraps text selected in an app
-  Accessibility can't read, and the clipboard is restored afterwards
+  Accessibility can't read, and the clipboard holds the expanded text afterwards
+- With an external app active and no focused field, confirm a snippet argument. Focus a text field
+  afterwards and paste the full result. Canceling the prompt leaves the clipboard unchanged
 - Editing a snippet file externally reloads it
 - In the snippet editor's text area (the same field as the quicklink and custom command editors), type
   a word, then insert a placeholder from its menu: ⌘Z removes only the placeholder, and the snippet

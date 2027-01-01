@@ -110,16 +110,22 @@ final class TextInjector {
     private let clipboardManager: any PasteboardCaptureControlling
     private let settings: AppSettings
     private let deliveryQueue: DeliveryQueue
+    private let pasteboard: NSPasteboard
+    private let copyText: @MainActor (String, NSPasteboard) -> Bool
     private var automaticGeneration: AutomaticGeneration = 0
     private var activePasteboardLease: TemporaryPasteboardLease?
 
     init(
         clipboardManager: any PasteboardCaptureControlling, settings: AppSettings,
-        deliveryQueue: DeliveryQueue = DeliveryQueue()
+        deliveryQueue: DeliveryQueue = DeliveryQueue(),
+        pasteboard: NSPasteboard = .general,
+        copyText: @escaping @MainActor (String, NSPasteboard) -> Bool = { Paster.copyPlainText($0, to: $1) }
     ) {
         self.clipboardManager = clipboardManager
         self.settings = settings
         self.deliveryQueue = deliveryQueue
+        self.pasteboard = pasteboard
+        self.copyText = copyText
     }
 
     func drain() async { await deliveryQueue.drain() }
@@ -231,16 +237,23 @@ final class TextInjector {
 
     /// A `changeCount` that never moves means nothing was selected, not that the old clipboard won.
     func copySelection(from targetApp: NSRunningApplication) async -> String? {
-        await deliveryQueue.drain()
-        guard !Task.isCancelled, finishPendingPasteboardOwnership(),
-            await activateAndWaitForTarget(targetApp, automaticGeneration: nil)
-        else { return nil }
-        return await borrowSelection(
-            on: NSPasteboard.general,
-            isValid: { self.deliveryIsAllowed(automaticGeneration: nil, targetApp: targetApp) }
-        ) {
-            Paster.postCommandC(toPid: targetApp.processIdentifier)
-        }
+        await copySelection(
+            activate: { await self.activateAndWaitForTarget(targetApp, automaticGeneration: nil) },
+            isValid: { self.deliveryIsAllowed(automaticGeneration: nil, targetApp: targetApp) },
+            requestCopy: { Paster.postCommandC(toPid: targetApp.processIdentifier) })
+    }
+
+    func copySelection(
+        activate: () async -> Bool, isValid: () -> Bool, requestCopy: () -> Bool
+    ) async -> String? {
+        repeat {
+            await deliveryQueue.drain()
+            guard !Task.isCancelled, finishPendingPasteboardOwnership(),
+                await activate(), !Task.isCancelled
+            else { return nil }
+            // Activation can yield to a new delivery after drain captured the old tail.
+        } while !deliveryQueue.isIdle
+        return await borrowSelection(on: pasteboard, isValid: isValid, requestCopy: requestCopy)
     }
 
     func borrowSelection(
@@ -251,11 +264,14 @@ final class TextInjector {
         guard !isBorrowingCopy, !Task.isCancelled, isValid(),
             let original = PasteboardSnapshot(pasteboard: pasteboard)
         else { return nil }
+        if pasteboard === self.pasteboard { observePasteboard() }
         isBorrowingCopy = true
         clipboardManager.pauseCapture()
         defer {
             clipboardManager.resumeCapture()
             isBorrowingCopy = false
+            borrowFinished?.resume()
+            borrowFinished = nil
         }
 
         guard isValid(), pasteboard.changeCount == original.changeCount, requestCopy() else { return nil }
@@ -271,14 +287,40 @@ final class TextInjector {
             else { return nil }
             pasteboard.clearContents()
             guard items.isEmpty || pasteboard.writeObjects(items) else { return nil }
-            clipboardManager.synchronizeAfterBellpullPasteboardMutation(
-                changeCount: pasteboard.changeCount)
+            let restored = pasteboard.changeCount
+            if pasteboard === self.pasteboard { knownChange = restored }
+            clipboardManager.synchronizeAfterBellpullPasteboardMutation(changeCount: restored)
             return text
         }
         return nil
     }
 
     private var isBorrowingCopy = false
+    // Only the head of the serial delivery queue can wait on the current borrow.
+    private var borrowFinished: CheckedContinuation<Void, Never>?
+
+    // A later lease may hide an intervening copy. Keep the last foreign change
+    // separate from the count updated by our own copies, loans and restores.
+    private var knownChange: Int?
+    private var lastForeignChange: Int?
+
+    private func observePasteboard() {
+        let count = pasteboard.changeCount
+        if count != knownChange {
+            lastForeignChange = count
+            knownChange = count
+        }
+    }
+
+    private func copyIfUnchanged(_ text: String, since change: Int?) {
+        observePasteboard()
+        guard lastForeignChange == change else { return }
+        clipboardManager.prepareForBellpullPasteboardMutation()
+        observePasteboard()
+        guard lastForeignChange == change else { return }
+        _ = copyText(text, pasteboard)
+        knownChange = pasteboard.changeCount
+    }
 
     /// A copy lands well inside a second; past that the app was never going to answer.
     private static let copyPollAttempts = 40
@@ -289,23 +331,39 @@ final class TextInjector {
         expectedKeyword: String?,
         keywordLength: Int,
         automaticGeneration: AutomaticGeneration?,
+        copyBeforeInsertion: Bool = false,
         isValid: @escaping @MainActor () -> Bool = { true },
         onDelivered: @escaping @MainActor () -> Void = {},
         onFailed: @escaping @MainActor () -> Void = {}
     ) {
         let targetApp = target?.externalApp
+        let shouldCopy = copyBeforeInsertion && automaticGeneration == nil && !injected.text.isEmpty
         if let automaticGeneration {
             guard expansionIsAllowed(generation: automaticGeneration, target: target) else { return }
-        } else {
+        } else if !shouldCopy {
             guard prepareInteractiveExpansion(target: target) else {
                 onFailed()
                 return
             }
         }
 
+        // A selection in flight is provisional until borrowSelection accepts or rejects it.
+        if shouldCopy && !isBorrowingCopy { observePasteboard() }
+        let change = lastForeignChange
         deliveryQueue.enqueue(isAutomatic: automaticGeneration != nil) { [weak self] in
             guard let self else { return }
             let completion = DeliveryCompletion(onDelivered: onDelivered, onFailed: onFailed)
+            if shouldCopy {
+                while self.isBorrowingCopy {
+                    await withCheckedContinuation { self.borrowFinished = $0 }
+                }
+                guard !Task.isCancelled else { completion.settle(); return }
+                self.copyIfUnchanged(injected.text, since: change)
+                guard self.prepareInteractiveExpansion(target: target) else {
+                    completion.settle()
+                    return
+                }
+            }
             guard isValid() else { completion.settle(); return }
             if let editor = target?.ownEditor {
                 await self.deliverInProcess(
@@ -456,7 +514,6 @@ final class TextInjector {
                 targetApp: targetApp,
                 automaticGeneration: automaticGeneration)
         }
-        activePasteboardLease = lease
         defer { finish(lease) }
 
         guard let deletionEvents = makeDeletionEvents(count: keywordLength),
@@ -545,15 +602,19 @@ final class TextInjector {
         return await wait(for: .milliseconds(40))
     }
 
-    private func beginTemporaryPasteboardLease(_ text: String) -> TemporaryPasteboardLease? {
+    func beginTemporaryPasteboardLease(_ text: String) -> TemporaryPasteboardLease? {
         clipboardManager.prepareForBellpullPasteboardMutation()
-        return TemporaryPasteboardLease.begin(
+        observePasteboard()
+        let lease = TemporaryPasteboardLease.begin(
             text: text,
-            pasteboard: NSPasteboard.general
-        ) { [clipboardManager] changeCount in
+            pasteboard: pasteboard
+        ) { [self] changeCount in
+            knownChange = changeCount
             clipboardManager.synchronizeAfterBellpullPasteboardMutation(
                 changeCount: changeCount)
         }
+        activePasteboardLease = lease
+        return lease
     }
 
     @discardableResult
@@ -563,9 +624,10 @@ final class TextInjector {
         return !lease.isOwned
     }
 
-    private func finish(_ lease: TemporaryPasteboardLease) {
+    func finish(_ lease: TemporaryPasteboardLease) {
         switch lease.restoreIfOwned() {
         case .restored(let changeCount):
+            knownChange = changeCount
             // Keeps the poller from recording the restored original as a second copy.
             clipboardManager.synchronizeAfterBellpullPasteboardMutation(changeCount: changeCount)
         case .superseded:

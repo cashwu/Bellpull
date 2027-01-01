@@ -347,6 +347,272 @@ extension SnippetsTests {
         #expect(board.text == "Secret")
     }
 
+    // E7, E8
+    @Test(arguments: [false, true])
+    func queuedCopyDistinguishesRestoreFromNewCopyOfSameText(_ recopy: Bool) async throws {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let preferences = try ScratchDefaults("snippet-queue")
+        let queue = DeliveryQueue()
+        let injector = TextInjector(
+            clipboardManager: CaptureLog(),
+            settings: AppSettings(defaults: preferences.defaults, domain: preferences.name),
+            deliveryQueue: queue, pasteboard: board)
+        let editor = ComposerTextView(frame: .zero)
+        Paster.copyPlainText("first", to: board)
+        queue.enqueue(isAutomatic: false) {
+            guard let lease = injector.beginTemporaryPasteboardLease("first") else {
+                Issue.record("Could not start lease")
+                return
+            }
+            injector.deliver(
+                InjectedText("second"), target: .ownEditor(editor), expectedKeyword: nil,
+                keywordLength: 0, automaticGeneration: nil, copyBeforeInsertion: true)
+            #expect(lease.isOwned)
+            if recopy { Paster.copyPlainText("first", to: board) }
+            injector.finish(lease)
+            #expect(board.string(forType: .string) == "first")
+        }
+        await queue.drain()
+        await queue.drain()
+        #expect(editor.string == "second")
+        #expect(board.string(forType: .string) == (recopy ? "first" : "second"))
+    }
+
+    // E10, E11
+    @Test(arguments: ["selection", "timeout", "foreign", "cancel"])
+    func deliveryWaitsForSelectionAndResumedCapture(_ outcome: String) async throws {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let preferences = try ScratchDefaults("snippet-borrow")
+        let history = CaptureLog()
+        let editor = ComposerTextView(frame: .zero)
+        let injector = TextInjector(
+            clipboardManager: history,
+            settings: AppSettings(defaults: preferences.defaults, domain: preferences.name),
+            pasteboard: board
+        ) { value, destination in
+            #expect(history.pauses == 0)
+            #expect(history.preparations == 1)
+            return Paster.copyPlainText(value, to: destination)
+        }
+        let selection = await injector.borrowSelection(on: board, pollInterval: .zero) {
+            injector.deliver(
+                InjectedText("result"), target: .ownEditor(editor), expectedKeyword: nil,
+                keywordLength: 0, automaticGeneration: nil, copyBeforeInsertion: true)
+            if outcome == "selection" {
+                board.clearContents()
+                board.setString("selection", forType: .string)
+            } else if outcome == "foreign" {
+                Paster.copyPlainText("other", to: board)
+                Paster.copyPlainText("newer", to: board)
+            } else if outcome == "cancel" {
+                injector.prepareForTermination()
+            }
+            return true
+        }
+        await injector.drain()
+        #expect(selection == (outcome == "selection" ? "selection" : nil))
+        #expect(editor.string == (outcome == "cancel" ? "" : "result"))
+        let expected = outcome == "foreign" ? "newer" : "result"
+        #expect(board.string(forType: .string) == (outcome == "cancel" ? nil : expected))
+    }
+
+    // E10
+    @Test(arguments: [false, true])
+    func selectionWaitsForInsertionsEvenDuringActivation(_ duringActivation: Bool) async throws {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let preferences = try ScratchDefaults("snippet-activation")
+        let queue = DeliveryQueue()
+        let injector = TextInjector(
+            clipboardManager: CaptureLog(),
+            settings: AppSettings(defaults: preferences.defaults, domain: preferences.name),
+            deliveryQueue: queue, pasteboard: board)
+        var steps: [String] = []
+        func enqueueInsertion() {
+            queue.enqueue(isAutomatic: false) { steps.append("insert") }
+        }
+        if !duringActivation { enqueueInsertion() }
+        _ = await injector.copySelection(
+            activate: {
+                steps.append("activate")
+                if duringActivation && steps.count == 1 { enqueueInsertion() }
+                return true
+            },
+            isValid: { true },
+            requestCopy: {
+                steps.append("copy")
+                return false
+            })
+        await queue.drain()
+        let expected = ["insert", "activate", "copy"]
+        #expect(steps == (duringActivation ? ["activate"] + expected : expected))
+    }
+
+    // E8: restoration must not hide a newer copy made before the loan.
+    @Test func queuedCopyRemembersChangesBeforeALaterLease() async throws {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let preferences = try ScratchDefaults("snippet-before-lease")
+        let queue = DeliveryQueue()
+        let injector = TextInjector(
+            clipboardManager: CaptureLog(),
+            settings: AppSettings(defaults: preferences.defaults, domain: preferences.name),
+            deliveryQueue: queue, pasteboard: board)
+        let editor = ComposerTextView(frame: .zero)
+        queue.enqueue(isAutomatic: false) {
+            Paster.copyPlainText("newer", to: board)
+            guard let lease = injector.beginTemporaryPasteboardLease("loan") else {
+                Issue.record("Could not start lease")
+                return
+            }
+            injector.finish(lease)
+        }
+        injector.deliver(
+            InjectedText("result"), target: .ownEditor(editor), expectedKeyword: nil,
+            keywordLength: 0, automaticGeneration: nil, copyBeforeInsertion: true)
+        await queue.drain()
+        #expect(editor.string == "result")
+        #expect(board.string(forType: .string) == "newer")
+    }
+
+    // E8, E11
+    @Test(arguments: [false, true])
+    func consecutiveCopiesRespectChangesDuringCapture(_ externalCopy: Bool) async throws {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let preferences = try ScratchDefaults("snippet-consecutive")
+        let history = CaptureLog()
+        var previous: [String] = []
+        history.onPrepare = {
+            previous.append(board.string(forType: .string) ?? "")
+            if externalCopy && previous.count == 2 { Paster.copyPlainText("newer", to: board) }
+        }
+        let injector = TextInjector(
+            clipboardManager: history,
+            settings: AppSettings(defaults: preferences.defaults, domain: preferences.name),
+            pasteboard: board)
+        let editor = ComposerTextView(frame: .zero)
+        Paster.copyPlainText("original", to: board)
+        for text in ["one", "two"] {
+            injector.deliver(
+                InjectedText(text), target: .ownEditor(editor), expectedKeyword: nil,
+                keywordLength: 0, automaticGeneration: nil, copyBeforeInsertion: true)
+        }
+        await injector.drain()
+        #expect(previous == ["original", "one"])
+        #expect(editor.string == "onetwo")
+        #expect(board.string(forType: .string) == (externalCopy ? "newer" : "two"))
+    }
+
+    // E10: cancelAll clears the queue tail, so capture the drain before termination.
+    @Test func terminationStopsDeliveryAlreadyWaitingOnSelection() async throws {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let preferences = try ScratchDefaults("snippet-termination")
+        let history = CaptureLog()
+        let injector = TextInjector(
+            clipboardManager: history,
+            settings: AppSettings(defaults: preferences.defaults, domain: preferences.name),
+            pasteboard: board)
+        let editor = ComposerTextView(frame: .zero)
+        let reading = Task.immediate {
+            await injector.borrowSelection(on: board, pollInterval: .seconds(30)) { true }
+        }
+        defer { reading.cancel() }
+        try #require(history.pauses == 1)
+        var failed = false
+        injector.deliver(
+            InjectedText("result"), target: .ownEditor(editor), expectedKeyword: nil,
+            keywordLength: 0, automaticGeneration: nil, copyBeforeInsertion: true,
+            onFailed: { failed = true })
+        let drained = Task.immediate { await injector.drain() }
+        await Task { @MainActor in injector.prepareForTermination() }.value
+        reading.cancel()
+        _ = await reading.value
+        await drained.value
+        // Only a delivery that actually entered the operation can report failure.
+        #expect(failed)
+        #expect(board.string(forType: .string) == nil)
+        #expect(editor.string.isEmpty)
+    }
+
+    // E10
+    @Test(arguments: [false, true])
+    func selectionRestoresPendingLeaseAndChecksTarget(_ valid: Bool) async throws {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let preferences = try ScratchDefaults("snippet-restore")
+        let injector = TextInjector(
+            clipboardManager: CaptureLog(),
+            settings: AppSettings(defaults: preferences.defaults, domain: preferences.name),
+            pasteboard: board)
+        Paster.copyPlainText("original", to: board)
+        let lease = try #require(injector.beginTemporaryPasteboardLease("loan"))
+        var requested = false
+        _ = await injector.copySelection(
+            activate: {
+                #expect(!lease.isOwned)
+                #expect(board.string(forType: .string) == "original")
+                return true
+            },
+            isValid: { valid },
+            requestCopy: {
+                requested = true
+                return false
+            })
+        #expect(requested == valid)
+    }
+
+    // E5
+    @Test func automaticExpansionNeverKeepsACopy() async throws {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let preferences = try ScratchDefaults("snippet-automatic")
+        let settings = AppSettings(defaults: preferences.defaults, domain: preferences.name)
+        settings.snippetsEnabled = true
+        let injector = TextInjector(clipboardManager: CaptureLog(), settings: settings, pasteboard: board)
+        let editor = ComposerTextView(frame: .zero)
+        let generation = try #require(injector.beginAutomaticExpansion(target: .ownEditor(editor)))
+        Paster.copyPlainText("original", to: board)
+        let initial = board.changeCount
+        injector.deliver(
+            InjectedText("result"), target: .ownEditor(editor), expectedKeyword: nil,
+            keywordLength: 0, automaticGeneration: generation, copyBeforeInsertion: true)
+        await injector.drain()
+        #expect(editor.string == "result")
+        #expect(board.changeCount == initial)
+    }
+
+    // E4 (empty and whitespace), E6, E11
+    @Test(arguments: ["text", " ", "\n", "", "failure", "rejected", "ordinary"])
+    func manualCopyPrecedesInsertionEvenWhenOneStepFails(_ text: String) async throws {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let preferences = try ScratchDefaults("snippet-delivery")
+        let history = CaptureLog()
+        let editor = ComposerTextView(frame: .zero)
+        editor.isEditable = text != "rejected"
+        let injector = TextInjector(
+            clipboardManager: history,
+            settings: AppSettings(defaults: preferences.defaults, domain: preferences.name),
+            pasteboard: board
+        ) { value, destination in
+            #expect(history.preparations == 1)
+            #expect(editor.string.isEmpty)
+            return value != "failure" && Paster.copyPlainText(value, to: destination)
+        }
+        injector.deliver(
+            InjectedText(text), target: .ownEditor(editor), expectedKeyword: nil,
+            keywordLength: 0, automaticGeneration: nil, copyBeforeInsertion: text != "ordinary")
+        await injector.drain()
+        let copied = !text.isEmpty && text != "ordinary"
+        #expect(history.preparations == (copied ? 1 : 0))
+        #expect(board.string(forType: .string) == (copied && text != "failure" ? text : nil))
+        #expect(editor.string == (editor.isEditable ? text : ""))
+    }
+
     @MainActor
     private final class CaptureLog: PasteboardCaptureControlling {
         private(set) var pauses = 0
@@ -354,7 +620,12 @@ extension SnippetsTests {
 
         func pauseCapture() { pauses += 1 }
         func resumeCapture() { pauses -= 1 }
-        func prepareForBellpullPasteboardMutation() {}
+        var preparations = 0
+        var onPrepare: (() -> Void)?
+        func prepareForBellpullPasteboardMutation() {
+            preparations += 1
+            onPrepare?()
+        }
         func synchronizeAfterBellpullPasteboardMutation(changeCount: Int) {
             if pauses == 1 { baselines.append(changeCount) }
         }
