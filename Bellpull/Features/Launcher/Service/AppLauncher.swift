@@ -1,5 +1,16 @@
 import AppKit
 
+@MainActor
+protocol RestartableApplication {
+    var bundleIdentifier: String? { get }
+    var bundleURL: URL? { get }
+    var activationPolicy: NSApplication.ActivationPolicy { get }
+    var isTerminated: Bool { get }
+    func terminate() -> Bool
+}
+
+extension NSRunningApplication: RestartableApplication {}
+
 enum AppLauncher {
 
     @MainActor
@@ -100,6 +111,29 @@ enum AppLauncher {
     /// Long enough for any app to exit, short enough not to relaunch under the user.
     private static let exitGrace = Duration.seconds(5)
 
+    @MainActor
+    static func restartFrontmost(
+        _ app: (any RestartableApplication)?, grace: Duration = exitGrace,
+        open: (URL, NSWorkspace.OpenConfiguration) -> Void = {
+            NSWorkspace.shared.openApplication(at: $0, configuration: $1)
+        }
+    ) async {
+        // A bundle lookup could quit other instances at the same path.
+        guard let app, app.activationPolicy == .regular,
+            let id = app.bundleIdentifier, !id.isEmpty, id != Bundle.main.bundleIdentifier,
+            !quitAllExclusions.contains(id), let url = app.bundleURL, url.isFileURL,
+            !app.isTerminated, !Task.isCancelled, app.terminate()
+        else { return }
+        let deadline = ContinuousClock.now + grace
+        guard await waitForExit(of: [app], until: deadline),
+            !Task.isCancelled, ContinuousClock.now < deadline
+        else { return }
+        let configuration = NSWorkspace.OpenConfiguration()
+        // Reusing a sibling at the same URL would leave the terminated instance unreplaced.
+        configuration.createsNewApplicationInstance = true
+        open(url, configuration)
+    }
+
     /// A refused quit — a save sheet left standing — relaunches nothing.
     @MainActor
     static func restart(bundleID: String, url: URL) async {
@@ -131,8 +165,9 @@ enum AppLauncher {
     }
 
     @MainActor
-    private static func waitForExit(of apps: [NSRunningApplication]) async -> Bool {
-        let deadline = ContinuousClock.now + exitGrace
+    private static func waitForExit(
+        of apps: [any RestartableApplication], until deadline: ContinuousClock.Instant = .now + exitGrace
+    ) async -> Bool {
         while apps.contains(where: { !$0.isTerminated }) {
             guard !Task.isCancelled, ContinuousClock.now < deadline else { return false }
             do {

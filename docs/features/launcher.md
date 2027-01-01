@@ -553,6 +553,11 @@ Return confirms, and Escape cancels. Bellpull remembers Bluetooth devices seen i
 on this Mac only, outside backups and folder sync. Disconnected Bluetooth rows are disabled.
 Reconnect in macOS and reopen the picker to use them. Other disconnected devices disappear.
 
+**Restart Frontmost App** requests a normal quit from the single app instance captured before
+the palette hides, or the frontmost instance when invoked with a global hotkey. It skips Finder,
+Bellpull and non-regular apps. It leaves save prompts to the app and requests a new instance at the original
+bundle URL only after confirming exit within five seconds. Further requests during the wait are ignored.
+
 **Toggle Microphone Mute** reads the current default macOS input device on each activation and
 toggles its native CoreAudio input mute control without changing input gain or output audio.
 It is available in Settings › System Actions with the same global hotkey recorder as output mute.
@@ -857,9 +862,8 @@ reading the list there left the dot on until some later launch or quit:
   app gets no chance to save or refuse.
 - **Restart Application**: the row above Quit and **⌘R**, on the same guard: all three chords resolve
   their target through `LauncherScreen.runningApplication(at:)`, the single place that condition
-  lives. `AppLauncher.restart(bundleID:url:)` snapshots instances at the selected path, subscribes to
-  `NSWorkspace.DidTerminateApplicationMessage` _before_ terminating so an instance that exits at
-  once can't outrun the wait, then reopens the bundle once every snapshotted PID has gone. The wait
+  lives. `AppLauncher.restart(bundleID:url:)` snapshots instances at the selected path, requests
+  a normal quit and checks their termination state before reopening the bundle once all have exited. The wait
   is bounded by a five-second grace: a quit an app refuses, or one sitting behind a save sheet the
   user leaves standing, relaunches nothing and leaves that app running. The palette dismisses the
   moment the quit is asked for and never restores focus: either the relaunch takes it, or the app

@@ -31,6 +31,7 @@ struct SystemAction: Identifiable, Hashable, Sendable {
         case emptyTrash = "empty-trash"
         case ejectAllDisks = "eject-all-disks"
         case toggleHiddenFiles = "toggle-hidden-files"
+        case restartFrontmostApp = "restart-frontmost-app"
         case hideOtherApps = "hide-all-apps-except-frontmost"
         case unhideAllApps = "unhide-all-hidden-apps"
         case quitAllApps = "quit-all-apps"
@@ -110,6 +111,7 @@ enum SystemActionCatalog {
         case .emptyTrash: return "Empty Trash"
         case .ejectAllDisks: return "Eject All Disks"
         case .toggleHiddenFiles: return "Toggle Hidden Files"
+        case .restartFrontmostApp: return "Restart Frontmost App"
         case .hideOtherApps: return "Hide All Apps Except Frontmost"
         case .unhideAllApps: return "Unhide All Hidden Apps"
         case .quitAllApps: return "Quit All Applications"
@@ -147,6 +149,7 @@ enum SystemActionCatalog {
         case .emptyTrash: return "trash.slash.fill"
         case .ejectAllDisks: return "eject.fill"
         case .toggleHiddenFiles: return "eye.slash.fill"
+        case .restartFrontmostApp: return "arrow.clockwise.square.fill"
         case .hideOtherApps: return "eye.slash.circle.fill"
         case .unhideAllApps: return "eye.circle.fill"
         case .quitAllApps: return "xmark.circle.fill"
@@ -160,7 +163,7 @@ enum SystemActionCatalog {
         switch id {
         case .lockScreen, .toggleAppearance: return .graphite
         case .sleep, .sleepDisplays: return .indigo
-        case .restart: return .orange
+        case .restart, .restartFrontmostApp: return .orange
         case .showScreenSaver: return .cyan
         case .playPause, .nextTrack, .previousTrack: return .pink
         case .logOut, .openTrash, .ejectAllDisks: return .gray

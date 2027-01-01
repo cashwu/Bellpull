@@ -58,6 +58,15 @@ extension SystemActionsSuite {
         }
 
         // E1
+        @Test func restartFrontmostHasItsOwnShortcutAndNoExtraConfirmation() throws {
+            let entry = "system-action:restart-frontmost-app"
+            let action = try #require(SystemActionCatalog.action(forEntryID: entry))
+            #expect(action.englishName == "Restart Frontmost App")
+            #expect(action.confirmation == .none)
+            #expect(HotKeyAction(entryID: entry)?.defaultsKey == "hotkey.systemAction.restart-frontmost-app")
+        }
+
+        // E1
         @Test(arguments: [("select-audio-output", "Select Audio Output Device…"),
                           ("select-audio-input", "Select Audio Input Device…")])
         func audioPickersHaveDistinctLauncherAndHotKeyIdentities(id: String, name: String) throws {

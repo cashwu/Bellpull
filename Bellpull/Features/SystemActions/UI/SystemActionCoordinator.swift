@@ -4,6 +4,23 @@ import AppKit
 @MainActor
 final class SystemActionCoordinator {
     private let paletteCoordinator: PaletteCoordinator
+    @MainActor
+    final class FrontmostRestart {
+        private var task: Task<Void, Never>?
+
+        @discardableResult
+        func start(_ operation: @escaping @MainActor () async -> Void) -> Task<Void, Never>? {
+            guard task == nil else { return nil }
+            let running = Task {
+                defer { task = nil }
+                await operation()
+            }
+            task = running
+            return running
+        }
+    }
+
+    private let frontmostRestart = FrontmostRestart()
     private var audioSelection: Task<Void, Never>?
     private var isTogglingMicrophone = false
     @ObservationIgnored private lazy var volumeHUD = VolumeHUDController(settings: core.settings)
@@ -28,6 +45,12 @@ final class SystemActionCoordinator {
     private func run(_ action: SystemAction, volume: Float32?) {
         let target = paletteCoordinator.targetApp
         if paletteCoordinator.isVisible { paletteCoordinator.hidePalette(restoreFocus: false) }
+        if action.id == .restartFrontmostApp {
+            frontmostRestart.start {
+                await self.perform(action, previousApp: target, volume: nil)
+            }
+            return
+        }
         if action.id == .selectAudioInput || action.id == .selectAudioOutput {
             guard audioSelection == nil else { return }
             audioSelection = Task {

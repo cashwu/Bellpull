@@ -21079,6 +21079,16 @@
         }
       }
     },
+    "Restart Frontmost App" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新啟動最前方的 App"
+          }
+        }
+      }
+    },
     "Restart Hyper Key" : {
       "localizations" : {
         "zh-Hant" : {

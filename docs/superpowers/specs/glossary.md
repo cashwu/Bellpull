@@ -345,3 +345,10 @@
 | 選擇音訊輸入裝置 | `SystemAction.ID.selectAudioInput` | 開啟預設輸入裝置清單 |
 | 音訊裝置清單 | `AudioDevicePicker` | 一次選擇操作的裝置、目前選項與離線紀錄 |
 | 音訊方向 | `AudioDirection` | 輸入或輸出，決定預設裝置與本機紀錄的範圍 |
+
+## 重新啟動最前方的 App
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 重新啟動最前方的 App | `SystemAction.ID.restartFrontmostApp` | 只對觸發當下的目標程序要求正常結束，確認結束後才重新開啟 |
+| 重新啟動的目標程序 | `RestartableApplication` | 觸發指令時的單一執行個體，提供正常結束與結束狀態查詢 |

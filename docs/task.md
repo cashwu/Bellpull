@@ -30,7 +30,7 @@
 | `EM` | 表情符號 | 尚無 | T1 |
 | `WM` | 視窗管理與切換視窗 | [2026-12-29-window-switch-close.md](superpowers/specs/2026-12-29-window-switch-close.md)（T1）、[2026-12-31-window-switch-windowless.md](superpowers/specs/2026-12-31-window-switch-windowless.md)（T6） | T6 |
 | `MB` | 搜尋選單列項目 | [2026-12-29-menu-item-ranking.md](superpowers/specs/2026-12-29-menu-item-ranking.md)（T1） | T1 |
-| `SY` | 系統動作 | [2027-01-01-audio-devices.md](superpowers/specs/2027-01-01-audio-devices.md)（T3） | T6 |
+| `SY` | 系統動作 | [2027-01-01-restart-frontmost.md](superpowers/specs/2027-01-01-restart-frontmost.md)（T2）、[2027-01-01-audio-devices.md](superpowers/specs/2027-01-01-audio-devices.md)（T3） | T6 |
 | `CA` | 行事曆 | [2026-12-29-event-editor-fields.md](superpowers/specs/2026-12-29-event-editor-fields.md)（T1） | T2 |
 | `CC` | 計算機 | [2026-12-29-calculator-dates.md](superpowers/specs/2026-12-29-calculator-dates.md)（T1、T4）、[2026-12-30-calculator-unix-dbm.md](superpowers/specs/2026-12-30-calculator-unix-dbm.md)（T3） | T4 |
 | `WG` | 小工具 | 尚無 | T1 |
@@ -595,15 +595,6 @@
     - 保留最前面的 app、使用自訂清單，或兩者都要
     - 清單是否同步到其他 Mac
     - 是否沿用現有的確認對話框
-  - 依賴：無
-- [ ] **SY-T2** 重新啟動最前面的 app
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/applications)
-  - 目的：目前的 app 出問題時，一個指令就重新啟動
-  - 現況：可以在啟動器找到該 app 後重新啟動，沒有直接作用於最前面 app 的指令
-  - 開工前要確認：
-    - 是否先詢問
-    - app 因未儲存的內容而沒有結束時怎麼處理
   - 依賴：無
 - [ ] **SY-T4** Wi-Fi 開關與切換網路
   - 狀態：待釐清；選做

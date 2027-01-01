@@ -139,6 +139,8 @@ enum SystemActionRunner {
             }
             return .message(
                 shown ? String(localized: "Hidden Files Shown") : String(localized: "Hidden Files Hidden"))
+        case .restartFrontmostApp:
+            await AppLauncher.restartFrontmost(previousApp)
         case .hideOtherApps:
             hideOtherApps(except: previousApp)
         case .unhideAllApps:
