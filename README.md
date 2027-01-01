@@ -8,8 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.png" alt="Bellpull 繁體中文啟動器面板的示意圖" width="830"><br>
-  <sub>示意圖，實際畫面以 app 為準。</sub>
+  <img src="docs/images/hero.png" alt="Bellpull 繁體中文啟動器面板，搜尋「截圖」列出 app 與指令" width="830">
 </p>
 
 使用 SwiftUI 與 AppKit 開發，支援 Apple 晶片、macOS 26 以上的 Mac。

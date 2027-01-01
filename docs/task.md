@@ -766,16 +766,4 @@
 
 ### 改名為 Bellpull
 
-共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）、T7（移除 `settings.json` 鏡像與其他隱藏的入口）、T8（移除原生延伸功能）、T9（更換匯率來源）與 T13（移除航班小工具）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)；T10（app 名稱、介面文字與品牌色）見 [plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md)。T11（程式碼、target 與檔名）見 [plans/archive/2026-12-31-rename-to-bellpull-bp-t11.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull-bp-t11.md)。T12（bundle ID 與資料遷移）見 [plans/archive/2027-01-01-bundle-id.md](superpowers/plans/archive/2027-01-01-bundle-id.md)。T14（本機資料夾）見 [plans/archive/2027-01-01-rename-local-folder-bp-t14.md](superpowers/plans/archive/2027-01-01-rename-local-folder-bp-t14.md)。T15（新 Mac 的安裝腳本）見 [plans/archive/2027-01-01-new-mac-script-bp-t15.md](superpowers/plans/archive/2027-01-01-new-mac-script-bp-t15.md)。接下來做 T1。
-
-- [ ] **BP-T1** 重拍 README 的截圖
-  - 狀態：可開工；選做
-  - 來源：README 原本放的是上游的英文版截圖，使用者決定先拿掉，改名後再拍（2026-12-31）
-  - 目的：README 顯示 Bellpull 實際的繁中介面
-  - 範圍：
-    - 繁中介面的啟動器面板一張，搜尋結果同時有 app、指令與 Bellpull 新增的功能，例如搜尋截圖或每日筆記
-    - 用開發版搭配示範資料與系統內建桌布拍攝，不使用日常版本。原因：repo 是公開的，日常版本會拍到剪貼簿、筆記、行事曆與常用的 app
-    - 拍攝會開啟視窗並搶走焦點，執行前先取得使用者同意
-    - README 已有示意圖時，用截圖取代它
-  - 依賴：BP-T10、BP-T12
-  - 驗收：截圖中沒有 Tinycast 的名稱、舊圖示或個人資料；README 在 GitHub 的淺色與深色主題都清楚
+共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）、T7（移除 `settings.json` 鏡像與其他隱藏的入口）、T8（移除原生延伸功能）、T9（更換匯率來源）與 T13（移除航班小工具）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)；T10（app 名稱、介面文字與品牌色）見 [plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md)。T11（程式碼、target 與檔名）見 [plans/archive/2026-12-31-rename-to-bellpull-bp-t11.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull-bp-t11.md)。T12（bundle ID 與資料遷移）見 [plans/archive/2027-01-01-bundle-id.md](superpowers/plans/archive/2027-01-01-bundle-id.md)。T14（本機資料夾）見 [plans/archive/2027-01-01-rename-local-folder-bp-t14.md](superpowers/plans/archive/2027-01-01-rename-local-folder-bp-t14.md)。T15（新 Mac 的安裝腳本）見 [plans/archive/2027-01-01-new-mac-script-bp-t15.md](superpowers/plans/archive/2027-01-01-new-mac-script-bp-t15.md)。T1（重拍 README 的截圖）見 [plans/archive/2027-01-01-readme-screenshot-bp-t1.md](superpowers/plans/archive/2027-01-01-readme-screenshot-bp-t1.md)。
