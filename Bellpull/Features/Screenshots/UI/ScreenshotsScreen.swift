@@ -17,9 +17,9 @@ struct ScreenshotsScreen: PaletteScreen {
     var actsWithoutRows: Bool { hasNoFolders }
 
     var primaryActionTitle: String {
-        hasNoFolders
-            ? String(localized: "Open Settings")
-            : coordinator.defaultAction.title(pastingInto: vm.pasteTarget)
+        if hasNoFolders { return String(localized: "Open Settings") }
+        if coordinator.isPicking { return PopoverMenuItem.attachToChatTitle }
+        return coordinator.defaultAction.title(pastingInto: vm.pasteTarget)
     }
 
     private func image(at selection: Int) -> ScreenshotImage? {
@@ -31,12 +31,9 @@ struct ScreenshotsScreen: PaletteScreen {
 
     func actions(at selection: Int) -> PopoverMenuContent? {
         guard let image = image(at: selection) else { return nil }
-        let defaultAction = coordinator.defaultAction
         return PopoverMenuContent(
             header: image.url.lastPathComponent,
-            items: [
-                item(defaultAction, shortcut: "↵", image: image),
-                item(defaultAction.alternate, shortcut: "⌘↵", image: image),
+            items: mainItems(for: image) + [
                 PopoverMenuItem(
                     title: String(localized: "Quick Look"), systemImage: "eye", startsSection: true,
                     shortcut: "⌘Y"
@@ -45,6 +42,17 @@ struct ScreenshotsScreen: PaletteScreen {
                     title: String(localized: "Show in Finder"), systemImage: "folder", shortcut: "⌘F"
                 ) { act(on: image, coordinator.showInFinder) }
             ])
+    }
+
+    private func mainItems(for image: ScreenshotImage) -> [PopoverMenuItem] {
+        if coordinator.isPicking { return [.attachToChat { act(on: image, coordinator.attach) }] }
+        let defaultAction = coordinator.defaultAction
+        let items = [
+            item(defaultAction, shortcut: "↵", image: image),
+            item(defaultAction.alternate, shortcut: "⌘↵", image: image)
+        ]
+        return coordinator.offersAskAI
+            ? items + [.askAI { act(on: image, coordinator.askAI) }] : items
     }
 
     private func item(
@@ -64,14 +72,21 @@ struct ScreenshotsScreen: PaletteScreen {
     func activate(at selection: Int) {
         if hasNoFolders { return coordinator.openSettings() }
         guard let image = image(at: selection) else { return }
-        act(on: image) { coordinator.perform(coordinator.defaultAction, on: $0) }
+        act(on: image) {
+            if coordinator.isPicking { return coordinator.attach($0) }
+            coordinator.perform(coordinator.defaultAction, on: $0)
+        }
     }
 
     func secondary(at selection: Int) -> Bool {
         guard let image = image(at: selection) else { return false }
+        if coordinator.isPicking { return true }
         act(on: image) { coordinator.perform(coordinator.defaultAction.alternate, on: $0) }
         return true
     }
+
+    /// ⇥ would otherwise leave for the launcher and end the pick.
+    func tab(at selection: Int, backwards: Bool) -> Bool { coordinator.isPicking }
 
     func perform(_ shortcut: PaletteShortcut, at selection: Int) -> Bool {
         guard let image = image(at: selection) else { return false }

@@ -574,7 +574,7 @@ private struct ChatDocumentChip: View {
         .background(Capsule().fill(Theme.Colors.controlSurface))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            document.isWebPage || document.isSelectedText
+            document.excerptSource != nil
                 ? "Attached \(document.name)" : "Attached file \(document.name)")
     }
 }

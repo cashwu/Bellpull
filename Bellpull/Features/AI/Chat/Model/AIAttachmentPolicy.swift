@@ -10,10 +10,13 @@ enum AIAttachmentPolicy {
     }
 
     static let pdfMIMEType = "application/pdf"
-    /// Bellpull's own, never on the wire: these tell an inlined web page or selection from an inlined file.
-    /// Saved with each chat, so they keep the old name.
+    /// Bellpull's own, never on the wire: these tell an inlined web page, selection or copy from an inlined file.
+    /// Saved with each chat, so the older ones keep the old name.
     static let webPageMIMEType = "text/x-tinycast-web-page"
     static let selectedTextMIMEType = "text/x-tinycast-selected-text"
+    static let clipboardTextMIMEType = "text/x-bellpull-clipboard-text"
+
+    static let maxNameLength = 64
 
     /// `newlines` is not a subset of `controlCharacters`: U+2028 would slip a forged header past.
     private static let unsafeInName = CharacterSet.controlCharacters.union(.newlines)
@@ -68,11 +71,11 @@ enum AIAttachmentPolicy {
             let contents = String(data: document.data, encoding: .utf8)
         else { return nil }
         let fence = String(repeating: "`", count: max(3, longestBacktickRun(in: contents) + 1))
-        // A page is named by its title and a selection by its words, where a dot starts no extension.
-        let hint = document.isWebPage || document.isSelectedText ? "" : (document.name as NSString).pathExtension.lowercased()
-        let source = document.isWebPage ? "web page" : document.isSelectedText ? "selected text" : "file"
+        // An excerpt is named by its title or its words, where a dot starts no extension.
+        let source = document.excerptSource
+        let hint = source == nil ? (document.name as NSString).pathExtension.lowercased() : ""
         return """
-            Attached \(source): \(sanitized(name: document.name))
+            Attached \(source ?? "file"): \(sanitized(name: document.name))
             \(fence)\(hint)
             \(contents)
             \(fence)
@@ -83,7 +86,7 @@ enum AIAttachmentPolicy {
     static func sanitized(name: String) -> String {
         let cleaned = name.unicodeScalars
             .filter { !Self.unsafeInName.contains($0) }
-        return String(String.UnicodeScalarView(cleaned)).prefix(64).description
+        return String(String.UnicodeScalarView(cleaned)).prefix(maxNameLength).description
     }
 
     private static func longestBacktickRun(in text: String) -> Int {
@@ -100,4 +103,12 @@ enum AIAttachmentPolicy {
 extension AIDocument {
     var isWebPage: Bool { mimeType == AIAttachmentPolicy.webPageMIMEType }
     var isSelectedText: Bool { mimeType == AIAttachmentPolicy.selectedTextMIMEType }
+    var isClipboardText: Bool { mimeType == AIAttachmentPolicy.clipboardTextMIMEType }
+
+    /// What the model is told an inlined text is when it is no file; nil for a file.
+    var excerptSource: String? {
+        if isWebPage { return "web page" }
+        if isSelectedText { return "selected text" }
+        return isClipboardText ? "clipboard text" : nil
+    }
 }

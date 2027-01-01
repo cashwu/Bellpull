@@ -26,6 +26,8 @@ final class NotesCoordinator {
     @ObservationIgnored private var issueTask: Task<Void, Never>?
     @ObservationIgnored private var operationTask: Task<Void, Never>?
     @ObservationIgnored private var wordCountTask: Task<Void, Never>?
+    /// Reading a note for a chat; closing the list gives it up.
+    @ObservationIgnored private var askTask: Task<Void, Never>?
     @ObservationIgnored private var operationID = 0
     @ObservationIgnored private var pendingIssue: NotesStore.Issue?
     private var pendingPresentation: Presentation?
@@ -121,6 +123,7 @@ final class NotesCoordinator {
         operationTask?.cancel()
         closeHeadingMenu()
         closeSwitcher(focusEditor: false)
+        core.palette.removeScreen(.notePicker)
         windowController.hide(restoreFocus: false)
         Task { [weak self] in
             guard let self else { return }
@@ -174,6 +177,13 @@ final class NotesCoordinator {
         core.deepLinkCoordinator.copyLink(toNote: id)
     }
 
+    var offersAskAI: Bool { settings.aiEnabled }
+
+    func askAI(about id: NoteID) {
+        guard let task = core.chatContentCoordinator.ask(.note(id)) else { return }
+        askTask = task
+    }
+
     func openSwitcher() {
         guard settings.notesEnabled, store.isLoaded else { return }
         closeHeadingMenu()
@@ -190,6 +200,8 @@ final class NotesCoordinator {
     func closeSwitcher(focusEditor: Bool = true) {
         guard isSwitcherPresented || !store.searchQuery.isEmpty else { return }
         switcherRename.cancel()
+        askTask?.cancel()
+        askTask = nil
         isSwitcherPresented = false
         switcherSelection = nil
         store.cancelSearch()

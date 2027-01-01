@@ -14,6 +14,7 @@ struct ClipboardScreen: PaletteScreen {
     var landingSelection: Int { store.landingIndex(in: vm.query, filter: vm.clipboardFilter) }
 
     var primaryActionTitle: String {
+        if vm.chatPick != nil { return PopoverMenuItem.attachToChatTitle }
         let defaultAction = core.settings.clipboardDefaultAction
         let action = item(at: vm.selection).flatMap { defaultAction.action(for: .return, on: $0) }
         return (action ?? defaultAction).title(pastingInto: pasteTarget)
@@ -34,8 +35,18 @@ struct ClipboardScreen: PaletteScreen {
 
     func activate(at selection: Int) {
         guard let item = item(at: selection) else { return }
+        activate(item)
+    }
+
+    private func activate(_ item: ClipboardItem) {
+        if chatActions.claims(item, attaches: true) { return }
         core.clipboardCoordinator.activate(item)
     }
+
+    private var chatActions: ClipboardChatActions { core.clipboardCoordinator.chatActions }
+
+    /// ⇥ would otherwise leave for the launcher and end the pick.
+    func tab(at selection: Int, backwards: Bool) -> Bool { vm.chatPick != nil }
 
     func perform(_ shortcut: PaletteShortcut, at selection: Int) -> Bool {
         switch shortcut {
@@ -49,6 +60,7 @@ struct ClipboardScreen: PaletteScreen {
         case .favoriteSlot(let index): return activatePinned(at: index)
         case .copyText:
             guard let item = item(at: selection), item.offersTextExtraction else { return false }
+            if chatActions.claims(item) { return true }
             core.clipboardCoordinator.copyImageText(item)
             return true
         case .showInFinder:
@@ -75,25 +87,28 @@ struct ClipboardScreen: PaletteScreen {
         guard let item = store.pinnedItem(at: index, in: vm.query, filter: vm.clipboardFilter) else {
             return false
         }
-        core.clipboardCoordinator.activate(item)
+        activate(item)
         return true
     }
 
     /// ⌘↵ — the action ↵ is not set to.
     func secondary(at selection: Int) -> Bool {
         guard let item = item(at: selection) else { return false }
+        if chatActions.claims(item) { return true }
         return core.clipboardCoordinator.activate(item, chord: .command)
     }
 
     /// ⌃⌘↵ — Paste as Plain Text, or Paste while that is the default.
     func tertiary(at selection: Int) -> Bool {
         guard let item = item(at: selection) else { return false }
+        if chatActions.claims(item) { return true }
         return core.clipboardCoordinator.activate(item, chord: .controlCommand)
     }
 
     /// ⌥↵ — the palette stays up, so a run of entries goes over without re-summoning it.
     func pasteKeepingWindowOpen(at selection: Int) -> Bool {
         guard let item = item(at: selection) else { return false }
+        if chatActions.claims(item) { return true }
         core.clipboardCoordinator.pasteKeepingWindowOpen(item)
         return true
     }
@@ -179,26 +194,11 @@ private struct ClipFollowKey: Equatable {
 @MainActor
 enum ClipboardActionsMenu {
     static func content(item: ClipboardItem, core: AppCore, target: PasteTarget?) -> PopoverMenuContent {
-        let defaultAction = core.settings.clipboardDefaultAction
-        // Chord order puts the default first, beside the ↵ it answers.
-        var items: [PopoverMenuItem] = ClipboardChord.allCases.compactMap { chord in
-            defaultAction.action(for: chord, on: item).map { action in
-                PopoverMenuItem(
-                    title: action.title(pastingInto: target), icon: icon(for: action, target: target),
-                    shortcut: chord.label
-                ) {
-                    core.clipboardCoordinator.perform(action, on: item)
-                }
-            }
-        }
-        items.append(
-            PopoverMenuItem(
-                title: String(localized: "Paste and Keep Window Open"),
-                icon: .paste(target, fallback: "macwindow"),
-                shortcut: "⌥↵"
-            ) {
-                core.clipboardCoordinator.pasteKeepingWindowOpen(item)
-            })
+        let chatActions = core.clipboardCoordinator.chatActions
+        var items =
+            chatActions.attachItem(for: item).map { [$0] }
+            ?? pasteItems(item: item, core: core, target: target)
+        if let row = chatActions.askItem(for: item) { items.append(row) }
         if item.kind == .text {
             items.append(
                 PopoverMenuItem(
@@ -216,7 +216,9 @@ enum ClipboardActionsMenu {
             ) {
                 core.clipboardCoordinator.togglePinnedClip(item)
             })
-        if item.offersTextExtraction {
+        // These copy too, and would close the list a chat is picking from.
+        let copies = !chatActions.isPicking
+        if copies, item.offersTextExtraction {
             items.append(
                 PopoverMenuItem(
                     title: String(localized: "Copy Text"), systemImage: "doc.text.viewfinder",
@@ -225,7 +227,9 @@ enum ClipboardActionsMenu {
                     core.clipboardCoordinator.copyImageText(item)
                 })
         }
-        if let row = ClipboardQRCodeCopy.menuItem(for: item, perform: core.clipboardCoordinator.copyQRCodes) {
+        if copies,
+            let row = ClipboardQRCodeCopy.menuItem(for: item, perform: core.clipboardCoordinator.copyQRCodes)
+        {
             items.append(row)
         }
         if item.kind != .text {
@@ -249,6 +253,8 @@ enum ClipboardActionsMenu {
                 PopoverMenuItem(title: String(localized: "Open"), systemImage: "arrow.up.forward.app") {
                     core.clipboardCoordinator.openClip(item)
                 })
+        }
+        if copies, item.kind == .file {
             items.append(
                 PopoverMenuItem(title: String(localized: "Copy Path"), systemImage: "doc.on.clipboard") {
                     core.clipboardCoordinator.copyClipPath(item)
@@ -272,6 +278,32 @@ enum ClipboardActionsMenu {
         return PopoverMenuContent(
             header: core.clipboardStore.names[item.id].map { String($0.prefix(40)) } ?? headerText(item),
             items: items)
+    }
+
+    private static func pasteItems(
+        item: ClipboardItem, core: AppCore, target: PasteTarget?
+    ) -> [PopoverMenuItem] {
+        let defaultAction = core.settings.clipboardDefaultAction
+        // Chord order puts the default first, beside the ↵ it answers.
+        var items: [PopoverMenuItem] = ClipboardChord.allCases.compactMap { chord in
+            defaultAction.action(for: chord, on: item).map { action in
+                PopoverMenuItem(
+                    title: action.title(pastingInto: target), icon: icon(for: action, target: target),
+                    shortcut: chord.label
+                ) {
+                    core.clipboardCoordinator.perform(action, on: item)
+                }
+            }
+        }
+        items.append(
+            PopoverMenuItem(
+                title: String(localized: "Paste and Keep Window Open"),
+                icon: .paste(target, fallback: "macwindow"),
+                shortcut: "⌥↵"
+            ) {
+                core.clipboardCoordinator.pasteKeepingWindowOpen(item)
+            })
+        return items
     }
 
     private static func icon(

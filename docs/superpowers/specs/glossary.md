@@ -142,6 +142,10 @@
 | 螢幕截圖 | `ScreenCaptureTool`、`ScreenCaptureAccess` | 用 macOS 的框選畫面當場拍下的區域或視窗，直接附加到對話，不存檔。介面英文為 Screenshot。和「搜尋截圖」中截圖資料夾裡的圖片（`ScreenshotImage`）不同（[設計](2027-01-01-chat-screenshot.md)） |
 | 針對螢幕截圖詢問 AI | `CommandID.askAboutScreenshot`、`ScreenshotChatCoordinator` | 拍下螢幕截圖，附加到快速 AI 的對話，等使用者提問。介面英文為 Ask AI About Screenshot |
 | 螢幕錄製 | `ScreenCaptureAccess`、`SettingsAnchor.permissionsScreenRecording` | macOS 允許 app 取得畫面的權限，系統設定中稱為「螢幕與系統錄音」。介面英文為 Screen Recording |
+| 對話的內容 | `ChatContent`、`ChatContentSource` | 從剪貼簿歷史、筆記或搜尋截圖帶進對話的一個項目，以及它的三種來源（[設計](2027-01-01-chat-content.md)）。和資料夾同步的「來源」（`FolderSyncSource`）不同 |
+| 詢問 AI | `ChatContentCoordinator.ask(_:)` | 在清單中找到內容後，附加到快速 AI 的對話，等使用者提問。介面英文為 Ask AI |
+| 挑選 | `ChatContentCoordinator.pick(from:for:)`、`PaletteState.chatPick` | 從對話的附加選單打開來源的清單，選一個項目附加到該對話。主要動作的介面英文為 Attach to Chat |
+| 筆記的挑選清單 | `PaletteMode.notePicker`、`NotePickerSession` | 面板中只用來挑選的筆記清單。和筆記視窗的搜尋清單（`NoteSwitcherView`，上游）不同 |
 | 暫時不在 | `FolderSyncOwners.Kind.switchable` | 別名或快速鍵所屬的項目因功能關閉或檔案無法讀取而讀不到，不是被使用者刪除。和 app 解除安裝後的「不在這台」（`.installed`）用同樣的方式恢復 |
 | 留下的舊內容 | `FolderSyncStateStore.State.leftovers`、`FolderSyncSource.leftoverKeys()` | app 或系統設定面板不在這台，本機卻還留著的別名、快捷鍵或隱藏狀態。只記在本機，不寫入同步資料夾，app 裝回後不算使用者的操作。設計見 [2026-12-26-folder-sync-settings.md](2026-12-26-folder-sync-settings.md) 的 R28 |
 

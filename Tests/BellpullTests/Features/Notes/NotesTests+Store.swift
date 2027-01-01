@@ -462,6 +462,48 @@ extension NotesSuite.NotesTests {
     private func setPermissions(_ permissions: Int, on directory: URL) throws {
         try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: directory.path)
     }
+
+    // MARK: Read apart from the window
+
+    @Test("E12: finding notes reads titles and bodies, and leaves the window's list and note alone")
+    func findingLeavesTheWindowAlone() async throws {
+        let session = try NoteSession()
+        let store = session.store
+        let plan = try await session.create(source: "the budget is set")
+        let notes = try #require(await store.rename(plan, to: "Notes"))
+        _ = try session.repository.create(title: "Plan", source: "other")
+        store.updateSearchQuery("zzz")
+
+        #expect(try await store.find("").get().map(\.title).sorted() == ["Notes", "Plan"])
+        #expect(try await store.find("budget").get().map(\.id) == [notes])
+        #expect(try await store.find("pla").get().map(\.title) == ["Plan"])
+        #expect(store.searchQuery == "zzz")
+        #expect(store.activeID == notes)
+        #expect(store.summaries.map(\.id) == [notes])
+    }
+
+    @Test("E3: a note is read as its editor has it, and another as its file does")
+    func contentsIncludeTheUnsavedDraft() async throws {
+        let session = try NoteSession()
+        let store = session.store
+        let other = try session.repository.create(title: "Plan", source: "saved").id
+        let draft = try await session.create()
+        store.updateSource("# First line\nunsaved")
+
+        #expect(
+            try await store.contents(of: draft).get()
+                == NoteContents(title: "First line", source: "# First line\nunsaved"))
+        #expect(try await store.contents(of: other).get() == NoteContents(title: "Plan", source: "saved"))
+        #expect(store.activeID == draft)
+        #expect(store.isDirty)
+        await store.flush()
+        // Changed by another Mac since: the clean editor is the older of the two.
+        try Data("synced".utf8).write(to: session.repository.fileURL(for: draft))
+        #expect(try await store.contents(of: draft).get().source == "synced")
+        await #expect(throws: NotesRepository.Failure.self) {
+            try await store.contents(of: NoteID(rawValue: "gone.md")).get()
+        }
+    }
 }
 
 @MainActor

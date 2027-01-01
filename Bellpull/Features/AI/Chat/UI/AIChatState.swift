@@ -568,6 +568,11 @@ enum ChatAttachmentRefusal: Equatable, Sendable {
     case webPageStale
     case screenshotFailed
     case screenshotStale
+    case contentTooLong(limit: Int)
+    case emptyContent
+    case fileMissing
+    case imageMissing
+    case chatChanged
 
     var message: String {
         switch self {
@@ -581,6 +586,7 @@ enum ChatAttachmentRefusal: Equatable, Sendable {
         case .undecodable: return String(localized: "That file isn't text Bellpull can read.")
         case .emptySubtitle: return String(localized: "That subtitle file has no text in it.")
         case .unreadable: return String(localized: "That file could not be read.")
+        case .unsupported(""): return String(localized: "Only images, PDFs and text files can be attached.")
         case .unsupported(let ext):
             return String(localized: "Can't attach .\(ext) files — only images, PDFs and text.")
         case .imagesUnsupported:
@@ -598,6 +604,13 @@ enum ChatAttachmentRefusal: Equatable, Sendable {
         case .screenshotFailed: return String(localized: "The screenshot could not be taken.")
         case .screenshotStale:
             return String(localized: "The chat changed, so the screenshot was not attached.")
+        case .contentTooLong(let bytes):
+            let limit = bytes / 1_024
+            return String(localized: "That text is too long to attach — \(limit) KB is the limit.")
+        case .emptyContent: return String(localized: "There is no text to attach.")
+        case .fileMissing: return String(localized: "That file has moved or been deleted.")
+        case .imageMissing: return String(localized: "That image is no longer available.")
+        case .chatChanged: return String(localized: "The chat changed, so nothing was attached.")
         }
     }
 }

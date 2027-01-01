@@ -9,6 +9,12 @@ enum NoteTitle {
         return String(localized: "Untitled") + title.dropFirst(untitled.count)
     }
 
+    /// What the lists show for a file named `title` holding `source`.
+    static func shown(_ title: String, source: String) -> String {
+        guard isUnnamed(title) else { return title }
+        return firstLine(of: source) ?? displayName(title)
+    }
+
     /// Wide enough that the scanned prefix is covered even where every character is four bytes.
     static let headByteCount = 4096
 

@@ -376,6 +376,10 @@ final class AppCore {
         paletteCoordinator: paletteCoordinator, core: self)
     @ObservationIgnored private(set) lazy var selectionChatCoordinator = makeSelectionChatCoordinator()
     @ObservationIgnored private(set) lazy var screenshotChatCoordinator = makeScreenshotChatCoordinator()
+    @ObservationIgnored private(set) lazy var chatContentCoordinator = makeChatContentCoordinator()
+    @ObservationIgnored private(set) lazy var notePicker = NotePickerSession { [notesStore] in
+        await notesStore.find($0)
+    }
     @ObservationIgnored private(set) lazy var deepLinkCoordinator = DeepLinkCoordinator(
         scheme: AppURLScheme.current, settings: settings, hotKeys: hotKeys,
         paletteCoordinator: paletteCoordinator, settingsCoordinator: settingsCoordinator,
@@ -492,6 +496,7 @@ final class AppCore {
                 case .switchWindows: self?.windowSwitchCoordinator.load()
                 case .rooms, .roomWindows: self?.roomCoordinator.load()
                 case .screenshots: self?.screenshotCoordinator.screenOpened()
+                case .notePicker: self?.notePicker.open()
                 default: break
                 }
             }

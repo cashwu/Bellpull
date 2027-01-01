@@ -18,6 +18,10 @@ final class ScreenshotCoordinator {
         /// Moves the open preview to another file, or closes it.
         var followPreview: @MainActor (URL?) -> Void
         var showInFinder: @MainActor (URL) -> Void
+        /// Takes the image to a new chat.
+        var askAI: @MainActor (ScreenshotImage) -> Void
+        /// Takes it to the chat the screen was opened for.
+        var attach: @MainActor (ScreenshotImage) -> Void
         var showMessage: @MainActor (String, DialogTone) -> Void
     }
 
@@ -105,6 +109,15 @@ final class ScreenshotCoordinator {
         host.hidePalette()
         put(image) { [host] in host.showMessage(String(localized: "Copied"), .success) }
     }
+
+    var offersAskAI: Bool { settings.aiEnabled && !isPicking }
+
+    /// Whether the screen is open only to choose an image for a chat.
+    var isPicking: Bool { palette.chatPick != nil }
+
+    func askAI(_ image: ScreenshotImage) { host.askAI(image) }
+
+    func attach(_ image: ScreenshotImage) { host.attach(image) }
 
     func toggleQuickLook(_ image: ScreenshotImage) {
         guard exists(image) else { return }
@@ -232,6 +245,8 @@ extension ScreenshotCoordinator.Host {
             previewed: { [unowned windowController] in windowController.quickLook.previewedURL },
             followPreview: { [unowned windowController] in windowController.quickLook.follow($0) },
             showInFinder: { AppLauncher.showInFinder($0) },
+            askAI: { [unowned core] in core.chatContentCoordinator.ask(.screenshot($0)) },
+            attach: { [unowned core] in core.chatContentCoordinator.attach(.screenshot($0)) },
             showMessage: { [unowned core] in core.showMessage($0, tone: $1) })
     }
 }

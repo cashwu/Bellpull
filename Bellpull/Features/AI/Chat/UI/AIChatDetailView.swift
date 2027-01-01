@@ -351,6 +351,11 @@ private struct AIAddMenu: View {
             Button(ChatAttachMenu.safariTitle, systemImage: "safari") {
                 Task { await coordinator.attachSafariPage(to: chat) }
             }
+            ForEach(coordinator.contentSources, id: \.self) { source in
+                Button(source.title, systemImage: source.symbol) {
+                    coordinator.attachContent(from: source, to: chat)
+                }
+            }
             Button(ChatAttachMenu.screenshotTitle, systemImage: ChatAttachMenu.screenshotSymbol) {
                 coordinator.attachScreenshot(to: chat)
             }

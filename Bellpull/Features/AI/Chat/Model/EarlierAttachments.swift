@@ -10,6 +10,14 @@ struct EarlierAttachments: Equatable, Sendable {
         let sharesTextBudget: Bool
 
         static let everything = Limits(images: true, documents: true, sharesTextBudget: false)
+
+        func takes(_ kind: AIAttachmentPolicy.Kind) -> Bool {
+            switch kind {
+            case .image: images
+            case .pdf: documents
+            case .text: true
+            }
+        }
     }
 
     /// One question's files, split into what goes out and what does not.

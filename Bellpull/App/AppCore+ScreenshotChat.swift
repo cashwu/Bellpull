@@ -6,7 +6,7 @@ extension AppCore {
             chats: aiChats, access: .live, tool: .live,
             host: ScreenshotChatCoordinator.Host(
                 isEnabled: { [settings] in settings.aiEnabled },
-                mayReadImages: { [unowned self] in aiChatCoordinator.mayReadImages($0) },
+                mayReadImages: { [unowned self] in aiChatCoordinator.mayRead(.image, with: $0) },
                 typedLine: { [palette] in palette.query(of: .ai) },
                 closePalette: { [paletteCoordinator] in
                     if paletteCoordinator.isVisible { paletteCoordinator.hidePalette() }

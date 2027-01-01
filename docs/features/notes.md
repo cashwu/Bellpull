@@ -155,7 +155,13 @@ from publishing.
 Arrow keys and Return do not intercept an inline rename. Command-Delete moves the selected row to Trash
 only while the switcher is not renaming; in the editor and title field it remains a native text command.
 After confirmation, Trash chooses its successor from the current visible ordering. Each row exposes
-VoiceOver actions to activate, rename, and move the actual note title to Trash.
+VoiceOver actions to activate, rename, and move the actual note title to Trash. With AI on, a row also has
+**Ask AI About** its note, which attaches the Markdown, unsaved edits included, to a new Quick AI chat.
+Closing the switcher before the note is read gives it up.
+
+A chat's attach menu opens `NotePickerScreen` in the palette instead. It searches through
+`NotesStore.find` and reads through `NotesStore.contents`, so the window's list, search and open note stay
+as they were.
 
 ## Editor
 

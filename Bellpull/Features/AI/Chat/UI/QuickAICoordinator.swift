@@ -65,7 +65,8 @@ final class QuickAICoordinator {
 
     /// Off leaves the screen too, so the palette never shows a feature that is gone.
     func leave() {
-        if palette.mode == .ai || palette.mode == .aiHistory { palette.prepare(mode: .launcher) }
+        let showsChat = palette.mode == .ai || palette.mode == .aiHistory || palette.chatPick != nil
+        if showsChat { palette.prepare(mode: .launcher) }
     }
 
     /// A file pasted at the launcher belongs in Quick AI, never in a search for its name.
@@ -97,6 +98,12 @@ final class QuickAICoordinator {
 
     func attachScreenshot() {
         chatCoordinator.attachScreenshot(to: chat)
+    }
+
+    var contentSources: [ChatContentSource] { chatCoordinator.contentSources }
+
+    func attachContent(from source: ChatContentSource) {
+        chatCoordinator.attachContent(from: source, to: chat)
     }
 
     /// The one place deciding whether summoning resumes; Pop to Root only forgets the screen.

@@ -322,6 +322,44 @@ extension ScreenshotSuite {
             #expect(menu.items[1].title == app.palette.pasteTarget?.pasteTitle)
         }
 
+        @Test("Chat content E2, E14: Ask AI is an action only while AI is on")
+        func askAI() async throws {
+            let app = app()
+            await app.open([a.url])
+            #expect(try #require(app.screen.actions(at: 0)).items.contains { $0.title == "Ask AI" } == false)
+            settings.aiEnabled = true
+            let menu = try #require(app.screen.actions(at: 0))
+            let titles = ["Paste", "Copy to Clipboard", "Ask AI", "Quick Look", "Show in Finder"]
+            #expect(menu.items.map(\.title) == titles)
+            menu.items[2].action()
+            #expect(app.events == [.toggled, .asked("a3.png")])
+        }
+
+        @Test("Chat content E10, E17: while a chat picks, ↵ attaches and nothing pastes, copies or leaves")
+        func pickingForAChat() async throws {
+            settings.aiEnabled = true
+            let app = app()
+            await app.open([a.url])
+            #expect(!app.screen.tab(at: 0, backwards: false))
+            _ = app.palette.beginChatPick()
+            let screen = app.screen
+            #expect(screen.primaryActionTitle == "Attach to Chat")
+            let menu = try #require(screen.actions(at: 0))
+            #expect(menu.items.map(\.title) == ["Attach to Chat", "Quick Look", "Show in Finder"])
+            #expect(screen.secondary(at: 0))
+            #expect(screen.tab(at: 0, backwards: false))
+            for _ in 0..<20 { await Task.yield() }
+            #expect(app.events == [.toggled])
+            screen.activate(at: 0)
+            menu.items[0].action()
+            #expect(app.events == [.toggled, .attached("a3.png"), .attached("a3.png")])
+            #expect(app.palette.chatPick != nil)
+
+            app.palette.query = "invoice"
+            screen.activate(at: 0)
+            #expect(app.events.count == 3, "the results are for an older query")
+        }
+
         @Test("E17: every action on a deleted file says it is gone and nothing else")
         func missingFile() async throws {
             let app = app()

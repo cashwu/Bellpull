@@ -25,8 +25,7 @@ final class NotesStore {
         let title =
             summaries.first(where: { $0.id == activeID })?.title
             ?? URL(fileURLWithPath: activeID.rawValue).deletingPathExtension().lastPathComponent
-        guard NoteTitle.isUnnamed(title) else { return title }
-        return NoteTitle.firstLine(of: source) ?? NoteTitle.displayName(title)
+        return NoteTitle.shown(title, source: source)
     }
     var activeFileURL: URL? { activeID.map(repository.fileURL(for:)) }
     private(set) var notesDirectory: URL
@@ -399,6 +398,28 @@ final class NotesStore {
         isSearching = false
     }
 
+    /// Notes matching `query`, or all of them, apart from the note window's own list and search.
+    func find(_ query: String) async -> Result<[NoteSummary], NotesRepository.Failure> {
+        let repository = repository
+        let query = NoteSearch.Query(query)
+        return await Self.reading(at: repository.notesDirectory) {
+            let all = try repository.list()
+            return query.isEmpty ? all : repository.search(query, summaries: all).map(\.summary)
+        }
+    }
+
+    /// Any note, saved or not, without opening it.
+    func contents(of id: NoteID) async -> Result<NoteContents, NotesRepository.Failure> {
+        func contents(_ source: String) -> NoteContents {
+            let title = URL(filePath: id.rawValue).deletingPathExtension().lastPathComponent
+            return NoteContents(title: NoteTitle.shown(title, source: source), source: source)
+        }
+        if id == activeID, isDirty { return .success(contents(source)) }
+        let repository = repository
+        return await Self.reading(at: repository.fileURL(for: id)) { try repository.load(id).source }
+            .map(contents)
+    }
+
     /// Never cancels an in-flight write; every caller flushes first.
     func stop() {
         saveDebounce?.cancel()
@@ -482,6 +503,25 @@ final class NotesStore {
 
     private func publish(_ issue: Issue) {
         onIssue?(issue)
+    }
+
+    /// Off-main like the rest, but it changes nothing, so `idleMark` need not count it.
+    private static func reading<Value: Sendable>(
+        at fileURL: URL, _ work: @escaping @Sendable () throws -> Value
+    ) async -> Result<Value, NotesRepository.Failure> {
+        let task = Task.detached(priority: .userInitiated) { try work() }
+        do {
+            return .success(
+                try await withTaskCancellationHandler {
+                    try await task.value
+                } onCancel: {
+                    task.cancel()
+                })
+        } catch let failure as NotesRepository.Failure {
+            return .failure(failure)
+        } catch {
+            return .failure(.io(fileURL: fileURL, message: error.localizedDescription))
+        }
     }
 
     /// Every repository call is blocking IO, so it runs off-main and reports one typed failure.

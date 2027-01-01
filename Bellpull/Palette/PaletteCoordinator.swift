@@ -95,9 +95,14 @@ final class PaletteCoordinator {
         }
     }
 
-    /// The step back; false at a root. A preview over Clipboard History doesn't follow it to a form.
+    /// A preview stays with the list it was opened from.
+    func closePreview() {
+        windowController.quickLook.close()
+    }
+
+    /// The step back; false at a root. A preview doesn't follow it to a form or to a chat.
     func goBack() -> Bool {
-        if palette.returnsToForm { windowController.quickLook.close() }
+        if palette.returnsToForm || palette.chatPick != nil { closePreview() }
         return palette.pop()
     }
 

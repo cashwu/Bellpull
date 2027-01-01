@@ -10,23 +10,24 @@ enum ChatAttachMenu {
     private static var filesTitle: String { String(localized: "Attach Files…") }
 
     static func item(coordinator: QuickAICoordinator) -> PopoverMenuItem {
-        PopoverMenuItem(
+        let sources = coordinator.contentSources.map { source in
+            PopoverMenuItem(title: source.title, systemImage: source.symbol) {
+                coordinator.attachContent(from: source)
+            }
+        }
+        let items =
+            [
+                PopoverMenuItem(title: safariTitle, systemImage: "safari") { coordinator.attachSafariPage() },
+                PopoverMenuItem(title: filesTitle, systemImage: "paperclip") { coordinator.chooseFiles() }
+            ] + sources + [
+                PopoverMenuItem(title: screenshotTitle, systemImage: screenshotSymbol) {
+                    coordinator.attachScreenshot()
+                }
+            ]
+        return PopoverMenuItem(
             title: String(localized: "Attach"), icon: .symbol("paperclip"), shortcut: "⇧⌘A",
             submenu: .init(
-                id: id,
-                content: PopoverMenuContent(
-                    header: String(localized: "Attach"),
-                    items: [
-                        PopoverMenuItem(title: safariTitle, systemImage: "safari") {
-                            coordinator.attachSafariPage()
-                        },
-                        PopoverMenuItem(title: filesTitle, systemImage: "paperclip") {
-                            coordinator.chooseFiles()
-                        },
-                        PopoverMenuItem(title: screenshotTitle, systemImage: screenshotSymbol) {
-                            coordinator.attachScreenshot()
-                        }
-                    ])))
+                id: id, content: PopoverMenuContent(header: String(localized: "Attach"), items: items)))
     }
 
     static func menu(chat: AIChatState, coordinator: AIChatCoordinator) -> NSMenu {
@@ -37,6 +38,12 @@ enum ChatAttachMenu {
             })
         menu.addItem(
             ClosureMenuItem(filesTitle, symbol: "paperclip") { coordinator.chooseFiles(for: chat) })
+        for source in coordinator.contentSources {
+            menu.addItem(
+                ClosureMenuItem(source.title, symbol: source.symbol) {
+                    coordinator.attachContent(from: source, to: chat)
+                })
+        }
         menu.addItem(
             ClosureMenuItem(screenshotTitle, symbol: screenshotSymbol) {
                 coordinator.attachScreenshot(to: chat)

@@ -24,8 +24,12 @@ final class PaletteState {
     var mode: PaletteMode = .launcher {
         didSet {
             restoredRow = nil
+            chatPick = nil
+            screenVisit = UUID()
         }
     }
+    /// Another every time a screen is opened, returned to or closed with the palette.
+    @ObservationIgnored private(set) var screenVisit = UUID()
     /// The screens below `mode`, innermost last: a summon starts a new one, navigating pushes on.
     private(set) var backStack: [PaletteFrame] = []
     var query: String = "" {
@@ -35,6 +39,8 @@ final class PaletteState {
         }
     }
     private(set) var queryGeneration: UInt64 = 0
+    /// Set while the screen is open only to choose something for a chat; leaving the screen ends it.
+    private(set) var chatPick: UUID?
     @ObservationIgnored var launchingEntryID: String?
     /// Set on returning to a form; the panel settles it, and leaving the form drops it.
     @ObservationIgnored private(set) var formReturn: FormReturn?
@@ -120,6 +126,8 @@ final class PaletteState {
         if visible {
             isPoppedToRoot = false
         } else {
+            endChatPick()
+            screenVisit = UUID()
             forgetFormUnderneath()
             formReturn = nil
         }
@@ -158,6 +166,7 @@ final class PaletteState {
 
     /// Only Clipboard History keeps a form underneath; any other screen replaces it.
     func push(mode: PaletteMode, fieldSelection: NSRange? = nil) {
+        endChatPick()
         forgetFormUnderneath()
         if !self.mode.isNativeEditor || mode == .clipboard {
             backStack.append(
@@ -189,14 +198,32 @@ final class PaletteState {
         formReturn = nil
     }
 
+    /// The screen just opened is for choosing something for a chat.
+    func beginChatPick() -> UUID {
+        let pick = UUID()
+        chatPick = pick
+        return pick
+    }
+
+    /// Back to Quick AI if the pick began there; the AI Chat window's leaves nothing behind it.
+    @discardableResult
+    func endChatPick() -> Bool {
+        guard chatPick != nil else { return false }
+        if !pop() { prepare(mode: .launcher) }
+        return true
+    }
+
     private func forgetFormUnderneath() {
         if returnsToForm { backStack.removeLast() }
     }
 
     func pop(preservingSelection: Bool = false) -> Bool {
         guard let frame = backStack.popLast() else { return false }
+        let wasPicking = chatPick != nil
         openScreen(frame.mode)
         query = frame.query
+        // The line may be half a question, so typing goes on after it instead of over it.
+        if wasPicking { queryRewriteToken = UUID() }
         selection = frame.selection
         formReturn = frame.fieldSelection.map { FormReturn(selection: $0, pasting: nil) }
         if preservingSelection || frame.mode == .launcher {

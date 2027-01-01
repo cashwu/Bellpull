@@ -637,7 +637,7 @@ and the Actions menu's own chords, and dies with the window.
   `insertNewline:` only outside input-method composition, so Return sends and ⇧↩ or ⌥↩ breaks the
   line without Return ever stealing an IME's confirm. It grows with its text to 15 lines or 30% of
   the pane's height, whichever is fewer, in whole lines, then scrolls; resizing the window recomputes
-  the cap. The row: a `+` menu (Attach Files…, an `NSOpenPanel`; Current Safari Page; Screenshot…; Web Search when the route offers it;
+  the cap. The row: a `+` menu (Attach Files…, an `NSOpenPanel`; Current Safari Page; Clipboard History…, Search Notes… and Search Screenshots…, each while its feature is on; Screenshot…; Web Search when the route offers it;
   the Tools submenu), an accent Search pill while web search is on, whose click turns it off, then
   the model menu, the reasoning menu (a word with no glyph, always shown, disabled for a model with no
   efforts, so the row never changes shape), the context ring, the mic while Dictation is on, and
@@ -1054,11 +1054,23 @@ is why documents are _not_ assumed the way images are. An attachment is never dr
 out: answering a question about a document the model never received is the one outcome this must
 not produce.
 
-In Quick AI attachments arrive by ⌘V and the ⇧⌘A menu (files, Safari's page, a screenshot); the window
+In Quick AI attachments arrive by ⌘V and the ⇧⌘A menu (files, Safari's page, a clipboard entry, a note,
+a found screenshot, a new screenshot); the window
 also takes a drop and the paperclip. The Ask AI About Screenshot command stages a picture in a Quick AI
 chat with no messages. `ScreenCaptureTool` runs macOS's own selection through `screencapture`, and
 `ScreenshotChatCoordinator` refuses before the selection when the model takes no images or Screen
-Recording is missing ([design](../superpowers/specs/2027-01-01-chat-screenshot.md)). Attachments come in
+Recording is missing ([design](../superpowers/specs/2027-01-01-chat-screenshot.md)).
+
+`ChatContentCoordinator` brings in what Bellpull already holds: an entry of Clipboard History, a found
+screenshot or a note ([design](../superpowers/specs/2027-01-01-chat-content.md)). **Ask AI** on one of
+those lists stages it in a Quick AI chat with no messages; the attach menus open the list to
+[pick for the chat they belong to](palette.md#navigation). `ChatContentReader` turns each into an
+attachment: text and notes whole up to 256 KB, images scaled whatever their file's size, files by the
+rules for Attach Files…. What cannot be read is explained over the list, and nothing opens. One item is
+read at a time, and turning AI off or leaving the list while it is read drops it, which lets the next one
+start. A pick attaches only to the conversation it began in, still on the surface it began on.
+
+Attachments come in
 three kinds: an **image**, a **PDF** sent as a native document block,
 and a **text-ish file** whose contents are inlined as fenced, named text.
 `PaletteWindowController`'s command-shortcut hook gives chat the chord first; a pasteboard holding

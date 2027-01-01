@@ -12,6 +12,7 @@ final class ScreenshotApp {
         case toggled, openedSettings, hid, dismissedForPaste, pasted
         case previewed(String), closedPreview, revealed(String)
         case said(String)
+        case asked(String), attached(String)
     }
 
     let settings: AppSettings
@@ -55,6 +56,8 @@ final class ScreenshotApp {
                     if previewed != nil, previewed != $0 { show($0) }
                 },
                 showInFinder: { [unowned self] in events.append(.revealed($0.lastPathComponent)) },
+                askAI: { [unowned self] in events.append(.asked($0.url.lastPathComponent)) },
+                attach: { [unowned self] in events.append(.attached($0.url.lastPathComponent)) },
                 showMessage: { [unowned self] text, _ in events.append(.said(text)) }),
             sections: sections, pasteboard: board, write: write)
     }

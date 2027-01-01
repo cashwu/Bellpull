@@ -95,6 +95,7 @@ struct NoteSwitcherView: View {
                                 },
                                 onCommitRename: notes.commitSwitcherRename,
                                 onCancelRename: notes.cancelSwitcherRename,
+                                onAskAI: notes.offersAskAI ? { notes.askAI(about: summary.id) } : nil,
                                 onCopyLink: { notes.copyDeepLink(to: summary.id) },
                                 onTrash: { notes.trash(summary.id) }
                             )
@@ -140,6 +141,8 @@ private struct NoteSwitcherRow: View {
     let onBeginRename: () -> Void
     let onCommitRename: () -> Void
     let onCancelRename: () -> Void
+    /// Nil with AI off.
+    let onAskAI: (() -> Void)?
     let onCopyLink: () -> Void
     let onTrash: () -> Void
     @State private var hovered = false
@@ -172,6 +175,11 @@ private struct NoteSwitcherRow: View {
                 rowButton(
                     title: String(localized: "Rename \(summary.displayTitle)"), symbol: "pencil",
                     action: onBeginRename)
+                if let onAskAI {
+                    rowButton(
+                        title: String(localized: "Ask AI About \(summary.displayTitle)"),
+                        symbol: PaletteMode.ai.systemImage, action: onAskAI)
+                }
                 rowButton(title: String(localized: "Copy Deeplink"), symbol: "link", action: onCopyLink)
                 rowButton(
                     title: String(localized: "Move \(summary.displayTitle) to Trash"), symbol: "trash",
@@ -202,6 +210,9 @@ private struct NoteSwitcherRow: View {
         .accessibilityAction(named: "Rename \(summary.displayTitle)") {
             guard !editing else { return }
             onBeginRename()
+        }
+        .accessibilityActions {
+            if let onAskAI { Button("Ask AI About \(summary.displayTitle)", action: onAskAI) }
         }
         .accessibilityAction(named: "Copy Deeplink", onCopyLink)
         .accessibilityAction(named: "Move \(summary.displayTitle) to Trash") {

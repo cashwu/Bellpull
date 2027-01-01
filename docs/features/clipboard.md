@@ -426,6 +426,13 @@ Paste and Keep Window Open (⌥↵) into an app does not promote any entry. The 
 selection, so ↓ then ⌥↵ pastes a run of entries in order. `Paster.write` therefore only writes the
 pasteboard. Regular paste, plain-text paste and copy promote the entry.
 
+### Ask AI
+
+With AI on, the actions menu's **Ask AI** takes the entry to a new Quick AI chat, unsent. It is absent
+over a form. While the history is open to choose an entry for a chat, **Attach to Chat** replaces the rows
+that paste and copy it, Copy Text, Copy Text from QR Code and Copy Path included, and ⌘↵, ⌃⌘↵, ⌥↵ and ⇧⌘T do nothing. Neither promotes the entry or touches the
+pasteboard. `ClipboardChatActions` decides both; [AI](ai.md) covers what is attached.
+
 ### Pasting into a form
 
 Opened over a quicklink, snippet, event or custom command form, Clipboard History acts on that form

@@ -5356,6 +5356,26 @@
         }
       }
     },
+    "Ask AI" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詢問 AI"
+          }
+        }
+      }
+    },
+    "Ask AI About %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "針對「%@」詢問 AI"
+          }
+        }
+      }
+    },
     "Ask AI About Screenshot" : {
       "localizations" : {
         "zh-Hant" : {
@@ -5554,6 +5574,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "附加文字檔案"
+          }
+        }
+      }
+    },
+    "Attach to Chat" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附加到對話"
           }
         }
       }
@@ -6464,6 +6494,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法附加 .%@ 檔案，僅支援圖片、PDF 和文字。"
+          }
+        }
+      }
+    },
+    "Can’t read your notes" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取筆記"
           }
         }
       }
@@ -7469,6 +7509,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "剪貼簿歷史記錄"
+          }
+        }
+      }
+    },
+    "Clipboard History…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剪貼簿歷史記錄…"
           }
         }
       }
@@ -17949,6 +17999,16 @@
         }
       }
     },
+    "Only images, PDFs and text files can be attached." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只能附加圖片、PDF 和文字檔案。"
+          }
+        }
+      }
+    },
     "Only join known meeting services" : {
       "localizations" : {
         "zh-Hant" : {
@@ -21697,6 +21757,16 @@
         }
       }
     },
+    "Search Notes…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋筆記…"
+          }
+        }
+      }
+    },
     "Search Quicklinks" : {
       "localizations" : {
         "zh-Hant" : {
@@ -21723,6 +21793,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜尋截圖"
+          }
+        }
+      }
+    },
+    "Search Screenshots…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋截圖…"
           }
         }
       }
@@ -24381,6 +24461,16 @@
         }
       }
     },
+    "That text is too long to attach — %lld KB is the limit." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該文字太長，無法附加，上限為 %lld KB。"
+          }
+        }
+      }
+    },
     "That web page has no text to attach." : {
       "localizations" : {
         "zh-Hant" : {
@@ -24571,6 +24661,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "授權伺服器必須宣告支援 PKCE S256。"
+          }
+        }
+      }
+    },
+    "The chat changed, so nothing was attached." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對話已變更，因此沒有附加任何內容。"
           }
         }
       }
@@ -25411,6 +25511,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "永遠不會搜尋這些 App 的選單。"
+          }
+        }
+      }
+    },
+    "There is no text to attach." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有可附加的文字。"
           }
         }
       }

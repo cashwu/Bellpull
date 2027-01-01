@@ -531,9 +531,9 @@ final class AIChatCoordinator {
 
     /// Only a model known not to see says no: a list still being read, or no model chosen yet, is for
     /// the open chat to deal with.
-    func mayReadImages(_ selection: AIModelSelection?) -> Bool {
+    func mayRead(_ kind: AIAttachmentPolicy.Kind, with selection: AIModelSelection?) -> Bool {
         guard let model = core.aiSettings.effectiveModel(for: selection) else { return true }
-        return attachmentLimits(of: model).images
+        return attachmentLimits(of: model).takes(kind)
     }
 
     private func capabilities(of model: AIModelSelection?) -> AIModelCapabilities {
@@ -655,6 +655,12 @@ final class AIChatCoordinator {
 
     func attachScreenshot(to chat: AIChatState) {
         core.screenshotChatCoordinator.attach(to: chat)
+    }
+
+    var contentSources: [ChatContentSource] { ChatContentSource.available(in: settings) }
+
+    func attachContent(from source: ChatContentSource, to chat: AIChatState) {
+        core.chatContentCoordinator.pick(from: source, for: chat)
     }
 
     func clearAttachments(in chat: AIChatState) {

@@ -219,6 +219,13 @@ final class ClipboardCoordinator {
             onDeleted: windowController.quickLook.close)
     }
 
+    var chatActions: ClipboardChatActions {
+        ClipboardChatActions(
+            isEnabled: settings.aiEnabled, palette: palette,
+            ask: { [unowned core] in core.chatContentCoordinator.ask(.clip($0)) },
+            attach: { [unowned core] in core.chatContentCoordinator.attach(.clip($0)) })
+    }
+
     var rename: ClipboardRename {
         ClipboardRename(
             store: clipboardStore, palette: palette,

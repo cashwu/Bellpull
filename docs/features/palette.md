@@ -173,6 +173,12 @@ Opening a further screen, closing the palette, or saving, discarding or turning 
 from the way back. `PalettePanel` settles `formReturn` a turn after the form's field takes focus,
 because the field selects all of its text then, and scrolls a long form back to the selection. Leaving the form first cancels it.
 
+**A list can be open only to choose something for a chat** (`PaletteState.chatPick`): Clipboard History,
+Search Screenshots, or `notePicker`, which no command opens. ↵ attaches the row, ⇥ does nothing, and the
+chords that paste or copy the row are off. Any other screen, Back or closing the palette ends the pick.
+One begun in Quick AI then leaves Quick AI showing with its typed line, the caret after it; one begun in the
+AI Chat window leaves nothing behind it. See [the chat's side](ai.md).
+
 Reopening the palette on a form keeps the caret or selection rather than selecting all.
 Closing a menu releases its hosted actions after the exit animation, while reusing the panel itself.
 Scrolling a native form dismisses its menu before the control's anchor moves.

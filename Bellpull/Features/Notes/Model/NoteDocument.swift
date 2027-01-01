@@ -25,6 +25,12 @@ struct NoteDocument: Sendable, Equatable {
     let source: String
 }
 
+/// A note as it reads now, titled as the lists title it.
+struct NoteContents: Sendable, Equatable {
+    let title: String
+    let source: String
+}
+
 struct NoteEditorInput: Sendable, Equatable {
     let id: NoteID
     let source: String
