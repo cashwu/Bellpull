@@ -19,7 +19,7 @@
 | 前綴 | 功能 | 設計文件 | 已用到 |
 |---|---|---|---|
 | `SS` | 搜尋截圖 | [2026-12-27-screenshots.md](superpowers/specs/2026-12-27-screenshots.md) | T7 |
-| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12、T39）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15）、[2026-12-30-chat-preset-hotkey.md](superpowers/specs/2026-12-30-chat-preset-hotkey.md)（T5）、[2026-12-30-chat-subtitles.md](superpowers/specs/2026-12-30-chat-subtitles.md)（T7）、[2026-12-30-chat-safari-page.md](superpowers/specs/2026-12-30-chat-safari-page.md)（T37）、[2026-12-30-chat-earlier-attachments.md](superpowers/specs/2026-12-30-chat-earlier-attachments.md)（T35）、[2026-12-31-chat-selected-text.md](superpowers/specs/2026-12-31-chat-selected-text.md)（T26）、[2027-01-01-chat-recently-deleted.md](superpowers/specs/2027-01-01-chat-recently-deleted.md)（T22）、[2027-01-01-chat-screenshot.md](superpowers/specs/2027-01-01-chat-screenshot.md)（T27）、[2027-01-01-chat-content.md](superpowers/specs/2027-01-01-chat-content.md)（T28） | T39 |
+| `AI` | AI 功能 | [2026-12-28-chat-preset-launcher.md](superpowers/specs/2026-12-28-chat-preset-launcher.md)（T1～T4、T9）、[2026-12-29-edit-sent-message.md](superpowers/specs/2026-12-29-edit-sent-message.md)（T10）、[2026-12-29-chat-content-search.md](superpowers/specs/2026-12-29-chat-content-search.md)（T11）、[2026-12-29-paste-last-response.md](superpowers/specs/2026-12-29-paste-last-response.md)（T12、T39）、[2026-12-30-claude-web-search.md](superpowers/specs/2026-12-30-claude-web-search.md)（T13）、[2026-12-30-chat-date.md](superpowers/specs/2026-12-30-chat-date.md)（T14）、[2026-12-30-quick-action-follow-up.md](superpowers/specs/2026-12-30-quick-action-follow-up.md)（T15）、[2026-12-30-chat-preset-hotkey.md](superpowers/specs/2026-12-30-chat-preset-hotkey.md)（T5）、[2026-12-30-chat-subtitles.md](superpowers/specs/2026-12-30-chat-subtitles.md)（T7）、[2026-12-30-chat-safari-page.md](superpowers/specs/2026-12-30-chat-safari-page.md)（T37）、[2026-12-30-chat-earlier-attachments.md](superpowers/specs/2026-12-30-chat-earlier-attachments.md)（T35）、[2026-12-31-chat-selected-text.md](superpowers/specs/2026-12-31-chat-selected-text.md)（T26）、[2027-01-01-chat-recently-deleted.md](superpowers/specs/2027-01-01-chat-recently-deleted.md)（T22）、[2027-01-01-chat-screenshot.md](superpowers/specs/2027-01-01-chat-screenshot.md)（T27）、[2027-01-01-chat-content.md](superpowers/specs/2027-01-01-chat-content.md)（T28）、[2027-01-01-chat-background.md](superpowers/specs/2027-01-01-chat-background.md)（T17） | T39 |
 | `FS` | 資料夾同步 | [2026-12-24-folder-sync.md](superpowers/specs/2026-12-24-folder-sync.md)、[2026-12-26-folder-sync-settings.md](superpowers/specs/2026-12-26-folder-sync-settings.md) | T9 |
 | `LN` | 啟動器 | [2026-12-29-hotkey-action.md](superpowers/specs/2026-12-29-hotkey-action.md)（T1）、[2026-12-31-form-drafts.md](superpowers/specs/2026-12-31-form-drafts.md)（T9、T10） | T10 |
 | `CB` | 剪貼簿 | [2026-12-29-clipboard-delete-recent.md](superpowers/specs/2026-12-29-clipboard-delete-recent.md)（T1）、[2026-12-29-clipboard-rename.md](superpowers/specs/2026-12-29-clipboard-rename.md)（T2）、[2026-12-30-clipboard-qr-code.md](superpowers/specs/2026-12-30-clipboard-qr-code.md)（T3） | T6 |
@@ -77,16 +77,6 @@
     - 選過的模型是否成為這個對話之後的模型，以及新的預設模型
     - 兩個回答都保留，或取代原本的
     - 快速 AI 與視窗是否都要
-  - 依賴：無
-- [ ] **AI-T17** 背景回答完成的提示
-  - 狀態：待釐清；選做
-  - 來源：和 Raycast 比較（2026-12-28）；Raycast 的[說明](https://manual.raycast.com/ai/chat)
-  - 目的：離開對話或關閉視窗後，知道回答已完成或失敗
-  - 現況：只有側邊欄的轉圈；完成後消失，沒有其他提示
-  - 開工前要確認：
-    - 使用系統通知、`HUDPresenter` 或側邊欄的未讀標記
-    - 什麼情況才提示；預設是否開啟
-    - 需要使用者允許工具執行時是否也提示
   - 依賴：無
 - [ ] **AI-T18** AI 聊天視窗保持在最上層
   - 狀態：待釐清；選做

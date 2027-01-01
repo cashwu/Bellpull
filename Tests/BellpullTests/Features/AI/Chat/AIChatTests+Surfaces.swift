@@ -4,6 +4,145 @@ import Testing
 @testable import Bellpull
 
 extension AISuite.AIChatTests {
+    @Test("E1: a reply finishing in another chat reports completion once")
+    func backgroundCompletion() async throws {
+        let scratch = try ChatScratch()
+        let chats = AIChatSurfacesState(history: scratch.store)
+        chats.windowIsOpen = { true }
+        var notices: [ChatBackgroundNotice] = []
+        chats.onBackgroundNotice = { notices.append($0) }
+        let answering = chats.window
+        answering.send("Hi", using: ScriptedProvider(rounds: [[.text("OK"), .finished]]))
+        chats.newWindowChat()
+        await Self.settled(answering)
+        #expect(notices == [.completed])
+    }
+
+    @Test("E2: an interrupted background reply reports failure, cancellation and deletion stay silent")
+    func backgroundFailure() async throws {
+        let scratch = try ChatScratch()
+        let chats = AIChatSurfacesState(history: scratch.store)
+        chats.windowIsOpen = { false }
+        var notices: [ChatBackgroundNotice] = []
+        chats.onBackgroundNotice = { notices.append($0) }
+        chats.window.send("Hi", using: ScriptedProvider(rounds: [[.text("partial")]]))
+        await Self.settled(chats.window)
+        #expect(notices == [.failed])
+        chats.window.send("Stop", using: StalledProvider())
+        chats.window.cancel()
+        chats.window.send("Delete", using: StalledProvider())
+        let answering = chats.window
+        chats.newWindowChat()
+        chats.delete(id: answering.session.id)
+        #expect(!answering.isStreaming)
+        #expect(notices == [.failed])
+    }
+
+    @Test("E3: returning before completion and replies in Quick AI stay silent")
+    func foregroundCompletion() async throws {
+        let scratch = try ChatScratch()
+        let chats = AIChatSurfacesState(history: scratch.store)
+        chats.windowIsOpen = { true }
+        var notices: [ChatBackgroundNotice] = []
+        chats.onBackgroundNotice = { notices.append($0) }
+        let answering = chats.window
+        answering.send("Hi", using: ScriptedProvider(rounds: [[.text("OK"), .finished]]))
+        chats.newWindowChat()
+        #expect(chats.openInWindow(id: answering.session.id))
+        await Self.settled(answering)
+        chats.windowIsOpen = { false }
+        chats.quickAI.send("Quick", using: ScriptedProvider(rounds: [[.text("OK"), .finished]]))
+        await Self.settled(chats.quickAI)
+        #expect(notices.isEmpty)
+    }
+
+    @Test("E4: each background permission request and the final result use the current surface")
+    func backgroundPermission() async throws {
+        let scratch = try ChatScratch()
+        let chats = AIChatSurfacesState(history: scratch.store)
+        chats.windowIsOpen = { true }
+        var notices: [ChatBackgroundNotice] = []
+        chats.onBackgroundNotice = { notices.append($0) }
+        let answering = chats.window
+        answering.send("Hi", using: ScriptedProvider(rounds: [[.text("OK"), .finished]]))
+        let id = answering.session.id
+        chats.toolPermissionRequested(in: id)
+        #expect(notices.isEmpty)
+        chats.windowIsOpen = { false }
+        chats.toolPermissionRequested(in: id)
+        chats.toolPermissionRequested(in: id)
+        await Self.settled(answering)
+        chats.toolPermissionRequested(in: id)
+        #expect(notices == [.needsPermission, .needsPermission, .completed])
+    }
+
+    @Test("E2: a provider error reports failure without exposing the error")
+    func backgroundProviderError() async throws {
+        struct BrokenProvider: AIProvider {
+            func stream(_ request: AIRequest) -> AIProviderStream {
+                AIProviderStream { $0.finish(throwing: URLError(.networkConnectionLost)) }
+            }
+        }
+        let scratch = try ChatScratch()
+        let chats = AIChatSurfacesState(history: scratch.store)
+        var notices: [ChatBackgroundNotice] = []
+        chats.onBackgroundNotice = { notices.append($0) }
+        chats.window.send("Hi", using: BrokenProvider())
+        await Self.settled(chats.window)
+        #expect(notices == [.failed])
+    }
+
+    @Test("E4: only a presented MCP question notifies, even when another question is pending")
+    func backgroundToolDialog() async throws {
+        let scratch = try ChatScratch()
+        let chats = AIChatSurfacesState(history: scratch.store)
+        let preferences = try ScratchDefaults("chat-tool-dialog")
+        let store = MCPSettingsStore(defaults: preferences.defaults)
+        let permissions = MCPToolPermissions()
+        var notices: [ChatBackgroundNotice] = []
+        chats.onBackgroundNotice = { notices.append($0) }
+        var presented: DialogPanel?
+        let ready = AsyncStream<Void>.makeStream()
+        let dialogs = DialogController(
+            settings: AppSettings(defaults: preferences.defaults, domain: preferences.name),
+            onPresentationChanged: { _ in },
+            orderPanel: { panel in
+                presented = panel
+                ready.continuation.yield()
+            })
+        let server = MCPServer(name: "Local", slug: "local")
+        chats.window.send("Hi", using: StalledProvider())
+        let id = chats.window.session.id
+        defer { chats.reset() }
+        func permit(_ server: MCPServer) async -> Bool {
+            await permissions.permit(
+                server, tool: "read", in: id, store: store, chats: chats, choose: dialogs.choose)
+        }
+        let first = Task { @MainActor in await permit(server) }
+        defer { first.cancel() }
+        var iterator = ready.stream.makeAsyncIterator()
+        await iterator.next()
+        let panel = try #require(presented)
+        #expect(notices == [.needsPermission])
+        #expect(await !permit(MCPServer(name: "Other", slug: "other")))
+        #expect(notices == [.needsPermission])
+        panel.onKey?(.confirm)
+        #expect(await first.value)
+        #expect(await permit(server))
+        #expect(await permit(MCPServer(trust: .always)))
+        #expect(await !permit(MCPServer(trust: .never)))
+        #expect(notices == [.needsPermission])
+
+        // Cancel the permission request before it starts, while the reply is still streaming.
+        let cancelled = Task { @MainActor in
+            await permit(MCPServer(name: "Cancelled", slug: "cancelled"))
+        }
+        cancelled.cancel()
+        #expect(await !cancelled.value)
+        #expect(presented === panel)
+        #expect(notices == [.needsPermission])
+    }
+
     // MARK: Turns
 
     @Test func regeneratingReplacesTheReplyAndAsksTheSameQuestion() async throws {

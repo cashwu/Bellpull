@@ -1,6 +1,10 @@
 import Foundation
 import Observation
 
+enum ChatBackgroundNotice {
+    case completed, failed, needsPermission
+}
+
 /// Which live chat each surface shows; a chat is live in one place, and leaving never cancels it.
 @MainActor
 @Observable
@@ -10,16 +14,12 @@ final class AIChatSurfacesState {
     /// Window conversations left mid-reply; each saves itself when its reply ends.
     private var answeringElsewhere: [UUID: AIChatState] = [:]
 
+    @ObservationIgnored var windowIsOpen: @MainActor () -> Bool = { false }
+    @ObservationIgnored var onBackgroundNotice: (@MainActor (ChatBackgroundNotice) -> Void)?
+
     private let history: ChatHistoryStore
 
-    /// Handed to every state, so a chat that finishes its first answer can be named wherever it is.
-    @ObservationIgnored var onReplyFinished: (@MainActor (AIChatState) -> Void)? {
-        didSet {
-            for state in [quickAI, window] + answeringElsewhere.values {
-                state.onReplyFinished = onReplyFinished
-            }
-        }
-    }
+    @ObservationIgnored var onReplyFinished: (@MainActor (AIChatState) -> Void)?
 
     /// Quick AI's text is the palette's, so whoever holds that clears what the edit left in it.
     @ObservationIgnored var onQuickAIEditEnded: (@MainActor () -> Void)?
@@ -28,20 +28,33 @@ final class AIChatSurfacesState {
         self.history = history
         quickAI = AIChatState(history: history)
         window = AIChatState(history: history)
-        for state in [quickAI, window] { followEdits(of: state) }
+        for state in [quickAI, window] { follow(state) }
     }
 
-    private func followEdits(of state: AIChatState) {
+    private func follow(_ state: AIChatState) {
+        state.onReplyEnded = { [weak self] chat, result in
+            self?.notifyIfBackground(result == .complete ? .completed : .failed, in: chat)
+            if result == .complete { self?.onReplyFinished?(chat) }
+        }
         state.onEditEnded = { [weak self] in
             guard let self, $0 === quickAI else { return }
             onQuickAIEditEnded?()
         }
     }
 
+    func toolPermissionRequested(in id: UUID) {
+        guard let chat = holder(of: id), chat.isStreaming else { return }
+        notifyIfBackground(.needsPermission, in: chat)
+    }
+
+    private func notifyIfBackground(_ notice: ChatBackgroundNotice, in chat: AIChatState) {
+        guard chat !== quickAI, chat !== window || !windowIsOpen() else { return }
+        onBackgroundNotice?(notice)
+    }
+
     private func makeState() -> AIChatState {
         let state = AIChatState(history: history)
-        state.onReplyFinished = onReplyFinished
-        followEdits(of: state)
+        follow(state)
         return state
     }
 

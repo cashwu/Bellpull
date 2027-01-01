@@ -352,3 +352,10 @@
 |---|---|---|
 | 重新啟動最前方的 App | `SystemAction.ID.restartFrontmostApp` | 只對觸發當下的目標程序要求正常結束，確認結束後才重新開啟 |
 | 重新啟動的目標程序 | `RestartableApplication` | 觸發指令時的單一執行個體，提供正常結束與結束狀態查詢 |
+
+## AI 聊天的背景提示
+
+| 術語 | 程式碼名稱 | 說明 |
+|---|---|---|
+| 背景提示 | `ChatBackgroundNotice` | AI 聊天視窗切到別的對話、關閉或最小化時，提示回答完成、失敗或需要工具授權的 HUD |
+| MCP 工具授權 | `MCPToolPermissions` | 依伺服器信任與對話授權決定是否詢問，記住使用者允許的範圍 |

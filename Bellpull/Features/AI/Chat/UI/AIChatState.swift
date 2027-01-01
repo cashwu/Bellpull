@@ -34,8 +34,8 @@ final class AIChatState {
     @ObservationIgnored private var pendingReasoning = ""
     /// When the reply's latest stretch of thinking began, so its fold can say for how long.
     @ObservationIgnored private var reasoningStartedAt: Date?
-    /// Told when a reply ends whole, which is when a chat has something to be named by.
-    @ObservationIgnored var onReplyFinished: (@MainActor (AIChatState) -> Void)?
+    /// Cancellation is saved as a failure but is not a provider result.
+    @ObservationIgnored var onReplyEnded: (@MainActor (AIChatState, ChatMessage.State) -> Void)?
     /// Told however an edit ends, so text kept outside the chat goes with it.
     @ObservationIgnored var onEditEnded: (@MainActor (AIChatState) -> Void)?
     @ObservationIgnored private var flushTask: Task<Void, Never>?
@@ -273,7 +273,7 @@ final class AIChatState {
             discardPendingText()
             return
         }
-        finishLast(state: .failed, fallback: String(localized: "Cancelled"))
+        finishLast(state: .failed, fallback: String(localized: "Cancelled"), cancelled: true)
     }
 
     func startNewChat() {
@@ -489,7 +489,8 @@ final class AIChatState {
         pendingReasoning = ""
     }
 
-    private func finishLast(state: ChatMessage.State, fallback: String) {
+    private func finishLast(state: ChatMessage.State, fallback: String, cancelled: Bool = false) {
+        guard isStreaming else { return }
         flushPendingText()
         discardPendingText()
         guard var message = session.messages.last, message.role == .assistant else { return }
@@ -508,7 +509,7 @@ final class AIChatState {
         isStreaming = false
         isThinking = false
         replyTask = nil
-        if state == .complete { onReplyFinished?(self) }
+        if !cancelled { onReplyEnded?(self, state) }
     }
 
     /// Thinking after answer text is a new stretch, pinned where the answer paused for it.

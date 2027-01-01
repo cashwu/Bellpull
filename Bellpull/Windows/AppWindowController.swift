@@ -72,6 +72,8 @@ final class AppWindowController: NSObject, NSWindowDelegate {
         return true
     }
 
+    var isOpenAndNotMinimized: Bool { window?.isMiniaturized == false }
+
     /// Re-raise an open window without rebuilding it; `false` when none is open.
     @discardableResult
     func focus() -> Bool {

@@ -3671,6 +3671,36 @@
         }
       }
     },
+    "AI response complete" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 回答已完成"
+          }
+        }
+      }
+    },
+    "AI response failed" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 回答失敗"
+          }
+        }
+      }
+    },
+    "AI tool needs permission" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 工具需要授權"
+          }
+        }
+      }
+    },
     "AI Chat" : {
       "localizations" : {
         "zh-Hant" : {

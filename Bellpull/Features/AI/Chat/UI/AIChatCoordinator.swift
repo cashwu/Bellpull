@@ -32,6 +32,15 @@ final class AIChatCoordinator {
             title: String(localized: "AI Chat"), contentSize: Theme.Size.aiChatWindow,
             minimumSize: Theme.Size.aiChatWindowMinimum, resizable: true,
             autosaveName: "AIChatWindow", activation: core.activationPolicy, closesOnEscape: true)
+        chats.windowIsOpen = { [weak window] in window?.isOpenAndNotMinimized == true }
+        chats.onBackgroundNotice = { [weak core] notice in
+            switch notice {
+            case .completed: core?.showMessage(String(localized: "AI response complete"))
+            case .failed: core?.showMessage(String(localized: "AI response failed"), tone: .danger)
+            case .needsPermission:
+                core?.showMessage(String(localized: "AI tool needs permission"), tone: .neutral)
+            }
+        }
         chats.onReplyFinished = { [weak self] chat in
             guard let self else { return }
             nameIfNeeded(chat)

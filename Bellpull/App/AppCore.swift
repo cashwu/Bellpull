@@ -1169,11 +1169,11 @@ final class AppCore {
     /// A question with more than two answers; the returned index is into `options`.
     func choose(
         title: String, message: String?, symbol: String?, options: [DialogAction],
-        defaultIndex: Int, tone: DialogTone = .neutral
+        defaultIndex: Int, tone: DialogTone = .neutral, onPresented: (() -> Void)? = nil
     ) async -> Int {
         await dialogs.choose(
-            title: title, message: message, symbol: symbol, tone: tone, options: options,
-            defaultIndex: defaultIndex)
+            title: title, message: message, symbol: symbol, options: options,
+            defaultIndex: defaultIndex, tone: tone, onPresented: onPresented)
     }
 
     /// A failure with one usable second option; `true` when the user takes it.

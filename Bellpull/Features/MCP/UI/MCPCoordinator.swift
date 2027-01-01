@@ -10,8 +10,7 @@ final class MCPCoordinator {
     private let manager: MCPServerManager
     private unowned let core: AppCore
 
-    /// Servers each conversation was granted; keyed, since a dialog may outlive a chat switch.
-    @ObservationIgnored private var chatGrants: [UUID: Set<UUID>] = [:]
+    private let permissions = MCPToolPermissions()
 
     init(
         settings: AppSettings, store: MCPSettingsStore, manager: MCPServerManager, core: AppCore
@@ -104,7 +103,8 @@ final class MCPCoordinator {
     /// Consent for a call a vendor CLI is making, through the same policy and the same dialog.
     func permit(_ call: AIToolServerCall, in chat: UUID) async -> Bool {
         guard isActive, let server = server(slug: call.handle) else { return false }
-        return await isPermitted(server, tool: call.tool, in: chat)
+        return await permissions.permit(
+            server, tool: call.tool, in: chat, store: store, chats: core.aiChats, choose: core.choose)
     }
 
     func invoke(_ call: AIToolCall, in chat: UUID) async -> AIToolResult {
@@ -114,7 +114,9 @@ final class MCPCoordinator {
         else {
             return .failure(call.id, "That tool is no longer connected.")
         }
-        guard await isPermitted(server, tool: route.tool, in: chat) else {
+        guard await permissions.permit(
+            server, tool: route.tool, in: chat, store: store, chats: core.aiChats, choose: core.choose)
+        else {
             return .failure(call.id, "The user declined this tool call.")
         }
         manager.markUsed()
@@ -193,8 +195,21 @@ final class MCPCoordinator {
         result.oauth = stored
         return result
     }
+}
 
-    private func isPermitted(_ server: MCPServer, tool: String, in chat: UUID) async -> Bool {
+@MainActor
+final class MCPToolPermissions {
+    typealias Choose = @MainActor (
+        String, String?, String?, [DialogAction], Int, DialogTone, (() -> Void)?
+    ) async -> Int
+
+    /// Servers each conversation was granted; keyed, since a dialog may outlive a chat switch.
+    private var chatGrants: [UUID: Set<UUID>] = [:]
+
+    func permit(
+        _ server: MCPServer, tool: String, in chat: UUID, store: MCPSettingsStore,
+        chats: AIChatSurfacesState, choose: Choose
+    ) async -> Bool {
         switch MCPTrustPolicy.decide(
             trust: server.trust, isGrantedForChat: chatGrants[chat]?.contains(server.id) == true)
         {
@@ -202,7 +217,10 @@ final class MCPCoordinator {
         case .refuse: return false
         case .ask: break
         }
-        switch await ask(server, tool: tool) {
+        let choice = await ask(server, tool: tool, choose: choose) {
+            chats.toolPermissionRequested(in: chat)
+        }
+        switch choice {
         case .always:
             store.setTrust(.always, for: server.id)
             return true
@@ -215,22 +233,23 @@ final class MCPCoordinator {
     }
 
     /// Escape refuses this one call: a dialog can grant a server, only Settings can withhold one.
-    private func ask(_ server: MCPServer, tool: String) async -> MCPTrustChoice {
+    private func ask(
+        _ server: MCPServer, tool: String, choose: Choose, onPresented: @escaping () -> Void
+    ) async -> MCPTrustChoice {
         let choices: [MCPTrustChoice] = [.always, .thisChat, .refuse]
-        let index = await core.choose(
-            title: String(localized: "Let \(server.title) run its tools?"),
-            message: String(
+        let index = await choose(
+            String(localized: "Let \(server.title) run its tools?"),
+            String(
                 localized: """
                     The model wants to call \u{201C}\(tool)\u{201D}. Bellpull did not write this \
                     server and cannot vouch for what it does.
                     """),
-            symbol: "wrench.and.screwdriver",
-            options: [
+            "wrench.and.screwdriver", [
                 DialogAction(title: String(localized: "Always Allow")),
                 DialogAction(title: String(localized: "Allow This Chat")),
                 DialogAction(title: String(localized: "Don't Allow"), role: .cancel)
             ],
-            defaultIndex: 1)
+            1, .neutral, onPresented)
         return choices.indices.contains(index) ? choices[index] : .refuse
     }
 }

@@ -277,6 +277,9 @@ and streaming, with installed command integrations in `Providers/Installed/`. `M
   shows its spinner meanwhile, and reopening it resumes the same live state. Only Stop, deleting the
   chat, turning AI off or quitting cut a reply short. A reply is the conversation's, which is
   `AppCore`'s, so closing the window cancels nothing either.
+  A brief HUD reports completion, failure or each MCP permission prompt if the window is closed,
+  minimized or showing another chat at that moment. It shows no conversation details. Quick AI,
+  cancelled replies and simply switching apps while the chat stays open do not trigger it.
   Codex chats run side by side too: each conversation keeps its own ephemeral app-server thread, and
   `CodexTurnRunner` routes every notification and every tool-call question to its turn by
   `threadId`, so a Stop ends only its own. The app-server's server list is fixed at launch, so a

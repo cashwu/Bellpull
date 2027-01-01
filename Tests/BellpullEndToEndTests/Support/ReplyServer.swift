@@ -9,6 +9,20 @@ final class ReplyServer: Sendable {
     private let page: String
     private let bodies = Mutex<[String]>([])
 
+    private let held = Mutex<[NWConnection]?>(nil)
+
+    func holdReplies() {
+        held.withLock { $0 = [] }
+    }
+
+    func releaseReplies() {
+        let connections = held.withLock { pending in
+            defer { pending = nil }
+            return pending ?? []
+        }
+        for connection in connections { answer(on: connection) }
+    }
+
     var port: UInt16 { listener.port?.rawValue ?? 0 }
 
     private init(reply: String, page: String) throws {
@@ -37,7 +51,10 @@ final class ReplyServer: Sendable {
         return server
     }
 
-    func stop() { listener.cancel() }
+    func stop() {
+        listener.cancel()
+        releaseReplies()
+    }
 
     func asked(_ question: String) -> Bool {
         bodies.withLock { $0.contains { $0.contains(question) } }
@@ -104,7 +121,12 @@ final class ReplyServer: Sendable {
             let request = earlier + (data ?? Data())
             if let body = Self.body(of: request) {
                 self.bodies.withLock { $0.append(body) }
-                self.answer(on: connection)
+                let waiting = self.held.withLock { pending in
+                    guard pending != nil else { return false }
+                    pending?.append(connection)
+                    return true
+                }
+                if !waiting { self.answer(on: connection) }
             } else if request.starts(with: Data("GET ".utf8)), request.suffix(4) == Data("\r\n\r\n".utf8) {
                 self.send("text/html; charset=utf-8", self.page, on: connection)
             } else if ended || error != nil {

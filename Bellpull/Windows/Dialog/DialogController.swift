@@ -39,13 +39,13 @@ final class DialogController: NSObject, NSWindowDelegate {
 
     /// More than two ways forward; `options` is in dispatch order and the last one is the cancel.
     func choose(
-        title: String, message: String?, symbol: String?, tone: DialogTone,
-        options: [DialogAction], defaultIndex: Int
+        title: String, message: String?, symbol: String?, options: [DialogAction],
+        defaultIndex: Int, tone: DialogTone = .neutral, onPresented: (() -> Void)? = nil
     ) async -> Int {
         let request = DialogRequest(
             title: title, message: message, symbol: symbol, tone: tone, actions: options,
             defaultIndex: defaultIndex, cancelIndex: options.count - 1)
-        return await present(request)
+        return await present(request, onPresented: onPresented)
     }
 
     func notice(title: String, message: String, symbol: String, tone: DialogTone) async {
@@ -176,7 +176,7 @@ final class DialogController: NSObject, NSWindowDelegate {
         hotKeys.setBinding(nil, for: action)
     }
 
-    private func present(_ request: DialogRequest) async -> Int {
+    private func present(_ request: DialogRequest, onPresented: (() -> Void)? = nil) async -> Int {
         let id = UUID()
         let cancelIndex = request.cancelIndex
         return await withTaskCancellationHandler {
@@ -184,6 +184,7 @@ final class DialogController: NSObject, NSWindowDelegate {
             return await withCheckedContinuation { continuation in
                 guard presentation == nil else { return continuation.resume(returning: cancelIndex) }
                 present(request, id: id) { continuation.resume(returning: $0) }
+                onPresented?()
             }
         } onCancel: {
             Task { @MainActor [weak self] in self?.finish(cancelIndex, for: id) }
