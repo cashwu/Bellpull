@@ -21,8 +21,15 @@ struct FormReturn: Equatable {
 @MainActor
 @Observable
 final class PaletteState {
+    #if DEBUG
+        let hello = HelloSession()
+    #endif
+
     var mode: PaletteMode = .launcher {
         didSet {
+            #if DEBUG
+                if mode != .launcher { hello.stop() }
+            #endif
             restoredRow = nil
             chatPick = nil
             screenVisit = UUID()
@@ -35,7 +42,12 @@ final class PaletteState {
     var query: String = "" {
         didSet {
             restoredRow = nil
-            if oldValue != query { queryGeneration &+= 1 }
+            if oldValue != query {
+                #if DEBUG
+                    hello.stop()
+                #endif
+                queryGeneration &+= 1
+            }
         }
     }
     private(set) var queryGeneration: UInt64 = 0
@@ -122,6 +134,9 @@ final class PaletteState {
     private(set) var menuPresentationToken = UUID()
 
     func noteVisible(_ visible: Bool) {
+        #if DEBUG
+            if !visible { hello.stop() }
+        #endif
         isVisible = visible
         if visible {
             isPoppedToRoot = false

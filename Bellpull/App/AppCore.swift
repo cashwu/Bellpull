@@ -788,6 +788,9 @@ final class AppCore {
     }
 
     func prepareForTermination() {
+        #if DEBUG
+            palette.hello.prepareForTermination()
+        #endif
         if settings.dictationEnabled { dictationCoordinator.prepareForTermination() }
         folderSyncCoordinator.prepareForTermination()
         contentFolders.stop()

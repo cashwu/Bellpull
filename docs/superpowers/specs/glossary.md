@@ -41,6 +41,13 @@
 | 介面語言 | `AppLanguage`（上游） | Bellpull 自己的介面使用的語言，只有英文與繁體中文。和系統語言（`SystemLanguages`）、聽寫語言（`DictationLanguage`）是不同的概念 |
 | 英文原文 | `EnglishInterfaceText` | 介面文字翻譯成繁中之前的英文，由翻譯表反查，只用於搜尋。和啟動器內建項目自帶的 `englishName`（上游）用途相同，來源不同 |
 
+## 原生延伸功能
+
+| 術語 | 程式碼名稱 | 意思 |
+|---|---|---|
+| 原生延伸功能 | `BellpullKit` | 用 Swift SDK 編寫的獨立程序，由啟動器顯示畫面 |
+| Hello World 範例 | `BellpullHello`、`HelloSession` | 開發者指定的範例執行檔與主程式管理它的工作階段 |
+
 ## Raycast 延伸功能
 
 設計見 [2026-12-26-raycast-extensions.md](2026-12-26-raycast-extensions.md)。

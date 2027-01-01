@@ -7,6 +7,8 @@ let package = Package(
     defaultLocalization: "en",
     platforms: [.macOS(.v26)],
     products: [
+        .library(name: "BellpullKit", targets: ["BellpullKit"]),
+        .executable(name: "BellpullHello", targets: ["BellpullHello"]),
         .library(name: "FileIndexing", targets: ["FileIndexing"]),
         .library(name: "DictationCore", targets: ["DictationCore"]),
         .library(name: "ProcessIO", targets: ["ProcessIO"])
@@ -16,13 +18,15 @@ let package = Package(
         .package(path: "Packages/SyntaxHighlighting")
     ],
     targets: [
+        .target(name: "BellpullKit", dependencies: ["ProcessIO"]),
+        .executableTarget(name: "BellpullHello", dependencies: ["BellpullKit"]),
         .target(name: "FileIndexing"),
         .target(name: "DictationCore"),
         .target(name: "ProcessIO"),
         .target(
             name: "Bellpull",
             dependencies: [
-                "CalculatorEngine", "SyntaxHighlighting", "FileIndexing", "DictationCore", "ProcessIO"
+                "CalculatorEngine", "SyntaxHighlighting", "FileIndexing", "DictationCore", "ProcessIO", "BellpullKit"
             ],
             path: "Bellpull",
             exclude: [

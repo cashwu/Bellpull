@@ -10,6 +10,7 @@
 		0A6FDD413D8FEDDA413B69A6 /* ClipboardTextHelper in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = CEE5FA2E56073002C2DA6D6A /* ClipboardTextHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		13B95710F2DE9DF047E4363A /* FileIndexHelper in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 49189B798CFFB81477BF04CB /* FileIndexHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		146154C182E5942098439626 /* ProcessIO in Frameworks */ = {isa = PBXBuildFile; productRef = 178CFDEB3EBDCC23A9A89D7F /* ProcessIO */; };
+		718326F55D6D4EBF93847701 /* BellpullKit in Frameworks */ = {isa = PBXBuildFile; productRef = 718326F55D6D4EBF93847702 /* BellpullKit */; };
 		4E2E823C3770CECA7197A322 /* SyntaxHighlighting in Frameworks */ = {isa = PBXBuildFile; productRef = 50EFFD859DA1440BBFA4D233 /* SyntaxHighlighting */; };
 		66275B126072B140C7B407B3 /* DictationCore in Frameworks */ = {isa = PBXBuildFile; productRef = 83AF3621D45285090C0DE0B9 /* DictationCore */; };
 		6B3A9A37600C941DF38F9171 /* NOTICE.md in Resources */ = {isa = PBXBuildFile; fileRef = B36FACE26406FD2205FEF03E /* NOTICE.md */; };
@@ -95,6 +96,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Fixtures/cursor-agent-stub.sh,
+				Fixtures/hello-stub.sh,
 				BellpullEndToEndTests.entitlements,
 			);
 			target = 305D13FF966B2AD3AF293B50 /* BellpullEndToEndTests */;
@@ -233,6 +235,7 @@
 				734A9EB8A230A44DEA8F8170 /* DictationCore in Frameworks */,
 				9583044B0D2A22B8C2F47B5E /* FileIndexing in Frameworks */,
 				146154C182E5942098439626 /* ProcessIO in Frameworks */,
+				718326F55D6D4EBF93847701 /* BellpullKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -414,6 +417,7 @@
 				A57A2E80A46B7C3D0AA46D58 /* DictationCore */,
 				309DF20801974EB74FA13860 /* FileIndexing */,
 				178CFDEB3EBDCC23A9A89D7F /* ProcessIO */,
+				718326F55D6D4EBF93847702 /* BellpullKit */,
 			);
 			productName = Bellpull;
 			productReference = 5392500F86E23C099D33561D /* Bellpull.app */;
@@ -1219,6 +1223,10 @@
 		178CFDEB3EBDCC23A9A89D7F /* ProcessIO */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ProcessIO;
+		};
+		718326F55D6D4EBF93847702 /* BellpullKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BellpullKit;
 		};
 		309DF20801974EB74FA13860 /* FileIndexing */ = {
 			isa = XCSwiftPackageProductDependency;

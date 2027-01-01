@@ -12679,6 +12679,16 @@
         }
       }
     },
+    "Hello World" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哈囉世界"
+          }
+        }
+      }
+    },
     "Hex" : {
       "comment" : "Colour notation",
       "localizations" : {
