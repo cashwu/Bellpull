@@ -5,13 +5,14 @@ import os
 /// Generous: one defaults delta after a backup import carries every library at once.
 let roleMaximumFrameBytes = 32 << 20
 
-/// Typed messages both ways between two Bellpull processes, delivered on the main actor in order.
+/// Typed messages both ways between Bellpull and a child process, delivered on the main actor in order.
 @MainActor
 final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Sendable> {
     var onReceive: ((Incoming) -> Void)?
     var onClose: ((Error?) -> Void)?
     private(set) var isOpen = true
 
+    private let maximum: Int
     private let reading: FileHandle
     private let channel: DispatchIO
     /// Held so Foundation reaps the child; nil on the child's own side.
@@ -22,7 +23,8 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
     private let logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "com.cash.bellpull", category: "ProcessLink")
 
-    private init(reading: FileHandle, writing: FileHandle, child: Process?) {
+    private init(reading: FileHandle, writing: FileHandle, child: Process?, maximum: Int = roleMaximumFrameBytes) {
+        self.maximum = maximum
         self.reading = reading
         self.child = child
         channel = DispatchIO(
@@ -39,13 +41,17 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
 
     var childProcessIdentifier: pid_t? { child?.processIdentifier }
 
-    /// The child ends itself when the link closes.
-    static func spawn(_ executable: URL, arguments: [String]) throws -> ProcessLink {
+    /// Callers must terminate children that do not exit on EOF.
+    static func spawn(
+        _ executable: URL, arguments: [String], maximum: Int = roleMaximumFrameBytes,
+        environment: [String: String]? = nil
+    ) throws -> ProcessLink {
         let process = Process()
         let input = Pipe()
         let output = Pipe()
         process.executableURL = executable
         process.arguments = arguments
+        if let environment { process.environment = environment }
         process.standardInput = input
         process.standardOutput = output
         // Process already closes these in its children; this covers any spawn that bypasses it.
@@ -60,7 +66,7 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
         try? input.fileHandleForReading.close()
         try? output.fileHandleForWriting.close()
         return ProcessLink(
-            reading: output.fileHandleForReading, writing: input.fileHandleForWriting, child: process)
+            reading: output.fileHandleForReading, writing: input.fileHandleForWriting, child: process, maximum: maximum)
     }
 
     private static func closeOnExec(_ handle: FileHandle) throws {
@@ -97,10 +103,10 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
         guard isOpen, receiver == nil else { return }
         let reading = reading
         let (frames, continuation) = AsyncThrowingStream.makeStream(of: Incoming.self)
-        reader.async {
+        reader.async { [maximum] in
             do {
                 while let message = try autoreleasepool(invoking: {
-                    try PipeFraming.read(Incoming.self, from: reading, maximum: roleMaximumFrameBytes)
+                    try PipeFraming.read(Incoming.self, from: reading, maximum: maximum)
                 }) {
                     if case .terminated = continuation.yield(message) { return }
                 }
@@ -123,9 +129,9 @@ final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Se
         guard isOpen else { return }
         let channel = channel
         let writer = writer
-        writer.async { [weak self] in
+        writer.async { [weak self, maximum] in
             do {
-                let frame = try PipeFraming.encode(message, maximum: roleMaximumFrameBytes)
+                let frame = try PipeFraming.encode(message, maximum: maximum)
                 var length = frame.length
                 var data = withUnsafeBytes(of: &length) { DispatchData(bytes: $0) }
                 data.append(frame.payload.withUnsafeBytes { DispatchData(bytes: $0) })

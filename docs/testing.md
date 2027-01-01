@@ -79,6 +79,8 @@ effect leaked into a decision.
 
 ### End-to-end UI tests
 
+Build the local example with `swift build --product BellpullHello` before running HelloWorldTests or the full desktop suite.
+
 Use an unlocked macOS session. Xcode may request permission to automate the desktop on the first run.
 
 - In VS Code, expand **BellpullEndToEndTests → DesktopTests**. Select a feature or a test.

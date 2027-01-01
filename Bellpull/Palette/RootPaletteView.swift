@@ -2,6 +2,10 @@ import FileIndexing
 import SwiftUI
 
 struct RootPaletteView: View {
+    #if DEBUG
+        @Environment(\.colorScheme) private var colorScheme
+        private static let helloPath = ProcessInfo.processInfo.environment["BELLPULL_HELLO_EXECUTABLE"]
+    #endif
 
     @Environment(AppCore.self) private var core
     @Environment(PaletteState.self) private var vm
@@ -61,6 +65,11 @@ struct RootPaletteView: View {
     private var screen: any PaletteScreen {
         switch vm.mode {
         case .launcher:
+            #if DEBUG
+                if let executable = HelloSession.executable(path: Self.helloPath, query: vm.query) {
+                    return HelloScreen(session: vm.hello, executable: executable, dark: colorScheme == .dark)
+                }
+            #endif
             return LauncherScreen(
                 appIndex: appIndex, favorites: favorites, visibility: visibility,
                 currencyRates: currencyRates, core: core, vm: vm, running: selectionIsRunning,

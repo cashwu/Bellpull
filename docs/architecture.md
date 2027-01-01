@@ -207,6 +207,7 @@ Bellpull is the main app and the processes it starts, and each of those links to
 | Settings              | this executable again, `--role=settings`                            | while its window is open               |
 | `ClipboardTextHelper` | text recognition and the thumbnail for one clipboard item           | one item                               |
 | `FileIndexHelper`     | the File Search crawl                                               | one crawl                              |
+| `BellpullHello`       | an explicitly selected local Swift example in Debug, outside roles | until leaving the example, hiding the palette or quitting the app |
 | Bellpull Dictation    | the dictation model adapters, as a helper app with its own bundle   | until the idle delay or a model switch |
 
 Three rules decide where new work runs:
@@ -222,8 +223,8 @@ Three rules decide where new work runs:
   Swift process also costs about 4 MB before it does anything, so always-on work joins a process that is
   already running rather than starting one of its own.
 
-`ProcessLink.spawn` starts any executable with a typed link on its stdin and stdout, its own frame
-limit and, when asked, a pipe for its stderr, and `App/ProcessLink+Role.swift` starts this one as a
+`ProcessLink.spawn` starts any executable with a typed link on its stdin and stdout, an optional frame
+limit and an optional environment. `App/ProcessLink+Role.swift` starts this one as a
 role. A role speaks this build's `Codable` types, so
 both ends must be one build: `Platform/Processes/LaunchedExecutable.swift` pins the executable's file identity at
 launch, and a role never starts once a new install or a rebuild has replaced it; Settings then offers a

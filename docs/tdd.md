@@ -80,6 +80,15 @@ git diff --check
 - 沒有執行測試的 CI，完整驗證都在本機跑。
 - 完整測試出現失敗時，先在沒有修改的版本重跑同一組，分清是原本就有的失敗還是這次造成的，並在回報中列出。
 
+### 原生延伸功能範例
+
+執行包含 Hello World 的桌面測試前，先在同一份原始碼建置範例。以下第二個指令會操作桌面，依 §5 取得同意後再執行。
+
+```fish
+swift build --product BellpullHello
+xcodebuild test -project Bellpull.xcodeproj -scheme BellpullEndToEnd -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet -only-testing:BellpullEndToEndTests/DesktopTests/HelloWorldTests
+```
+
 ### push 前的驗證
 
 每次 push 前依序執行，rebase 之前的測試結果不算數：

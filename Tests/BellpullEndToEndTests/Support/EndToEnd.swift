@@ -44,6 +44,7 @@ enum EndToEnd {
         _ launch: Launch, preferences: [String: String] = [:],
         // Unlike `preferences`, which are launch arguments, the app can change these.
         saved: (URL) -> [String: Any] = { _ in [:] },
+        helloExecutable: URL? = nil, language: String = "en",
         prepare: (URL) throws -> Void = { _ in },
         _ steps: @MainActor (Desktop) async throws -> Void
     ) async throws {
@@ -82,8 +83,9 @@ enum EndToEnd {
             for key in ["CFFIXED_USER_HOME", "HOME", "ZDOTDIR"] {
                 app.launchEnvironment[key] = home.path
             }
+            app.launchEnvironment["BELLPULL_HELLO_EXECUTABLE"] = helloExecutable?.path
             app.launchArguments = [
-                "-AppleLanguages", "(en)", "-animationsEnabled", "NO",
+                "-AppleLanguages", "(\(language))", "-animationsEnabled", "NO",
                 "-fileSearchEnabled", "NO",
                 "-appleShortcutsEnabled", "NO", "-calendarEnabled", "NO",
                 "-compactMode", launch == .compact ? "YES" : "NO"

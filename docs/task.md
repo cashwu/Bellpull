@@ -37,7 +37,7 @@
 | `BP` | 改名為 Bellpull | [2027-01-01-bundle-id.md](superpowers/specs/2027-01-01-bundle-id.md)（T12） | T15 |
 | `DC` | 聽寫 | 尚無 | T1 |
 | `ST` | 設定視窗 | 尚無 | T1 |
-| `NE` | 原生延伸功能 | 尚無 | T8 |
+| `NE` | 原生延伸功能 | [設計](superpowers/specs/2027-01-01-native-extensions.md) | T8 |
 
 ## 待辦
 
@@ -686,16 +686,7 @@
 
 使用者希望以 [Tinycast v0.23.0 的執行端與協定](https://github.com/abue-ammar/tinycast/tree/v0.23.0/Tinycast/Features/Extensions)為基礎，獨立開發 Bellpull 的 Swift SDK（2027-01-01）。[BP-T8](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md) 已移除舊執行端。調查時無法公開取得[上游腳本](https://github.com/abue-ammar/tinycast/blob/v0.23.0/Scripts/sync-extension-protocol.sh)指向的完整 SDK，以下工作不依賴它。搬移期間保留尚未替換的 Raycast 延伸功能，首版不做商店、線上安裝或自動更新。
 
-- [ ] **NE-T1** 用 BellpullKit 在 Bellpull Dev 執行 Hello World
-  - 狀態：可開工；必要
-  - 來源：上述調查與 [BP-T8](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)
-  - 目的：開發者能用 Swift 寫一個本機延伸功能，在啟動器看到結果並操作
-  - 範圍：
-    - 從本機 `v0.23.0` 取用 TinycastProtocol v1.0.0（API 1.0）與範例需要的執行端程式碼，記錄來源、保留授權與版權聲明，不合併上游
-    - 依公開協定建立 `BellpullKit` Swift Package 和 Hello World 範例。延伸功能以獨立程序執行，不使用 `ProcessRole`，透過標準輸入與輸出傳送 JSON，由主程式繪製畫面
-    - 只在 Debug 版載入開發者明確指定的本機範例，保留[舊資料處理規則](migrations.md#native-extension-leftovers)
-  - 依賴：無
-  - 驗收：範例可建置，啟動器顯示問候文字，執行動作後文字更新。離開後子程序結束，子程序異常退出時啟動器仍可用。Release 版不載入開發範例，Raycast 指令與既有深層連結仍可用
+NE-T1 見[開發計畫](superpowers/plans/2027-01-01-native-extensions.md)。
 
 - [ ] **NE-T2** 建置、打包並在日常版本執行原生延伸功能
   - 狀態：待釐清；必要
