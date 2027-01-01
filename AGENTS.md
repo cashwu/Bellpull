@@ -23,7 +23,7 @@ Bellpull 是原生 macOS 選單列啟動器（SwiftUI + AppKit，Swift 6，最�
 ## Repository 結構
 
 ```text
-tinycast/
+Bellpull/
 ├── Bellpull/              # app 本體
 │   ├── App/               # 啟動流程與 AppCore（組裝共用服務）
 │   ├── Features/<功能>/   # 各功能的 model、service、設定與畫面

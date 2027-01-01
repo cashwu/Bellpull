@@ -34,7 +34,7 @@
 | `CA` | 行事曆 | [2026-12-29-event-editor-fields.md](superpowers/specs/2026-12-29-event-editor-fields.md)（T1） | T2 |
 | `CC` | 計算機 | [2026-12-29-calculator-dates.md](superpowers/specs/2026-12-29-calculator-dates.md)（T1、T4）、[2026-12-30-calculator-unix-dbm.md](superpowers/specs/2026-12-30-calculator-unix-dbm.md)（T3） | T4 |
 | `WG` | 小工具 | 尚無 | T1 |
-| `BP` | 改名為 Bellpull | [2027-01-01-bundle-id.md](superpowers/specs/2027-01-01-bundle-id.md)（T12） | T14 |
+| `BP` | 改名為 Bellpull | [2027-01-01-bundle-id.md](superpowers/specs/2027-01-01-bundle-id.md)（T12） | T15 |
 | `DC` | 聽寫 | 尚無 | T1 |
 
 ## 待辦
@@ -765,28 +765,21 @@
 
 ### 改名為 Bellpull
 
-共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）、T7（移除 `settings.json` 鏡像與其他隱藏的入口）、T8（移除原生延伸功能）、T9（更換匯率來源）與 T13（移除航班小工具）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)；T10（app 名稱、介面文字與品牌色）見 [plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md)。T11（程式碼、target 與檔名）見 [plans/archive/2026-12-31-rename-to-bellpull-bp-t11.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull-bp-t11.md)。T12（bundle ID 與資料遷移）見 [plans/archive/2027-01-01-bundle-id.md](superpowers/plans/archive/2027-01-01-bundle-id.md)。接下來做 T1；T14（本機資料夾）找時間做。
+共同背景：使用者決定改名為 Bellpull，不再合併上游，並移除已停用的功能（2026-12-31）。T2（改寫開發規則）、T3（移除上游的官網、CI、發版與社群檔案）、T4（移除自動更新）、T5（移除支持、聯絡與更新日誌入口）、T6（移除 Raycast 匯出檔的匯入）、T7（移除 `settings.json` 鏡像與其他隱藏的入口）、T8（移除原生延伸功能）、T9（更換匯率來源）與 T13（移除航班小工具）見 [plans/archive/2026-12-31-rename-to-bellpull.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)；T10（app 名稱、介面文字與品牌色）見 [plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull-bp-t10.md)。T11（程式碼、target 與檔名）見 [plans/archive/2026-12-31-rename-to-bellpull-bp-t11.md](superpowers/plans/archive/2026-12-31-rename-to-bellpull-bp-t11.md)。T12（bundle ID 與資料遷移）見 [plans/archive/2027-01-01-bundle-id.md](superpowers/plans/archive/2027-01-01-bundle-id.md)。T14（本機資料夾）見 [plans/archive/2027-01-01-rename-local-folder-bp-t14.md](superpowers/plans/archive/2027-01-01-rename-local-folder-bp-t14.md)。接下來做 T1；T15（新 Mac 的安裝腳本）找時間做。
 
-- [ ] **BP-T14** 每台 Mac 的本機資料夾改名為 `Bellpull`
+- [ ] **BP-T15** 新 Mac 的安裝腳本改用 Bellpull
   - 狀態：可開工；選做
-  - 來源：GitHub repo 改名後，使用者詢問本機資料夾與 T3 專案要不要一起改，決定等程式碼改名後再做（2026-12-31）
-  - 目的：本機資料夾和 repo、程式碼使用同一個名稱
-  - 範圍：每台有這個 repo 的 Mac（目前是 M5 與 M2）各做一次，先做完一台並確認正常，再做下一台
-    - `~/Github/tinycast` 改為 `~/Github/Bellpull`；既有的 git worktree 用 `git worktree repair` 修復
-    - T3 專案的路徑與標題；不是新增專案，否則舊的對話會留在另一個專案
-    - `~/.claude/projects/` 中依路徑存放的專案記憶與對話紀錄
-    - 每天檢查上游新版本的 T3 排程，以及 repo 以外其他寫死路徑的個人設定
-    - `AGENTS.md` 的 Repository 結構中的根目錄名稱
-    - `build/` 的建置快取記錄舊路徑，要重新建置
-  - 注意：
-    - 改名會讓進行中的工作階段失去工作目錄。執行前確認那台 Mac 沒有工作在跑、沒有未 commit 的修改，並取得使用者同意
-    - 不能從這個資料夾裡的工作階段執行，改由使用者在終端機執行，或從別的專案的工作階段執行
-    - 先確認 T3 改路徑後舊對話能不能繼續；不能的話，由使用者決定要不要改
-  - 依賴：BP-T11
+  - 來源：BP-T14 的 review 發現個人設定（chezmoi）的 `scripts/new-mac/` 仍使用舊名稱，使用者同意另開 task（2027-01-01）
+  - 目的：在新 Mac 執行安裝腳本時，會取得、建置並安裝 Bellpull
+  - 現況：`bootstrap.sh` 會 clone 到 `~/Github/tinycast`；`build-tinycast.sh` 檢查 `Tinycast.xcodeproj`，現在一定會停在這裡。完成之前不執行 `bootstrap.sh projects`
+  - 範圍：
+    - `bootstrap.sh` 的專案名稱、安裝路徑、建置腳本與產物改為 Bellpull
+    - 建置腳本改名，版本號、build 號與建置指令依 [tdd.md §7](tdd.md#7-建置與安裝日常版本)，不再查詢上游的版本與 build 號
+    - `docs/new-mac.md` 的說明；確認和官方版 Tinycast 並存的限制在換 bundle ID 之後是否還需要
+  - 依賴：BP-T11、BP-T12、BP-T14
   - 驗收：
-    - 兩台的專案在 T3 仍併在一起，舊對話看得到，新對話能讀到原本的專案記憶
-    - `git worktree list` 沒有失效的路徑（原本就失效的除外），`git status` 正常
-    - 完整驗證通過，每日排程能執行
+    - 不帶 `~/Github/Bellpull` 的環境中，腳本 clone 到 `~/Github/Bellpull` 並建置出通過簽章檢查的 `Bellpull.app`；已有這個資料夾時不重複 clone
+    - 個人設定中沒有指向舊資料夾、舊專案檔或舊產物的地方
 
 - [ ] **BP-T1** 重拍 README 的截圖
   - 狀態：可開工；選做
