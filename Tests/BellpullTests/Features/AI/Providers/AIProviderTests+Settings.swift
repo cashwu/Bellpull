@@ -166,6 +166,24 @@ extension AISuite.AIProviderTests {
         #expect(without.defaultModel == .appleIntelligence)
     }
 
+    @MainActor
+    @Test func usageAlertsShowOffWhileTheMenuBarUsageIsOffAndKeepTheChoice() throws {
+        let scratch = try ScratchDefaults("ai-settings")
+        let store = AISettingsStore(defaults: scratch.defaults)
+        #expect(!store.usageMenuBarEnabled)
+        #expect(!store.usageAlertsActive)
+        #expect(store.usageAlertsEnabled)
+
+        store.usageMenuBarEnabled = true
+        #expect(store.usageAlertsActive)
+
+        store.usageAlertsActive = false
+        store.usageMenuBarEnabled = false
+        store.usageMenuBarEnabled = true
+        #expect(!store.usageAlertsActive)
+        #expect(!AISettingsStore(defaults: scratch.defaults).usageAlertsEnabled)
+    }
+
     // MARK: Connections
 
     @MainActor

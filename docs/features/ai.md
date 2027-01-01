@@ -968,7 +968,8 @@ account’s data. The menu-bar switch controls the status item and alerts indepe
 **Usage alerts** (`aiUsageAlerts`, on by default) shows a HUD when a window crosses 80% or 95%,
 and when one that was at least 80% falls below half of where it was, which only a reset does.
 `PlanUsageAlertPolicy` compares one read with the one before it, so a limit already high at launch
-stays quiet, and each refresh earns one notice at most, the most severe.
+stays quiet, and each refresh earns one notice at most, the most severe. While the menu-bar switch is
+off the row is disabled and shows off; the stored choice is kept and returns with the switch.
 
 `PlanUsageTests` covers both providers' replies, reset credits, window thresholds and pace,
 pinning, alerts, display text and the order of overlapping reads.

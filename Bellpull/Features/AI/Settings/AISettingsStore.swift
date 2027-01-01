@@ -31,6 +31,11 @@ final class AISettingsStore {
     var usageAlertsEnabled: Bool {
         didSet { defaults.set(usageAlertsEnabled, forKey: AppSettingsKey.aiUsageAlerts.rawValue) }
     }
+    /// The stored choice survives the menu-bar switch going off, though no alert is sent meanwhile.
+    var usageAlertsActive: Bool {
+        get { usageMenuBarEnabled && usageAlertsEnabled }
+        set { usageAlertsEnabled = newValue }
+    }
     /// Appended to `AIInstructions.preamble` on every turn, so it is billed on every turn.
     var systemPrompt: String {
         didSet { defaults.set(systemPrompt, forKey: AppSettingsKey.aiSystemPrompt.rawValue) }

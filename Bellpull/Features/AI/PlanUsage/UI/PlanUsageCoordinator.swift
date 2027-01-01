@@ -170,7 +170,7 @@ final class PlanUsageCoordinator {
     }
 
     private func alert(_ provider: PlanUsage.Provider, from previous: PlanUsage?, to usage: PlanUsage) {
-        guard aiSettings.usageMenuBarEnabled, aiSettings.usageAlertsEnabled,
+        guard aiSettings.usageAlertsActive,
             let alert = PlanUsageAlertPolicy.alert(for: provider, from: previous, to: usage)
         else { return }
         switch alert.kind {
