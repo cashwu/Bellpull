@@ -79,7 +79,7 @@ effect leaked into a decision.
 
 ### End-to-end UI tests
 
-Build the local example with `swift build --product BellpullHello` before running HelloWorldTests or the full desktop suite.
+Before the full desktop suite, build the signed Bellpull Dev app, run `swift build --product BellpullHello` and package the fixture with `Scripts/package-native-extension.sh BellpullHello demo`. See [native extension tests](tdd.md#原生延伸功能範例).
 
 Use an unlocked macOS session. Xcode may request permission to automate the desktop on the first run.
 

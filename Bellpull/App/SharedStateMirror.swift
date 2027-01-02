@@ -16,6 +16,7 @@ enum SharedDomain: String, Codable, CaseIterable, Sendable {
     case launcherRanking
     case frequentEmoji
     case calculatorHistory
+    case nativeExtensions
     case menuItemRanking
 }
 

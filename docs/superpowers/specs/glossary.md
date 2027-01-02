@@ -46,7 +46,8 @@
 | 術語 | 程式碼名稱 | 意思 |
 |---|---|---|
 | 原生延伸功能 | `BellpullKit` | 用 Swift SDK 編寫的獨立程序，由啟動器顯示畫面 |
-| Hello World 範例 | `BellpullHello`、`HelloSession` | 開發者指定的範例執行檔與主程式管理它的工作階段 |
+| Hello World 範例 | `BellpullHello`、`HelloSession` | 開發者指定的範例執行檔，與範例及已安裝套件共用的工作階段型別 |
+| 原生延伸功能套件 | `NativeExtensionStore` | 管理本機已簽章的執行檔與各次安裝的核准狀態 |
 
 ## Raycast 延伸功能
 

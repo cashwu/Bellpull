@@ -24,7 +24,7 @@
 ### 同步、延伸功能與介面
 
 - **資料夾同步**：透過 Synology Drive 之類的同步資料夾，在多台 Mac 之間同步偏好設定、快速連結、AI 指令、別名、快速鍵、筆記與文字片段等內容。
-- **[原生延伸功能範例](docs/superpowers/specs/2027-01-01-native-extensions.md)**：Bellpull Dev 可用 BellpullKit 執行開發者指定的 Hello World。
+- **[原生延伸功能](docs/superpowers/specs/2027-01-01-native-extensions.md)**：在設定中安裝、核准或撤銷同團隊簽署的 BellpullKit 本機套件。輸入 `native <識別碼>` 執行。
 - **Raycast 延伸功能**：可以安裝並執行 Raycast 延伸功能，預設關閉。內建 Safari、Speedtest、Image Modification 與 UUID Generator。
 - **表單草稿**：新增或編輯快速連結、文字片段、行程與自訂指令時，沒儲存的內容會留在啟動器的「草稿」區段，可以接著填或刪除。
 - **從剪貼簿歷史貼進表單**：在上述表單中打開剪貼簿歷史，選一筆就貼進原本的欄位並回到表單。

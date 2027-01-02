@@ -1,0 +1,132 @@
+import Observation
+import CryptoKit
+import Foundation
+import Security
+import os
+
+@MainActor @Observable final class NativeExtensionStore {
+    struct Item: Codable, Equatable, Sendable {
+        let id: String
+        let generation: UUID
+        let digest: Data
+        var approved: Bool
+        var command: String { "native " + id }
+    }
+
+    private(set) var items: [Item] = []
+    private let root: URL
+    private let verify: @Sendable (URL) throws -> String
+    private var index: URL { root.appending(path: "installed.json") }
+
+    init(root: URL, verify: @escaping @Sendable (URL) throws -> String) {
+        self.root = root
+        self.verify = verify
+        reload()
+    }
+
+    func reload() {
+        items = (try? read()) ?? []
+    }
+
+    private func read() throws -> [Item] {
+        do { return try JSONDecoder().decode([Item].self, from: Data(contentsOf: index)) }
+        catch CocoaError.fileReadNoSuchFile { return [] }
+    }
+
+    private func save(_ next: [Item]) throws {
+        try JSONEncoder().encode(next).write(to: index, options: .atomic)
+        items = next
+    }
+
+    func install(_ file: URL) async throws {
+        let generation = UUID()
+        let destination = root.appending(path: generation.uuidString)
+        do {
+            let item = try await Self.stage(file, destination, generation, verify)
+            try Task.checkCancellation()
+            var next = try read()
+            let old = next.first { $0.id == item.id }
+            next.removeAll { $0.id == item.id }
+            next.append(item)
+            try save(next)
+            if let old { try? FileManager.default.removeItem(at: root.appending(path: old.generation.uuidString)) }
+        } catch {
+            try? FileManager.default.removeItem(at: destination)
+            throw error
+        }
+    }
+
+    @concurrent private static func stage(
+        _ source: URL, _ url: URL, _ generation: UUID, _ verify: @Sendable (URL) throws -> String
+    ) async throws -> Item {
+        let fm = FileManager.default
+        guard try source.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+            throw CocoaError(.fileReadUnsupportedScheme)
+        }
+        try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let bytes = try Data(contentsOf: source)
+        try bytes.write(to: url, options: .withoutOverwriting)
+        try fm.setAttributes([.posixPermissions: 0o500], ofItemAtPath: url.path)
+        return Item(id: try verify(url), generation: generation, digest: Data(SHA256.hash(data: bytes)), approved: false)
+    }
+
+    func setApproved(_ approved: Bool, for item: Item) throws {
+        var next = try read()
+        guard let i = next.firstIndex(of: item) else { throw CocoaError(.fileReadCorruptFile) }
+        next[i].approved = approved
+        try save(next)
+    }
+
+    func executable(for item: Item) async throws -> URL {
+        guard item.approved, items.contains(item) else { throw CocoaError(.fileReadNoPermission) }
+        let url = root.appending(path: item.generation.uuidString)
+        try await Self.validate(url, item, verify)
+        try Task.checkCancellation()
+        guard try read().contains(item) else { throw CocoaError(.fileReadNoPermission) }
+        return url
+    }
+
+    @concurrent private static func validate(
+        _ url: URL, _ item: Item, _ verify: @Sendable (URL) throws -> String
+    ) async throws {
+        guard try verify(url) == item.id,
+            try Data(SHA256.hash(data: Data(contentsOf: url))) == item.digest
+        else { throw CocoaError(.fileReadCorruptFile) }
+    }
+}
+
+enum NativeSignature {
+    static func verify(_ url: URL) throws -> String {
+        let flags = SecCSFlags()
+        var host: SecCode?
+        var hostCode: SecStaticCode?
+        var hostInfo: CFDictionary?
+        var code: SecStaticCode?
+        var info: CFDictionary?
+        var requirement: SecRequirement?
+        let denied = CocoaError(.fileReadNoPermission)
+        guard SecCodeCopySelf(flags, &host) == errSecSuccess, let host,
+            SecCodeCopyStaticCode(host, flags, &hostCode) == errSecSuccess, let hostCode,
+            SecCodeCopySigningInformation(hostCode, SecCSFlags(rawValue: kSecCSSigningInformation), &hostInfo) == errSecSuccess,
+            let team = (hostInfo as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] as? String,
+            team.wholeMatch(of: /[A-Z0-9]{10}/) != nil,
+            SecRequirementCreateWithString(
+                "anchor apple generic and certificate leaf[subject.OU] = \"\(team)\"" as CFString,
+                flags, &requirement) == errSecSuccess, let requirement,
+            SecStaticCodeCreateWithPath(url as CFURL, flags, &code) == errSecSuccess, let code,
+            SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures), requirement) == errSecSuccess,
+            SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess,
+            let fields = info as? [String: Any],
+            fields[kSecCodeInfoTeamIdentifier as String] as? String == team,
+            let identifier = fields[kSecCodeInfoIdentifier as String] as? String,
+            let match = identifier.wholeMatch(of: /com\.cash\.bellpull\.native\.([a-z][a-z0-9-]{0,62})/)
+        else {
+            Logger(subsystem: Bundle.main.bundleIdentifier ?? "Bellpull", category: "NativeSession")
+                .error("Signature rejected (host: \(hostInfo != nil), requirement: \(requirement != nil), code: \(code != nil), info: \(info != nil))")
+            throw NSError(domain: NSCocoaErrorDomain, code: denied.errorCode, userInfo: [
+                NSLocalizedDescriptionKey: String(localized: "Check the file and make sure it was signed by the same team as Bellpull.")
+            ])
+        }
+        return String(match.1)
+    }
+}

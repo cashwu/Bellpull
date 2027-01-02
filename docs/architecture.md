@@ -207,7 +207,7 @@ Bellpull is the main app and the processes it starts, and each of those links to
 | Settings              | this executable again, `--role=settings`                            | while its window is open               |
 | `ClipboardTextHelper` | text recognition and the thumbnail for one clipboard item           | one item                               |
 | `FileIndexHelper`     | the File Search crawl                                               | one crawl                              |
-| `BellpullHello`       | an explicitly selected local Swift example in Debug, outside roles | until leaving the example, hiding the palette or quitting the app |
+| BellpullKit child     | approved native packages in either build, or an explicitly selected example in Debug, outside roles | until leaving the command, hiding the palette, receiving a package change or quitting the app |
 | Bellpull Dictation    | the dictation model adapters, as a helper app with its own bundle   | until the idle delay or a model switch |
 
 Three rules decide where new work runs:
@@ -267,7 +267,7 @@ and nothing is copied.
   pane keeps the user's latest input while the main app catches up. Each process writes the
   resulting values into its defaults before its stores reload, since cfprefsd delivers writes late.
   Quicklinks, chat presets, custom quick actions, the login item and the learning stores (ranking,
-  frequent emoji, calculator history) are domains, re-read whole. Presets wait until AI is enabled.
+  frequent emoji, calculator history, menu item ranking and native extensions) are domains, re-read whole. Presets wait until AI is enabled.
   The ranking's write settles before the peer is told. A store a pane writes outside defaults must
   be a `SharedDomain`, or the main app writes
   its stale copy back; `AppCore` binds every case in a switch, so a new one fails to build until both

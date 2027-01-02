@@ -27,6 +27,23 @@ struct HelloSessionTests {
         try await until { session.failed }
     }
 
+    @Test func retryShowsLoadingWhileValidatingInstalledPackageE3() async throws {
+        let scratch = try ScratchDirectory()
+        let store = NativeExtensionStore(root: scratch.url) { _ in "demo" }
+        try await store.install(URL(filePath: "/usr/bin/false"))
+        try store.setApproved(true, for: #require(store.items.first))
+        let item = try #require(store.items.first)
+        let session = HelloSession()
+        defer { session.stop() }
+        session.activate(item, in: store, locale: "en", dark: false)
+        try await until { session.failed }
+        session.activate(item, in: store, locale: "en", dark: false)
+        #expect(session.waiting)
+        #expect(!session.failed)
+        try await until { session.failed }
+        #expect(!session.waiting)
+    }
+
     @Test func lateFramesCannotReplaceANewerGreetingE2() async throws {
         let scratch = try ScratchDirectory()
         defer { withExtendedLifetime(scratch) {} }
@@ -131,6 +148,39 @@ struct HelloSessionTests {
         session.prepareForTermination()
         #expect(session.pid == nil)
         try await until { children.allSatisfy { kill($0, 0) == -1 && errno == ESRCH } }
+    }
+
+    @Test func childExitCancelsActionValidationE3() async throws {
+        let scratch = try ScratchDirectory()
+        let root = scratch.url.appending(path: "packages")
+        let json = #"{"type":"render","revision":1,"ui":{"type":"detail","isLoading":false,"markdown":"ready","actions":[{"id":"greet","title":"Greet"}]}}"#
+        let source = try script(in: scratch, "printf '\\\(String(json.utf8.count, radix: 8))\\000\\000\\000%s' '\(json)'\nexec /bin/sleep 30")
+        let setup = NativeExtensionStore(root: root) { _ in "demo" }
+        try await setup.install(source)
+        try setup.setApproved(true, for: #require(setup.items.first))
+        let item = try #require(setup.items.first)
+        let session = HelloSession()
+        defer { session.prepareForTermination() }
+        let (events, sender) = AsyncStream<Bool>.makeStream()
+        let gate = DispatchSemaphore(value: 0)
+        defer { gate.signal() }
+        let store = NativeExtensionStore(root: root) { _ in
+            sender.yield(false)
+            _ = gate.wait(timeout: .now() + 5)
+            sender.yield(Task.isCancelled)
+            sender.finish()
+            return "demo"
+        }
+        session.activate(try await setup.executable(for: item), locale: "en", dark: false)
+        try await until { session.text == "ready" }
+        let active = try #require(session.pid)
+        session.activate(item, in: store, locale: "en", dark: false)
+        var iterator = events.makeAsyncIterator()
+        _ = await iterator.next()
+        kill(active, SIGKILL)
+        try await until { session.failed }
+        gate.signal()
+        #expect(await iterator.next() == true)
     }
 
     private func script(in scratch: ScratchDirectory, _ body: String) throws -> URL {

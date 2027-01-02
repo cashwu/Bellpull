@@ -4,7 +4,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         fallbacks, widgets, clipboard, snippets, fileSearch, screenshots, windowManagement, navigation, notes,
         calendar,
         emoji,
-        dictation, ai, chatPresets, quickActions, raycastExtensions, permissions, backup, about
+        dictation, ai, chatPresets, quickActions, nativeExtensions, raycastExtensions, permissions, backup, about
 
     /// The sidebar's panes, in its order.
     static let allCases: [SettingsTab] = SettingsSection.allCases.flatMap(\.tabs)
@@ -42,6 +42,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .ai: "ai"
         case .chatPresets: "chat-presets"
         case .quickActions: "quick-actions"
+        case .nativeExtensions: "native-extensions"
         case .raycastExtensions: "raycast-extensions"
         case .permissions: "permissions"
         case .backup: "backup"
@@ -63,6 +64,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .ai: return String(localized: "AI")
         case .chatPresets: return String(localized: "Chat Presets")
         case .quickActions: return String(localized: "Quick Actions")
+        case .nativeExtensions: return String(localized: "Bellpull Native Extensions")
         case .raycastExtensions: return String(localized: "Raycast Extensions")
         case .dictation: return String(localized: "Dictation")
         case .fileSearch: return String(localized: "File Search")
@@ -94,6 +96,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .ai: return "sparkles"
         case .chatPresets: return "text.bubble.fill"
         case .quickActions: return "wand.and.sparkles"
+        case .nativeExtensions: return "shippingbox.fill"
         case .raycastExtensions: return "puzzlepiece.fill"
         case .dictation: return "waveform"
         case .fileSearch: return "doc.text.magnifyingglass"
@@ -120,7 +123,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .windowManagement, .screenshots: return .mint
         case .notes: return .yellow
         case .systemActions, .emoji: return .orange
-        case .calendar, .raycastExtensions: return .red
+        case .calendar, .nativeExtensions, .raycastExtensions: return .red
         case .appleShortcuts, .dictation: return .pink
         case .ai, .chatPresets: return .purple
         case .clipboard, .quickActions, .widgets: return .indigo
@@ -157,7 +160,7 @@ enum SettingsSection: CaseIterable, Identifiable {
             return [
                 .clipboard, .snippets, .fileSearch, .screenshots, .windowManagement, .navigation,
                 .notes, .calendar, .emoji, .dictation, .ai, .chatPresets, .quickActions,
-                .raycastExtensions
+                .raycastExtensions, .nativeExtensions
             ]
         case .advanced: return [.backup, .about]
         }

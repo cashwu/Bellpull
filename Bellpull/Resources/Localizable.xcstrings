@@ -3811,6 +3811,16 @@
         }
       }
     },
+    "Allow this extension to run without a sandbox?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許這個延伸功能在沙盒外執行嗎？"
+          }
+        }
+      }
+    },
     "Allows asking AI about a screenshot." : {
       "localizations" : {
         "zh-Hant" : {
@@ -5177,6 +5187,36 @@
         }
       }
     },
+    "Approve" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核准"
+          }
+        }
+      }
+    },
+    "Approve in Bellpull Native Extensions settings first." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請先在「原生延伸功能」設定中核准。"
+          }
+        }
+      }
+    },
+    "Approve…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核准…"
+          }
+        }
+      }
+    },
     "Apps Changing Keys" : {
       "localizations" : {
         "zh-Hant" : {
@@ -6184,6 +6224,26 @@
         }
       }
     },
+    "Check the file and make sure it was signed by the same team as Bellpull." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請檢查檔案，確認簽章團隊與 Bellpull 相同。"
+          }
+        }
+      }
+    },
+    "Choose a signed .bellpull file. Updates require approval again." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇已簽章的 .bellpull 檔案。更新後需要重新核准。"
+          }
+        }
+      }
+    },
     "Choose Date & Time…" : {
       "localizations" : {
         "zh-Hant" : {
@@ -6230,6 +6290,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法拷貝 %@ 的資料"
+          }
+        }
+      }
+    },
+    "Couldn’t change native extensions" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法變更原生延伸功能"
+          }
+        }
+      }
+    },
+    "Couldn’t save approval. Check the extension list and storage permissions." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存核准狀態。請檢查延伸功能清單和儲存權限。"
           }
         }
       }
@@ -13893,6 +13973,16 @@
         }
       }
     },
+    "Install or Update…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安裝或更新…"
+          }
+        }
+      }
+    },
     "Install the Codex CLI to use your Codex account." : {
       "localizations" : {
         "zh-Hant" : {
@@ -16051,6 +16141,16 @@
         }
       }
     },
+    "Bellpull Native Extensions" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生延伸功能"
+          }
+        }
+      }
+    },
     "Nature" : {
       "localizations" : {
         "zh-Hant" : {
@@ -18095,6 +18195,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "與 App Store 的 App 相同，只有管理員能移動它。請改為在 Finder 中將其拖到垃圾桶。"
+          }
+        }
+      }
+    },
+    "Only approve %@ if you trust it. It can access your files and the network." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在信任 %@ 時才核准。這個延伸功能可以存取檔案與網路。"
           }
         }
       }
@@ -21247,6 +21357,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用文字片段關鍵字前，請先檢查按鍵取用權限。"
+          }
+        }
+      }
+    },
+    "Revocation failed. The extension may still run. Check storage permissions." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤銷失敗，延伸功能可能仍可執行。請檢查儲存權限。"
+          }
+        }
+      }
+    },
+    "Revoke" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤銷"
           }
         }
       }

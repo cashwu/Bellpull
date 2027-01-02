@@ -19,6 +19,7 @@ struct SettingsDetailView: View {
             case .ai: AISettingsView()
             case .chatPresets: ChatPresetsSettingsView()
             case .quickActions: QuickActionsSettingsView()
+            case .nativeExtensions: NativeExtensionsSettingsView()
             case .raycastExtensions: RaycastExtensionsSettingsView()
             case .dictation: DictationSettingsView()
             case .fileSearch: FileSearchSettingsView()

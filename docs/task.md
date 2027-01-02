@@ -676,14 +676,7 @@
 
 使用者希望以 [Tinycast v0.23.0 的執行端與協定](https://github.com/abue-ammar/tinycast/tree/v0.23.0/Tinycast/Features/Extensions)為基礎，獨立開發 Bellpull 的 Swift SDK（2027-01-01）。[BP-T8](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md) 已移除舊執行端。調查時無法公開取得[上游腳本](https://github.com/abue-ammar/tinycast/blob/v0.23.0/Scripts/sync-extension-protocol.sh)指向的完整 SDK，以下工作不依賴它。搬移期間保留尚未替換的 Raycast 延伸功能，首版不做商店、線上安裝或自動更新。
 
-NE-T1 見[開發計畫](superpowers/plans/2027-01-01-native-extensions.md)。
-
-- [ ] **NE-T2** 建置、打包並在日常版本執行原生延伸功能
-  - 狀態：待釐清；必要
-  - 來源：上述調查。舊執行端要求指定簽章團隊，當時日常版本未設定，所有原生延伸功能都無法執行
-  - 目的：開發者能重複建置及打包，使用者能在日常版本執行受信任的本機延伸功能
-  - 開工前要確認：日常版本信任哪些簽章身分、如何安裝與更新本機套件，以及使用者如何核准與撤銷權限
-  - 依賴：NE-T1
+NE-T1、NE-T2 見[開發計畫](superpowers/plans/2027-01-01-native-extensions.md)。
 
 - [ ] **NE-T3** 按需求擴充原生延伸功能的整合入口
   - 狀態：待釐清；選做

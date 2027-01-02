@@ -45,6 +45,13 @@ extension AppCore {
             .init(
                 observe: { [calcHistory] in _ = calcHistory.entries },
                 reload: { [calcHistory] in calcHistory.reload() })
+        case .nativeExtensions:
+            .init(
+                observe: { [nativeExtensions] in _ = nativeExtensions.items },
+                reload: { [nativeExtensions, palette] in
+                    palette.hello.prepareForTermination()
+                    nativeExtensions.reload()
+                })
         case .menuItemRanking:
             .init(
                 observe: { [menuItemRanking] in _ = menuItemRanking.revision },

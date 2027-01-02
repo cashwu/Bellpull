@@ -120,7 +120,8 @@ enum SettingsSearchCatalog {
         + appleShortcuts + fallbacks + widgets + clipboard + permissions + snippets + fileSearch + screenshots
         + windowManagement
         + navigation + notes + calendar + emoji + ai + chatPresets + quickActions + dictation
-        + raycastExtensions + backup + about
+        + raycastExtensions + [.init(pane: .nativeExtensions, keywords: ["native", "BellpullKit", "install"])]
+        + backup + about
 
     private static let general: [SettingsSearchEntry] = [
         .init(pane: .general, keywords: ["preferences", "settings"]),

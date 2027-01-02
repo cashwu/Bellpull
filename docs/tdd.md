@@ -82,11 +82,13 @@ git diff --check
 
 ### 原生延伸功能範例
 
-執行包含 Hello World 的桌面測試前，先在同一份原始碼建置範例。以下第二個指令會操作桌面，依 §5 取得同意後再執行。
+執行包含 Hello World 的桌面測試前，先在同一份原始碼建置範例。先建置簽章的 Bellpull Dev，供打包腳本取得簽章身分。以下最後一個指令會操作桌面，依 §5 取得同意後再執行。
 
 ```fish
 swift build --product BellpullHello
-xcodebuild test -project Bellpull.xcodeproj -scheme BellpullEndToEnd -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet -only-testing:BellpullEndToEndTests/DesktopTests/HelloWorldTests
+Scripts/package-native-extension.sh BellpullHello demo
+Scripts/check-native-signature.sh
+xcodebuild test -project Bellpull.xcodeproj -scheme BellpullEndToEnd -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet -only-testing:BellpullEndToEndTests/DesktopTests/HelloWorldTests -only-testing:BellpullEndToEndTests/DesktopTests/NativePackageTests
 ```
 
 ### push 前的驗證

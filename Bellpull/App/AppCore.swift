@@ -6,6 +6,8 @@ import AppKit
 final class AppCore {
     static let shared = AppCore()
 
+    let nativeExtensions = NativeExtensionStore(
+        root: AppPaths.applicationSupport().appending(path: "NativePackages"), verify: NativeSignature.verify)
     let launcherRanking: LauncherRankingStore
     let appIndex: AppIndex
     let customCommands = CustomCommandStore()
@@ -788,9 +790,7 @@ final class AppCore {
     }
 
     func prepareForTermination() {
-        #if DEBUG
-            palette.hello.prepareForTermination()
-        #endif
+        palette.hello.prepareForTermination()
         if settings.dictationEnabled { dictationCoordinator.prepareForTermination() }
         folderSyncCoordinator.prepareForTermination()
         contentFolders.stop()
