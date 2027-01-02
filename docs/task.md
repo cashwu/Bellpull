@@ -37,7 +37,7 @@
 | `BP` | 改名為 Bellpull | [2027-01-01-bundle-id.md](superpowers/specs/2027-01-01-bundle-id.md)（T12） | T15 |
 | `DC` | 聽寫 | 尚無 | T1 |
 | `ST` | 設定視窗 | 尚無 | T1 |
-| `NE` | 原生延伸功能 | [設計](superpowers/specs/2027-01-01-native-extensions.md) | T9 |
+| `NE` | 原生延伸功能 | [設計](superpowers/specs/2027-01-01-native-extensions.md) | T11 |
 
 ## 待辦
 
@@ -682,7 +682,7 @@ NE-T1、NE-T2、NE-T4、NE-T5、NE-T6、NE-T7 見[開發計畫](superpowers/plan
   - 狀態：待釐清；選做
   - 來源：上述調查與 [BP-T8 移除的整合入口](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md)
   - 目的：使用者能從常用入口操作已安裝的原生延伸功能
-  - 開工前要確認：哪些實際指令需要設定頁、快速鍵、小工具或背景排程，以及如何區分新指令與舊資料中的識別碼
+  - 開工前要確認：哪些指令需要小工具或背景排程。多指令、快速鍵與設定頁由 NE-T10 處理
   - 依賴：NE-T2
 
 #### 內建延伸功能原生化與移除 JavaScriptCore Extension runtime
@@ -713,6 +713,24 @@ NE-T4～T7 共同驗收：
   - 開工前要確認：核對 [Ookla 授權合約](https://www.speedtest.net/about/eula)、[使用條款](https://www.speedtest.net/about/terms)與[隱私權政策](https://www.speedtest.net/about/privacy)，確認允許從圖形介面呼叫 CLI。確認支援版本及官方執行檔雜湊，釐清結果 ID 為空時的處理方式
   - 依賴：NE-T5
   - 驗收：不代為下載或散布 CLI。每次執行前驗證檔案，未同意或驗證失敗時不啟動。版本變更或撤銷後須重新同意。驗證取消、空 ID、重複結果只記一次，以及結束 app 後重新啟動能清除殘留的測速暫存副本。實際連外測速前另取得使用者同意
+
+#### 獨立 Plugin 與 SDK
+
+- [ ] **NE-T10** 擴充 BellpullKit 的多指令、快速鍵與設定頁整合
+  - 狀態：可開工；必要
+  - 來源：使用者於 2027-01-02 希望擴充 [NE-T2 的單一指令套件](superpowers/specs/2027-01-01-native-extensions.md)，供獨立 Plugin 使用
+  - 目的：安裝一個 Plugin 後，能在啟動器搜尋多個指令、分別設定快速鍵，並在設定頁調整偏好
+  - 範圍：提供指令宣告、穩定識別碼、快速鍵與設定頁的 SDK 介面，沿用套件簽章與核准流程
+  - 依賴：NE-T2
+  - 驗收：用同一個範例套件驗證多指令、快速鍵及偏好保存，撤銷後無法執行
+
+- [ ] **NE-T11** 將四個內建延伸功能各自打包成獨立 Plugin
+  - 狀態：可開工；必要
+  - 來源：使用者於 2027-01-02 希望[四個原生延伸功能](superpowers/plans/2027-01-01-native-extensions.md)能各自更新，無須重建 Bellpull
+  - 目的：使用者可分別安裝、更新與移除 UUID Generator、Speedtest、Safari 和 Image Modification
+  - 範圍：各自產生簽章的 `.bellpull` 套件，保留既有指令、快速鍵、偏好、紀錄與深層連結
+  - 依賴：NE-T8、NE-T10
+  - 驗收：不重建主程式即可分別更新四個套件，40 個指令不重複列出，移除其中一個不影響其他套件
 
 ### 改名為 Bellpull
 
