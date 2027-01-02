@@ -179,6 +179,10 @@ struct RaycastRenderNode: Sendable, Hashable, Identifiable {
 struct RaycastRenderTree: Sendable, Equatable {
     let screens: [RaycastRenderNode]
 
+    init(root: RaycastRenderNode) {
+        screens = [RaycastRenderNode(id: 0, type: "__screen", children: [root])]
+    }
+
     init?(json: String) {
         guard let data = json.data(using: .utf8),
             let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],

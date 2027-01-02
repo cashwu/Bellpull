@@ -10,6 +10,7 @@ struct NativeExtensionsSettingsView: View {
     var body: some View {
         let store = core.nativeExtensions
         Form {
+            UUIDGeneratorSettings()
             Section {
                 Button("Install or Update…") { picking = true }
                     .disabled(file != nil)
@@ -62,5 +63,89 @@ struct NativeExtensionsSettingsView: View {
             failure = approved ? String(localized: "Couldn’t save approval. Check the extension list and storage permissions.")
                 : String(localized: "Revocation failed. The extension may still run. Check storage permissions.")
         }
+    }
+}
+
+private struct UUIDGeneratorSettings: View {
+    @Environment(AppCore.self) private var core
+    @Environment(RaycastExtensionLibrary.self) private var library
+    @State private var confirming = false
+    @State private var failed = false
+    @State private var preferencesReady = false
+    @State private var readFailed = false
+    private let name = "uuid-generator"
+    @Environment(VisibilityStore.self) private var visibility
+    private static let owner = RaycastBundledExtensions.app.uuidGenerator
+
+    var body: some View {
+        let store = core.nativeExtensions
+        Section {
+            if store.uuidApproved {
+                Button("Revoke UUID Generator", role: .destructive) { change(false) }
+            } else {
+                Button("Approve UUID Generator…") { confirming = true }
+            }
+            if let owner = Self.owner {
+                DisclosureGroup("Commands") {
+                    RaycastExtensionIconRow(installed: owner)
+                    ForEach(owner.manifest.commands, id: \.name) { command in
+                        let entry = owner.launcherEntry(for: command)
+                        LabeledContent {
+                            AliasField(entry: entry).settingsEnabled(visibility.isItemVisible(entry))
+                            ShortcutRecorder(action: .raycastCommand(entryID: entry.id))
+                            LauncherVisibilityToggle(entry: entry)
+                        } label: {
+                            Text(verbatim: command.uuidTitle)
+                        }
+                    }
+                }
+            }
+            if preferencesReady {
+                Toggle("Uppercase Letters", isOn: flag("upperCaseLetters"))
+                Toggle("Base32 Encoding for UUID v7", isOn: flag("base32Encoding"))
+                TextField("UUID v5 Namespace", text: text("uuidNamespace", fallback: ""))
+                Picker("Default Action", selection: text("defaultAction", fallback: "copy")) {
+                    Text("Copy").tag("copy")
+                    Text("Paste").tag("paste")
+                }
+            } else if readFailed {
+                Text("Couldn’t read or save UUID history.")
+            }
+        } header: {
+            Text("UUID Generator")
+        } footer: {
+            Text("Built in. Approval enables nine commands independently of Raycast Extensions.")
+        }
+        .task {
+            do {
+                try await library.prepareUUID()
+                preferencesReady = true
+            } catch {
+                if !Task.isCancelled { readFailed = true }
+            }
+        }
+        .confirmationDialog("Allow UUID Generator to run?", isPresented: $confirming) {
+            Button("Approve UUID Generator") { change(true) }
+        } message: {
+            Text("This built-in extension runs outside the sandbox. It can copy or paste identifiers and store history on this Mac.")
+        }
+        .alert("Couldn’t save UUID Generator approval", isPresented: $failed) {
+            Button("OK") {}
+        }
+    }
+
+    private func flag(_ key: String) -> Binding<Bool> {
+        Binding(get: { library.preference(extension: name, key: key) == .bool(true) },
+                set: { library.setPreference(extension: name, key: key, value: .bool($0)) })
+    }
+
+    private func text(_ key: String, fallback: String) -> Binding<String> {
+        Binding(get: { library.preference(extension: name, key: key)?.jsonValue as? String ?? fallback },
+                set: { library.setPreference(extension: name, key: key, value: .string($0)) })
+    }
+
+    private func change(_ approved: Bool) {
+        do { try core.nativeExtensions.approveUUID(approved) }
+        catch { failed = true }
     }
 }

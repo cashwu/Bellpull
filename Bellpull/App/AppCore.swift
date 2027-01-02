@@ -507,6 +507,7 @@ final class AppCore {
             raycastExtensions.onDidUninstall = { [weak self] entryIDs in
                 self?.raycastExtensionCoordinator.removeExtensionReferences(entryIDs: entryIDs)
             }
+            raycastExtensions.syncUUIDApproval(nativeExtensions)
             raycastExtensionCoordinator.applyEnabled()
             emojiCoordinator.applyEnabled()
 
@@ -696,7 +697,11 @@ final class AppCore {
             return settings.quicklinksEnabled && quicklinks.quicklink(id: id)?.isEnabled == true
         case .chatPreset(let id): return settings.aiEnabled && chatPresets.preset(id: id) != nil
         case .appleShortcut: return settings.appleShortcutsEnabled
-        case .raycastCommand: return settings.raycastExtensionsEnabled
+        case .raycastCommand(let id):
+            if RaycastExtensionCommandRef(entryID: id)?.extensionName == "uuid-generator" {
+                return nativeExtensions.uuidApproved
+            }
+            return settings.raycastExtensionsEnabled
         case .togglePalette, .app, .settingsPane, .systemAction: return true
         }
     }

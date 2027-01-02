@@ -62,6 +62,7 @@ xcodebuild test -project Bellpull.xcodeproj -scheme Bellpull -destination "platf
 
 ```sh
 xcodebuild test -project Bellpull.xcodeproj -scheme Bellpull -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet
+python3 Scripts/check-uuid-generator.py "build/DerivedData/Build/Products/Debug/Bellpull Dev.app/Contents/Helpers/UUIDGenerator"
 node Scripts/check-settings-search.js
 node Scripts/check-localizations.js
 git grep -nE 'import (AppKit|SwiftUI|Cocoa)$' -- 'Bellpull/**/Model/**' 'Packages/*/Sources/**' 'Sources/**'
@@ -91,6 +92,15 @@ Scripts/check-native-signature.sh
 xcodebuild test -project Bellpull.xcodeproj -scheme BellpullEndToEnd -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet -only-testing:BellpullEndToEndTests/DesktopTests/HelloWorldTests -only-testing:BellpullEndToEndTests/DesktopTests/NativePackageTests
 ```
 
+### 內建 UUID 產生器
+
+建置 Debug app 後，從專案根目錄檢查實際打包的執行檔。第二個指令會操作隔離桌面，依 §5 逐次取得同意。
+
+```fish
+python3 Scripts/check-uuid-generator.py "build/DerivedData/Build/Products/Debug/Bellpull Dev.app/Contents/Helpers/UUIDGenerator"
+xcodebuild test -project Bellpull.xcodeproj -scheme BellpullEndToEnd -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet -only-testing:BellpullEndToEndTests/DesktopTests/UUIDGeneratorDesktopTests
+```
+
 ### push 前的驗證
 
 每次 push 前依序執行，rebase 之前的測試結果不算數：
@@ -114,7 +124,7 @@ node Scripts/raycast-extension.js build <name>
 - `add` 加入新的 extension。更新既有的時加上 `--replace`，它的兩個資料夾要先沒有未 commit 的修改。`<ref>` 含有 `/` 時改用完整的 commit SHA。
 - 來源不是 `raycast/extensions` 時，看一下 `RaycastExtensions/<name>/LICENSE` 的內容是不是授權全文。原因：`add` 以檔名找授權檔，`license-check.sh` 這類檔名也會被當成授權檔。
 - `build` 用在修改 `RaycastExtensions/<name>/source/` 之後，只更新建置結果。建置結果不手改，下次建置會蓋掉。
-- 兩者之後都要跑 `BellpullTests/RaycastBundledExtensionTests`，它安裝 app 內的每個 extension 並載入所有指令，但不執行指令。指令缺少 `.js` 或無法載入時，訊息會指出是哪個指令；無法載入的 extension 不 commit。
+- 兩者之後都要跑 `BellpullTests/RaycastBundledExtensionTests`，它安裝 app 內的每個 JS extension 並載入所有指令，但不執行指令。指令缺少 `.js` 或無法載入時，訊息會指出是哪個指令；無法載入的 extension 不 commit。UUID Generator 僅保留 manifest 和資產，測試確認沒有 JS 且原生執行檔存在。
 - 執行 `git status --ignored -- RaycastExtensions Bellpull/Resources/RaycastExtensions`，不應列出被忽略的檔案。
 - 指令實際能不能用，依 §5 在 `Bellpull Dev` 試用。
 

@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0A6FDD413D8FEDDA413B69A6 /* ClipboardTextHelper in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = CEE5FA2E56073002C2DA6D6A /* ClipboardTextHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		277F39C09E194377A1B228D5 /* UUIDGenerator in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = C57F640B9A584B2ABDABD9A4 /* UUIDGenerator */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		13B95710F2DE9DF047E4363A /* FileIndexHelper in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 49189B798CFFB81477BF04CB /* FileIndexHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		146154C182E5942098439626 /* ProcessIO in Frameworks */ = {isa = PBXBuildFile; productRef = 178CFDEB3EBDCC23A9A89D7F /* ProcessIO */; };
 		718326F55D6D4EBF93847701 /* BellpullKit in Frameworks */ = {isa = PBXBuildFile; productRef = 718326F55D6D4EBF93847702 /* BellpullKit */; };
@@ -19,10 +20,18 @@
 		9583044B0D2A22B8C2F47B5E /* FileIndexing in Frameworks */ = {isa = PBXBuildFile; productRef = 309DF20801974EB74FA13860 /* FileIndexing */; };
 		9CB6AE756ECD2CB3A976A40E /* $(DICTATION_EXECUTABLE_NAME).app in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = D2B73EEB29DA08853752EBAD /* $(DICTATION_EXECUTABLE_NAME).app */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		AF04BEDD1792ACA87B06E32B /* CalculatorEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 9D2EE012483F8D40618B1A07 /* CalculatorEngine */; };
+		4C356F9F1D124C579571A595 /* BellpullKit in Frameworks */ = {isa = PBXBuildFile; productRef = BD253B24840749D8A1C9509B /* BellpullKit */; };
 		FCF4C8F1689558A105FB8F8E /* FileIndexing in Frameworks */ = {isa = PBXBuildFile; productRef = 5ABADF16B7160B6CFE01C9FF /* FileIndexing */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		15C10B4675104CA097AF7710 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ADDC0DAB183B80B8B278C7BA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6526773CCA524F7CA06C60BE /* UUIDGenerator */;
+			remoteInfo = UUIDGenerator;
+		};
 		00C4046D4922988DA2435F67 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = ADDC0DAB183B80B8B278C7BA /* Project object */;
@@ -69,6 +78,7 @@
 			files = (
 				9CB6AE756ECD2CB3A976A40E /* $(DICTATION_EXECUTABLE_NAME).app in Embed Dependencies */,
 				0A6FDD413D8FEDDA413B69A6 /* ClipboardTextHelper in Embed Dependencies */,
+				277F39C09E194377A1B228D5 /* UUIDGenerator in Embed Dependencies */,
 				13B95710F2DE9DF047E4363A /* FileIndexHelper in Embed Dependencies */,
 			);
 			name = "Embed Dependencies";
@@ -78,6 +88,7 @@
 
 /* Begin PBXFileReference section */
 		42BF5FF516A29ABBECBF576D /* DictationHelper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DictationHelper.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C57F640B9A584B2ABDABD9A4 /* UUIDGenerator */ = {isa = PBXFileReference; includeInIndex = 0; path = UUIDGenerator; sourceTree = BUILT_PRODUCTS_DIR; };
 		49189B798CFFB81477BF04CB /* FileIndexHelper */ = {isa = PBXFileReference; includeInIndex = 0; path = FileIndexHelper; sourceTree = BUILT_PRODUCTS_DIR; };
 		5392500F86E23C099D33561D /* Bellpull.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bellpull.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		580CE2499048F25F113212EA /* BellpullTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BellpullTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -183,6 +194,15 @@
 			path = Sources;
 			sourceTree = "<group>";
 		};
+		2F693907B328491291F862DF /* UUIDGenerator */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = UUIDGenerator;
+			sourceTree = "<group>";
+		};
 		B2D77693939DD5616306256F /* FileIndexHelper */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			explicitFileTypes = {
@@ -239,6 +259,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CE058910D6E542148A3EE684 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4C356F9F1D124C579571A595 /* BellpullKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C7E53CB1AD16971D375B8FFA /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -255,6 +283,7 @@
 			children = (
 				CEE5FA2E56073002C2DA6D6A /* ClipboardTextHelper */,
 				42BF5FF516A29ABBECBF576D /* DictationHelper.app */,
+				C57F640B9A584B2ABDABD9A4 /* UUIDGenerator */,
 				49189B798CFFB81477BF04CB /* FileIndexHelper */,
 				5392500F86E23C099D33561D /* Bellpull.app */,
 				580CE2499048F25F113212EA /* BellpullTests.xctest */,
@@ -286,6 +315,7 @@
 			children = (
 				57147E4A010B4F6367C6F39F /* ClipboardTextHelper */,
 				5A08AE2050FDD085BABF6597 /* DictationHelper */,
+				2F693907B328491291F862DF /* UUIDGenerator */,
 				B2D77693939DD5616306256F /* FileIndexHelper */,
 			);
 			path = Helpers;
@@ -344,6 +374,28 @@
 			);
 			productName = ClipboardTextHelper;
 			productReference = CEE5FA2E56073002C2DA6D6A /* ClipboardTextHelper */;
+			productType = "com.apple.product-type.tool";
+		};
+		6526773CCA524F7CA06C60BE /* UUIDGenerator */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8AC159E67A8F41F3B52D8CE3 /* Build configuration list for PBXNativeTarget "UUIDGenerator" */;
+			buildPhases = (
+				D272B214CB454088AAF27609 /* Sources */,
+				CE058910D6E542148A3EE684 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				2F693907B328491291F862DF /* UUIDGenerator */,
+			);
+			name = UUIDGenerator;
+			packageProductDependencies = (
+				BD253B24840749D8A1C9509B /* BellpullKit */,
+			);
+			productName = UUIDGenerator;
+			productReference = C57F640B9A584B2ABDABD9A4 /* UUIDGenerator */;
 			productType = "com.apple.product-type.tool";
 		};
 		39C44220D93869F0130226A2 /* FileIndexHelper */ = {
@@ -405,6 +457,7 @@
 			dependencies = (
 				90A950AEA8C96CE6747EB74E /* PBXTargetDependency */,
 				47E8DAE6EA7BBB14E1B3C25D /* PBXTargetDependency */,
+				FAD7B4E953B94C9A9D8B4403 /* PBXTargetDependency */,
 				F1EAA96DFF627FB76D3550DB /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
@@ -480,6 +533,10 @@
 						DevelopmentTeam = "";
 						ProvisioningStyle = Manual;
 					};
+					6526773CCA524F7CA06C60BE /* UUIDGenerator */ = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
 					39C44220D93869F0130226A2 /* FileIndexHelper */ = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Manual;
@@ -527,6 +584,7 @@
 				8E74A379509CDD4697C5C993 /* BellpullTests */,
 				305D13FF966B2AD3AF293B50 /* BellpullEndToEndTests */,
 				0832DCD58DEA01602328CCE7 /* ClipboardTextHelper */,
+				6526773CCA524F7CA06C60BE /* UUIDGenerator */,
 				39C44220D93869F0130226A2 /* FileIndexHelper */,
 				3B118E1B50944BA60113B8CF /* DictationHelper */,
 			);
@@ -587,6 +645,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D272B214CB454088AAF27609 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B069D36A7D86FECC1208C4A6 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -613,6 +678,11 @@
 			isa = PBXTargetDependency;
 			target = 3B118E1B50944BA60113B8CF /* DictationHelper */;
 			targetProxy = F2817B9F89B36FC1E6BDCFD6 /* PBXContainerItemProxy */;
+		};
+		FAD7B4E953B94C9A9D8B4403 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6526773CCA524F7CA06C60BE /* UUIDGenerator */;
+			targetProxy = 15C10B4675104CA097AF7710 /* PBXContainerItemProxy */;
 		};
 		F1EAA96DFF627FB76D3550DB /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -834,6 +904,24 @@
 			};
 			name = Release;
 		};
+		28448A22AABB4C91B8B6804F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				EXECUTABLE_NAME = UUIDGenerator;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.cash.bellpull.UUIDGenerator;
+				PRODUCT_MODULE_NAME = UUIDGenerator;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Debug;
+		};
 		91216A76BF7794320C5D1B8C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */;
@@ -866,6 +954,23 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BELLPULL_BUNDLE_IDENTIFIER).tests";
 				SDKROOT = macosx;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Bellpull Dev.app/Contents/MacOS/Bellpull Dev";
+			};
+			name = Release;
+		};
+		47A3170550F04CEDBEB638D2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				EXECUTABLE_NAME = UUIDGenerator;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.cash.bellpull.UUIDGenerator;
+				PRODUCT_MODULE_NAME = UUIDGenerator;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
 			};
 			name = Release;
 		};
@@ -1060,6 +1165,24 @@
 			};
 			name = EndToEnd;
 		};
+		4E927A2FF6B447F18449E3D2 /* EndToEnd */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				EXECUTABLE_NAME = UUIDGenerator;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BELLPULL_BUNDLE_IDENTIFIER).UUIDGenerator";
+				PRODUCT_MODULE_NAME = UUIDGenerator;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = EndToEnd;
+		};
 		3FA9E4D1AE641C3FAB4F2EF3 /* EndToEnd */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 816B7042740F0446E4EF3FD7 /* Bellpull.xcconfig */;
@@ -1164,6 +1287,16 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		8AC159E67A8F41F3B52D8CE3 /* Build configuration list for PBXNativeTarget "UUIDGenerator" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				28448A22AABB4C91B8B6804F /* Debug */,
+				4E927A2FF6B447F18449E3D2 /* EndToEnd */,
+				47A3170550F04CEDBEB638D2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		502FCF26DFC383FEE349B526 /* Build configuration list for PBXNativeTarget "FileIndexHelper" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1235,6 +1368,10 @@
 		50EFFD859DA1440BBFA4D233 /* SyntaxHighlighting */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SyntaxHighlighting;
+		};
+		BD253B24840749D8A1C9509B /* BellpullKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BellpullKit;
 		};
 		5ABADF16B7160B6CFE01C9FF /* FileIndexing */ = {
 			isa = XCSwiftPackageProductDependency;

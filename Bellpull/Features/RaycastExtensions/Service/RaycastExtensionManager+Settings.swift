@@ -5,6 +5,7 @@ extension RaycastExtensionManager {
     var settingsStatus: MainAppStatus.RaycastExtensions {
         var status = MainAppStatus.RaycastExtensions(
             catalogRevision: installed.hashValue, updates: updates.mapValues(\.title), updating: updating)
+        status.appearances["uuid-generator"] = appearances.appearance(for: "uuid-generator")
         for owner in installed {
             let name = owner.manifest.name
             status.appearances[name] = appearances.appearance(for: name)

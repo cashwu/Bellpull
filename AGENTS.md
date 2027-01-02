@@ -34,7 +34,7 @@ Bellpull/
 │   └── Resources/         # 翻譯與資料檔
 ├── Sources/               # app 與 helper 共用的 module
 ├── Packages/              # 計算機與語法上色，各自有測試
-├── Helpers/               # OCR、聽寫與檔案索引的獨立程序
+├── Helpers/               # OCR、聽寫、檔案索引與 UUID 產生器的獨立程序
 ├── RaycastExtensions/     # 內建 Raycast 延伸功能的原始碼、來源與授權；建置結果在 Bellpull/Resources/RaycastExtensions/
 ├── Tests/                 # BellpullTests（單元）與 BellpullEndToEndTests（操作桌面）
 ├── Config/                # xcconfig；Local.xcconfig 是本機簽章設定，不進版控

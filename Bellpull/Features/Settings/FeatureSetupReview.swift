@@ -5,6 +5,7 @@ struct FeatureSetupReview: View {
     var expansion: Binding<Bool>?
     let showSettings: (SettingsTab, SettingsTarget?) -> Void
     @Environment(SnippetCoordinator.self) private var snippets
+    @Environment(AppCore.self) private var core
     @Environment(AppSettings.self) private var settings
     @Environment(VisibilityStore.self) private var visibility
     @Environment(HotKeyManager.self) private var hotKeys
@@ -19,7 +20,8 @@ struct FeatureSetupReview: View {
             feature.needsReview(
                 settings: settings, visibility: visibility, hasAppControl: hasAppControl,
                 fileIndex: fileStatus, hyperKey: mainApp.status.hyperKey.status,
-                modifierTapsNeedAccessibility: hotKeys.modifierTapMonitor.needsAccessibility)
+                modifierTapsNeedAccessibility: hotKeys.modifierTapMonitor.needsAccessibility,
+                uuidApproved: core.nativeExtensions.uuidApproved)
         }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
 
@@ -51,7 +53,7 @@ struct FeatureSetupReview: View {
         ForEach(remaining, id: \.self) { feature in
             if feature == .hyperKey, settings.hyperKey == .none {
                 HyperKeyPicker { Text("Hyper Key") }
-            } else if feature.needsSetup(settings: settings, visibility: visibility) {
+            } else if feature.needsSetup(settings: settings, visibility: visibility, uuidApproved: core.nativeExtensions.uuidApproved) {
                 LabeledContent {
                     switch feature {
                     case .pane(.snippets):

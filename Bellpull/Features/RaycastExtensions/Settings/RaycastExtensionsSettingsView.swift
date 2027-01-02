@@ -322,7 +322,7 @@ struct RaycastExtensionsSettingsView: View {
 
     /// Off-main: measuring walks a `node_modules`, which is tens of thousands of files.
     private func measureReclaimable() async {
-        let installed = Set(library.installed.map(\.manifest.name))
+        let installed = Set(library.installed.map(\.manifest.name)).union(["uuid-generator"])
         let roots = RaycastExtensionCleanup.defaultRoots()
         reclaimable = await Task.detached(priority: .utility) {
             RaycastExtensionCleanup.reclaimable(installed: installed, in: roots)
@@ -810,7 +810,7 @@ private struct RaycastExtensionLauncherRow: View {
     }
 }
 
-private struct RaycastExtensionIconRow: View {
+struct RaycastExtensionIconRow: View {
     let installed: InstalledRaycastExtension
     @Environment(RaycastExtensionLibrary.self) private var library
     @State private var picking = false
@@ -1086,10 +1086,10 @@ private struct RaycastExtensionImportPanel: View {
 
 extension InstalledRaycastExtension {
     /// The entry `VisibilityStore` and `AliasStore` key on: only its id is read, never its row.
-    fileprivate func launcherEntry(for command: RaycastExtensionCommand) -> AppEntry {
+    func launcherEntry(for command: RaycastExtensionCommand) -> AppEntry {
         AppEntry(
             id: RaycastExtensionCommandRef(extensionName: manifest.name, commandName: command.name).entryID,
-            name: command.title, url: directory, bundleID: nil, kind: .raycastCommand)
+            name: id == "uuid-generator" ? command.uuidTitle : command.title, url: directory, bundleID: nil, kind: .raycastCommand)
     }
 }
 

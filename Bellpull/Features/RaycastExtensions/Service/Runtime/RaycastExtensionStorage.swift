@@ -3,7 +3,7 @@ import Foundation
 /// One JSON file per extension: small, read whole at launch and written rarely.
 @MainActor
 final class RaycastExtensionStorage {
-    private struct Store: Codable {
+    private struct Store: Codable, Sendable, Equatable {
         var localStorage: [String: StoredValue] = [:]
         var caches: [String: [String: String]] = [:]
         var preferences: [String: StoredValue] = [:]
@@ -84,6 +84,8 @@ final class RaycastExtensionStorage {
     private var stores: [String: Store] = [:]
     /// Writes are coalesced, so a busy `Cache` doesn't hit the disk per key.
     private var dirty: Set<String> = []
+    var onUUIDStorageFailure: (() -> Void)?
+    private var validatedUUID = false
     private var flushTask: Task<Void, Never>?
 
     init(directory: URL) {
@@ -173,6 +175,18 @@ final class RaycastExtensionStorage {
     }
 
     func setPreference(extension name: String, key: String, value: RaycastExtensionPreferenceValue?) {
+        if name == "uuid-generator" {
+            do {
+                let original = try uuidStore()
+                if !validatedUUID {
+                    _ = try Self.decodeHistory(original.localStorage["uuidHistory"])
+                    validatedUUID = true
+                }
+            } catch {
+                onUUIDStorageFailure?()
+                return
+            }
+        }
         mutate(name) { store in
             if let value {
                 store.preferences[key] = StoredValue(preference: value)
@@ -206,6 +220,7 @@ final class RaycastExtensionStorage {
     }
 
     func removeAll(extension name: String) {
+        if name == "uuid-generator" { validatedUUID = false }
         stores.removeValue(forKey: name)
         try? FileManager.default.removeItem(at: fileURL(for: name))
     }
@@ -214,6 +229,10 @@ final class RaycastExtensionStorage {
 
     private func store(for name: String) -> Store {
         if let existing = stores[name] { return existing }
+        if name == "uuid-generator" {
+            do { return try uuidStore() }
+            catch { onUUIDStorageFailure?(); return Store() }
+        }
         let loaded =
             (try? Data(contentsOf: fileURL(for: name)))
             .flatMap { try? JSONDecoder().decode(Store.self, from: $0) } ?? Store()
@@ -245,12 +264,98 @@ final class RaycastExtensionStorage {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         dirty.removeAll()
         for name in pending {
-            guard let store = stores[name], let data = try? JSONEncoder().encode(store) else { continue }
-            try? data.write(to: fileURL(for: name), options: .atomic)
+            guard let store = stores[name] else { continue }
+            do { try JSONEncoder().encode(store).write(to: fileURL(for: name), options: .atomic) }
+            catch {
+                if name == "uuid-generator" {
+                    dirty.insert(name)
+                    onUUIDStorageFailure?()
+                }
+            }
         }
     }
 
     private func fileURL(for name: String) -> URL {
         directory.appendingPathComponent("\(RaycastExtensionCatalog.safeName(name)).json")
+    }
+}
+
+struct UUIDHistoryEntry: Codable, Equatable, Sendable {
+    let uuid: String
+    let timestamp: String
+    let type: String
+}
+
+extension RaycastExtensionStorage {
+    private nonisolated static func readUUIDStore(_ file: URL) throws -> Store {
+        do { return try JSONDecoder().decode(Store.self, from: Data(contentsOf: file)) }
+        catch CocoaError.fileReadNoSuchFile { return Store() }
+    }
+
+    private func uuidStore() throws -> Store {
+        let name = "uuid-generator"
+        if let current = stores[name] { return current }
+        let current = try Self.readUUIDStore(fileURL(for: name))
+        stores[name] = current
+        return current
+    }
+
+    @concurrent private static func loadUUID(_ file: URL, cached: Store?) async throws -> Store {
+        let current = try cached ?? readUUIDStore(file)
+        _ = try decodeHistory(current.localStorage["uuidHistory"])
+        return current
+    }
+
+    func prepareUUID() async throws {
+        guard !validatedUUID else { return }
+        let name = "uuid-generator"
+        let loaded = try await Self.loadUUID(fileURL(for: name), cached: stores[name])
+        try Task.checkCancellation()
+        if stores[name] == nil { stores[name] = loaded }
+        validatedUUID = true
+    }
+
+    func uuidHistory() async throws -> [UUIDHistoryEntry] {
+        try await prepareUUID()
+        return try await Self.history(try uuidStore().localStorage["uuidHistory"])
+    }
+
+    @concurrent private static func history(_ value: StoredValue?) async throws -> [UUIDHistoryEntry] {
+        try decodeHistory(value)
+    }
+
+    private nonisolated static func decodeHistory(_ stored: StoredValue?) throws -> [UUIDHistoryEntry] {
+        guard let value = stored else { return [] }
+        guard case .string(let json) = value else { throw CocoaError(.fileReadCorruptFile) }
+        return try JSONDecoder().decode([UUIDHistoryEntry].self, from: Data(json.utf8))
+    }
+
+    @concurrent private static func encodeHistory(
+        _ records: [UUIDHistoryEntry], in snapshot: Store
+    ) async throws -> (Store, Data) {
+        var next = snapshot
+        let data = try JSONEncoder().encode(records)
+        next.localStorage["uuidHistory"] = .string(String(decoding: data, as: UTF8.self))
+        return (next, try JSONEncoder().encode(next))
+    }
+
+    func saveUUIDHistory(_ records: [UUIDHistoryEntry], allowed: () -> Bool) async throws {
+        let name = "uuid-generator"
+        try await prepareUUID()
+        var snapshot = try uuidStore()
+        var (next, data) = try await Self.encodeHistory(records, in: snapshot)
+        while try uuidStore() != snapshot {
+            try Task.checkCancellation()
+            let current = try uuidStore()
+            guard current.localStorage == snapshot.localStorage else { throw CocoaError(.fileWriteNoPermission) }
+            snapshot = current
+            (next, data) = try await Self.encodeHistory(records, in: snapshot)
+        }
+        try Task.checkCancellation()
+        guard allowed() else { throw CocoaError(.fileWriteNoPermission) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try data.write(to: fileURL(for: name), options: .atomic)
+        stores[name] = next
+        dirty.remove(name)
     }
 }

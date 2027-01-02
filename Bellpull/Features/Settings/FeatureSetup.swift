@@ -23,14 +23,16 @@ enum SetupFeature: Hashable, Codable, Sendable {
         case .chatPreset: return .pane(.ai)
         case .appleShortcut: return .pane(.appleShortcuts)
         case .snippet: return .pane(.snippets)
-        case .raycastCommand: return .pane(.raycastExtensions)
+        case .raycastCommand(let id):
+            return .pane(RaycastExtensionCommandRef(entryID: id)?.extensionName == "uuid-generator"
+                ? .nativeExtensions : .raycastExtensions)
         case .dictation: return .pane(.dictation)
         case .togglePalette: return nil
         }
     }
 
     @MainActor
-    func needsSetup(settings: AppSettings, visibility: VisibilityStore) -> Bool {
+    func needsSetup(settings: AppSettings, visibility: VisibilityStore, uuidApproved: Bool = false) -> Bool {
         switch self {
         case .customCommands: !settings.customCommandsEnabled
         case .hyperKey: settings.hyperKey == .none
@@ -47,6 +49,7 @@ enum SetupFeature: Hashable, Codable, Sendable {
         case .pane(.windowManagement): !settings.windowManagementEnabled
         case .pane(.clipboard): !settings.clipboardEnabled
         case .pane(.emoji): !settings.emojiEnabled
+        case .pane(.nativeExtensions): !uuidApproved
         case .pane(.raycastExtensions): !settings.raycastExtensionsEnabled
         case .pane(.navigation): !settings.navigationEnabled
         case .pane(.calendar): !settings.calendarEnabled
@@ -61,9 +64,9 @@ enum SetupFeature: Hashable, Codable, Sendable {
     @MainActor
     func needsReview(
         settings: AppSettings, visibility: VisibilityStore, hasAppControl: Bool,
-        fileIndex: FileIndexer.Status, hyperKey: HyperKeyManager.Status, modifierTapsNeedAccessibility: Bool
+        fileIndex: FileIndexer.Status, hyperKey: HyperKeyManager.Status, modifierTapsNeedAccessibility: Bool, uuidApproved: Bool = false
     ) -> Bool {
-        if needsSetup(settings: settings, visibility: visibility) { return true }
+        if needsSetup(settings: settings, visibility: visibility, uuidApproved: uuidApproved) { return true }
         switch self {
         case .pane(.fileSearch): return fileIndex == .needsAccess || !settings.fileSearchShowInLauncher
         case .pane(.windowManagement), .pane(.snippets): return !hasAppControl

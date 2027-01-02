@@ -2,6 +2,10 @@
 
 狀態：完成（2026-12-28）。task 見 [2026-12-27-bundled-raycast-extensions.md](../plans/archive/2026-12-27-bundled-raycast-extensions.md)，術語見 [glossary.md](glossary.md)。安裝與執行 Raycast 延伸功能的既有規則見[原設計](2026-12-26-raycast-extensions.md)，以下寫成「原 R<n>」。
 
+## 已移到原生執行的指令
+
+UUID Generator 已改依[內建 UUID Generator](2027-01-01-native-extensions.md#內建-uuid-generator) 的規則核准、建置和執行。下文的四個來源保留供追溯，JS 建置與載入只適用於其餘三個。UUID 的 manifest 與圖示仍隨 app 部署，保留同名保護及 R3 的資料，不走 R4 退役清除。
+
 ## 要解決的問題
 
 使用者想逐步不再依賴 Raycast 的 extension 來源。目前常用的 4 個 extension 都是從 Raycast Store 下載的建置結果：每台 Mac 要各自安裝，來源改版或下架時無法控制，也沒有可以修改的原始碼。

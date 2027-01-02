@@ -2,6 +2,7 @@ import Foundation
 
 nonisolated enum HelperExecutable {
     static let clipboard = directory.appending(path: "ClipboardTextHelper")
+    static let uuidGenerator = directory.appending(path: "UUIDGenerator")
     static let fileIndex = directory.appending(path: "FileIndexHelper")
 
     #if SWIFT_PACKAGE

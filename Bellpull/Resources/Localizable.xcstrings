@@ -3821,6 +3821,16 @@
         }
       }
     },
+    "Allow UUID Generator to run?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許 UUID 產生器執行嗎？"
+          }
+        }
+      }
+    },
     "Allows asking AI about a screenshot." : {
       "localizations" : {
         "zh-Hant" : {
@@ -5207,6 +5217,26 @@
         }
       }
     },
+    "Approve UUID Generator" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核准 UUID 產生器"
+          }
+        }
+      }
+    },
+    "Approve UUID Generator…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核准 UUID 產生器…"
+          }
+        }
+      }
+    },
     "Approve…" : {
       "localizations" : {
         "zh-Hant" : {
@@ -5902,6 +5932,16 @@
         }
       }
     },
+    "Base32 Encoding for UUID v7" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UUID v7 使用 Base32 編碼"
+          }
+        }
+      }
+    },
     "Before and after a meeting starts." : {
       "localizations" : {
         "zh-Hant" : {
@@ -6164,6 +6204,16 @@
         }
       }
     },
+    "Built in. Approval enables nine commands independently of Raycast Extensions." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "內建延伸功能。核准後即可使用九個指令，不必開啟 Raycast 延伸功能。"
+          }
+        }
+      }
+    },
     "Built once, then kept current as files change. Indexing uses extra memory only while it runs." : {
       "localizations" : {
         "zh-Hant" : {
@@ -6274,6 +6324,60 @@
         }
       }
     },
+    "Clear UUID History" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空 UUID 歷史記錄"
+          }
+        }
+      }
+    },
+    "Copied %lld identifiers" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Copied %lld identifier"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Copied %lld identifiers"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已拷貝 %lld 個識別碼"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Copy All UUIDs" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝所有 UUID"
+          }
+        }
+      }
+    },
     "Copy Response" : {
       "localizations" : {
         "zh-Hant" : {
@@ -6304,12 +6408,42 @@
         }
       }
     },
+    "Couldn’t read or save UUID history." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取或儲存 UUID 歷史記錄。"
+          }
+        }
+      }
+    },
+    "Couldn’t run UUID Generator" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法執行 UUID 產生器"
+          }
+        }
+      }
+    },
     "Couldn’t save approval. Check the extension list and storage permissions." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法儲存核准狀態。請檢查延伸功能清單和儲存權限。"
+          }
+        }
+      }
+    },
+    "Couldn’t save UUID Generator approval" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存 UUID 產生器的核准狀態"
           }
         }
       }
@@ -9827,6 +9961,16 @@
         }
       }
     },
+    "Default Action" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設動作"
+          }
+        }
+      }
+    },
     "Default Browser" : {
       "localizations" : {
         "zh-Hant" : {
@@ -11236,6 +11380,26 @@
         }
       }
     },
+    "Enter a UUID name." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入 UUID 名稱。"
+          }
+        }
+      }
+    },
+    "Enter a whole number from 1 to 10000." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入 1 到 10,000 之間的整數。"
+          }
+        }
+      }
+    },
     "Enter Room" : {
       "localizations" : {
         "zh-Hant" : {
@@ -12337,6 +12501,16 @@
         }
       }
     },
+    "Format UUID" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "格式化 UUID"
+          }
+        }
+      }
+    },
     "Formats as you type." : {
       "localizations" : {
         "zh-Hant" : {
@@ -12499,6 +12673,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一般"
+          }
+        }
+      }
+    },
+    "Generate TypeIDs" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "產生 TypeID"
+          }
+        }
+      }
+    },
+    "Generate ULIDs" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "產生 ULID"
+          }
+        }
+      }
+    },
+    "Generate UUIDs" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "產生 UUID"
+          }
+        }
+      }
+    },
+    "Generate V5 UUIDs" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "產生 UUID v5"
+          }
+        }
+      }
+    },
+    "Generate V7 UUIDs" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "產生 UUID v7"
           }
         }
       }
@@ -14119,6 +14343,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登入回應無效。"
+          }
+        }
+      }
+    },
+    "Invalid TypeID prefix." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TypeID 前綴無效。"
+          }
+        }
+      }
+    },
+    "Invalid TypeID." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TypeID 無效。"
+          }
+        }
+      }
+    },
+    "Invalid UUID." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UUID 無效。"
           }
         }
       }
@@ -19003,6 +19257,16 @@
         }
       }
     },
+    "Pack TypeID" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "組裝 TypeID"
+          }
+        }
+      }
+    },
     "Package manager" : {
       "localizations" : {
         "zh-Hant" : {
@@ -19019,6 +19283,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "頁面"
+          }
+        }
+      }
+    },
+    "Parse TypeIDs" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解析 TypeID"
           }
         }
       }
@@ -19060,6 +19334,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "貼上"
+          }
+        }
+      }
+    },
+    "Paste All UUIDs" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "貼上所有 UUID"
           }
         }
       }
@@ -19220,6 +19504,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "貼到 %@"
+          }
+        }
+      }
+    },
+    "Pasted %lld identifiers" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pasted %lld identifier"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pasted %lld identifiers"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已貼上 %lld 個識別碼"
+                }
+              }
+            }
           }
         }
       }
@@ -21381,6 +21699,16 @@
         }
       }
     },
+    "Revoke UUID Generator" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤銷 UUID 產生器的核准"
+          }
+        }
+      }
+    },
     "Rewrite" : {
       "localizations" : {
         "zh-Hant" : {
@@ -22744,6 +23072,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "伺服器"
+          }
+        }
+      }
+    },
+    "Set a valid UUID v5 namespace in Native Extensions." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在「原生延伸功能」中設定有效的 UUID v5 命名空間。"
           }
         }
       }
@@ -25855,6 +26193,26 @@
         }
       }
     },
+    "This action cannot be undone." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此動作無法復原。"
+          }
+        }
+      }
+    },
+    "This built-in extension runs outside the sandbox. It can copy or paste identifiers and store history on this Mac." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此內建延伸功能在沙盒外執行，可以拷貝或貼上識別碼，並在這台 Mac 上儲存歷史記錄。"
+          }
+        }
+      }
+    },
     "This isn't a valid web address." : {
       "localizations" : {
         "zh-Hant" : {
@@ -27422,12 +27780,32 @@
         }
       }
     },
+    "Unknown command" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知的指令"
+          }
+        }
+      }
+    },
     "Until %@" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "保留到 %@"
+          }
+        }
+      }
+    },
+    "Uppercase Letters" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用大寫字母"
           }
         }
       }
@@ -27970,6 +28348,26 @@
         }
       }
     },
+    "UUID Generator" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UUID 產生器"
+          }
+        }
+      }
+    },
+    "UUID v5 Namespace" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UUID v5 命名空間"
+          }
+        }
+      }
+    },
     "Value" : {
       "comment" : "The secret value of an HTTP header",
       "localizations" : {
@@ -28045,6 +28443,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "影片"
+          }
+        }
+      }
+    },
+    "View History" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢視歷史記錄"
           }
         }
       }

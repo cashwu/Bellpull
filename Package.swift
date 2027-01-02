@@ -9,6 +9,7 @@ let package = Package(
     products: [
         .library(name: "BellpullKit", targets: ["BellpullKit"]),
         .executable(name: "BellpullHello", targets: ["BellpullHello"]),
+        .executable(name: "UUIDGenerator", targets: ["UUIDGenerator"]),
         .library(name: "FileIndexing", targets: ["FileIndexing"]),
         .library(name: "DictationCore", targets: ["DictationCore"]),
         .library(name: "ProcessIO", targets: ["ProcessIO"])
@@ -20,6 +21,7 @@ let package = Package(
     targets: [
         .target(name: "BellpullKit", dependencies: ["ProcessIO"]),
         .executableTarget(name: "BellpullHello", dependencies: ["BellpullKit"]),
+        .executableTarget(name: "UUIDGenerator", dependencies: ["BellpullKit"], path: "Helpers/UUIDGenerator"),
         .target(name: "FileIndexing"),
         .target(name: "DictationCore"),
         .target(name: "ProcessIO"),
@@ -48,7 +50,7 @@ let package = Package(
             name: "BellpullTests",
             dependencies: [
                 "Bellpull", "CalculatorEngine", "FileIndexing", "DictationCore", "ProcessIO",
-                "ClipboardTextHelper", "DictationHelper"
+                "ClipboardTextHelper", "DictationHelper", "UUIDGenerator"
             ],
             resources: [.copy("Fixtures")]),
         .testTarget(

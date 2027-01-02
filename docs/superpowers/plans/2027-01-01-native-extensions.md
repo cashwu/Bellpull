@@ -1,6 +1,6 @@
 # 原生延伸功能
 
-[設計與驗收範例 E1～E7](../specs/2027-01-01-native-extensions.md) · [其餘待辦](../../task.md#原生延伸功能)
+[設計與驗收範例 E1～E10](../specs/2027-01-01-native-extensions.md) · [其餘待辦](../../task.md#原生延伸功能)
 
 - [x] **NE-T1** 用 BellpullKit 在 Bellpull Dev 執行 Hello World
   - 狀態：完成；必要
@@ -38,3 +38,13 @@
 完整單元測試 4,202 項通過，無略過。Release 建置、驗章及同識別碼的正常、臨時簽章與竄改套件檢查通過。對同一有效套件指定不同 Team ID 的驗章條件時遭拒，未使用另一團隊的憑證。
 
 隔離桌面測試在精簡與展開版面均通過。NativePackageTests 預置未核准套件，透過設定頁核准、執行、更新問候及撤銷，並在核准前和撤銷後確認沒有啟動子程序。HelloWorldTests 回歸 8 個案例通過。安裝和更新另以隔離目錄測試，未操作檔案選擇器或安裝日常版本。
+
+## 內建 UUID Generator
+
+- [x] **NE-T4** 將 UUID Generator 的 9 個指令移到 BellpullKit
+  - 狀態：完成；必要
+  - 來源：[內建延伸功能原生化](../../task.md#內建延伸功能原生化與移除-javascriptcore-extension-runtime)與 [UUID Generator 指令清單](../../../RaycastExtensions/uuid-generator/source/package.json)
+  - 目的：使用者能直接產生、轉換識別碼並查閱既有紀錄
+  - 範圍：UUID v4、v5、v7、ULID、TypeID 產生、解析與組裝、UUID 格式轉換及歷史紀錄。保留批次數量、大小寫、命名空間、編碼及複製或貼上偏好
+  - 依賴：NE-T2
+  - 驗收：通過上述連結的共同驗收。以固定輸入核對 v5 和格式轉換，驗證 TypeID 組裝與解析可還原原值、批次數量正確，舊 `uuidHistory` 可查閱與刪除

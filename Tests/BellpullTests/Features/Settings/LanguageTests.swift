@@ -180,6 +180,19 @@ extension SettingsSuite {
         }
 
         @Test(arguments: AppLanguage.allCases)
+        func identifierDeliveryCounts(_ language: AppLanguage) throws {
+            let bundle = try Self.strings(for: language)
+            let locale = Locale(identifier: language.rawValue)
+            for count in [1, 2] {
+                let noun = count == 1 ? "identifier" : "identifiers"
+                let copied = String(localized: "Copied \(count) identifiers", bundle: bundle, locale: locale)
+                let pasted = String(localized: "Pasted \(count) identifiers", bundle: bundle, locale: locale)
+                #expect(copied == (language == .english ? "Copied \(count) \(noun)" : "已拷貝 \(count) 個識別碼"))
+                #expect(pasted == (language == .english ? "Pasted \(count) \(noun)" : "已貼上 \(count) 個識別碼"))
+            }
+        }
+
+        @Test(arguments: AppLanguage.allCases)
         func mixedStringAndCountArgumentsSurviveTranslation(_ language: AppLanguage) throws {
             let bundle = try Self.strings(for: language)
             let layout = "Desk"

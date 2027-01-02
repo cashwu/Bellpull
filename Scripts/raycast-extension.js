@@ -158,6 +158,7 @@ function check(source) {
 
 /** Built from a copy, because `ray` writes into the source it builds. */
 function build(source, manifest, output, scratch) {
+  if (nameKey(manifest.name) === "uuid-generator") throw new Stop("UUID Generator is built with BellpullKit.");
   const work = path.join(scratch, "work");
   const built = path.join(scratch, "built");
   copy(source, work);

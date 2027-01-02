@@ -165,6 +165,133 @@ struct RaycastExtensionDeployTests {
 
     // MARK: - Deploying
 
+    @Test func scopedUUIDLinkKeepsItsInstalledOwnerR8() async throws {
+        let name = "@acme/uuid-generator"
+        try write(name, commands: ["greet", "generate"], into: locations.extensions, folder: "acme-uuid-generator")
+        let manager = await launch()
+        defer { manager.prepareForTermination() }
+        for command in ["greet", "bogus"] {
+            let url = try #require(URL(string: "raycast://extensions/@acme/uuid-generator/\(command)"))
+            let link = try #require(RaycastExtensionDeepLink.parse(url: url))
+            #expect(manager.resolve(link)?.0.id == (command == "greet" ? name : nil))
+            #expect(!manager.targetsUUIDGenerator(link))
+        }
+        for path in ["jmaeso/uuid-generator", "uuid-generator"] {
+            let url = try #require(URL(string: "raycast://extensions/\(path)/generate"))
+            let link = try #require(RaycastExtensionDeepLink.parse(url: url))
+            #expect(manager.targetsUUIDGenerator(link))
+            #expect(manager.resolve(link)?.0.id == nil)
+        }
+    }
+
+    @Test func uuidMigrationKeepsReferencesAndNeverRunsOldJSR8() async throws {
+        let name = "uuid-generator"
+        let id = "raycast-extension:uuid-generator/generate"
+        let shipped = try #require(RaycastBundledExtensions.app.uuidGenerator)
+        try fm.createDirectory(at: app, withIntermediateDirectories: true)
+        try fm.copyItem(at: shipped.directory, to: app.appending(path: name))
+        let old = try write(name, commands: shipped.manifest.commands.map(\.name), code: Self.users, into: locations.extensions)
+        try Data("old".utf8).write(to: old.appending(path: ".tinycast-bundled"))
+        customize(id)
+        let icon = RaycastExtensionAppearance(symbol: "star")
+        RaycastExtensionAppearanceStore(defaults: preferences.defaults).set(icon, for: name)
+        let storage = RaycastExtensionStorage(directory: locations.storage)
+        storage.setPreference(extension: name, key: "upperCaseLetters", value: .bool(true))
+        storage.setLocalStorage(extension: name, key: "uuidHistory", value: .string("[]"))
+        storage.flush()
+        let manager = await launch()
+        defer { manager.prepareForTermination() }
+        #expect(!fm.fileExists(atPath: old.appending(path: "generate.js").path))
+        #expect(deploy().deployed.isEmpty)
+        expectCustomized(id, true)
+        #expect(manager.appearances.appearance(for: name) == icon)
+        #expect(manager.storage.preference(extension: name, key: "upperCaseLetters") == .bool(true))
+        #expect(manager.storage.localStorageValue(extension: name, key: "uuidHistory") == .string("[]"))
+        let url = try #require(URL(string: "raycast://extensions/jmaeso/uuid-generator/generate"))
+        let link = try #require(RaycastExtensionDeepLink.parse(url: url))
+        #expect(manager.resolve(link) == nil)
+        let approvals = NativeExtensionStore(root: scratch.url) { _ in "unused" }
+        try approvals.approveUUID(true)
+        manager.syncUUIDApproval(approvals)
+        let (owner, command) = try #require(manager.resolve(link))
+        #expect(command.name == "generate")
+        #expect(DeepLinkConsentPolicy.requiresConsent(.raycastCommand(entryID: id), input: link.consentInput))
+        #expect(index.apps.filter { $0.id == id }.count == 1)
+        manager.setShowsInLauncher(false)
+        #expect(index.apps.filter { $0.id == id }.count == 1)
+        await manager.run(owner, command: command, arguments: ["numberOfUUIDsToGenerate": "2abc"])
+        try await waitForUUID(manager)
+        guard case .failed = manager.state else { Issue.record("Accepted invalid count"); return }
+        #expect(try await manager.storage.uuidHistory().isEmpty)
+        await manager.run(owner, command: command, arguments: ["numberOfUUIDsToGenerate": "2"])
+        try await waitForUUID(manager)
+        let history = try await manager.storage.uuidHistory()
+        #expect(history.count == 2)
+        #expect(history.allSatisfy { $0.uuid == $0.uuid.uppercased() && $0.type == "uuidV4" })
+        #expect(manager.storage.localStorageValue(extension: name, key: "ran") == nil)
+        let scopedURL = try #require(URL(string: "raycast://extensions/@acme/uuid-generator/generate"))
+        let scoped = try #require(RaycastExtensionDeepLink.parse(url: scopedURL))
+        #expect(!manager.targetsUUIDGenerator(scoped))
+        #expect(manager.resolve(scoped) == nil)
+        let view = try #require(owner.command(named: "viewHistory"))
+        await manager.run(owner, command: view)
+        try await waitForUUID(manager)
+        await manager.setEnabled(false)
+        #expect(manager.isRunningViewCommand)
+        #expect(manager.resolve(link)?.1.name == "generate")
+    }
+
+    @Test(arguments: [false, true])
+    func cancelledBatchNeverDeliversR8R9(_ revoke: Bool) async throws {
+        let shipped = try #require(RaycastBundledExtensions.app.uuidGenerator)
+        try fm.createDirectory(at: app, withIntermediateDirectories: true)
+        try fm.copyItem(at: shipped.directory, to: app.appending(path: "uuid-generator"))
+        let manager = await launch()
+        defer { manager.prepareForTermination() }
+        let approvals = NativeExtensionStore(root: scratch.url) { _ in "unused" }
+        try approvals.approveUUID(true)
+        manager.syncUUIDApproval(approvals)
+        let url = try #require(URL(string: "raycast://extensions/jmaeso/uuid-generator/generate"))
+        let link = try #require(RaycastExtensionDeepLink.parse(url: url))
+        let (owner, command) = try #require(manager.resolve(link))
+        manager.deliverIdentifiers = { _, _, _ in Issue.record("Cancelled batch delivered") }
+        let arguments = ["numberOfUUIDsToGenerate": "10000"]
+        await manager.run(owner, command: command, arguments: arguments)
+        try #require(manager.state == .launching)
+        if revoke {
+            try approvals.approveUUID(false)
+            manager.syncUUIDApproval(approvals)
+            #expect(manager.resolve(link) == nil)
+            await manager.run(owner, command: command)
+        } else {
+            await manager.stop()
+        }
+        #expect(manager.state == .idle)
+        // Let a separate helper finish a full batch without replacing the cancelled session.
+        let other = try ScratchDirectory()
+        let control = RaycastExtensionManager(
+            clipboardStore: ClipboardStore(directory: other.url), bundled: .app,
+            locations: RaycastExtensionLocations(root: other.url), temporaryDirectory: other.url,
+            defaults: preferences.defaults)
+        defer { control.prepareForTermination() }
+        let grant = NativeExtensionStore(root: other.url) { _ in "unused" }
+        try grant.approveUUID(true)
+        control.syncUUIDApproval(grant)
+        control.deliverIdentifiers = { _, _, _ in }
+        let (otherOwner, otherCommand) = try #require(control.resolve(link))
+        await control.run(otherOwner, command: otherCommand, arguments: arguments)
+        try await waitForUUID(control)
+        #expect(try await control.storage.uuidHistory().count == 10000)
+        #expect(manager.state == .idle)
+        #expect(try await manager.storage.uuidHistory().isEmpty)
+    }
+
+    private func waitForUUID(_ manager: RaycastExtensionManager) async throws {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while manager.state == .launching && ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
+        try #require(manager.state != .launching)
+    }
+
     @Test("E1: turning the feature on installs what the app ships, and its commands run")
     func deploysAndRuns() async throws {
         try write("hello", into: app)

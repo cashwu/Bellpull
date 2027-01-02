@@ -50,7 +50,7 @@ final class RaycastExtensionCoordinator {
 
     /// Resolved from the installed set: the launcher may never have been opened.
     func runExtensionCommand(entryID: String) {
-        guard settings.raycastExtensionsEnabled,
+        guard settings.raycastExtensionsEnabled || RaycastExtensionCommandRef(entryID: entryID)?.extensionName == "uuid-generator",
             let entry = extensions.launcherEntry(forEntryID: entryID)
         else { return }
         // The shortcut's second press closes its command, as a mode command's does.
@@ -86,10 +86,17 @@ final class RaycastExtensionCoordinator {
 
     /// The command the launcher would run, by slug; a link from outside asks before it does.
     private func runDeepLink(_ link: RaycastExtensionDeepLink, source: DeepLinkSource) {
-        guard settings.raycastExtensionsEnabled else { return reportDisabled() }
         Task {
             // A link can open Bellpull, and the installed set is still being read then.
             await switching?.value
+            if extensions.targetsUUIDGenerator(link) {
+                guard core.nativeExtensions.canRunUUID() else {
+                    settingsCoordinator.showSettings(tab: .nativeExtensions)
+                    return
+                }
+            } else if !settings.raycastExtensionsEnabled {
+                return reportDisabled()
+            }
             guard let (owner, command) = extensions.resolve(link) else {
                 core.showMessage(
                     String(localized: "No installed Raycast extension provides “\(link.commandName)”"),
@@ -100,14 +107,14 @@ final class RaycastExtensionCoordinator {
                 extensionName: owner.manifest.name, commandName: command.name)
             let input = link.consentInput
             core.deepLinkCoordinator.runAfterConsent(
-                name: command.title, input: input,
+                name: owner.id == "uuid-generator" ? command.uuidTitle : command.title, input: input,
                 key: DeepLinkConsentPolicy.key(entryID: reference.entryID, input: input),
                 asks: DeepLinkConsentPolicy.requiresConsent(
                     .raycastCommand(entryID: reference.entryID), input: input),
                 source: source
             ) { [self] in
                 // The question was a wait: the switch or the extension may be gone since.
-                guard settings.raycastExtensionsEnabled,
+                guard settings.raycastExtensionsEnabled || reference.extensionName == "uuid-generator",
                     let (owner, command) = extensions.resolve(link),
                     owner.manifest.name == reference.extensionName, command.name == reference.commandName
                 else { return }
@@ -324,6 +331,10 @@ final class RaycastExtensionCoordinator {
 
     func showExtensionSettings(for owner: InstalledRaycastExtension) {
         paletteCoordinator.hidePalette(restoreFocus: false)
+        if owner.id == "uuid-generator" {
+            settingsCoordinator.showSettings(tab: .nativeExtensions)
+            return
+        }
         settingsCoordinator.showSettings(
             tab: .raycastExtensions, revealing: .row(.raycastExtensionsInstalled, owner.manifest.name))
     }
@@ -385,6 +396,30 @@ final class RaycastExtensionCoordinator {
             title: String(localized: "Open With"), message: file, symbol: "arrow.up.forward.app",
             options: options, defaultIndex: 0)
         return names.indices.contains(choice) ? choice : nil
+    }
+
+    func deliverIdentifiers(_ text: String, paste: Bool, quantity: Int) {
+        if paste {
+            Paster.pasteString(text, into: self.dismissForPaste()) { [weak self] delivered, count in
+                if delivered {
+                    self?.showHUD(String(localized: "Pasted \(quantity) identifiers"))
+                } else if Paster.needsManualPaste(delivered: delivered, count: count) {
+                    self?.showHUD(String(localized: "Couldn’t paste. The item is on the clipboard."))
+                }
+            }
+        } else if Paster.copyPlainText(text) {
+            self.showHUD(String(localized: "Copied \(quantity) identifiers"))
+        } else {
+            self.showHUD(String(localized: "Couldn’t copy to clipboard."))
+        }
+    }
+
+    func confirmClearUUIDHistory() async -> Bool {
+        await core.confirm(
+            title: String(localized: "Clear UUID History"),
+            message: String(localized: "This action cannot be undone."),
+            symbol: "trash", confirmTitle: String(localized: "Clear History"),
+            tone: .danger, confirmRole: .destructive)
     }
 
     /// The dialog outranks the palette, so a view command keeps its screen behind it.

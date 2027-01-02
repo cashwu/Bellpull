@@ -1,4 +1,5 @@
 import AppKit
+import BellpullKit
 import Foundation
 
 enum RaycastExtensionSessionState: Equatable {
@@ -35,10 +36,35 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     /// Each search-bar dropdown's choice, keyed by node so a pushed screen keeps its own.
     private(set) var accessoryValues: [Int: String] = [:]
 
-    /// Off means nothing scanned, published or held: the feature costs an unused stored property.
+    /// Controls JavaScript extensions only. Built-in Swift commands have their own approval.
     private(set) var isEnabled = false
     /// Whether the commands reach the launcher at all; independent of `isEnabled`.
     private(set) var showsInLauncher = true
+
+    @ObservationIgnored var deliverIdentifiers: ((String, Bool, Int) -> Void)?
+    @ObservationIgnored var confirmClearIdentifiers: (() async -> Bool)?
+    private var uuidStore: NativeExtensionStore?
+    private var uuidOwner: InstalledRaycastExtension?
+    private var uuidLink: ProcessLink<UUIDCommand, UUIDCommand.Reply>?
+    private var uuidRecords: [UUIDHistoryEntry] = []
+    private var uuidWork: Task<Void, Never>?
+    private var clearUUIDTask: Task<Void, Never>?
+
+    func syncUUIDApproval(_ store: NativeExtensionStore) {
+        uuidStore = store
+        uuidOwner = store.canRunUUID() ? bundled.uuidGenerator : nil
+        if uuidOwner == nil, running?.extensionName == "uuid-generator" {
+            claim += 1
+            let wasViewing = running?.commandName == "viewHistory"
+            resetSessionState()
+            if wasViewing { coordinator?.closeMainWindow() }
+        }
+        publishLauncherEntries()
+    }
+
+    private var available: [InstalledRaycastExtension] {
+        installed + [uuidOwner].compactMap { $0 }
+    }
 
     let storage: RaycastExtensionStorage
     /// Extension-scoped state the launcher and Settings read through here, like `storage`.
@@ -94,6 +120,11 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     func start(appIndex: AppIndex, coordinator: RaycastExtensionCoordinator?) {
         self.appIndex = appIndex
         self.coordinator = coordinator
+        deliverIdentifiers = { [weak coordinator] in coordinator?.deliverIdentifiers($0, paste: $1, quantity: $2) }
+        confirmClearIdentifiers = { [weak coordinator] in await coordinator?.confirmClearUUIDHistory() ?? false }
+        storage.onUUIDStorageFailure = { [weak coordinator] in
+            coordinator?.showHUD(String(localized: "Couldn’t read or save UUID history."))
+        }
         runtime.setDelegate(self)
         // Not gated on `isEnabled`: a stranded workspace is ours whether or not the feature is on.
         let temp = temporaryDirectory
@@ -112,9 +143,9 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
             backgroundTask?.cancel()
             backgroundTask = nil
             installed = []
-            appIndex?.setRaycastCommands([])
+            publishLauncherEntries()
             await abortBackgroundRun()
-            await stop()
+            if running?.extensionName != "uuid-generator" { await stop() }
             return
         }
         if let coordinator {
@@ -172,7 +203,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         guard isEnabled else { return }
         let directory = locations.extensions
         let found = await Task.detached(priority: .utility) {
-            RaycastExtensionCatalog.scan(in: directory)
+            RaycastExtensionCatalog.scan(in: directory).filter { RaycastExtensionCatalog.nameKey($0.id) != "uuid-generator" }
         }.value
         guard isEnabled else { return }
         if found != installed {
@@ -187,7 +218,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     func isBuiltIn(_ name: String) -> Bool { bundled.contains(name) }
 
     func extensionNamed(_ name: String) -> InstalledRaycastExtension? {
-        installed.first { $0.manifest.name == name }
+        available.first { $0.manifest.name == name }
     }
 
     /// Built from the installed set, not `AppIndex`: a shortcut can fire before a row ever exists.
@@ -200,12 +231,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     }
 
     private func publishLauncherEntries() {
-        guard isEnabled, showsInLauncher else {
-            appIndex?.setRaycastCommands([])
-            return
-        }
-        let entries =
-            installed
+        let entries = ((isEnabled && showsInLauncher ? installed : []) + [uuidOwner].compactMap { $0 })
             .flatMap { owner in owner.manifest.commands.map { entry(for: $0, in: owner) } }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         appIndex?.setRaycastCommands(entries)
@@ -221,20 +247,24 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         // A dropped `interval` retires the dot with it, however stale the stored flag is.
         let schedulable = RaycastExtensionRefreshPolicy.isSchedulable(
             mode: command.mode, interval: command.interval)
-        return AppEntry(
+        let native = owner.id == "uuid-generator"
+        let title = native ? String(localized: "UUID Generator") : owner.title
+        var entry = AppEntry(
             id: reference.entryID,
-            name: command.title,
+            name: native ? command.uuidTitle : command.title,
             url: owner.directory,
             bundleID: nil,
             kind: .raycastCommand,
             subtitle: RaycastExtensionRefreshPolicy.displaySubtitle(
-                manifest: command.subtitle, override: metadata.subtitle, ownerTitle: owner.title),
+                manifest: command.subtitle, override: metadata.subtitle, ownerTitle: title),
             keywords: command.keywords,
             iconOverride: icon(for: command, in: owner, appearance: appearance),
             backgroundRefresh: RaycastExtensionRefreshPolicy.indicator(
                 schedulable: schedulable, backgroundEnabled: metadata.backgroundEnabled,
                 lastError: metadata.lastError),
-            ownerName: owner.title, installedAt: owner.installedAt)
+            ownerName: title, installedAt: owner.installedAt)
+        if native { entry.addAlternateTitle(command.title) }
+        return entry
     }
 
     /// Persist and re-publish, so rows change under the user rather than on the next scan.
@@ -412,13 +442,24 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         return (owner, command)
     }
 
-    /// A deep link names owner/extension/command; the owner is a hint, the slug decides.
+    func targetsUUIDGenerator(_ link: RaycastExtensionDeepLink) -> Bool {
+        link.extensionName.lowercased() == "uuid-generator" && link.ownerOrAuthor?.hasPrefix("@") != true
+    }
+
+    private func deepLinkOwner(_ link: RaycastExtensionDeepLink) -> InstalledRaycastExtension? {
+        // Never redirect a legacy UUID link to a scoped install when approval is absent, or vice versa.
+        if targetsUUIDGenerator(link) { return uuidOwner }
+        if link.extensionName.lowercased() == "uuid-generator" {
+            return installed.first { $0.id.lowercased() == link.extensionCandidates.first?.lowercased() }
+        }
+        let candidates = available.filter { link.matches(manifestName: $0.manifest.name) }
+        return link.extensionCandidates.lazy.compactMap({ want in
+            candidates.first { $0.manifest.name.lowercased() == want.lowercased() }
+        }).first ?? candidates.first
+    }
+
     func resolve(_ link: RaycastExtensionDeepLink) -> (InstalledRaycastExtension, RaycastExtensionCommand)? {
-        let candidates = installed.filter { link.matches(manifestName: $0.manifest.name) }
-        guard
-            let owner = link.extensionCandidates.lazy.compactMap({ want in
-                candidates.first { $0.manifest.name.lowercased() == want.lowercased() }
-            }).first ?? candidates.first,
+        guard let owner = deepLinkOwner(link),
             let command = owner.manifest.commands.first(where: {
                 $0.name.lowercased() == link.commandName.lowercased()
             })
@@ -431,6 +472,27 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         fallbackText: String? = nil, launchType: RaycastExtensionLaunchType = .userInitiated,
         launchContext: [String: RaycastRenderValue] = [:]
     ) async {
+        if owner.id == "uuid-generator" {
+            guard let uuidOwner, uuidOwner == owner, uuidStore?.canRunUUID() == true else { return }
+            claim += 1
+            let current = claim
+            await tearDown()
+            guard current == claim, !Task.isCancelled, uuidStore?.canRunUUID() == true else { return }
+            running = RaycastExtensionCommandRef(extensionName: owner.id, commandName: command.name)
+            state = .launching
+            do { try await storage.prepareUUID() }
+            catch is CancellationError {
+                if claim == current { resetSessionState() }
+                return
+            } catch {
+                if claim == current { failUUID(String(localized: "Couldn’t read or save UUID history.")) }
+                return
+            }
+            guard current == claim else { return }
+            guard !Task.isCancelled, uuidStore?.canRunUUID() == true else { return resetSessionState() }
+            runUUID(command, arguments: arguments)
+            return
+        }
         guard isEnabled else { return }
         if command.mode == .menuBar || (command.mode == .noView && launchType == .background) {
             menuBars?.run(
@@ -562,7 +624,18 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         await ending.value
     }
 
+    private func stopUUID() {
+        uuidWork?.cancel()
+        uuidWork = nil
+        clearUUIDTask?.cancel()
+        clearUUIDTask = nil
+        uuidLink?.terminate()
+        uuidLink = nil
+        uuidRecords = []
+    }
+
     private func resetSessionState() {
+        stopUUID()
         state = .idle
         running = nil
         toasts = []
@@ -573,6 +646,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
 
     /// Quitting waits for nothing: contexts go, and what commands stored reaches the disk.
     func prepareForTermination() {
+        stopUUID()
         backgroundTask?.cancel()
         menuBars?.stop()
         if sessionID != nil || backgroundSessionID != nil { runtime.shutdown() }
@@ -857,6 +931,10 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     // MARK: - Events from the palette
 
     func dispatch(handler: String, arguments: [Any] = []) {
+        if running?.extensionName == "uuid-generator" {
+            uuidAction(handler)
+            return
+        }
         guard let sessionID else { return }
         let payload = RaycastExtensionRuntime.jsonString(from: arguments)
         Task { await runtime.dispatch(session: sessionID, handler: handler, payload: payload) }
@@ -1093,5 +1171,163 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
             entry(for: command, in: owner), arguments: link.arguments,
             fallbackText: link.fallbackText, launchType: link.launchType,
             launchContext: link.launchContext)
+    }
+}
+
+// MARK: - Built-in UUID commands
+
+extension RaycastExtensionManager {
+    private var pasteUUIDs: Bool {
+        storage.preference(extension: "uuid-generator", key: "defaultAction") == .string("paste")
+    }
+
+    private func runUUID(_ command: RaycastExtensionCommand, arguments: [String: String]) {
+        let name = "uuid-generator"
+        do {
+            let link = try ProcessLink<UUIDCommand, UUIDCommand.Reply>.spawn(
+                HelperExecutable.uuidGenerator, arguments: [], maximum: Hello.maximumFrameBytes, environment: [:])
+            uuidLink = link
+            link.onClose = { [weak self, weak link] _ in
+                guard let self, let link, uuidLink === link else { return }
+                failUUID(String(localized: "Couldn’t run UUID Generator"))
+            }
+            link.onReceive = { [weak self, weak link] reply in
+                guard let self, let link, uuidLink === link else { return }
+                link.terminate()
+                uuidLink = nil
+                guard uuidStore?.canRunUUID() == true else { return resetSessionState() }
+                uuidWork = Task { [weak self] in
+                    guard let self, !Task.isCancelled else { return }
+                    await handleUUID(reply, command: command.name)
+                    if !Task.isCancelled { uuidWork = nil }
+                }
+            }
+            let namespace = storage.preference(extension: name, key: "uuidNamespace")?.jsonValue as? String ?? ""
+            link.start()
+            link.send(UUIDCommand(
+                command: command.name, arguments: arguments,
+                uppercase: storage.preference(extension: name, key: "upperCaseLetters") == .bool(true),
+                namespace: namespace,
+                base32: storage.preference(extension: name, key: "base32Encoding") == .bool(true)))
+        } catch {
+            failUUID(String(localized: "Couldn’t run UUID Generator"))
+        }
+    }
+
+    private func failUUID(_ message: String) {
+        stopUUID()
+        state = .failed(message)
+        if !isRunningViewCommand {
+            running = nil
+            coordinator?.showHUD(message)
+        }
+    }
+
+    private func handleUUID(_ reply: UUIDCommand.Reply, command: String) async {
+        if let error = reply.failure {
+            let message: String = switch error {
+            case .count: String(localized: "Enter a whole number from 1 to 10000.")
+            case .namespace: String(localized: "Set a valid UUID v5 namespace in Native Extensions.")
+            case .name: String(localized: "Enter a UUID name.")
+            case .prefix: String(localized: "Invalid TypeID prefix.")
+            case .uuid: String(localized: "Invalid UUID.")
+            case .typeID: String(localized: "Invalid TypeID.")
+            case .unknown: String(localized: "Unknown command")
+            }
+            return failUUID(message)
+        }
+        do {
+            if command == "viewHistory" {
+                let records = try await storage.uuidHistory()
+                try Task.checkCancellation()
+                await renderUUIDHistory(records)
+                return
+            }
+            let types = ["generate": "uuidV4", "generateV5": "uuidV5", "generateV7": "uuidV7",
+                         "generateUlid": "ulid", "generateTypeID": "typeid"]
+            if let type = types[command] {
+                let timestamp = Date().ISO8601Format(.init(includingFractionalSeconds: true))
+                let previous = try await storage.uuidHistory()
+                try Task.checkCancellation()
+                try await storage.saveUUIDHistory(previous + reply.values.map {
+                    UUIDHistoryEntry(uuid: $0, timestamp: timestamp, type: type)
+                }) { uuidStore?.canRunUUID() == true }
+            }
+            guard !Task.isCancelled, uuidStore?.canRunUUID() == true else { return }
+            running = nil
+            state = .finished
+            deliverUUIDs(reply.values, paste: pasteUUIDs)
+        } catch {
+            if !Task.isCancelled { failUUID(String(localized: "Couldn’t read or save UUID history.")) }
+        }
+    }
+
+    private func deliverUUIDs(_ values: [String], paste: Bool) {
+        guard !values.isEmpty else { return }
+        deliverIdentifiers?(values.joined(separator: "\r\n"), paste, values.count)
+    }
+
+    private func renderUUIDHistory(_ records: [UUIDHistoryEntry]) async {
+        let list = await UUIDHistoryEntry.list(records, paste: pasteUUIDs)
+        guard !Task.isCancelled, uuidStore?.canRunUUID() == true else { return }
+        uuidRecords = records
+        state = .rendered(RaycastRenderTree(root: list))
+    }
+
+    private func uuidAction(_ handler: String) {
+        guard uuidWork == nil, uuidStore?.canRunUUID() == true, running?.commandName == "viewHistory" else { return }
+        if handler == "clear" {
+            guard clearUUIDTask == nil else { return }
+            clearUUIDTask = Task { [weak self] in
+                guard let self else { return }
+                let confirmed = await confirmClearIdentifiers?()
+                guard !Task.isCancelled else { return }
+                clearUUIDTask = nil
+                if confirmed == true { replaceUUIDHistory([]) }
+            }
+        } else if handler == "all" {
+            deliverUUIDs(uuidRecords.reversed().map(\.uuid), paste: pasteUUIDs)
+        } else {
+            let parts = handler.split(separator: ":")
+            guard parts.count == 2, let index = Int(parts[1]), uuidRecords.indices.contains(index) else { return }
+            if parts[0] == "copy" {
+                deliverUUIDs([uuidRecords[index].uuid], paste: false)
+            } else if parts[0] == "delete" {
+                var next = uuidRecords
+                next.remove(at: index)
+                replaceUUIDHistory(next)
+            }
+        }
+    }
+
+    private func replaceUUIDHistory(_ next: [UUIDHistoryEntry]) {
+        guard uuidStore?.canRunUUID() == true else { return }
+        uuidWork = Task { [weak self] in
+            guard let self, !Task.isCancelled else { return }
+            defer { if !Task.isCancelled { uuidWork = nil } }
+            do {
+                try await storage.saveUUIDHistory(next) { uuidStore?.canRunUUID() == true }
+                await renderUUIDHistory(next)
+            } catch {
+                if !Task.isCancelled { coordinator?.showHUD(String(localized: "Couldn’t read or save UUID history.")) }
+            }
+        }
+    }
+}
+
+extension RaycastExtensionCommand {
+    var uuidTitle: String {
+        switch name {
+        case "generate": String(localized: "Generate UUIDs")
+        case "generateV5": String(localized: "Generate V5 UUIDs")
+        case "generateV7": String(localized: "Generate V7 UUIDs")
+        case "generateUlid": String(localized: "Generate ULIDs")
+        case "generateTypeID": String(localized: "Generate TypeIDs")
+        case "parseTypeID": String(localized: "Parse TypeIDs")
+        case "formatUuid": String(localized: "Format UUID")
+        case "packTypeID": String(localized: "Pack TypeID")
+        case "viewHistory": String(localized: "View History")
+        default: title
+        }
     }
 }

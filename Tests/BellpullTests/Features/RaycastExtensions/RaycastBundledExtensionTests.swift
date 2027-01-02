@@ -23,6 +23,15 @@ struct RaycastBundledExtensionTests {
         ).filter { try $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true }
         #expect(!folders.isEmpty)
         for folder in folders {
+            if folder.lastPathComponent == "uuid-generator" {
+                let manifest = try RaycastExtensionManifest.load(directory: folder)
+                #expect(manifest.commands.count == 9)
+                #expect(fm.isExecutableFile(atPath: HelperExecutable.uuidGenerator.path))
+                for command in manifest.commands {
+                    #expect(!fm.fileExists(atPath: folder.appending(path: "\(command.name).js").path))
+                }
+                continue
+            }
             let problems = try await problems(in: folder)
             #expect(problems.isEmpty, "\(folder.lastPathComponent): \(problems.joined(separator: "\n"))")
         }

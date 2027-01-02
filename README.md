@@ -25,7 +25,8 @@
 
 - **資料夾同步**：透過 Synology Drive 之類的同步資料夾，在多台 Mac 之間同步偏好設定、快速連結、AI 指令、別名、快速鍵、筆記與文字片段等內容。
 - **[原生延伸功能](docs/superpowers/specs/2027-01-01-native-extensions.md)**：在設定中安裝、核准或撤銷同團隊簽署的 BellpullKit 本機套件。輸入 `native <識別碼>` 執行。
-- **Raycast 延伸功能**：可以安裝並執行 Raycast 延伸功能，預設關閉。內建 Safari、Speedtest、Image Modification 與 UUID Generator。
+- **Raycast 延伸功能**：可以安裝並執行 Raycast 延伸功能，預設關閉。內建 Safari、Speedtest 與 Image Modification。
+- **[UUID 產生器](docs/superpowers/specs/2027-01-01-native-extensions.md#內建-uuid-generator)**：在「原生延伸功能」核准後即可產生 UUID v4、v5、v7、ULID 和 TypeID，轉換格式及管理歷史紀錄。不必開啟 Raycast 延伸功能。
 - **表單草稿**：新增或編輯快速連結、文字片段、行程與自訂指令時，沒儲存的內容會留在啟動器的「草稿」區段，可以接著填或刪除。
 - **從剪貼簿歷史貼進表單**：在上述表單中打開剪貼簿歷史，選一筆就貼進原本的欄位並回到表單。
 - **重新啟動最前方的 App**：從啟動器或全域快捷鍵要求 App 正常結束，保留儲存提示，5 秒內確認結束才重開。

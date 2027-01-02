@@ -14,6 +14,23 @@ import os
     }
 
     private(set) var items: [Item] = []
+    private(set) var uuidApproved = false
+    private var uuidApproval: URL { root.appending(path: "uuid-generator.approved") }
+
+    func approveUUID(_ approved: Bool) throws {
+        if approved {
+            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            try Data("approved".utf8).write(to: uuidApproval, options: .atomic)
+        } else {
+            try FileManager.default.removeItem(at: uuidApproval)
+        }
+        uuidApproved = approved
+    }
+
+    func canRunUUID() -> Bool {
+        uuidApproved && (try? Data(contentsOf: uuidApproval)) == Data("approved".utf8)
+    }
+
     private let root: URL
     private let verify: @Sendable (URL) throws -> String
     private var index: URL { root.appending(path: "installed.json") }
@@ -25,6 +42,7 @@ import os
     }
 
     func reload() {
+        uuidApproved = (try? Data(contentsOf: uuidApproval)) == Data("approved".utf8)
         items = (try? read()) ?? []
     }
 

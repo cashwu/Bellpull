@@ -208,6 +208,7 @@ Bellpull is the main app and the processes it starts, and each of those links to
 | `ClipboardTextHelper` | text recognition and the thumbnail for one clipboard item           | one item                               |
 | `FileIndexHelper`     | the File Search crawl                                               | one crawl                              |
 | BellpullKit child     | approved native packages in either build, or an explicitly selected example in Debug, outside roles | until leaving the command, hiding the palette, receiving a package change or quitting the app |
+| UUIDGenerator | one approved built-in BellpullKit command over framed stdin/stdout, outside roles | one reply, cancellation or app termination |
 | Bellpull Dictation    | the dictation model adapters, as a helper app with its own bundle   | until the idle delay or a model switch |
 
 Three rules decide where new work runs:
@@ -351,8 +352,8 @@ Bellpull/
                     the root/sidebar/detail views, the chrome, SettingsComponents,
                     navigation types, SettingsTab, AppSettings, AppSettingsKey, the settings format
                     (Model/, Service/, SettingsFileSchema), and Panes/ for cross-feature settings
-Helpers/            ClipboardTextHelper/, DictationHelper/ and FileIndexHelper/
-Sources/            DictationCore/, FileIndexing/ and ProcessIO/
+Helpers/            ClipboardTextHelper/, DictationHelper/, FileIndexHelper/ and UUIDGenerator/
+Sources/            BellpullKit/, BellpullHello/, DictationCore/, FileIndexing/ and ProcessIO/
 Packages/
   CalculatorEngine/    Package.swift, Sources/CalculatorEngine/, Tests/CalculatorEngineTests/
   SyntaxHighlighting/  Package.swift, Sources/SyntaxHighlighting/, Tests/SyntaxHighlightingTests/

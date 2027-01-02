@@ -39,3 +39,31 @@ Scripts/package-native-extension.sh BellpullHello demo
 - E5 安裝 demo，未核准不能啟動，核准後能看到問候並更新。再裝同一識別碼只保留一筆，須重新核准。
 - E6 其他團隊、無效簽章或內容遭替換的套件不能執行。無效更新不破壞可用版本。
 - E7 設定撤銷後，主程式不得沿用舊核准。取消安裝時保留原本狀態。
+
+## 內建 UUID Generator
+
+- R8 隨 app 內建，在「原生延伸功能」獨立核准一次，撤銷即停用。關閉 Raycast 仍可使用，不自動授權。沿用舊指令 ID、深層連結確認流程、偏好與 `uuidHistory`，不重複匯入。UUID 深層連結預設只找內建指令，未核准時不轉交同名套件。明確指定 `@scope` 時只找該套件。
+- R9 數量空白預設 1，只接受 1～10,000 的十進位整數。批次以 CRLF 分隔。產生成功才增加紀錄，轉換不增加。錯誤或產生時取消不改剪貼簿與紀錄。
+- R10 歷史由新到舊，單筆複製、全部依偏好複製或貼上、刪除選取的一筆、確認後清空。重複值保留未選取的紀錄。
+
+| 舊指令（保留識別碼） | 原生動作 |
+|---|---|
+| generate | UUID v4 |
+| generateV5 | 以名稱與設定的命名空間產生 UUID v5 |
+| generateV7 | UUID v7，可選 Base32 |
+| generateUlid | 依序產生 ULID |
+| generateTypeID | 帶前綴的 TypeID |
+| parseTypeID | 解碼為 UUID |
+| packTypeID | 以 suffix 參數作前綴組裝 UUID |
+| formatUuid | 保留原大小寫並補連字號 |
+| viewHistory | 查閱與管理紀錄 |
+
+- R11 程式隨 app 放在 `Contents/Helpers/UUIDGenerator`，每次執行啟動一個獨立程序。BellpullKit 的 `UUIDCommand` 經 PipeFraming 傳送指令、參數、大小寫、命名空間及 Base32 選項，回傳值清單或錯誤。主程式檢查核准、保存紀錄、顯示清單及交付結果。取消或撤銷後丟棄未完成的結果。
+- R12 保留 `raycast-extension:uuid-generator/<command>`、既有 manifest 與圖示，沿用原本的參數欄位、快速鍵、別名、最愛、隱藏狀態、排名和自訂圖示。舊版部署換成只有資產和 manifest 的相容目錄；目錄清理不移除 UUID 資料。啟動器只使用 app 內的 manifest，舊 JS 即使殘留也不載入。
+- R13 v5 相同輸入每筆都相同。ULID 保持大寫。ULID、UUID v7 與 TypeID 同批遞增。TypeID 解碼接受大寫輸出，回傳小寫 UUID。格式化沿用舊版移除非十六進位字元的規則。指令名稱可用英文或目前介面語言搜尋。
+
+### 驗收範例
+
+- E8 Raycast 關閉時在原生延伸功能核准，九個指令各出現一次。舊深層連結仍經外部確認。撤銷後即使 Raycast 開啟也不執行。
+- E9 DNS 命名空間與 `www.example.com` 得 `2ed6657d-e927-568b-95e1-2665a8aea6a2`。批次 2 產生兩筆。0、2abc、10001 或取消操作不寫入。
+- E10 歷史含兩筆相同值時只刪選中一筆。重新啟動或再次部署不重複寫入。損毀的歷史不得以空清單覆寫。
