@@ -10,6 +10,7 @@ struct NativeExtensionsSettingsView: View {
     var body: some View {
         let store = core.nativeExtensions
         Form {
+            SafariCommandSettings()
             UUIDGeneratorSettings()
             SpeedtestSettings()
             Section {
@@ -136,7 +137,7 @@ private struct UUIDGeneratorSettings: View {
     }
 }
 
-private struct NativeCommandSettings: View {
+struct NativeCommandSettings: View {
     @Environment(VisibilityStore.self) private var visibility
     let owner: InstalledRaycastExtension
 

@@ -130,7 +130,7 @@
 	<key>NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Bellpull uses automation for system actions you run and to show and control playback when you connect Music or Spotify. It also reads the page open in Safari when you attach it to a chat.</string>
+	<string>Bellpull uses automation for system actions you run and to show and control playback when you connect Music or Spotify. It reads the Safari page you attach to a chat and controls tabs, windows and the Reading List when you run Safari commands.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Bellpull shows a camera preview so you can check yourself, and take a photo to the clipboard.</string>
 	<key>NSMicrophoneUsageDescription</key>

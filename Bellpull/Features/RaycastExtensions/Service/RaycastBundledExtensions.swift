@@ -34,9 +34,10 @@ struct RaycastBundledExtensions: Sendable {
         }
     }
 
-    static let nativeNames: Set<String> = ["uuid-generator", "speedtest"]
+    static let nativeNames: Set<String> = ["uuid-generator", "speedtest", "safari"]
 
     var uuidGenerator: InstalledRaycastExtension? { native("uuid-generator") }
+    var safari: InstalledRaycastExtension? { native("safari") }
     var speedtest: InstalledRaycastExtension? { native("speedtest") }
 
     private func native(_ name: String) -> InstalledRaycastExtension? {

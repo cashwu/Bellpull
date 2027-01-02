@@ -92,6 +92,14 @@ Scripts/check-native-signature.sh
 xcodebuild test -project Bellpull.xcodeproj -scheme BellpullEndToEnd -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet -only-testing:BellpullEndToEndTests/DesktopTests/HelloWorldTests -only-testing:BellpullEndToEndTests/DesktopTests/NativePackageTests
 ```
 
+### 內建 Safari
+
+`SafariCommandTests` 使用暫存書籤、SQLite、假分頁、假剪貼簿與假 AI。只編譯 Safari 腳本，不執行。下列測試在隔離的 Library 建立書籤，會操作桌面，依 §5 逐次取得同意。日常 Safari 的自動化、私密視窗、回復上次視窗和系統權限由使用者實機確認。
+
+```fish
+xcodebuild test -project Bellpull.xcodeproj -scheme BellpullEndToEnd -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData -parallel-testing-enabled NO -quiet -only-testing:BellpullEndToEndTests/DesktopTests/SafariDesktopTests
+```
+
 ### 內建 Speedtest
 
 完整單元測試的 `SpeedtestTests` 用暫存假 CLI，不接受真實條款、不測速。下列指令會操作桌面，依 §5 逐次取得同意。
@@ -132,7 +140,7 @@ node Scripts/raycast-extension.js build <name>
 - `add` 加入新的 extension。更新既有的時加上 `--replace`，它的兩個資料夾要先沒有未 commit 的修改。`<ref>` 含有 `/` 時改用完整的 commit SHA。
 - 來源不是 `raycast/extensions` 時，看一下 `RaycastExtensions/<name>/LICENSE` 的內容是不是授權全文。原因：`add` 以檔名找授權檔，`license-check.sh` 這類檔名也會被當成授權檔。
 - `build` 用在修改 `RaycastExtensions/<name>/source/` 之後，只更新建置結果。建置結果不手改，下次建置會蓋掉。
-- 兩者之後都要跑 `BellpullTests/RaycastBundledExtensionTests`，它安裝 app 內的每個 JS extension 並載入所有指令，但不執行指令。指令缺少 `.js` 或無法載入時，訊息會指出是哪個指令；無法載入的 extension 不 commit。UUID Generator 和 Speedtest 保留 manifest 和資產，測試確認沒有 JS，並確認 UUID 原生執行檔存在。
+- 兩者之後都要跑 `BellpullTests/RaycastBundledExtensionTests`，它安裝 app 內的每個 JS extension 並載入所有指令，但不執行指令。指令缺少 `.js` 或無法載入時，訊息會指出是哪個指令；無法載入的 extension 不 commit。UUID Generator、Speedtest 和 Safari 保留 manifest 和資產，測試確認沒有 JS，並確認 UUID 原生執行檔存在。
 - 執行 `git status --ignored -- RaycastExtensions Bellpull/Resources/RaycastExtensions`，不應列出被忽略的檔案。
 - 指令實際能不能用，依 §5 在 `Bellpull Dev` 試用。
 

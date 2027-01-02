@@ -52,6 +52,9 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     private var speedWork: Task<Void, Never>?
     private var speedRows = [SpeedtestCommand.Result]()
     private var speedSessionGrant: UUID?
+    @ObservationIgnored var safariEnvironment: SafariEnvironment?
+    private var safariOwner: InstalledRaycastExtension?
+    private var safariSession: SafariSession?
     private var speedtestOwner: InstalledRaycastExtension?
     private var uuidOwner: InstalledRaycastExtension?
     private var uuidLink: ProcessLink<UUIDCommand, UUIDCommand.Reply>?
@@ -61,6 +64,13 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
 
     func syncNativeApprovals(_ store: NativeExtensionStore) {
         nativeStore = store
+        let safariWasViewing = isRunningViewCommand
+        safariOwner = store.canRunSafari() ? bundled.safari : nil
+        if running?.extensionName == "safari", safariOwner == nil || safariSession?.grant != store.safariGrant {
+            claim += 1
+            resetSessionState()
+            if safariWasViewing { coordinator?.closeMainWindow() }
+        }
         speedtestOwner = store.canRunSpeedtest() ? bundled.speedtest : nil
         // Settings can revoke and approve again before the main process receives either notification.
         if running?.extensionName == "speedtest", speedtestOwner == nil || speedSessionGrant != store.speedGrant {
@@ -79,7 +89,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     }
 
     private var available: [InstalledRaycastExtension] {
-        installed + [uuidOwner, speedtestOwner].compactMap { $0 }
+        installed + [uuidOwner, speedtestOwner, safariOwner].compactMap { $0 }
     }
 
     let storage: RaycastExtensionStorage
@@ -136,12 +146,16 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     func start(appIndex: AppIndex, coordinator: RaycastExtensionCoordinator?) {
         self.appIndex = appIndex
         self.coordinator = coordinator
+        safariEnvironment = coordinator?.safariEnvironment
         deliverIdentifiers = { [weak coordinator] in coordinator?.deliverIdentifiers($0, paste: $1, quantity: $2) }
         confirmClearIdentifiers = { [weak coordinator] in await coordinator?.confirmClearUUIDHistory() ?? false }
         copySpeedSummary = { [weak coordinator] in coordinator?.copySpeedtest($0) }
         openSpeedResult = { NSWorkspace.shared.open($0) }
         confirmClearSpeedtest = { [weak coordinator] in await coordinator?.confirmClearSpeedtest() ?? false }
         requestSpeedConsent = { [weak coordinator] in await coordinator?.requestSpeedConsent() ?? false }
+        storage.onSafariFailure = { [weak coordinator] in
+            coordinator?.showHUD(String(localized: "Couldn’t read or save Safari preferences."))
+        }
         storage.onSpeedtestFailure = { [weak coordinator] in
             coordinator?.showHUD(String(localized: "Couldn’t read or save Speedtest history."))
         }
@@ -254,7 +268,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     }
 
     private func publishLauncherEntries() {
-        let entries = ((isEnabled && showsInLauncher ? installed : []) + [uuidOwner, speedtestOwner].compactMap { $0 })
+        let entries = ((isEnabled && showsInLauncher ? installed : []) + [uuidOwner, speedtestOwner, safariOwner].compactMap { $0 })
             .flatMap { owner in owner.manifest.commands.map { entry(for: $0, in: owner) } }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         appIndex?.setRaycastCommands(entries)
@@ -286,7 +300,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
                 schedulable: schedulable, backgroundEnabled: metadata.backgroundEnabled,
                 lastError: metadata.lastError),
             ownerName: title, installedAt: owner.installedAt)
-        if native || owner.id == "speedtest" { entry.addAlternateTitle(command.title) }
+        if RaycastBundledExtensions.nativeNames.contains(owner.id) { entry.addAlternateTitle(command.title) }
         return entry
     }
 
@@ -465,6 +479,10 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         return (owner, command)
     }
 
+    func targetsSafari(_ link: RaycastExtensionDeepLink) -> Bool {
+        link.extensionName.lowercased() == "safari" && link.ownerOrAuthor?.hasPrefix("@") != true
+    }
+
     func targetsSpeedtest(_ link: RaycastExtensionDeepLink) -> Bool {
         link.extensionName.lowercased() == "speedtest" && link.ownerOrAuthor?.hasPrefix("@") != true
     }
@@ -476,6 +494,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     private func deepLinkOwner(_ link: RaycastExtensionDeepLink) -> InstalledRaycastExtension? {
         // Never redirect a legacy UUID link to a scoped install when approval is absent, or vice versa.
         if targetsUUIDGenerator(link) { return uuidOwner }
+        if targetsSafari(link) { return safariOwner }
         if targetsSpeedtest(link) { return speedtestOwner }
         if RaycastBundledExtensions.nativeNames.contains(link.extensionName.lowercased()) {
             return installed.first { $0.id.lowercased() == link.extensionCandidates.first?.lowercased() }
@@ -500,6 +519,33 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         fallbackText: String? = nil, launchType: RaycastExtensionLaunchType = .userInitiated,
         launchContext: [String: RaycastRenderValue] = [:]
     ) async {
+        if owner.id == "safari" {
+            guard let environment = safariEnvironment, safariOwner == owner, let store = nativeStore,
+                  let grant = store.safariGrant, store.canRunSafari(), let kind = SafariCommand(rawValue: command.name),
+                  owner.command(named: command.name) == command else { return }
+            claim += 1
+            let current = claim
+            await tearDown()
+            guard current == claim, !Task.isCancelled, store.safariGrant == grant, store.canRunSafari() else { return }
+            running = RaycastExtensionCommandRef(extensionName: owner.id, commandName: command.name)
+            state = .launching
+            let session = SafariSession(environment: environment, store: store, grant: grant, storage: storage,
+                command: kind, options: storage.resolvedPreferences(extension: owner.id,
+                    schemas: owner.manifest.preferences + command.preferences),
+                update: { [weak self] next in
+                    guard let self, claim == current else { return }
+                    state = next
+                    if !kind.isView {
+                        running = nil
+                        safariSession = nil
+                        if case .failed(let message) = next { coordinator?.showHUD(message) }
+                    }
+                }, message: { [weak self] in self?.coordinator?.showHUD($0) },
+                dismiss: { [weak self] in self?.coordinator?.closeMainWindow() })
+            safariSession = session
+            session.start(query: fallbackText ?? "")
+            return
+        }
         if owner.id == "speedtest" {
             guard speedtestOwner == owner, let grant = nativeStore?.speedGrant, nativeStore?.canRunSpeedtest() == true,
                   let kind = SpeedtestCommand(rawValue: command.name) else { return }
@@ -800,6 +846,8 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     }
 
     private func resetSessionState() {
+        safariSession?.work?.cancel()
+        safariSession = nil
         speedSessionGrant = nil
         stopSpeedtest()
         stopUUID()
@@ -813,6 +861,8 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
 
     /// Quitting waits for nothing: contexts go, and what commands stored reaches the disk.
     func prepareForTermination() {
+        safariSession?.work?.cancel()
+        safariSession = nil
         stopSpeedtest()
         stopUUID()
         backgroundTask?.cancel()
@@ -1099,6 +1149,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     // MARK: - Events from the palette
 
     func dispatch(handler: String, arguments: [Any] = []) {
+        if let safariSession { return safariSession.dispatch(handler, arguments: arguments) }
         if running?.extensionName == "speedtest" { return speedAction(handler) }
         if running?.extensionName == "uuid-generator" {
             uuidAction(handler)
@@ -1491,6 +1542,7 @@ extension RaycastExtensionCommand {
 
     func displayTitle(owner: String) -> String {
         switch owner {
+        case "safari": safariTitle
         case "speedtest": speedtestTitle
         case "uuid-generator": uuidTitle
         default: title

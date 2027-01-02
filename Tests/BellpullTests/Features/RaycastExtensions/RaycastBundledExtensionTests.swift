@@ -23,9 +23,11 @@ struct RaycastBundledExtensionTests {
         ).filter { try $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true }
         #expect(!folders.isEmpty)
         for folder in folders {
-            if ["speedtest", "uuid-generator"].contains(folder.lastPathComponent) {
+            if ["safari", "speedtest", "uuid-generator"].contains(folder.lastPathComponent) {
                 let manifest = try RaycastExtensionManifest.load(directory: folder)
-                if folder.lastPathComponent == "speedtest" {
+                if folder.lastPathComponent == "safari" {
+                    #expect(manifest.commands.count == 16)
+                } else if folder.lastPathComponent == "speedtest" {
                     #expect(manifest.commands.map(\.name) == ["index", "history"])
                     #expect(!fm.fileExists(atPath: folder.appending(path: "node_modules").path))
                 } else {

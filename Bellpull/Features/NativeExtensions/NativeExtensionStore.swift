@@ -31,6 +31,42 @@ import os
         uuidApproved && (try? Data(contentsOf: uuidApproval)) == Data("approved".utf8)
     }
 
+    private(set) var safariGrant: UUID?
+    private(set) var safariAIEnabled = false
+    private var safariApproval: URL { root.appending(path: "safari.approved") }
+    private var safariAI: URL { root.appending(path: "safari-title-ai") }
+
+    private func readSafariGrant() -> UUID? {
+        guard let text = try? String(contentsOf: safariApproval, encoding: .utf8) else { return nil }
+        return UUID(uuidString: text)
+    }
+
+    func approveSafari(_ approved: Bool) throws {
+        if approved {
+            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            let grant = UUID()
+            try Data(grant.uuidString.utf8).write(to: safariApproval, options: .atomic)
+            safariGrant = grant
+        } else {
+            try FileManager.default.removeItem(at: safariApproval)
+            safariGrant = nil
+        }
+        safariAIEnabled = false
+    }
+
+    func canRunSafari() -> Bool { safariGrant != nil && readSafariGrant() == safariGrant }
+
+    func canSendSafariTitle() -> Bool {
+        guard let safariGrant, canRunSafari() else { return false }
+        return (try? Data(contentsOf: safariAI)) == Data(safariGrant.uuidString.utf8)
+    }
+
+    func allowSafariAI(_ enabled: Bool) throws {
+        guard let safariGrant, canRunSafari() else { throw CancellationError() }
+        try Data((enabled ? safariGrant.uuidString : "").utf8).write(to: safariAI, options: .atomic)
+        safariAIEnabled = enabled
+    }
+
     private(set) var speedGrant: UUID?
     var speedtestApproved: Bool { speedGrant != nil }
     private func readSpeedGrant() -> UUID? {
@@ -81,6 +117,8 @@ import os
     }
 
     func reload() {
+        safariGrant = readSafariGrant()
+        safariAIEnabled = canSendSafariTitle()
         speedGrant = readSpeedGrant()
         uuidApproved = (try? Data(contentsOf: uuidApproval)) == Data("approved".utf8)
         items = (try? read()) ?? []

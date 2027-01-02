@@ -3660,12 +3660,42 @@
         }
       }
     },
+    "Add Clipboard URL to Reading List" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將剪貼簿網址加入閱讀列表"
+          }
+        }
+      }
+    },
     "Add a folder of screenshots." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "新增存放截圖的資料夾。"
+          }
+        }
+      }
+    },
+    "Add to Reading List" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入閱讀列表"
+          }
+        }
+      }
+    },
+    "Added to Reading List" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已加入閱讀列表"
           }
         }
       }
@@ -3801,6 +3831,16 @@
         }
       }
     },
+    "All Folders" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有資料夾"
+          }
+        }
+      }
+    },
     "All-day" : {
       "localizations" : {
         "zh-Hant" : {
@@ -3827,6 +3867,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請在「系統設定」›「隱私權與安全性」›「自動化」中允許 Bellpull 控制 Safari，然後再試一次。"
+          }
+        }
+      }
+    },
+    "Allow Accessibility and automation of Safari and System Events to use Safari menus." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請允許輔助使用，並允許自動控制 Safari 和「系統事件」，才能操作 Safari 選單。"
+          }
+        }
+      }
+    },
+    "Allow Bellpull to control Safari in System Settings → Privacy & Security → Automation." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在「系統設定」→「隱私權與安全性」→「自動化」允許 Bellpull 控制 Safari。"
+          }
+        }
+      }
+    },
+    "Allow Full Disk Access to read Safari files in System Settings → Privacy & Security." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在「系統設定」→「隱私權與安全性」允許完全取用磁碟，才能讀取 Safari 檔案。"
+          }
+        }
+      }
+    },
+    "Allow Safari commands?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許執行 Safari 指令？"
           }
         }
       }
@@ -5257,6 +5337,26 @@
         }
       }
     },
+    "Approve Safari" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核准 Safari"
+          }
+        }
+      }
+    },
+    "Approve Safari…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核准 Safari⋯"
+          }
+        }
+      }
+    },
     "Approve Speedtest" : {
       "localizations" : {
         "zh-Hant" : {
@@ -6123,6 +6223,16 @@
         }
       }
     },
+    "Bookmarks" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書籤"
+          }
+        }
+      }
+    },
     "Boolean values must be exactly 'true' or 'false'" : {
       "localizations" : {
         "zh-Hant" : {
@@ -6230,6 +6340,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在建置…"
+          }
+        }
+      }
+    },
+    "Browser" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "瀏覽器"
           }
         }
       }
@@ -6394,6 +6514,16 @@
         }
       }
     },
+    "Clean up copied link titles with AI" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 AI 整理拷貝的連結標題"
+          }
+        }
+      }
+    },
     "Clear Speedtest History" : {
       "localizations" : {
         "zh-Hant" : {
@@ -6410,6 +6540,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清空 UUID 歷史記錄"
+          }
+        }
+      }
+    },
+    "Close Other Safari Tabs?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉其他 Safari 分頁？"
+          }
+        }
+      }
+    },
+    "Close Other Tabs" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉其他分頁"
+          }
+        }
+      }
+    },
+    "Close Tab" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉分頁"
+          }
+        }
+      }
+    },
+    "Commands can read browsing data, control Safari and use the clipboard. macOS permissions and AI title cleanup are separate." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指令可以讀取瀏覽資料、控制 Safari 和使用剪貼簿。macOS 權限和 AI 標題整理需另外授權。"
           }
         }
       }
@@ -6448,12 +6618,42 @@
         }
       }
     },
+    "Copy All Tab URLs to Clipboard" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將所有分頁網址拷貝到剪貼簿"
+          }
+        }
+      }
+    },
+    "Copy All Tabs as Links to Clipboard" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將所有分頁以連結形式拷貝到剪貼簿"
+          }
+        }
+      }
+    },
     "Copy All UUIDs" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "拷貝所有 UUID"
+          }
+        }
+      }
+    },
+    "Copy Markdown Link" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝 Markdown 連結"
           }
         }
       }
@@ -6474,6 +6674,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拷貝摘要"
+          }
+        }
+      }
+    },
+    "Copy Title" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝標題"
+          }
+        }
+      }
+    },
+    "Copy Title as Link sends only the current page title to Bellpull’s default AI model. The title may contain private information." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以連結形式拷貝標題時，只會將目前網頁的標題傳送給 Bellpull 的預設 AI 模型。標題可能包含私人資訊。"
+          }
+        }
+      }
+    },
+    "Copy Title as Link to Clipboard" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將標題以連結形式拷貝到剪貼簿"
+          }
+        }
+      }
+    },
+    "Copy URL" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝網址"
+          }
+        }
+      }
+    },
+    "Copy URL to Clipboard" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將網址拷貝到剪貼簿"
+          }
+        }
+      }
+    },
+    "Copy a single HTTP or HTTPS address first." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請先拷貝單一 HTTP 或 HTTPS 網址。"
           }
         }
       }
@@ -9654,6 +9914,46 @@
         }
       }
     },
+    "Couldn’t read Safari data." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取 Safari 資料。"
+          }
+        }
+      }
+    },
+    "Couldn’t read or save Safari preferences." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取或儲存 Safari 偏好設定。"
+          }
+        }
+      }
+    },
+    "Couldn’t save Safari approval" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存 Safari 核准狀態"
+          }
+        }
+      }
+    },
+    "Couldn’t complete the Safari action." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法完成 Safari 操作。"
+          }
+        }
+      }
+    },
     "Crawls every scope again from scratch." : {
       "localizations" : {
         "zh-Hant" : {
@@ -10097,6 +10397,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "預設瀏覽器"
+          }
+        }
+      }
+    },
+    "Default Color" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設顏色"
           }
         }
       }
@@ -10845,6 +11155,16 @@
         }
       }
     },
+    "Duplicate Tab" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "複製分頁"
+          }
+        }
+      }
+    },
     "Duplicate frontmatter key '%@'" : {
       "localizations" : {
         "zh-Hant" : {
@@ -10892,6 +11212,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "啟用截圖搜尋"
+          }
+        }
+      }
+    },
+    "Enable Title Cleanup" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用標題整理"
           }
         }
       }
@@ -11801,6 +12131,370 @@
         }
       }
     },
+    "Fallback search" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替代搜尋"
+          }
+        }
+      }
+    },
+    "Folder Tag Color" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料夾標籤顏色"
+          }
+        }
+      }
+    },
+    "Fuzzy search" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模糊搜尋"
+          }
+        }
+      }
+    },
+    "Green" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "綠色"
+          }
+        }
+      }
+    },
+    "Group by reading status" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依閱讀狀態分組"
+          }
+        }
+      }
+    },
+    "Hide read items" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏已讀項目"
+          }
+        }
+      }
+    },
+    "Include iCloud tabs" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含 iCloud 分頁"
+          }
+        }
+      }
+    },
+    "Keep “%@” and close %lld other tabs in this window." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Keep “%@” and close %lld other tab in this window."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Keep “%@” and close %lld other tabs in this window."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "保留「%@」，並關閉這個視窗的其他 %lld 個分頁。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Local Tabs" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本機分頁"
+          }
+        }
+      }
+    },
+    "Magenta" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "洋紅色"
+          }
+        }
+      }
+    },
+    "New Private Window" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增私密視窗"
+          }
+        }
+      }
+    },
+    "New Window" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增視窗"
+          }
+        }
+      }
+    },
+    "No Safari tab is available." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有可用的 Safari 分頁。"
+          }
+        }
+      }
+    },
+    "Open in New Window" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在新視窗中打開"
+          }
+        }
+      }
+    },
+    "Open in Safari" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Safari 中打開"
+          }
+        }
+      }
+    },
+    "Orange" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "橙色"
+          }
+        }
+      }
+    },
+    "Primary Text" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主要文字"
+          }
+        }
+      }
+    },
+    "Purple" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紫色"
+          }
+        }
+      }
+    },
+    "Read" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已讀"
+          }
+        }
+      }
+    },
+    "Reading List" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閱讀列表"
+          }
+        }
+      }
+    },
+    "Red" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紅色"
+          }
+        }
+      }
+    },
+    "Reopen Last Session" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打開上次的所有視窗"
+          }
+        }
+      }
+    },
+    "Revoke Safari" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤銷 Safari 核准"
+          }
+        }
+      }
+    },
+    "Safari Preferences" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari 偏好設定"
+          }
+        }
+      }
+    },
+    "Safari tabs changed. Search again before continuing." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari 分頁已變動。請重新搜尋後再操作。"
+          }
+        }
+      }
+    },
+    "Search Bookmarks" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋書籤"
+          }
+        }
+      }
+    },
+    "Search History" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋瀏覽記錄"
+          }
+        }
+      }
+    },
+    "Search Reading List" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋閱讀列表"
+          }
+        }
+      }
+    },
+    "Search Tabs" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋分頁"
+          }
+        }
+      }
+    },
+    "Search Tabs, Bookmarks and History" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋分頁、書籤和瀏覽記錄"
+          }
+        }
+      }
+    },
+    "Search in Safari" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Safari 中搜尋"
+          }
+        }
+      }
+    },
+    "Search using pinyin" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用拼音搜尋"
+          }
+        }
+      }
+    },
+    "Secondary Text" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次要文字"
+          }
+        }
+      }
+    },
+    "Send page titles to AI?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將網頁標題傳送給 AI？"
+          }
+        }
+      }
+    },
     "Speed Test History" : {
       "localizations" : {
         "zh-Hant" : {
@@ -11957,6 +12651,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隱私權政策"
+          }
+        }
+      }
+    },
+    "The requested Safari menu item is unavailable." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要求的 Safari 選單項目無法使用。"
+          }
+        }
+      }
+    },
+    "This item is not an HTTP or HTTPS webpage." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個項目不是 HTTP 或 HTTPS 網頁。"
+          }
+        }
+      }
+    },
+    "Unread" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未讀"
+          }
+        }
+      }
+    },
+    "Yellow" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黃色"
           }
         }
       }
@@ -29667,6 +30401,16 @@
     },
     "https://example.com" : {
       "shouldTranslate" : false
+    },
+    "iCloud Tabs" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 分頁"
+          }
+        }
+      }
     },
     "in %@" : {
       "comment" : "A countdown, e.g. “in 5 min”",

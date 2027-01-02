@@ -698,6 +698,9 @@ final class AppCore {
         case .chatPreset(let id): return settings.aiEnabled && chatPresets.preset(id: id) != nil
         case .appleShortcut: return settings.appleShortcutsEnabled
         case .raycastCommand(let id):
+            if RaycastExtensionCommandRef(entryID: id)?.extensionName == "safari" {
+                return nativeExtensions.canRunSafari()
+            }
             if RaycastExtensionCommandRef(entryID: id)?.extensionName == "speedtest" {
                 return nativeExtensions.speedtestApproved
             }

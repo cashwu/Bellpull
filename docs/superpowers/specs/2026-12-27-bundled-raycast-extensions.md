@@ -4,7 +4,7 @@
 
 ## 已移到原生執行的指令
 
-UUID Generator 已改依[內建 UUID Generator](2027-01-01-native-extensions.md#內建-uuid-generator) 的規則核准、建置和執行。下文的四個來源保留供追溯，JS 建置與載入只適用於其餘兩個。[Speedtest](2027-01-01-native-extensions.md#內建-speedtest) 與 UUID 的 manifest 與圖示仍隨 app 部署，保留同名保護及 R3 的資料，不走 R4 退役清除。
+UUID Generator 已改依[內建 UUID Generator](2027-01-01-native-extensions.md#內建-uuid-generator) 的規則核准、建置和執行。下文的四個來源保留供追溯，JS 建置與載入只適用於 Image Modification。[Safari](2027-01-01-native-extensions.md#內建-safari)、[Speedtest](2027-01-01-native-extensions.md#內建-speedtest) 與 UUID 的 manifest 與圖示仍隨 app 部署，保留同名保護及 R3 的資料，不走 R4 退役清除。
 
 ## 要解決的問題
 

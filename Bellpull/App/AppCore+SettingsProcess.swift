@@ -47,7 +47,13 @@ extension AppCore {
                 reload: { [calcHistory] in calcHistory.reload() })
         case .nativeExtensions:
             .init(
-                observe: { [nativeExtensions] in _ = nativeExtensions.items; _ = nativeExtensions.uuidApproved; _ = nativeExtensions.speedtestApproved },
+                observe: { [nativeExtensions] in
+                    _ = nativeExtensions.items
+                    _ = nativeExtensions.uuidApproved
+                    _ = nativeExtensions.speedtestApproved
+                    _ = nativeExtensions.safariGrant
+                    _ = nativeExtensions.safariAIEnabled
+                },
                 reload: { [weak self, nativeExtensions, palette] in
                     palette.hello.prepareForTermination()
                     nativeExtensions.reload()

@@ -676,7 +676,7 @@
 
 使用者希望以 [Tinycast v0.23.0 的執行端與協定](https://github.com/abue-ammar/tinycast/tree/v0.23.0/Tinycast/Features/Extensions)為基礎，獨立開發 Bellpull 的 Swift SDK（2027-01-01）。[BP-T8](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md) 已移除舊執行端。調查時無法公開取得[上游腳本](https://github.com/abue-ammar/tinycast/blob/v0.23.0/Scripts/sync-extension-protocol.sh)指向的完整 SDK，以下工作不依賴它。搬移期間保留尚未替換的 Raycast 延伸功能，首版不做商店、線上安裝或自動更新。
 
-NE-T1、NE-T2、NE-T4、NE-T5 見[開發計畫](superpowers/plans/2027-01-01-native-extensions.md)。
+NE-T1、NE-T2、NE-T4、NE-T5、NE-T6 見[開發計畫](superpowers/plans/2027-01-01-native-extensions.md)。
 
 - [ ] **NE-T3** 按需求擴充原生延伸功能的整合入口
   - 狀態：待釐清；選做
@@ -694,14 +694,6 @@ NE-T4～T7 共同驗收：
 - 以各自的 `package.json` 建立新舊指令對照，逐項驗證輸入、輸出、錯誤與取消行為。原生指令可在日常版本獨立執行，不載入舊 JS，啟動器不重複列出同一指令。尚未搬移的指令仍能使用。
 - 在[舊版部署清理規則 R4](superpowers/specs/2026-12-27-bundled-raycast-extensions.md)生效前，保留或轉移指令的快速鍵、別名、最愛、隱藏狀態、排名、自訂圖示、偏好設定與紀錄。驗證重跑不重複匯入、失敗不遺失原資料。既有深層連結仍指向正確指令，外部呼叫維持確認流程，不自動授予新權限。
 - 沿用原始碼、資產或執行檔前核對授權並保留必要聲明。新增第三方依賴前另行確認。
-
-- [ ] **NE-T6** 將 Safari 的 16 個指令移到 BellpullKit
-  - 狀態：可開工；必要
-  - 來源：上述搬移決定與 [Safari 指令清單](../RaycastExtensions/safari/source/package.json)
-  - 目的：使用者能搜尋 Safari 資料、操作分頁與視窗、管理閱讀列表及複製連結
-  - 範圍：本機與 iCloud 分頁、書籤、瀏覽紀錄、整合搜尋、閱讀列表、視窗與分頁操作及複製。涵蓋拼音與模糊搜尋、書籤標籤顏色及選用的 AI 標題整理，分別處理自動化與完整磁碟取用權限
-  - 依賴：NE-T2
-  - 驗收：通過共同驗收。用隔離資料驗證搜尋與篩選，拒絕權限時說明受限功能，不影響其他指令。分頁切換或關閉後不誤操作其他分頁，未啟用 AI 整理時不傳送標題
 
 - [ ] **NE-T7** 將 Image Modification 的 13 個指令移到 BellpullKit
   - 狀態：待釐清；必要

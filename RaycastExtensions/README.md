@@ -1,5 +1,9 @@
 # Credits
 
+## Safari (`safari`)
+
+The native commands preserve the original [MIT license](safari/LICENSE), [source revision](safari/source.json), command manifest and icons. Bellpull does not ship the JavaScript commands or the compiled Raycast SafariTabs helper.
+
 ## Speedtest (`speedtest`)
 
 BellpullKit retains the [MIT](speedtest/LICENSE) extension’s [source](speedtest/source.json), manifest, icon and history format. No JavaScript or Ookla binary ships for these commands. Live testing is disabled pending license review.

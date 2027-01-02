@@ -80,3 +80,30 @@ Scripts/package-native-extension.sh BellpullHello demo
 - E11 關閉 Raycast 仍可核准、查看並刪除舊紀錄。撤銷後指令消失。舊部署重跑不重複列出、不清除自訂設定。
 - E12 拒絕條款或驗證失敗不啟動假 CLI。取消後程序退出，失敗或取消不記錄。重複成功訊息只記一次。
 - E13 自訂筆數與天數依 R17 生效，設定無效不刪資料。一般建置的測速入口顯示授權待確認，不啟動 CLI。
+
+## 內建 Safari
+
+- R18 在「原生延伸功能」獨立核准，關閉 Raycast 仍可使用。撤銷時取消工作並關閉搜尋畫面。沿用 R8、R12 的深層連結確認與相容部署方式，保留 `raycast-extension:safari/<command>`、原始 manifest、圖示、捷徑、排名、偏好及 `bookmarkTagColor`。未核准不執行。明確指定 `@scope` 的連結只找該套件。
+- R19 BellpullKit 的 `SafariCommand` 以唯讀方式搜尋本機資料。書籤與閱讀列表取自 Safari 的 Bookmarks.plist，iCloud 分頁取自本機 CloudTabs.db，瀏覽記錄依所選 Safari 或 Safari Technology Preview 讀取 History.db。搜尋不對外取得網站圖示。拼音預設關閉、模糊比對預設開啟。搜尋結果先依標題完全相符、連續字串相符、有限間距的模糊相符排序，再套用筆數上限。同網址的歷史紀錄保留最相符的一筆，同分取最新。搜尋期間重用成功讀取的分頁與書籤，分頁讀取失敗時於下一次查詢重試，分頁失效時中止操作並更新清單。缺少 iCloud 分頁資料庫視為沒有遠端分頁。閱讀列表預設依閱讀狀態分組，可隱藏已讀。依資料夾篩選書籤、修改標籤顏色。自動化與完全取用磁碟分別提示，部分資料無法取得時保留其他來源的結果。
+- R20 使用 Safari 自動化操作分頁及視窗，私密視窗與回復上次視窗另需「系統事件」自動化與輔助使用。操作前重新核對視窗 ID、分頁順序、標題、網址與選取狀態；變動就中止。關閉其他分頁前顯示保留分頁與關閉數量，確認後再次核對。取消或失去核准不得繼續交付結果。
+- R21 「將標題以連結形式拷貝到剪貼簿」的 AI 整理須另外在這台 Mac 啟用，不從舊偏好、備份或同步授權。只交給 Bellpull 已設定的預設模型一個標題，不附網頁內容或網址。未開啟、模型不可用或失敗時沿用原標題。撤銷後須重新啟用。其他拷貝動作不用 AI。
+
+| 原指令 ID（原生版沿用） | 行為 |
+|---|---|
+| `cloud-tabs` | 搜尋本機分頁，可包含其他 iCloud 裝置，切換或關閉本機分頁 |
+| `search-all` | 空查詢列分頁，輸入後整合分頁、書籤、瀏覽記錄，各最多 6、6、8 筆 |
+| `reading-list` | 搜尋閱讀列表 |
+| `search-bookmarks` | 搜尋書籤與篩選資料夾 |
+| `search-history` | 搜尋瀏覽記錄，網址去重，最近的在前，最多 100 筆 |
+| `add-to-reading-list`、`add-clipboard-to-reading-list` | 把目前分頁或剪貼簿中的單一網頁網址加入閱讀列表 |
+| `copy-to-clipboard`、`copy-title-as-link-to-clipboard` | 拷貝目前網址或 Markdown 與 HTML 連結 |
+| `copy-all-tab-urls`、`copy-all-tabs-as-links` | 拷貝最前方視窗全部有效分頁的網址或連結清單 |
+| `close-other-tabs`、`duplicate-tab` | 保留目前分頁並關閉其他分頁，或複製目前分頁 |
+| `new-window`、`new-private-window`、`reopen-last-session` | 新增視窗、私密視窗或重新打開上次的所有視窗 |
+
+### 驗收
+
+- E14 在 Raycast 停用時核准 Safari，搜尋隔離書籤，撤銷後查不到指令。升級不載入舊 JS 或 SafariTabs，不重複列出也不刪資料。
+- E15 用暫存 plist、SQLite 和假分頁驗證搜尋、篩選、閱讀狀態及權限不足的部分結果。
+- E16 假 Safari 在關閉確認期間切換或關閉分頁，原指令中止。使用者拒絕時不關閉。驗證各視窗操作與拷貝內容。
+- E17 假 AI 未經另外啟用收不到標題，啟用後只收到目前標題，失敗仍能拷貝原連結。

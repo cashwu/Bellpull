@@ -5,6 +5,7 @@ enum SetupFeature: Hashable, Codable, Sendable {
     case pane(SettingsTab)
     case customCommands
     case hyperKey
+    case safari
     case speedtest
     case modifierShortcuts
 
@@ -25,6 +26,7 @@ enum SetupFeature: Hashable, Codable, Sendable {
         case .appleShortcut: return .pane(.appleShortcuts)
         case .snippet: return .pane(.snippets)
         case .raycastCommand(let id):
+            if RaycastExtensionCommandRef(entryID: id)?.extensionName == "safari" { return .safari }
             if RaycastExtensionCommandRef(entryID: id)?.extensionName == "speedtest" { return .speedtest }
             return .pane(RaycastExtensionCommandRef(entryID: id)?.extensionName == "uuid-generator"
                 ? .nativeExtensions : .raycastExtensions)
@@ -34,10 +36,14 @@ enum SetupFeature: Hashable, Codable, Sendable {
     }
 
     @MainActor
-    func needsSetup(settings: AppSettings, visibility: VisibilityStore, uuidApproved: Bool = false, speedtestApproved: Bool = false) -> Bool {
+    func needsSetup(
+        settings: AppSettings, visibility: VisibilityStore, uuidApproved: Bool = false,
+        speedtestApproved: Bool = false, safariApproved: Bool = false
+    ) -> Bool {
         switch self {
         case .customCommands: !settings.customCommandsEnabled
         case .hyperKey: settings.hyperKey == .none
+        case .safari: !safariApproved
         case .speedtest: !speedtestApproved
         case .modifierShortcuts: false
         case .pane(.applications): !visibility.isKindEnabled(.application)
@@ -67,9 +73,13 @@ enum SetupFeature: Hashable, Codable, Sendable {
     @MainActor
     func needsReview(
         settings: AppSettings, visibility: VisibilityStore, hasAppControl: Bool,
-        fileIndex: FileIndexer.Status, hyperKey: HyperKeyManager.Status, modifierTapsNeedAccessibility: Bool, uuidApproved: Bool = false, speedtestApproved: Bool = false
+        fileIndex: FileIndexer.Status, hyperKey: HyperKeyManager.Status, modifierTapsNeedAccessibility: Bool,
+        uuidApproved: Bool = false, speedtestApproved: Bool = false, safariApproved: Bool = false
     ) -> Bool {
-        if needsSetup(settings: settings, visibility: visibility, uuidApproved: uuidApproved, speedtestApproved: speedtestApproved) { return true }
+        if needsSetup(
+            settings: settings, visibility: visibility, uuidApproved: uuidApproved,
+            speedtestApproved: speedtestApproved, safariApproved: safariApproved
+        ) { return true }
         switch self {
         case .pane(.fileSearch): return fileIndex == .needsAccess || !settings.fileSearchShowInLauncher
         case .pane(.windowManagement), .pane(.snippets): return !hasAppControl
@@ -81,6 +91,7 @@ enum SetupFeature: Hashable, Codable, Sendable {
 
     var title: String {
         switch self {
+        case .safari: "Safari"
         case .speedtest: "Speedtest"
         case .pane(let tab): tab.title
         case .hyperKey: SettingsAnchor.generalHyperKey.title
@@ -91,7 +102,7 @@ enum SetupFeature: Hashable, Codable, Sendable {
 
     var destination: (SettingsTab, SettingsTarget?) {
         switch self {
-        case .speedtest: (.nativeExtensions, nil)
+        case .safari, .speedtest: (.nativeExtensions, nil)
         case .pane(let tab): (tab, nil)
         case .hyperKey: (.general, .section(.generalHyperKey))
         case .modifierShortcuts: (.permissions, .section(.permissionsAccessibility))

@@ -82,6 +82,7 @@ final class RaycastExtensionStorage {
     }
 
     private let directory: URL
+    var onSafariFailure: (() -> Void)?
     var onSpeedtestFailure: (() -> Void)?
     private var stores: [String: Store] = [:]
     /// Writes are coalesced, so a busy `Cache` doesn't hit the disk per key.
@@ -235,6 +236,16 @@ final class RaycastExtensionStorage {
 
     private func store(for name: String) -> Store {
         if let existing = stores[name] { return existing }
+        if name == "safari" {
+            do {
+                let loaded = try Self.readStore(fileURL(for: name))
+                stores[name] = loaded
+                return loaded
+            } catch {
+                onSafariFailure?()
+                return Store()
+            }
+        }
         if name == "speedtest" {
             do { return try speedStore() }
             catch { onSpeedtestFailure?(); return Store() }
@@ -252,6 +263,8 @@ final class RaycastExtensionStorage {
 
     private func mutate(_ name: String, _ body: (inout Store) -> Void) {
         var current = store(for: name)
+        // A failed read returns defaults for display only. Never replace the original file.
+        if name == "safari", stores[name] == nil { return }
         body(&current)
         stores[name] = current
         dirty.insert(name)
@@ -277,6 +290,10 @@ final class RaycastExtensionStorage {
             guard let store = stores[name] else { continue }
             do { try JSONEncoder().encode(store).write(to: fileURL(for: name), options: .atomic) }
             catch {
+                if name == "safari" {
+                    dirty.insert(name)
+                    onSafariFailure?()
+                }
                 if name == "speedtest" {
                     dirty.insert(name)
                     onSpeedtestFailure?()

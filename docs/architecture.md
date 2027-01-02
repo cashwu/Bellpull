@@ -208,6 +208,7 @@ Bellpull is the main app and the processes it starts, and each of those links to
 | `ClipboardTextHelper` | text recognition and the thumbnail for one clipboard item           | one item                               |
 | `FileIndexHelper`     | the File Search crawl                                               | one crawl                              |
 | BellpullKit child     | approved native packages in either build, or an explicitly selected example in Debug, outside roles | until leaving the command, hiding the palette, receiving a package change or quitting the app |
+| Safari commands | BellpullKit reads local plist and SQLite files. The host performs Apple events, clipboard access and opt-in AI title cleanup. | command completion, dismissal or revocation |
 | Speedtest CLI | BellpullKit verifies and launches a separate process with an isolated environment. Only tests supply a fixture pending license review. | until process exit, cancellation, leaving the command, revocation or app termination |
 | UUIDGenerator | one approved built-in BellpullKit command over framed stdin/stdout, outside roles | one reply, cancellation or app termination |
 | Bellpull Dictation    | the dictation model adapters, as a helper app with its own bundle   | until the idle delay or a model switch |

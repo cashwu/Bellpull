@@ -158,6 +158,7 @@ function check(source) {
 
 /** Built from a copy, because `ray` writes into the source it builds. */
 function build(source, manifest, output, scratch) {
+  if (nameKey(manifest.name) === "safari") throw new Stop("Safari is built with BellpullKit.");
   if (nameKey(manifest.name) === "speedtest") throw new Stop("Speedtest is built with BellpullKit.");
   if (nameKey(manifest.name) === "uuid-generator") throw new Stop("UUID Generator is built with BellpullKit.");
   const work = path.join(scratch, "work");

@@ -21,7 +21,8 @@ struct FeatureSetupReview: View {
                 settings: settings, visibility: visibility, hasAppControl: hasAppControl,
                 fileIndex: fileStatus, hyperKey: mainApp.status.hyperKey.status,
                 modifierTapsNeedAccessibility: hotKeys.modifierTapMonitor.needsAccessibility,
-                uuidApproved: core.nativeExtensions.uuidApproved, speedtestApproved: core.nativeExtensions.speedtestApproved)
+                uuidApproved: core.nativeExtensions.uuidApproved, speedtestApproved: core.nativeExtensions.speedtestApproved,
+                safariApproved: core.nativeExtensions.safariGrant != nil)
         }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
 
@@ -53,7 +54,11 @@ struct FeatureSetupReview: View {
         ForEach(remaining, id: \.self) { feature in
             if feature == .hyperKey, settings.hyperKey == .none {
                 HyperKeyPicker { Text("Hyper Key") }
-            } else if feature.needsSetup(settings: settings, visibility: visibility, uuidApproved: core.nativeExtensions.uuidApproved, speedtestApproved: core.nativeExtensions.speedtestApproved) {
+            } else if feature.needsSetup(
+                settings: settings, visibility: visibility, uuidApproved: core.nativeExtensions.uuidApproved,
+                speedtestApproved: core.nativeExtensions.speedtestApproved,
+                safariApproved: core.nativeExtensions.safariGrant != nil
+            ) {
                 LabeledContent {
                     switch feature {
                     case .pane(.snippets):
