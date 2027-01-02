@@ -3921,6 +3921,16 @@
         }
       }
     },
+    "Allow image commands?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許使用圖片指令嗎？"
+          }
+        }
+      }
+    },
     "Allow this extension to run without a sandbox?" : {
       "localizations" : {
         "zh-Hant" : {
@@ -5002,6 +5012,16 @@
         }
       }
     },
+    "Animated and multipage images are unsupported." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不支援動畫與多頁圖片。"
+          }
+        }
+      }
+    },
     "Another app now remaps Caps Lock on %@." : {
       "localizations" : {
         "zh-Hant" : {
@@ -5317,6 +5337,16 @@
         }
       }
     },
+    "Apply Image Filter" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "套用圖片濾鏡"
+          }
+        }
+      }
+    },
     "Approve" : {
       "localizations" : {
         "zh-Hant" : {
@@ -5333,6 +5363,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "核准 Speedtest⋯"
+          }
+        }
+      }
+    },
+    "Approve Image Modification…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核准圖片處理…"
+          }
+        }
+      }
+    },
+    "Approve Image Modification" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核准圖片處理"
           }
         }
       }
@@ -6012,6 +6062,16 @@
         }
       }
     },
+    "Background Color" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景顏色"
+          }
+        }
+      }
+    },
     "Background refresh" : {
       "localizations" : {
         "zh-Hant" : {
@@ -6444,6 +6504,16 @@
         }
       }
     },
+    "Check Finder automation access and try again." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請檢查 Finder 自動化權限後再試一次。"
+          }
+        }
+      }
+    },
     "Check that they exist and that Bellpull has permission to open them." : {
       "localizations" : {
         "zh-Hant" : {
@@ -6454,12 +6524,42 @@
         }
       }
     },
+    "Check the dimensions, angle, color or quality." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請檢查尺寸、角度、顏色或品質。"
+          }
+        }
+      }
+    },
     "Check the file and make sure it was signed by the same team as Bellpull." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "請檢查檔案，確認簽章團隊與 Bellpull 相同。"
+          }
+        }
+      }
+    },
+    "Checkerboard" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "棋盤格"
+          }
+        }
+      }
+    },
+    "Choose Finder or Clipboard in Image Modification settings." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請到圖片處理設定選擇 Finder 或剪貼簿。"
           }
         }
       }
@@ -6574,12 +6674,42 @@
         }
       }
     },
+    "Commands can read Finder selections or the clipboard, write images, and run local image tools. Replacing files requires confirmation." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指令可讀取 Finder 選取項目或剪貼簿、寫入圖片及執行本機圖片工具。取代檔案前會要求確認。"
+          }
+        }
+      }
+    },
     "Commands can read browsing data, control Safari and use the clipboard. macOS permissions and AI title cleanup are separate." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "指令可以讀取瀏覽資料、控制 Safari 和使用剪貼簿。macOS 權限和 AI 標題整理需另外授權。"
+          }
+        }
+      }
+    },
+    "Conversion Formats" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉檔格式"
+          }
+        }
+      }
+    },
+    "Convert Images" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉換圖片格式"
           }
         }
       }
@@ -9954,6 +10084,56 @@
         }
       }
     },
+    "Couldn’t save image approval" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存圖片處理核准狀態"
+          }
+        }
+      }
+    },
+    "Couldn’t read or save image preferences." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取或儲存圖片偏好設定。"
+          }
+        }
+      }
+    },
+    "Couldn’t deliver the processed images." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法輸出處理後的圖片。"
+          }
+        }
+      }
+    },
+    "Couldn’t encode the image." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法編碼圖片。"
+          }
+        }
+      }
+    },
+    "Couldn’t decode the image." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法解碼圖片。"
+          }
+        }
+      }
+    },
     "Crawls every scope again from scratch." : {
       "localizations" : {
         "zh-Hant" : {
@@ -9990,6 +10170,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "根據目前的視窗新增佈局"
+          }
+        }
+      }
+    },
+    "Create New Image" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建立新圖片"
           }
         }
       }
@@ -10081,6 +10271,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "建立時間"
+          }
+        }
+      }
+    },
+    "Crop to Subject" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "裁切至主體範圍"
           }
         }
       }
@@ -10447,6 +10647,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "查詢詞義"
+          }
+        }
+      }
+    },
+    "Degrees" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "度"
           }
         }
       }
@@ -12141,6 +12351,36 @@
         }
       }
     },
+    "Filter Previews" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "濾鏡預覽"
+          }
+        }
+      }
+    },
+    "Flip Images Horizontally" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水平翻轉圖片"
+          }
+        }
+      }
+    },
+    "Flip Images Vertically" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "垂直翻轉圖片"
+          }
+        }
+      }
+    },
     "Folder Tag Color" : {
       "localizations" : {
         "zh-Hant" : {
@@ -12181,12 +12421,106 @@
         }
       }
     },
+    "Hidden Filters" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏的濾鏡"
+          }
+        }
+      }
+    },
     "Hide read items" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "隱藏已讀項目"
+          }
+        }
+      }
+    },
+    "Image Modification" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖片處理"
+          }
+        }
+      }
+    },
+    "Image Preferences" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖片偏好設定"
+          }
+        }
+      }
+    },
+    "Image Source" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖片來源"
+          }
+        }
+      }
+    },
+    "Image Output" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖片輸出"
+          }
+        }
+      }
+    },
+    "Images to replace: %lld. Backups will be saved beside the originals." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Images to replace: %lld. Backups will be saved beside the originals."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Images to replace: %lld. Backups will be saved beside the originals."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "即將取代 %lld 張圖片，備份會存到原檔旁。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Image processing complete" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖片處理完成"
           }
         }
       }
@@ -12231,6 +12565,36 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "JPEG Extension" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JPEG 副檔名"
+          }
+        }
+      }
+    },
+    "Linear Gradient" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "線性漸層"
+          }
+        }
+      }
+    },
+    "Lenticular Halo" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鏡頭光環"
           }
         }
       }
@@ -12285,12 +12649,32 @@
         }
       }
     },
+    "No foreground subject was found." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到前景主體。"
+          }
+        }
+      }
+    },
     "Open in New Window" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "在新視窗中打開"
+          }
+        }
+      }
+    },
+    "Open in Preview" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用「預覽程式」打開"
           }
         }
       }
@@ -12305,12 +12689,72 @@
         }
       }
     },
+    "Optimize Images" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最佳化圖片"
+          }
+        }
+      }
+    },
     "Orange" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "橙色"
+          }
+        }
+      }
+    },
+    "Prefer Lossless Conversion" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "優先使用無損轉檔"
+          }
+        }
+      }
+    },
+    "Pattern Previews" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖樣預覽"
+          }
+        }
+      }
+    },
+    "Padding Color" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "補邊顏色"
+          }
+        }
+      }
+    },
+    "Preserve Image Format" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留圖片格式"
+          }
+        }
+      }
+    },
+    "Pad Images" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖片補邊"
           }
         }
       }
@@ -12331,6 +12775,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "紫色"
+          }
+        }
+      }
+    },
+    "Radians" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "弧度"
+          }
+        }
+      }
+    },
+    "Radial Gradient" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放射狀漸層"
+          }
+        }
+      }
+    },
+    "Random" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨機雜訊"
           }
         }
       }
@@ -12365,6 +12839,26 @@
         }
       }
     },
+    "Remove Background" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除背景"
+          }
+        }
+      }
+    },
+    "Remove Alpha Channel" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除透明度"
+          }
+        }
+      }
+    },
     "Reopen Last Session" : {
       "localizations" : {
         "zh-Hant" : {
@@ -12375,12 +12869,82 @@
         }
       }
     },
+    "Revoke Image Modification" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤銷圖片處理"
+          }
+        }
+      }
+    },
+    "Replace with Backup" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取代並保留備份"
+          }
+        }
+      }
+    },
+    "Replace original images?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要取代原始圖片嗎？"
+          }
+        }
+      }
+    },
+    "Required image tool unavailable. Check cjxl for JPEG XL or SVGO for SVG optimization." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到必要的圖片工具。JPEG XL 需要 cjxl，SVG 最佳化需要 SVGO。"
+          }
+        }
+      }
+    },
+    "Resize Images" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "調整圖片尺寸"
+          }
+        }
+      }
+    },
     "Revoke Safari" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "撤銷 Safari 核准"
+          }
+        }
+      }
+    },
+    "Rotation Unit" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旋轉單位"
+          }
+        }
+      }
+    },
+    "Rotate Images" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旋轉圖片"
           }
         }
       }
@@ -12401,6 +12965,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Safari 分頁已變動。請重新搜尋後再操作。"
+          }
+        }
+      }
+    },
+    "Save in Same Folder" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存到同一資料夾"
+          }
+        }
+      }
+    },
+    "Save to Downloads" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存到下載項目"
+          }
+        }
+      }
+    },
+    "Save to Desktop" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存到桌面"
+          }
+        }
+      }
+    },
+    "Scale Images" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縮放圖片"
           }
         }
       }
@@ -12485,6 +13089,16 @@
         }
       }
     },
+    "Select images in Finder or copy an image first." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請先在 Finder 選取圖片或拷貝圖片。"
+          }
+        }
+      }
+    },
     "Send page titles to AI?" : {
       "localizations" : {
         "zh-Hant" : {
@@ -12495,12 +13109,62 @@
         }
       }
     },
+    "Solid" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "純色"
+          }
+        }
+      }
+    },
     "Speed Test History" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "測速歷史記錄"
+          }
+        }
+      }
+    },
+    "Stripes" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "條紋"
+          }
+        }
+      }
+    },
+    "Star Shine" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星芒"
+          }
+        }
+      }
+    },
+    "Sunbeams" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "陽光"
+          }
+        }
+      }
+    },
+    "Strip Exif Data" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除 EXIF 資料"
           }
         }
       }
@@ -12661,6 +13325,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要求的 Safari 選單項目無法使用。"
+          }
+        }
+      }
+    },
+    "This image format is unavailable." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用此圖片格式。"
           }
         }
       }

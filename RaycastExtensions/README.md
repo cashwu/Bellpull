@@ -14,4 +14,6 @@ The Swift implementation uses the original command manifest, icon and storage co
 
 ## Image Modification (`sips`)
 
+The native implementation retains the [MIT source](sips/LICENSE), manifest, icons, cwebp and Potrace. The bundled x86_64 Potrace requires Rosetta on Apple Silicon for SVG tracing. See [third-party notices and sources](sips/third-party/). JPEG XL encoding and SVG optimization use optional local cjxl and SVGO installations. Bellpull does not download tools or run the legacy JavaScript. The following credit is for the archived source assets.
+
 - [PNGOUT](http://advsys.net/ken) by Ken Silverman, <http://advsys.net/ken>. macOS port by Jonathon Fowler, <http://www.jonof.id.au/kenutils.html>.

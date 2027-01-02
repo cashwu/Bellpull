@@ -31,6 +31,29 @@ import os
         uuidApproved && (try? Data(contentsOf: uuidApproval)) == Data("approved".utf8)
     }
 
+    private(set) var imageGrant: UUID?
+    var imageApproval: URL { root.appending(path: "sips.approved") }
+
+    private func readImageGrant() -> UUID? {
+        guard let text = try? String(contentsOf: imageApproval, encoding: .utf8) else { return nil }
+        return UUID(uuidString: text)
+    }
+
+    func approveImage(_ approved: Bool) throws {
+        if approved {
+            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            let grant = UUID()
+            try Data(grant.uuidString.utf8).write(to: imageApproval, options: .atomic)
+            imageGrant = grant
+        } else {
+            try FileManager.default.removeItem(at: imageApproval)
+            imageGrant = nil
+        }
+    }
+
+    func canRunImage() -> Bool { imageGrant != nil && readImageGrant() == imageGrant }
+
+
     private(set) var safariGrant: UUID?
     private(set) var safariAIEnabled = false
     private var safariApproval: URL { root.appending(path: "safari.approved") }
@@ -117,6 +140,7 @@ import os
     }
 
     func reload() {
+        imageGrant = readImageGrant()
         safariGrant = readSafariGrant()
         safariAIEnabled = canSendSafariTitle()
         speedGrant = readSpeedGrant()

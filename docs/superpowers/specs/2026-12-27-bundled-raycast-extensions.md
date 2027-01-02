@@ -4,7 +4,7 @@
 
 ## 已移到原生執行的指令
 
-UUID Generator 已改依[內建 UUID Generator](2027-01-01-native-extensions.md#內建-uuid-generator) 的規則核准、建置和執行。下文的四個來源保留供追溯，JS 建置與載入只適用於 Image Modification。[Safari](2027-01-01-native-extensions.md#內建-safari)、[Speedtest](2027-01-01-native-extensions.md#內建-speedtest) 與 UUID 的 manifest 與圖示仍隨 app 部署，保留同名保護及 R3 的資料，不走 R4 退役清除。
+UUID Generator 已改依[內建 UUID Generator](2027-01-01-native-extensions.md#內建-uuid-generator) 的規則核准、建置和執行。下文的四個來源保留供追溯，四個內建項目都不再載入 JS。[圖片處理](2027-01-01-native-extensions.md#內建圖片處理)、[Safari](2027-01-01-native-extensions.md#內建-safari)、[Speedtest](2027-01-01-native-extensions.md#內建-speedtest) 與 UUID 的 manifest 與圖示仍隨 app 部署，保留同名保護及 R3 的資料，不走 R4 退役清除。
 
 ## 要解決的問題
 
@@ -252,10 +252,6 @@ node Scripts/raycast-extension.js build <name>
 待驗證：
 
 - 每個指令實際執行的結果。載入檢查不執行指令；T3 試用了每個 extension 的部分指令，其餘的在日常使用中發現問題時，先和 Store 版比較，是原本就有的問題就記錄下來，不擋住交付。
-
-已知問題（Store 版也有）：
-
-- Image Modification 不能把 HEIC 直接轉成 WebP，會顯示 `Cannot read input picture file`。原因：它把 HEIC 原檔交給 `cwebp`，而附帶的 `cwebp` 不支援這個格式。先轉成 JPEG 或 PNG 再轉即可。
 
 其他：
 

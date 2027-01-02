@@ -89,7 +89,12 @@ final class RaycastExtensionCoordinator {
         Task {
             // A link can open Bellpull, and the installed set is still being read then.
             await switching?.value
-            if extensions.targetsSafari(link) {
+            if extensions.targetsImageModification(link) {
+                guard core.nativeExtensions.canRunImage() else {
+                    settingsCoordinator.showSettings(tab: .nativeExtensions)
+                    return
+                }
+            } else if extensions.targetsSafari(link) {
                 guard core.nativeExtensions.canRunSafari() else {
                     settingsCoordinator.showSettings(tab: .nativeExtensions)
                     return
@@ -422,6 +427,12 @@ final class RaycastExtensionCoordinator {
         } else {
             self.showHUD(String(localized: "Couldn’t copy to clipboard."))
         }
+    }
+
+    func confirmImageReplacement(_ count: Int) async -> Bool {
+        await core.confirm(title: String(localized: "Replace original images?"),
+            message: String(localized: "Images to replace: \(count). Backups will be saved beside the originals."),
+            symbol: "photo", confirmTitle: String(localized: "Replace"))
     }
 
     var safariEnvironment: SafariEnvironment {

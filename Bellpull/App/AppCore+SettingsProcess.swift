@@ -51,6 +51,7 @@ extension AppCore {
                     _ = nativeExtensions.items
                     _ = nativeExtensions.uuidApproved
                     _ = nativeExtensions.speedtestApproved
+                    _ = nativeExtensions.imageGrant
                     _ = nativeExtensions.safariGrant
                     _ = nativeExtensions.safariAIEnabled
                 },

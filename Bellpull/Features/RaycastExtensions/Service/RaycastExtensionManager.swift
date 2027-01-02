@@ -53,6 +53,9 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     private var speedRows = [SpeedtestCommand.Result]()
     private var speedSessionGrant: UUID?
     @ObservationIgnored var safariEnvironment: SafariEnvironment?
+    @ObservationIgnored var imageEnvironment: ImageEnvironment?
+    private var imageSession: ImageModificationSession?
+    private var imageOwner: InstalledRaycastExtension?
     private var safariOwner: InstalledRaycastExtension?
     private var safariSession: SafariSession?
     private var speedtestOwner: InstalledRaycastExtension?
@@ -65,6 +68,12 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     func syncNativeApprovals(_ store: NativeExtensionStore) {
         nativeStore = store
         let safariWasViewing = isRunningViewCommand
+        imageOwner = store.canRunImage() ? bundled.imageModification : nil
+        if running?.extensionName == "sips", imageOwner == nil || imageSession?.grant != store.imageGrant {
+            claim += 1
+            resetSessionState()
+            if safariWasViewing { coordinator?.closeMainWindow() }
+        }
         safariOwner = store.canRunSafari() ? bundled.safari : nil
         if running?.extensionName == "safari", safariOwner == nil || safariSession?.grant != store.safariGrant {
             claim += 1
@@ -89,7 +98,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     }
 
     private var available: [InstalledRaycastExtension] {
-        installed + [uuidOwner, speedtestOwner, safariOwner].compactMap { $0 }
+        installed + [uuidOwner, speedtestOwner, safariOwner, imageOwner].compactMap { $0 }
     }
 
     let storage: RaycastExtensionStorage
@@ -153,6 +162,9 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         openSpeedResult = { NSWorkspace.shared.open($0) }
         confirmClearSpeedtest = { [weak coordinator] in await coordinator?.confirmClearSpeedtest() ?? false }
         requestSpeedConsent = { [weak coordinator] in await coordinator?.requestSpeedConsent() ?? false }
+        storage.onImageFailure = { [weak coordinator] in
+            coordinator?.showHUD(String(localized: "Couldn’t read or save image preferences."))
+        }
         storage.onSafariFailure = { [weak coordinator] in
             coordinator?.showHUD(String(localized: "Couldn’t read or save Safari preferences."))
         }
@@ -268,7 +280,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     }
 
     private func publishLauncherEntries() {
-        let entries = ((isEnabled && showsInLauncher ? installed : []) + [uuidOwner, speedtestOwner, safariOwner].compactMap { $0 })
+        let entries = ((isEnabled && showsInLauncher ? installed : []) + [uuidOwner, speedtestOwner, safariOwner, imageOwner].compactMap { $0 })
             .flatMap { owner in owner.manifest.commands.map { entry(for: $0, in: owner) } }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         appIndex?.setRaycastCommands(entries)
@@ -479,6 +491,10 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         return (owner, command)
     }
 
+    func targetsImageModification(_ link: RaycastExtensionDeepLink) -> Bool {
+        link.extensionName.lowercased() == "sips" && link.ownerOrAuthor?.hasPrefix("@") != true
+    }
+
     func targetsSafari(_ link: RaycastExtensionDeepLink) -> Bool {
         link.extensionName.lowercased() == "safari" && link.ownerOrAuthor?.hasPrefix("@") != true
     }
@@ -494,6 +510,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     private func deepLinkOwner(_ link: RaycastExtensionDeepLink) -> InstalledRaycastExtension? {
         // Never redirect a legacy UUID link to a scoped install when approval is absent, or vice versa.
         if targetsUUIDGenerator(link) { return uuidOwner }
+        if targetsImageModification(link) { return imageOwner }
         if targetsSafari(link) { return safariOwner }
         if targetsSpeedtest(link) { return speedtestOwner }
         if RaycastBundledExtensions.nativeNames.contains(link.extensionName.lowercased()) {
@@ -519,6 +536,56 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         fallbackText: String? = nil, launchType: RaycastExtensionLaunchType = .userInitiated,
         launchContext: [String: RaycastRenderValue] = [:]
     ) async {
+        if owner.id == "sips" {
+            guard imageOwner == owner, let store = nativeStore, let grant = store.imageGrant,
+                  store.canRunImage(), let kind = ImageModificationCommand(rawValue: command.name),
+                  owner.command(named: command.name) == command else { return }
+            claim += 1
+            let current = claim
+            await tearDown()
+            guard current == claim, !Task.isCancelled, store.imageGrant == grant, store.canRunImage() else { return }
+            running = RaycastExtensionCommandRef(extensionName: owner.id, commandName: command.name)
+            state = .launching
+            var options = storage.resolvedPreferences(extension: owner.id,
+                schemas: owner.manifest.preferences + command.preferences).mapValues { $0.stringValue }
+            for argument in command.arguments {
+                if let value = arguments[argument.name], !value.isEmpty { options[argument.name] = value }
+            }
+            if kind == .convert, let format = launchContext["convertTo"]?.stringValue {
+                options["format"] = format.lowercased()
+            }
+            if kind == .create {
+                options["width"] = launchContext["imageWidth"]?.stringValue
+                options["height"] = launchContext["imageHeight"]?.stringValue
+                if let pattern = launchContext["imagePattern"]?.objectValue, let name = pattern["name"]?.stringValue {
+                    options["pattern"] = name.hasPrefix("#") ? "Solid" : name
+                    if name.hasPrefix("#") { options["color"] = name }
+                }
+            }
+            options["hexcolor"] = options["hexcolor"] ?? options["defaultPadColor"]
+            options["bgcolor"] = options["bgcolor"] ?? options["defaultBgColor"]
+            options["crop"] = options["crop"].map { $0 == "no" ? "false" : "true" } ?? options["cropByDefault"]
+            let environment = imageEnvironment ?? .live { [weak coordinator] count in
+                await coordinator?.confirmImageReplacement(count) ?? false
+            }
+            let session = ImageModificationSession(store: store, grant: grant, environment: environment,
+                assets: owner.directory.appending(path: "assets"), command: kind, options: options) { [weak self] next in
+                guard let self, claim == current else { return }
+                state = next
+                switch next {
+                case .finished, .idle, .failed:
+                    running = nil
+                    imageSession = nil
+                    if command.mode == .view { coordinator?.closeMainWindow() }
+                    if case .failed(let message) = next { coordinator?.showHUD(message) }
+                    if next == .finished { coordinator?.showHUD(String(localized: "Image processing complete")) }
+                default: break
+                }
+            }
+            imageSession = session
+            session.start()
+            return
+        }
         if owner.id == "safari" {
             guard let environment = safariEnvironment, safariOwner == owner, let store = nativeStore,
                   let grant = store.safariGrant, store.canRunSafari(), let kind = SafariCommand(rawValue: command.name),
@@ -846,6 +913,8 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     }
 
     private func resetSessionState() {
+        imageSession?.work?.cancel()
+        imageSession = nil
         safariSession?.work?.cancel()
         safariSession = nil
         speedSessionGrant = nil
@@ -861,6 +930,8 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
 
     /// Quitting waits for nothing: contexts go, and what commands stored reaches the disk.
     func prepareForTermination() {
+        imageSession?.work?.cancel()
+        imageSession = nil
         safariSession?.work?.cancel()
         safariSession = nil
         stopSpeedtest()
@@ -1149,6 +1220,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     // MARK: - Events from the palette
 
     func dispatch(handler: String, arguments: [Any] = []) {
+        if let imageSession { return imageSession.dispatch(handler) }
         if let safariSession { return safariSession.dispatch(handler, arguments: arguments) }
         if running?.extensionName == "speedtest" { return speedAction(handler) }
         if running?.extensionName == "uuid-generator" {
@@ -1542,6 +1614,23 @@ extension RaycastExtensionCommand {
 
     func displayTitle(owner: String) -> String {
         switch owner {
+        case "sips":
+            switch name {
+            case "flip-horizontally": String(localized: "Flip Images Horizontally")
+            case "flip-vertically": String(localized: "Flip Images Vertically")
+            case "rotate": String(localized: "Rotate Images")
+            case "convert": String(localized: "Convert Images")
+            case "resize": String(localized: "Resize Images")
+            case "scale": String(localized: "Scale Images")
+            case "pad": String(localized: "Pad Images")
+            case "apply-filter": String(localized: "Apply Image Filter")
+            case "optimize": String(localized: "Optimize Images")
+            case "create-image": String(localized: "Create New Image")
+            case "strip-exif": String(localized: "Strip Exif Data")
+            case "remove-bg": String(localized: "Remove Background")
+            case "remove-alpha": String(localized: "Remove Alpha Channel")
+            default: title
+            }
         case "safari": safariTitle
         case "speedtest": speedtestTitle
         case "uuid-generator": uuidTitle

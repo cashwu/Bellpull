@@ -22,7 +22,7 @@ struct FeatureSetupReview: View {
                 fileIndex: fileStatus, hyperKey: mainApp.status.hyperKey.status,
                 modifierTapsNeedAccessibility: hotKeys.modifierTapMonitor.needsAccessibility,
                 uuidApproved: core.nativeExtensions.uuidApproved, speedtestApproved: core.nativeExtensions.speedtestApproved,
-                safariApproved: core.nativeExtensions.safariGrant != nil)
+                safariApproved: core.nativeExtensions.safariGrant != nil, imageApproved: core.nativeExtensions.imageGrant != nil)
         }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
 
@@ -57,7 +57,7 @@ struct FeatureSetupReview: View {
             } else if feature.needsSetup(
                 settings: settings, visibility: visibility, uuidApproved: core.nativeExtensions.uuidApproved,
                 speedtestApproved: core.nativeExtensions.speedtestApproved,
-                safariApproved: core.nativeExtensions.safariGrant != nil
+                safariApproved: core.nativeExtensions.safariGrant != nil, imageApproved: core.nativeExtensions.imageGrant != nil
             ) {
                 LabeledContent {
                     switch feature {

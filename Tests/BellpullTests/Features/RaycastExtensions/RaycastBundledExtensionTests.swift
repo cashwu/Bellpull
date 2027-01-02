@@ -23,9 +23,15 @@ struct RaycastBundledExtensionTests {
         ).filter { try $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true }
         #expect(!folders.isEmpty)
         for folder in folders {
-            if ["safari", "speedtest", "uuid-generator"].contains(folder.lastPathComponent) {
+            if ["sips", "safari", "speedtest", "uuid-generator"].contains(folder.lastPathComponent) {
                 let manifest = try RaycastExtensionManifest.load(directory: folder)
-                if folder.lastPathComponent == "safari" {
+                if folder.lastPathComponent == "sips" {
+                    #expect(RaycastBundledExtensions.nativeNames.contains("sips"))
+                    #expect(manifest.commands.map(\.name) == [
+                        "flip-horizontally", "flip-vertically", "rotate", "convert", "resize", "scale",
+                        "pad", "apply-filter", "optimize", "create-image", "strip-exif", "remove-bg", "remove-alpha"
+                    ])
+                } else if folder.lastPathComponent == "safari" {
                     #expect(manifest.commands.count == 16)
                 } else if folder.lastPathComponent == "speedtest" {
                     #expect(manifest.commands.map(\.name) == ["index", "history"])

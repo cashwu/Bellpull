@@ -110,7 +110,7 @@ enum BackupActions {
                     fileIndex: core.fileIndexer.status, hyperKey: core.hyperKey.status,
                     modifierTapsNeedAccessibility: core.hotKeys.modifierTapMonitor.needsAccessibility,
                     uuidApproved: core.nativeExtensions.uuidApproved, speedtestApproved: core.nativeExtensions.speedtestApproved,
-                    safariApproved: core.nativeExtensions.safariGrant != nil)
+                    safariApproved: core.nativeExtensions.safariGrant != nil, imageApproved: core.nativeExtensions.imageGrant != nil)
             }
             if !needsSetup && report.skipped.isEmpty {
                 await present(

@@ -184,6 +184,37 @@ struct RaycastExtensionDeployTests {
         }
     }
 
+    @Test func imageMigrationKeepsReferencesE18() async throws {
+        let name = "sips"
+        let id = "raycast-extension:sips/convert"
+        let shipped = try #require(RaycastBundledExtensions.app.imageModification)
+        try fm.createDirectory(at: app, withIntermediateDirectories: true)
+        try fm.copyItem(at: shipped.directory, to: app.appending(path: name))
+        let old = try write(name, commands: shipped.manifest.commands.map(\.name), code: Self.users, into: locations.extensions)
+        try Data("old".utf8).write(to: old.appending(path: ".tinycast-bundled"))
+        customize(id)
+        let icon = RaycastExtensionAppearance(symbol: "star")
+        RaycastExtensionAppearanceStore(defaults: preferences.defaults).set(icon, for: name)
+        let storage = RaycastExtensionStorage(directory: locations.storage)
+        storage.setPreference(extension: name, key: "imageResultHandling", value: .string("replaceOriginal"))
+        storage.flush()
+        let manager = await launch()
+        defer { manager.prepareForTermination() }
+        #expect(!fm.fileExists(atPath: old.appending(path: "convert.js").path))
+        #expect(deploy().deployed.isEmpty)
+        expectCustomized(id, true)
+        #expect(manager.appearances.appearance(for: name) == icon)
+        #expect(manager.storage.preference(extension: name, key: "imageResultHandling") == .string("replaceOriginal"))
+        let approvals = NativeExtensionStore(root: scratch.url) { _ in "unused" }
+        try approvals.approveImage(true)
+        manager.syncNativeApprovals(approvals)
+        manager.syncNativeApprovals(approvals)
+        #expect(index.apps.filter { $0.id == id }.count == 1)
+        await manager.setEnabled(false)
+        #expect(index.apps.filter { $0.id == id }.count == 1)
+        #expect(manager.storage.localStorageValue(extension: name, key: "ran") == nil)
+    }
+
     @Test func safariMigrationKeepsReferencesR18() async throws {
         let name = "safari"
         let id = "raycast-extension:safari/cloud-tabs"

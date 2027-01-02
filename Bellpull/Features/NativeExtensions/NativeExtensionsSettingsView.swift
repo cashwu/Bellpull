@@ -11,6 +11,7 @@ struct NativeExtensionsSettingsView: View {
         let store = core.nativeExtensions
         Form {
             SafariCommandSettings()
+            ImageModificationSettings()
             UUIDGeneratorSettings()
             SpeedtestSettings()
             Section {

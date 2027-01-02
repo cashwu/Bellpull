@@ -1497,7 +1497,7 @@
           "value": "saveToDesktop"
         }
       ],
-      "default": "replaceOriginal",
+      "default": "saveInContainingFolder",
       "required": false
     },
     {

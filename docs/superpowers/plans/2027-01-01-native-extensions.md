@@ -1,6 +1,6 @@
 # 原生延伸功能
 
-[設計與驗收範例 E1～E17](../specs/2027-01-01-native-extensions.md) · [其餘待辦](../../task.md#原生延伸功能)
+[設計與驗收範例 E1～E21](../specs/2027-01-01-native-extensions.md) · [其餘待辦](../../task.md#原生延伸功能)
 
 - [x] **NE-T1** 用 BellpullKit 在 Bellpull Dev 執行 Hello World
   - 狀態：完成；必要
@@ -68,3 +68,11 @@
   - 範圍：本機與 iCloud 分頁、書籤、瀏覽紀錄、整合搜尋、閱讀列表、視窗與分頁操作及複製。涵蓋拼音與模糊搜尋、書籤標籤顏色及選用的 AI 標題整理，分別處理自動化與完全取用磁碟權限
   - 依賴：NE-T2
   - 驗收：通過共同驗收。用隔離資料驗證搜尋與篩選，拒絕權限時說明受限功能，不影響其他指令。分頁切換或關閉後不誤操作其他分頁，未啟用 AI 整理時不傳送標題。自動化驗收使用隔離資料、假 Safari 和假 AI，日常 Safari 由使用者實機確認
+
+- [ ] **NE-T7** 將 Image Modification 的 13 個指令移到 BellpullKit
+  - 狀態：進行中；必要
+  - 來源：[搬移決定與共同驗收](../../task.md#內建延伸功能原生化與移除-javascriptcore-extension-runtime)與 [Image Modification 指令清單](../../../RaycastExtensions/sips/source/package.json)、[既有轉檔驗收紀錄](archive/2026-12-27-bundled-raycast-extensions.md)
+  - 目的：使用者能從 Finder 或剪貼簿批次處理圖片，保留預覽、格式選項與輸出方式
+  - 範圍：依 R22～R25 支援靜態圖片，使用合成資料與隔離輸出驗收。日常 Finder、剪貼簿與預覽程式由使用者確認
+  - 依賴：NE-T2
+  - 驗收：通過共同驗收。逐項驗證水平與垂直翻轉、旋轉、轉檔、調整尺寸、縮放、補邊、濾鏡、最佳化、建立圖片、清除 EXIF、去背與移除透明度。驗證 HEIC 轉 WebP 的處理結果，批次失敗或取消不得損毀原檔

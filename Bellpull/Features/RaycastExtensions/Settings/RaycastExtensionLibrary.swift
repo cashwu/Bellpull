@@ -58,6 +58,9 @@ final class RaycastExtensionLibrary {
     /// Read from the disk, as any pane can name a command before this one has scanned.
     func commandTitle(forEntryID entryID: String) -> String? {
         guard let reference = RaycastExtensionCommandRef(entryID: entryID) else { return nil }
+        if reference.extensionName == "sips" {
+            return bundled.imageModification?.command(named: reference.commandName)?.displayTitle(owner: "sips")
+        }
         if reference.extensionName == "safari" {
             return bundled.safari?.command(named: reference.commandName)?.displayTitle(owner: "safari")
         }

@@ -48,6 +48,7 @@
 | 原生延伸功能 | `BellpullKit` | 用 Swift SDK 編寫的獨立程序，由啟動器顯示畫面 |
 | Hello World 範例 | `BellpullHello`、`HelloSession` | 開發者指定的範例執行檔，與範例及已安裝套件共用的工作階段型別 |
 | 原生延伸功能套件 | `NativeExtensionStore` | 管理本機已簽章的執行檔與各次安裝的核准狀態 |
+| 內建圖片處理 | `ImageModificationCommand`、`ImageBatch`、`ImageModificationSession` | BellpullKit 圖片指令及主程式管理的批次工作階段 |
 | 內建 Safari | `SafariCommand`、`SafariSession` | BellpullKit 的 Safari 指令與主程式管理的搜尋和操作工作階段 |
 | 內建 Speedtest | `SpeedtestCommand`、`SpeedtestCLI` | BellpullKit 測速指令、歷史資料與獨立 CLI 程序 |
 | 內建 UUID Generator | `UUIDGenerator`、`UUIDCommand` | 隨 app 簽署的獨立程序與 BellpullKit 指令，沿用舊指令 ID 和紀錄 |
