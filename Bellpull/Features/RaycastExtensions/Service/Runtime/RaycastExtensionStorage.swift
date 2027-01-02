@@ -1,3 +1,4 @@
+import BellpullKit
 import Foundation
 
 /// One JSON file per extension: small, read whole at launch and written rarely.
@@ -81,6 +82,7 @@ final class RaycastExtensionStorage {
     }
 
     private let directory: URL
+    var onSpeedtestFailure: (() -> Void)?
     private var stores: [String: Store] = [:]
     /// Writes are coalesced, so a busy `Cache` doesn't hit the disk per key.
     private var dirty: Set<String> = []
@@ -175,6 +177,10 @@ final class RaycastExtensionStorage {
     }
 
     func setPreference(extension name: String, key: String, value: RaycastExtensionPreferenceValue?) {
+        if name == "speedtest" {
+            do { _ = try speedStore() }
+            catch { onSpeedtestFailure?(); return }
+        }
         if name == "uuid-generator" {
             do {
                 let original = try uuidStore()
@@ -229,6 +235,10 @@ final class RaycastExtensionStorage {
 
     private func store(for name: String) -> Store {
         if let existing = stores[name] { return existing }
+        if name == "speedtest" {
+            do { return try speedStore() }
+            catch { onSpeedtestFailure?(); return Store() }
+        }
         if name == "uuid-generator" {
             do { return try uuidStore() }
             catch { onUUIDStorageFailure?(); return Store() }
@@ -267,6 +277,10 @@ final class RaycastExtensionStorage {
             guard let store = stores[name] else { continue }
             do { try JSONEncoder().encode(store).write(to: fileURL(for: name), options: .atomic) }
             catch {
+                if name == "speedtest" {
+                    dirty.insert(name)
+                    onSpeedtestFailure?()
+                }
                 if name == "uuid-generator" {
                     dirty.insert(name)
                     onUUIDStorageFailure?()
@@ -287,7 +301,7 @@ struct UUIDHistoryEntry: Codable, Equatable, Sendable {
 }
 
 extension RaycastExtensionStorage {
-    private nonisolated static func readUUIDStore(_ file: URL) throws -> Store {
+    private nonisolated static func readStore(_ file: URL) throws -> Store {
         do { return try JSONDecoder().decode(Store.self, from: Data(contentsOf: file)) }
         catch CocoaError.fileReadNoSuchFile { return Store() }
     }
@@ -295,13 +309,13 @@ extension RaycastExtensionStorage {
     private func uuidStore() throws -> Store {
         let name = "uuid-generator"
         if let current = stores[name] { return current }
-        let current = try Self.readUUIDStore(fileURL(for: name))
+        let current = try Self.readStore(fileURL(for: name))
         stores[name] = current
         return current
     }
 
     @concurrent private static func loadUUID(_ file: URL, cached: Store?) async throws -> Store {
-        let current = try cached ?? readUUIDStore(file)
+        let current = try cached ?? readStore(file)
         _ = try decodeHistory(current.localStorage["uuidHistory"])
         return current
     }
@@ -357,5 +371,67 @@ extension RaycastExtensionStorage {
         try data.write(to: fileURL(for: name), options: .atomic)
         stores[name] = next
         dirty.remove(name)
+    }
+}
+
+extension RaycastExtensionStorage {
+    private func speedStore() throws -> Store {
+        if let current = stores["speedtest"] { return current }
+        let loaded = try Self.readStore(fileURL(for: "speedtest"))
+        stores["speedtest"] = loaded
+        return loaded
+    }
+
+    @concurrent private static func updatedSpeedtest(
+        _ snapshot: Store, now: Date, saving: SpeedtestCommand.Result?, deleting: Set<String>
+    ) async throws -> (Store, Data?, [SpeedtestCommand.Result]) {
+        let limits = snapshot.preferences
+        let history = try SpeedtestHistory(
+            values: snapshot.localStorage.compactMapValues { $0.jsonValue as? String },
+            size: limits["historySize"]?.jsonValue as? String,
+            custom: limits["historyCustomSize"]?.jsonValue as? String,
+            days: limits["historyRetentionDays"]?.jsonValue as? String,
+            now: now, saving: saving, deleting: deleting)
+        var next = snapshot
+        if let (key, value) = history.addition { next.localStorage[key] = .string(value) }
+        for key in history.removed { next.localStorage[key] = nil }
+        return (next, next == snapshot ? nil : try JSONEncoder().encode(next), history.rows)
+    }
+
+    func clearSpeedtestHistory() throws {
+        var current = try speedStore()
+        current.localStorage = current.localStorage.filter { !$0.key.hasPrefix(SpeedtestHistory.prefix) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try JSONEncoder().encode(current).write(to: fileURL(for: "speedtest"), options: .atomic)
+        stores["speedtest"] = current
+        dirty.remove("speedtest")
+    }
+
+    func speedtestHistory(now: Date, saving: SpeedtestCommand.Result? = nil, deleting: Set<String> = [],
+                          allowed: () -> Bool) async throws -> [SpeedtestCommand.Result] {
+        let file = fileURL(for: "speedtest")
+        if stores["speedtest"] == nil {
+            let loaded = try await Self.loadSpeedtest(file)
+            if stores["speedtest"] == nil { stores["speedtest"] = loaded }
+        }
+        while true {
+            try Task.checkCancellation()
+            let snapshot = try speedStore()
+            let (next, data, rows) = try await Self.updatedSpeedtest(snapshot, now: now, saving: saving, deleting: deleting)
+            try Task.checkCancellation()
+            guard allowed() else { throw CancellationError() }
+            guard stores["speedtest"] == snapshot else { continue }
+            if let data {
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                try data.write(to: file, options: .atomic)
+                stores["speedtest"] = next
+                dirty.remove("speedtest")
+            }
+            return rows
+        }
+    }
+
+    @concurrent private static func loadSpeedtest(_ file: URL) async throws -> Store {
+        try readStore(file)
     }
 }

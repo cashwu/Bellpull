@@ -322,7 +322,7 @@ struct RaycastExtensionsSettingsView: View {
 
     /// Off-main: measuring walks a `node_modules`, which is tens of thousands of files.
     private func measureReclaimable() async {
-        let installed = Set(library.installed.map(\.manifest.name)).union(["uuid-generator"])
+        let installed = Set(library.installed.map(\.manifest.name)).union(RaycastBundledExtensions.nativeNames)
         let roots = RaycastExtensionCleanup.defaultRoots()
         reclaimable = await Task.detached(priority: .utility) {
             RaycastExtensionCleanup.reclaimable(installed: installed, in: roots)
@@ -1089,7 +1089,7 @@ extension InstalledRaycastExtension {
     func launcherEntry(for command: RaycastExtensionCommand) -> AppEntry {
         AppEntry(
             id: RaycastExtensionCommandRef(extensionName: manifest.name, commandName: command.name).entryID,
-            name: id == "uuid-generator" ? command.uuidTitle : command.title, url: directory, bundleID: nil, kind: .raycastCommand)
+            name: command.displayTitle(owner: id), url: directory, bundleID: nil, kind: .raycastCommand)
     }
 }
 

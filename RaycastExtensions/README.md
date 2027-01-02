@@ -1,5 +1,9 @@
 # Credits
 
+## Speedtest (`speedtest`)
+
+BellpullKit retains the [MIT](speedtest/LICENSE) extension’s [source](speedtest/source.json), manifest, icon and history format. No JavaScript or Ookla binary ships for these commands. Live testing is disabled pending license review.
+
 ## UUID Generator (`uuid-generator`)
 
 The Swift implementation uses the original command manifest, icon and storage conventions. The [MIT license](uuid-generator/LICENSE) and [source revision](uuid-generator/source.json) remain here. The app ships no JavaScript for these commands.

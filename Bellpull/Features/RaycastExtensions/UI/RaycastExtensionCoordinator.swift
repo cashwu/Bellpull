@@ -50,7 +50,7 @@ final class RaycastExtensionCoordinator {
 
     /// Resolved from the installed set: the launcher may never have been opened.
     func runExtensionCommand(entryID: String) {
-        guard settings.raycastExtensionsEnabled || RaycastExtensionCommandRef(entryID: entryID)?.extensionName == "uuid-generator",
+        guard settings.raycastExtensionsEnabled || RaycastBundledExtensions.nativeNames.contains(RaycastExtensionCommandRef(entryID: entryID)?.extensionName ?? ""),
             let entry = extensions.launcherEntry(forEntryID: entryID)
         else { return }
         // The shortcut's second press closes its command, as a mode command's does.
@@ -89,7 +89,12 @@ final class RaycastExtensionCoordinator {
         Task {
             // A link can open Bellpull, and the installed set is still being read then.
             await switching?.value
-            if extensions.targetsUUIDGenerator(link) {
+            if extensions.targetsSpeedtest(link) {
+                guard core.nativeExtensions.canRunSpeedtest() else {
+                    settingsCoordinator.showSettings(tab: .nativeExtensions)
+                    return
+                }
+            } else if extensions.targetsUUIDGenerator(link) {
                 guard core.nativeExtensions.canRunUUID() else {
                     settingsCoordinator.showSettings(tab: .nativeExtensions)
                     return
@@ -107,14 +112,14 @@ final class RaycastExtensionCoordinator {
                 extensionName: owner.manifest.name, commandName: command.name)
             let input = link.consentInput
             core.deepLinkCoordinator.runAfterConsent(
-                name: owner.id == "uuid-generator" ? command.uuidTitle : command.title, input: input,
+                name: command.displayTitle(owner: owner.id), input: input,
                 key: DeepLinkConsentPolicy.key(entryID: reference.entryID, input: input),
                 asks: DeepLinkConsentPolicy.requiresConsent(
                     .raycastCommand(entryID: reference.entryID), input: input),
                 source: source
             ) { [self] in
                 // The question was a wait: the switch or the extension may be gone since.
-                guard settings.raycastExtensionsEnabled || reference.extensionName == "uuid-generator",
+                guard settings.raycastExtensionsEnabled || RaycastBundledExtensions.nativeNames.contains(reference.extensionName),
                     let (owner, command) = extensions.resolve(link),
                     owner.manifest.name == reference.extensionName, command.name == reference.commandName
                 else { return }
@@ -331,7 +336,7 @@ final class RaycastExtensionCoordinator {
 
     func showExtensionSettings(for owner: InstalledRaycastExtension) {
         paletteCoordinator.hidePalette(restoreFocus: false)
-        if owner.id == "uuid-generator" {
+        if RaycastBundledExtensions.nativeNames.contains(owner.id) {
             settingsCoordinator.showSettings(tab: .nativeExtensions)
             return
         }
@@ -412,6 +417,22 @@ final class RaycastExtensionCoordinator {
         } else {
             self.showHUD(String(localized: "Couldn’t copy to clipboard."))
         }
+    }
+
+    func requestSpeedConsent() async -> Bool {
+        await core.confirm(title: String(localized: "Accept Ookla’s terms and data processing?"),
+            message: String(localized: "For personal, non-commercial use only. Testing shares your IP address, network information and measurements with Ookla and test servers. Review the EULA, terms and privacy policy in Native Extensions before accepting."),
+            symbol: "network", confirmTitle: String(localized: "Accept and Test"), confirmRole: .standard)
+    }
+
+    func copySpeedtest(_ text: String) {
+        if !Paster.copyPlainText(text) { showHUD(String(localized: "Couldn’t copy to clipboard.")) }
+    }
+
+    func confirmClearSpeedtest() async -> Bool {
+        await core.confirm(title: String(localized: "Clear Speedtest History"),
+            message: String(localized: "This action cannot be undone."), symbol: "trash",
+            confirmTitle: String(localized: "Clear History"))
     }
 
     func confirmClearUUIDHistory() async -> Bool {

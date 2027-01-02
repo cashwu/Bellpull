@@ -5,6 +5,7 @@ enum SetupFeature: Hashable, Codable, Sendable {
     case pane(SettingsTab)
     case customCommands
     case hyperKey
+    case speedtest
     case modifierShortcuts
 
     static func owner(of action: HotKeyAction) -> Self? {
@@ -24,6 +25,7 @@ enum SetupFeature: Hashable, Codable, Sendable {
         case .appleShortcut: return .pane(.appleShortcuts)
         case .snippet: return .pane(.snippets)
         case .raycastCommand(let id):
+            if RaycastExtensionCommandRef(entryID: id)?.extensionName == "speedtest" { return .speedtest }
             return .pane(RaycastExtensionCommandRef(entryID: id)?.extensionName == "uuid-generator"
                 ? .nativeExtensions : .raycastExtensions)
         case .dictation: return .pane(.dictation)
@@ -32,10 +34,11 @@ enum SetupFeature: Hashable, Codable, Sendable {
     }
 
     @MainActor
-    func needsSetup(settings: AppSettings, visibility: VisibilityStore, uuidApproved: Bool = false) -> Bool {
+    func needsSetup(settings: AppSettings, visibility: VisibilityStore, uuidApproved: Bool = false, speedtestApproved: Bool = false) -> Bool {
         switch self {
         case .customCommands: !settings.customCommandsEnabled
         case .hyperKey: settings.hyperKey == .none
+        case .speedtest: !speedtestApproved
         case .modifierShortcuts: false
         case .pane(.applications): !visibility.isKindEnabled(.application)
         case .pane(.systemSettings): !visibility.isKindEnabled(.systemSettings)
@@ -64,9 +67,9 @@ enum SetupFeature: Hashable, Codable, Sendable {
     @MainActor
     func needsReview(
         settings: AppSettings, visibility: VisibilityStore, hasAppControl: Bool,
-        fileIndex: FileIndexer.Status, hyperKey: HyperKeyManager.Status, modifierTapsNeedAccessibility: Bool, uuidApproved: Bool = false
+        fileIndex: FileIndexer.Status, hyperKey: HyperKeyManager.Status, modifierTapsNeedAccessibility: Bool, uuidApproved: Bool = false, speedtestApproved: Bool = false
     ) -> Bool {
-        if needsSetup(settings: settings, visibility: visibility, uuidApproved: uuidApproved) { return true }
+        if needsSetup(settings: settings, visibility: visibility, uuidApproved: uuidApproved, speedtestApproved: speedtestApproved) { return true }
         switch self {
         case .pane(.fileSearch): return fileIndex == .needsAccess || !settings.fileSearchShowInLauncher
         case .pane(.windowManagement), .pane(.snippets): return !hasAppControl
@@ -78,6 +81,7 @@ enum SetupFeature: Hashable, Codable, Sendable {
 
     var title: String {
         switch self {
+        case .speedtest: "Speedtest"
         case .pane(let tab): tab.title
         case .hyperKey: SettingsAnchor.generalHyperKey.title
         case .modifierShortcuts: String(localized: "Modifier-only shortcuts")
@@ -87,6 +91,7 @@ enum SetupFeature: Hashable, Codable, Sendable {
 
     var destination: (SettingsTab, SettingsTarget?) {
         switch self {
+        case .speedtest: (.nativeExtensions, nil)
         case .pane(let tab): (tab, nil)
         case .hyperKey: (.general, .section(.generalHyperKey))
         case .modifierShortcuts: (.permissions, .section(.permissionsAccessibility))

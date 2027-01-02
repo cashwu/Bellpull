@@ -67,3 +67,16 @@ Scripts/package-native-extension.sh BellpullHello demo
 - E8 Raycast 關閉時在原生延伸功能核准，九個指令各出現一次。舊深層連結仍經外部確認。撤銷後即使 Raycast 開啟也不執行。
 - E9 DNS 命名空間與 `www.example.com` 得 `2ed6657d-e927-568b-95e1-2665a8aea6a2`。批次 2 產生兩筆。0、2abc、10001 或取消操作不寫入。
 - E10 歷史含兩筆相同值時只刪選中一筆。重新啟動或再次部署不重複寫入。損毀的歷史不得以空清單覆寫。
+
+## 內建 Speedtest
+
+- R14 在「原生延伸功能」獨立核准，撤銷即停止。保留 `raycast-extension:speedtest/index`（測試網路速度）和 `raycast-extension:speedtest/history`（測速歷史記錄），沿用 R8、R12 的連結確認、設定與相容部署方式。兩個指令都不載入 JS。
+- R15 [官方 CLI 1.2.0](https://install.speedtest.net/app/cli/ookla-speedtest-1.2.0-macosx-universal.tgz) 隨附文件只列個人非商業命令列用途。確認整合授權前不開放實際測速，只以隔離假 CLI 驗收。Bellpull 不下載或散布 CLI。日後由使用者自行取得官方 macOS universal 執行檔，每次執行前核對固定 SHA-256（`0835368cb794a0b3652572e34cd6367b849adf66c5649ff6e209b248cd9c2af0`），只執行已驗證的副本。
+- R16 首次測速須另行同意 [授權合約](https://www.speedtest.net/about/eula)、[使用條款](https://www.speedtest.net/about/terms) 與[資料處理](https://www.speedtest.net/about/privacy)。同意僅存本機，不備份、不同步，撤銷或 CLI 版本變動須重問。顯示延遲、下載及上傳進度，支援取消與重測。僅成功退出後記錄一次。省略儀表圖片和下載快取操作。
+- R17 查閱歷史不需測速同意。沿用 `speedtest-history:` 各筆 JSON 與每秒位元組單位，依日期由新到舊顯示，日期與時間按本機時區及地區格式呈現，儲存仍用 ISO 8601。即時進度與摘要的延遲固定顯示一位小數（ms），速度最多兩位小數（Mbps）。支援拷貝摘要、開啟 Speedtest 結果、刪除及確認清空。保留 10、50（預設）、100 或自訂 1～1000 筆。天數 1～3650，空白或 0 不限。關閉儲存時仍清除到期紀錄。自訂筆數尚未填寫過時預設為 50。無效設定須指出範圍，儲存失敗仍顯示測速結果。確認清空時一併刪除無法解碼的測速歷史項目。
+
+### 驗收
+
+- E11 關閉 Raycast 仍可核准、查看並刪除舊紀錄。撤銷後指令消失。舊部署重跑不重複列出、不清除自訂設定。
+- E12 拒絕條款或驗證失敗不啟動假 CLI。取消後程序退出，失敗或取消不記錄。重複成功訊息只記一次。
+- E13 自訂筆數與天數依 R17 生效，設定無效不刪資料。一般建置的測速入口顯示授權待確認，不啟動 CLI。

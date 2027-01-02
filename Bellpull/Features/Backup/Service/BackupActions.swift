@@ -109,7 +109,7 @@ enum BackupActions {
                     settings: core.settings, visibility: core.visibility, hasAppControl: hasAppControl,
                     fileIndex: core.fileIndexer.status, hyperKey: core.hyperKey.status,
                     modifierTapsNeedAccessibility: core.hotKeys.modifierTapMonitor.needsAccessibility,
-                    uuidApproved: core.nativeExtensions.uuidApproved)
+                    uuidApproved: core.nativeExtensions.uuidApproved, speedtestApproved: core.nativeExtensions.speedtestApproved)
             }
             if !needsSetup && report.skipped.isEmpty {
                 await present(

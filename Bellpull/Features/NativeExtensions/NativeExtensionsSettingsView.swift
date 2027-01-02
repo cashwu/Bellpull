@@ -11,6 +11,7 @@ struct NativeExtensionsSettingsView: View {
         let store = core.nativeExtensions
         Form {
             UUIDGeneratorSettings()
+            SpeedtestSettings()
             Section {
                 Button("Install or Update…") { picking = true }
                     .disabled(file != nil)
@@ -74,7 +75,6 @@ private struct UUIDGeneratorSettings: View {
     @State private var preferencesReady = false
     @State private var readFailed = false
     private let name = "uuid-generator"
-    @Environment(VisibilityStore.self) private var visibility
     private static let owner = RaycastBundledExtensions.app.uuidGenerator
 
     var body: some View {
@@ -85,21 +85,7 @@ private struct UUIDGeneratorSettings: View {
             } else {
                 Button("Approve UUID Generator…") { confirming = true }
             }
-            if let owner = Self.owner {
-                DisclosureGroup("Commands") {
-                    RaycastExtensionIconRow(installed: owner)
-                    ForEach(owner.manifest.commands, id: \.name) { command in
-                        let entry = owner.launcherEntry(for: command)
-                        LabeledContent {
-                            AliasField(entry: entry).settingsEnabled(visibility.isItemVisible(entry))
-                            ShortcutRecorder(action: .raycastCommand(entryID: entry.id))
-                            LauncherVisibilityToggle(entry: entry)
-                        } label: {
-                            Text(verbatim: command.uuidTitle)
-                        }
-                    }
-                }
-            }
+            if let owner = Self.owner { NativeCommandSettings(owner: owner) }
             if preferencesReady {
                 Toggle("Uppercase Letters", isOn: flag("upperCaseLetters"))
                 Toggle("Base32 Encoding for UUID v7", isOn: flag("base32Encoding"))
@@ -146,6 +132,83 @@ private struct UUIDGeneratorSettings: View {
 
     private func change(_ approved: Bool) {
         do { try core.nativeExtensions.approveUUID(approved) }
+        catch { failed = true }
+    }
+}
+
+private struct NativeCommandSettings: View {
+    @Environment(VisibilityStore.self) private var visibility
+    let owner: InstalledRaycastExtension
+
+    var body: some View {
+        DisclosureGroup("Commands") {
+            RaycastExtensionIconRow(installed: owner)
+            ForEach(owner.manifest.commands, id: \.name) { command in
+                let entry = owner.launcherEntry(for: command)
+                LabeledContent {
+                    AliasField(entry: entry).settingsEnabled(visibility.isItemVisible(entry))
+                    ShortcutRecorder(action: .raycastCommand(entryID: entry.id))
+                    LauncherVisibilityToggle(entry: entry)
+                } label: {
+                    Text(verbatim: command.displayTitle(owner: owner.id))
+                }
+            }
+        }
+    }
+}
+
+private struct SpeedtestSettings: View {
+    @Environment(AppCore.self) private var core
+    @Environment(RaycastExtensionLibrary.self) private var library
+    @State private var confirming = false
+    @State private var failed = false
+    private static let owner = RaycastBundledExtensions.app.speedtest
+
+    var body: some View {
+        Section {
+            if core.nativeExtensions.speedtestApproved {
+                Button("Revoke Speedtest", role: .destructive) { change(false) }
+            } else {
+                Button("Approve Speedtest…") { confirming = true }
+            }
+            if let owner = Self.owner { NativeCommandSettings(owner: owner) }
+            DisclosureGroup("Speed Test History") {
+                let size = preference("historySize", "50")
+                Picker("Saved tests", selection: size) {
+                    Text("Off").tag("0")
+                    ForEach(["10", "50", "100"], id: \.self) { Text(verbatim: $0).tag($0) }
+                    Text("Custom").tag("custom")
+                }
+                if size.wrappedValue == "custom" {
+                    TextField("Tests to keep (1–1000)", text: preference("historyCustomSize", "50"))
+                }
+                TextField("Days to keep (0–3650, 0 for unlimited)", text: preference("historyRetentionDays", "0"))
+            }
+            DisclosureGroup("Ookla policies") {
+                Link("License agreement", destination: URL(string: "https://www.speedtest.net/about/eula")!)
+                Link("Terms of use", destination: URL(string: "https://www.speedtest.net/about/terms")!)
+                Link("Privacy policy", destination: URL(string: "https://www.speedtest.net/about/privacy")!)
+            }
+        } header: {
+            Text(verbatim: "Speedtest")
+        } footer: {
+            Text("Live speed tests are unavailable pending licensing review.")
+        }
+        .confirmationDialog("Allow Speedtest to run?", isPresented: $confirming) {
+            Button("Approve Speedtest") { change(true) }
+        } message: {
+            Text("Allows access to local speed test history. Running a test requires separate consent.")
+        }
+        .alert("Couldn’t save Speedtest approval", isPresented: $failed) { Button("OK") {} }
+    }
+
+    private func preference(_ key: String, _ fallback: String) -> Binding<String> {
+        Binding(get: { library.preference(extension: "speedtest", key: key)?.jsonValue as? String ?? fallback },
+                set: { library.setPreference(extension: "speedtest", key: key, value: .string($0)) })
+    }
+
+    private func change(_ approved: Bool) {
+        do { try core.nativeExtensions.approveSpeedtest(approved) }
         catch { failed = true }
     }
 }

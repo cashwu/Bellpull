@@ -37,7 +37,7 @@
 | `BP` | 改名為 Bellpull | [2027-01-01-bundle-id.md](superpowers/specs/2027-01-01-bundle-id.md)（T12） | T15 |
 | `DC` | 聽寫 | 尚無 | T1 |
 | `ST` | 設定視窗 | 尚無 | T1 |
-| `NE` | 原生延伸功能 | [設計](superpowers/specs/2027-01-01-native-extensions.md) | T8 |
+| `NE` | 原生延伸功能 | [設計](superpowers/specs/2027-01-01-native-extensions.md) | T9 |
 
 ## 待辦
 
@@ -676,7 +676,7 @@
 
 使用者希望以 [Tinycast v0.23.0 的執行端與協定](https://github.com/abue-ammar/tinycast/tree/v0.23.0/Tinycast/Features/Extensions)為基礎，獨立開發 Bellpull 的 Swift SDK（2027-01-01）。[BP-T8](superpowers/plans/archive/2026-12-31-rename-to-bellpull.md) 已移除舊執行端。調查時無法公開取得[上游腳本](https://github.com/abue-ammar/tinycast/blob/v0.23.0/Scripts/sync-extension-protocol.sh)指向的完整 SDK，以下工作不依賴它。搬移期間保留尚未替換的 Raycast 延伸功能，首版不做商店、線上安裝或自動更新。
 
-NE-T1、NE-T2、NE-T4 見[開發計畫](superpowers/plans/2027-01-01-native-extensions.md)。
+NE-T1、NE-T2、NE-T4、NE-T5 見[開發計畫](superpowers/plans/2027-01-01-native-extensions.md)。
 
 - [ ] **NE-T3** 按需求擴充原生延伸功能的整合入口
   - 狀態：待釐清；選做
@@ -694,14 +694,6 @@ NE-T4～T7 共同驗收：
 - 以各自的 `package.json` 建立新舊指令對照，逐項驗證輸入、輸出、錯誤與取消行為。原生指令可在日常版本獨立執行，不載入舊 JS，啟動器不重複列出同一指令。尚未搬移的指令仍能使用。
 - 在[舊版部署清理規則 R4](superpowers/specs/2026-12-27-bundled-raycast-extensions.md)生效前，保留或轉移指令的快速鍵、別名、最愛、隱藏狀態、排名、自訂圖示、偏好設定與紀錄。驗證重跑不重複匯入、失敗不遺失原資料。既有深層連結仍指向正確指令，外部呼叫維持確認流程，不自動授予新權限。
 - 沿用原始碼、資產或執行檔前核對授權並保留必要聲明。新增第三方依賴前另行確認。
-
-- [ ] **NE-T5** 將 Speedtest 的 2 個指令移到 BellpullKit
-  - 狀態：待釐清；必要
-  - 來源：上述搬移決定與 [Speedtest 指令清單](../RaycastExtensions/speedtest/source/package.json)、[現有 CLI 下載流程](../RaycastExtensions/speedtest/source/src/lib/cli.ts)
-  - 目的：使用者能查看即時測速進度、取消測速並查閱歷史結果
-  - 開工前要確認：核對 Ookla CLI 的使用與散布條款後，決定如何取得及驗證執行檔、如何由使用者接受條款與資料處理方式
-  - 依賴：NE-T2
-  - 驗收：通過共同驗收。未同意條款或檔案驗證失敗時不執行，取消後程序結束，成功結果只記錄一次，舊紀錄與保留筆數、天數設定仍可用
 
 - [ ] **NE-T6** 將 Safari 的 16 個指令移到 BellpullKit
   - 狀態：可開工；必要
@@ -729,6 +721,14 @@ NE-T4～T7 共同驗收：
     - 檢查原始碼、建置設定與 Release app，確認沒有延伸功能專用的 JavaScriptCore 引用、JS runtime 或舊指令包。設定、快捷鍵、深層連結及背景工作都不能再啟動 JS 延伸功能
     - 全新安裝及從尚未搬移的舊版直接升級，4 個原生延伸功能共 40 個指令均通過共同驗收。跳版升級不依賴舊 runtime，未對應的外部指令不誤觸其他指令
     - 以原生延伸功能驗證取代舊 JS 載入檢查，同步更新開發規則、測試文件、功能清單和相關設計
+
+- [ ] **NE-T9** 確認 Ookla 授權後開放 Speedtest 實際測速
+  - 狀態：待釐清；選做
+  - 來源：使用者於 2027-01-02 確認將實際測速與 [NE-T5 的隔離驗證](superpowers/specs/2027-01-01-native-extensions.md#內建-speedtest) 分開處理
+  - 目的：使用者能選取自行取得的官方 CLI，在同意條款及資料處理方式後測速
+  - 開工前要確認：核對 [Ookla 授權合約](https://www.speedtest.net/about/eula)、[使用條款](https://www.speedtest.net/about/terms)與[隱私權政策](https://www.speedtest.net/about/privacy)，確認允許從圖形介面呼叫 CLI。確認支援版本及官方執行檔雜湊，釐清結果 ID 為空時的處理方式
+  - 依賴：NE-T5
+  - 驗收：不代為下載或散布 CLI。每次執行前驗證檔案，未同意或驗證失敗時不啟動。版本變更或撤銷後須重新同意。驗證取消、空 ID、重複結果只記一次，以及結束 app 後重新啟動能清除殘留的測速暫存副本。實際連外測速前另取得使用者同意
 
 ### 改名為 Bellpull
 

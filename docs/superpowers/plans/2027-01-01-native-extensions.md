@@ -1,6 +1,6 @@
 # 原生延伸功能
 
-[設計與驗收範例 E1～E10](../specs/2027-01-01-native-extensions.md) · [其餘待辦](../../task.md#原生延伸功能)
+[設計與驗收範例 E1～E13](../specs/2027-01-01-native-extensions.md) · [其餘待辦](../../task.md#原生延伸功能)
 
 - [x] **NE-T1** 用 BellpullKit 在 Bellpull Dev 執行 Hello World
   - 狀態：完成；必要
@@ -48,3 +48,13 @@
   - 範圍：UUID v4、v5、v7、ULID、TypeID 產生、解析與組裝、UUID 格式轉換及歷史紀錄。保留批次數量、大小寫、命名空間、編碼及複製或貼上偏好
   - 依賴：NE-T2
   - 驗收：通過上述連結的共同驗收。以固定輸入核對 v5 和格式轉換，驗證 TypeID 組裝與解析可還原原值、批次數量正確，舊 `uuidHistory` 可查閱與刪除
+
+## 內建 Speedtest
+
+- [x] **NE-T5** 將 Speedtest 的 2 個指令移到 BellpullKit
+  - 狀態：完成；必要
+  - 來源：[搬移決定與共同驗收](../../task.md#內建延伸功能原生化與移除-javascriptcore-extension-runtime)與 [Speedtest 指令清單](../../../RaycastExtensions/speedtest/source/package.json)、[現有 CLI 下載流程](../../../RaycastExtensions/speedtest/source/src/lib/cli.ts)
+  - 目的：使用者能查看即時測速進度、取消測速並查閱歷史結果
+  - 範圍：依 R14～R17，隔離假 CLI 驗證測速，正式版實際測速待確認 Ookla 授權後另行開放
+  - 依賴：NE-T2
+  - 驗收：通過共同驗收。未同意條款或檔案驗證失敗時不執行，取消後程序結束，成功結果只記錄一次，舊紀錄與保留筆數、天數設定仍可用

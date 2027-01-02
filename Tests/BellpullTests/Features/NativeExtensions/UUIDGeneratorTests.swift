@@ -65,11 +65,11 @@ struct UUIDGeneratorTests {
         let store = NativeExtensionStore(root: scratch.url) { _ in "unused" }
         let ids = ["generate", "generateV5", "generateV7", "generateUlid", "generateTypeID",
                    "parseTypeID", "packTypeID", "formatUuid", "viewHistory"].map { "raycast-extension:uuid-generator/" + $0 }
-        manager.syncUUIDApproval(store)
+        manager.syncNativeApprovals(store)
         #expect(index.apps.filter { ids.contains($0.id) }.isEmpty)
         try store.approveUUID(true)
-        manager.syncUUIDApproval(store)
-        manager.syncUUIDApproval(store)
+        manager.syncNativeApprovals(store)
+        manager.syncNativeApprovals(store)
         try #require(index.apps.filter { ids.contains($0.id) }.map(\.id).sorted() == ids.sorted())
         let url = try #require(URL(string: "raycast://extensions/jmaeso/UUID-Generator/bogus"))
         let link = try #require(RaycastExtensionDeepLink.parse(url: url))
@@ -90,7 +90,7 @@ struct UUIDGeneratorTests {
         let screen = RaycastExtensionScreen(tree: tree, query: "")
         #expect(screen.items.first?.node.string("title") == "old")
         try store.approveUUID(false)
-        manager.syncUUIDApproval(store)
+        manager.syncNativeApprovals(store)
         #expect(index.apps.filter { ids.contains($0.id) }.isEmpty)
         #expect(manager.state == .idle)
     }
@@ -115,7 +115,7 @@ struct UUIDGeneratorTests {
         defer { manager.prepareForTermination() }
         let approvals = NativeExtensionStore(root: scratch.url) { _ in "unused" }
         try approvals.approveUUID(true)
-        manager.syncUUIDApproval(approvals)
+        manager.syncNativeApprovals(approvals)
         let name = "uuid-generator"
         let owner = try #require(manager.extensionNamed(name))
         var copies = [String]()
@@ -179,7 +179,7 @@ struct UUIDGeneratorTests {
         defer { manager.prepareForTermination() }
         let approvals = NativeExtensionStore(root: scratch.url) { _ in "unused" }
         try approvals.approveUUID(true)
-        manager.syncUUIDApproval(approvals)
+        manager.syncNativeApprovals(approvals)
         let owner = try #require(manager.extensionNamed("uuid-generator"))
         let command = try #require(owner.command(named: "generate"))
         manager.deliverIdentifiers = { _, _, _ in Issue.record("Delivered despite damaged history") }

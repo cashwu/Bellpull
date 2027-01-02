@@ -43,15 +43,31 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
 
     @ObservationIgnored var deliverIdentifiers: ((String, Bool, Int) -> Void)?
     @ObservationIgnored var confirmClearIdentifiers: (() async -> Bool)?
-    private var uuidStore: NativeExtensionStore?
+    private var nativeStore: NativeExtensionStore?
+    @ObservationIgnored var speedCLI: SpeedtestCLI?
+    @ObservationIgnored var copySpeedSummary: ((String) -> Void)?
+    @ObservationIgnored var openSpeedResult: ((URL) -> Void)?
+    @ObservationIgnored var confirmClearSpeedtest: (() async -> Bool)?
+    @ObservationIgnored var requestSpeedConsent: (() async -> Bool)?
+    private var speedWork: Task<Void, Never>?
+    private var speedRows = [SpeedtestCommand.Result]()
+    private var speedSessionGrant: UUID?
+    private var speedtestOwner: InstalledRaycastExtension?
     private var uuidOwner: InstalledRaycastExtension?
     private var uuidLink: ProcessLink<UUIDCommand, UUIDCommand.Reply>?
     private var uuidRecords: [UUIDHistoryEntry] = []
     private var uuidWork: Task<Void, Never>?
     private var clearUUIDTask: Task<Void, Never>?
 
-    func syncUUIDApproval(_ store: NativeExtensionStore) {
-        uuidStore = store
+    func syncNativeApprovals(_ store: NativeExtensionStore) {
+        nativeStore = store
+        speedtestOwner = store.canRunSpeedtest() ? bundled.speedtest : nil
+        // Settings can revoke and approve again before the main process receives either notification.
+        if running?.extensionName == "speedtest", speedtestOwner == nil || speedSessionGrant != store.speedGrant {
+            claim += 1
+            resetSessionState()
+            coordinator?.closeMainWindow()
+        }
         uuidOwner = store.canRunUUID() ? bundled.uuidGenerator : nil
         if uuidOwner == nil, running?.extensionName == "uuid-generator" {
             claim += 1
@@ -63,7 +79,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     }
 
     private var available: [InstalledRaycastExtension] {
-        installed + [uuidOwner].compactMap { $0 }
+        installed + [uuidOwner, speedtestOwner].compactMap { $0 }
     }
 
     let storage: RaycastExtensionStorage
@@ -122,6 +138,13 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         self.coordinator = coordinator
         deliverIdentifiers = { [weak coordinator] in coordinator?.deliverIdentifiers($0, paste: $1, quantity: $2) }
         confirmClearIdentifiers = { [weak coordinator] in await coordinator?.confirmClearUUIDHistory() ?? false }
+        copySpeedSummary = { [weak coordinator] in coordinator?.copySpeedtest($0) }
+        openSpeedResult = { NSWorkspace.shared.open($0) }
+        confirmClearSpeedtest = { [weak coordinator] in await coordinator?.confirmClearSpeedtest() ?? false }
+        requestSpeedConsent = { [weak coordinator] in await coordinator?.requestSpeedConsent() ?? false }
+        storage.onSpeedtestFailure = { [weak coordinator] in
+            coordinator?.showHUD(String(localized: "Couldn’t read or save Speedtest history."))
+        }
         storage.onUUIDStorageFailure = { [weak coordinator] in
             coordinator?.showHUD(String(localized: "Couldn’t read or save UUID history."))
         }
@@ -145,7 +168,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
             installed = []
             publishLauncherEntries()
             await abortBackgroundRun()
-            if running?.extensionName != "uuid-generator" { await stop() }
+            if !RaycastBundledExtensions.nativeNames.contains(running?.extensionName ?? "") { await stop() }
             return
         }
         if let coordinator {
@@ -203,7 +226,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         guard isEnabled else { return }
         let directory = locations.extensions
         let found = await Task.detached(priority: .utility) {
-            RaycastExtensionCatalog.scan(in: directory).filter { RaycastExtensionCatalog.nameKey($0.id) != "uuid-generator" }
+            RaycastExtensionCatalog.scan(in: directory).filter { !RaycastBundledExtensions.nativeNames.contains(RaycastExtensionCatalog.nameKey($0.id)) }
         }.value
         guard isEnabled else { return }
         if found != installed {
@@ -231,7 +254,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     }
 
     private func publishLauncherEntries() {
-        let entries = ((isEnabled && showsInLauncher ? installed : []) + [uuidOwner].compactMap { $0 })
+        let entries = ((isEnabled && showsInLauncher ? installed : []) + [uuidOwner, speedtestOwner].compactMap { $0 })
             .flatMap { owner in owner.manifest.commands.map { entry(for: $0, in: owner) } }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         appIndex?.setRaycastCommands(entries)
@@ -251,7 +274,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         let title = native ? String(localized: "UUID Generator") : owner.title
         var entry = AppEntry(
             id: reference.entryID,
-            name: native ? command.uuidTitle : command.title,
+            name: command.displayTitle(owner: owner.id),
             url: owner.directory,
             bundleID: nil,
             kind: .raycastCommand,
@@ -263,7 +286,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
                 schedulable: schedulable, backgroundEnabled: metadata.backgroundEnabled,
                 lastError: metadata.lastError),
             ownerName: title, installedAt: owner.installedAt)
-        if native { entry.addAlternateTitle(command.title) }
+        if native || owner.id == "speedtest" { entry.addAlternateTitle(command.title) }
         return entry
     }
 
@@ -442,6 +465,10 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         return (owner, command)
     }
 
+    func targetsSpeedtest(_ link: RaycastExtensionDeepLink) -> Bool {
+        link.extensionName.lowercased() == "speedtest" && link.ownerOrAuthor?.hasPrefix("@") != true
+    }
+
     func targetsUUIDGenerator(_ link: RaycastExtensionDeepLink) -> Bool {
         link.extensionName.lowercased() == "uuid-generator" && link.ownerOrAuthor?.hasPrefix("@") != true
     }
@@ -449,7 +476,8 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     private func deepLinkOwner(_ link: RaycastExtensionDeepLink) -> InstalledRaycastExtension? {
         // Never redirect a legacy UUID link to a scoped install when approval is absent, or vice versa.
         if targetsUUIDGenerator(link) { return uuidOwner }
-        if link.extensionName.lowercased() == "uuid-generator" {
+        if targetsSpeedtest(link) { return speedtestOwner }
+        if RaycastBundledExtensions.nativeNames.contains(link.extensionName.lowercased()) {
             return installed.first { $0.id.lowercased() == link.extensionCandidates.first?.lowercased() }
         }
         let candidates = available.filter { link.matches(manifestName: $0.manifest.name) }
@@ -472,12 +500,27 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         fallbackText: String? = nil, launchType: RaycastExtensionLaunchType = .userInitiated,
         launchContext: [String: RaycastRenderValue] = [:]
     ) async {
-        if owner.id == "uuid-generator" {
-            guard let uuidOwner, uuidOwner == owner, uuidStore?.canRunUUID() == true else { return }
+        if owner.id == "speedtest" {
+            guard speedtestOwner == owner, let grant = nativeStore?.speedGrant, nativeStore?.canRunSpeedtest() == true,
+                  let kind = SpeedtestCommand(rawValue: command.name) else { return }
             claim += 1
             let current = claim
             await tearDown()
-            guard current == claim, !Task.isCancelled, uuidStore?.canRunUUID() == true else { return }
+            guard current == claim, !Task.isCancelled, nativeStore?.speedGrant == grant,
+                  nativeStore?.canRunSpeedtest() == true else { return }
+            speedSessionGrant = grant
+            running = RaycastExtensionCommandRef(extensionName: owner.id, commandName: command.name)
+            state = .launching
+            if kind == .history { loadSpeedHistory() }
+            else { startSpeedtest() }
+            return
+        }
+        if owner.id == "uuid-generator" {
+            guard let uuidOwner, uuidOwner == owner, nativeStore?.canRunUUID() == true else { return }
+            claim += 1
+            let current = claim
+            await tearDown()
+            guard current == claim, !Task.isCancelled, nativeStore?.canRunUUID() == true else { return }
             running = RaycastExtensionCommandRef(extensionName: owner.id, commandName: command.name)
             state = .launching
             do { try await storage.prepareUUID() }
@@ -489,7 +532,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
                 return
             }
             guard current == claim else { return }
-            guard !Task.isCancelled, uuidStore?.canRunUUID() == true else { return resetSessionState() }
+            guard !Task.isCancelled, nativeStore?.canRunUUID() == true else { return resetSessionState() }
             runUUID(command, arguments: arguments)
             return
         }
@@ -624,6 +667,128 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
         await ending.value
     }
 
+    private func startSpeedtest() {
+        guard speedWork == nil, let store = nativeStore, let grant = store.speedGrant, store.canRunSpeedtest() else { return }
+        // Live operation remains disabled pending review of the CLI terms. Only tests supply a fixture.
+        guard let cli = speedCLI else {
+            state = .failed(String(localized: "Live speed tests are unavailable pending licensing review."))
+            return
+        }
+        state = .launching
+        speedWork = Task { [weak self] in
+            guard let self else { return }
+            defer { if !Task.isCancelled { speedWork = nil } }
+            do {
+                let version = SpeedtestCLI.version
+                if !store.acceptedSpeedtest(version) {
+                    let accepted = await requestSpeedConsent?() == true
+                    try Task.checkCancellation()
+                    guard store.speedGrant == grant, accepted else {
+                        speedStatus(String(localized: "Speed test cancelled"), active: false)
+                        return
+                    }
+                    try store.acceptSpeedtest(version)
+                }
+                speedStatus(String(localized: "Starting speed test…"), active: true)
+                let result = try await cli.run(now: { Date() }, authorized: {
+                    store.speedGrant == grant && store.acceptedSpeedtest(version)
+                }, progress: { [weak self] progress in
+                    guard !Task.isCancelled, store.speedGrant == grant, store.acceptedSpeedtest(version) else { return }
+                    let text: String
+                    switch progress {
+                    case .starting: text = String(localized: "Starting speed test…")
+                    case .ping(let ms): text = "↔ \(SpeedtestCommand.Result.latency(ms)) ms"
+                    case .download(let bps): text = "↓ \(SpeedtestCommand.Result.mbps(bps)) Mbps"
+                    case .upload(let bps): text = "↑ \(SpeedtestCommand.Result.mbps(bps)) Mbps"
+                    }
+                    self?.speedStatus(text, active: true)
+                })
+                try Task.checkCancellation()
+                do {
+                    _ = try await storage.speedtestHistory(now: Date(), saving: result) {
+                        store.speedGrant == grant && store.acceptedSpeedtest(version)
+                    }
+                } catch {
+                    guard !Task.isCancelled, store.speedGrant == grant, store.acceptedSpeedtest(version) else { return }
+                    coordinator?.showHUD(speedHistoryError(error))
+                }
+                guard !Task.isCancelled, store.speedGrant == grant, store.acceptedSpeedtest(version) else { return }
+                speedStatus(result.summary, active: false)
+            } catch {
+                guard !Task.isCancelled else { return }
+                speedStatus(String(localized: "Speed test failed. Check the CLI and history settings."), active: false)
+            }
+        }
+    }
+
+    private func speedStatus(_ text: String, active: Bool) {
+        let action = RaycastRenderNode(id: 4, type: "Action", props: [
+            "title": .string(active ? String(localized: "Cancel") : String(localized: "Restart Speed Test")),
+            "onAction": .handler(active ? "cancel" : "restart")])
+        let row = RaycastRenderNode(id: 2, type: "List.Item", props: [
+            "title": .string(text), "actions": .node(RaycastRenderNode(id: 3, type: "ActionPanel", children: [action]))])
+        state = .rendered(RaycastRenderTree(root: RaycastRenderNode(id: 1, type: "List", children: [row])))
+    }
+
+    private func stopSpeedtest() {
+        speedWork?.cancel()
+        speedWork = nil
+        speedRows = []
+    }
+
+    private func speedHistoryError(_ error: Error) -> String {
+        if error is SpeedtestHistory.Failure {
+            return String(localized: "Check Speedtest settings. Use 1–1000 tests and 0–3650 days.")
+        }
+        return String(localized: "Couldn’t read or save Speedtest history.")
+    }
+
+    private func loadSpeedHistory(deleting: Set<String> = [], confirm: Bool = false) {
+        guard speedWork == nil else { return }
+        speedWork = Task { [weak self] in
+            guard let self else { return }
+            defer { if !Task.isCancelled { speedWork = nil } }
+            if confirm, await confirmClearSpeedtest?() != true { return }
+            do {
+                if confirm {
+                    guard !Task.isCancelled, nativeStore?.canRunSpeedtest() == true else { return }
+                    try storage.clearSpeedtestHistory()
+                }
+                let rows = try await storage.speedtestHistory(now: Date(), deleting: deleting) {
+                    nativeStore?.canRunSpeedtest() == true
+                }
+                let tree = await SpeedtestHistory.render(rows)
+                guard !Task.isCancelled, nativeStore?.canRunSpeedtest() == true else { return }
+                speedRows = rows
+                state = .rendered(tree)
+            } catch {
+                if !Task.isCancelled { state = .failed(speedHistoryError(error)) }
+            }
+        }
+    }
+
+    private func speedAction(_ handler: String) {
+        guard speedSessionGrant == nativeStore?.speedGrant, nativeStore?.canRunSpeedtest() == true else { return }
+        if running?.commandName == "index" {
+            if handler == "cancel", speedWork != nil {
+                stopSpeedtest()
+                speedStatus(String(localized: "Speed test cancelled"), active: false)
+            } else if handler == "restart" { startSpeedtest() }
+            return
+        }
+        guard speedWork == nil else { return }
+        let parts = handler.split(separator: ":")
+        guard parts.count == 2, let index = Int(parts[1]), speedRows.indices.contains(index) else { return }
+        let row = speedRows[index]
+        switch parts[0] {
+        case "delete": loadSpeedHistory(deleting: [row.id])
+        case "clear": loadSpeedHistory(confirm: true)
+        case "copy": copySpeedSummary?(row.summary)
+        case "open": if let link = row.resultURL { openSpeedResult?(link) }
+        default: break
+        }
+    }
+
     private func stopUUID() {
         uuidWork?.cancel()
         uuidWork = nil
@@ -635,6 +800,8 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     }
 
     private func resetSessionState() {
+        speedSessionGrant = nil
+        stopSpeedtest()
         stopUUID()
         state = .idle
         running = nil
@@ -646,6 +813,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
 
     /// Quitting waits for nothing: contexts go, and what commands stored reaches the disk.
     func prepareForTermination() {
+        stopSpeedtest()
         stopUUID()
         backgroundTask?.cancel()
         menuBars?.stop()
@@ -931,6 +1099,7 @@ final class RaycastExtensionManager: RaycastExtensionRuntimeDelegate, RaycastExt
     // MARK: - Events from the palette
 
     func dispatch(handler: String, arguments: [Any] = []) {
+        if running?.extensionName == "speedtest" { return speedAction(handler) }
         if running?.extensionName == "uuid-generator" {
             uuidAction(handler)
             return
@@ -1195,7 +1364,7 @@ extension RaycastExtensionManager {
                 guard let self, let link, uuidLink === link else { return }
                 link.terminate()
                 uuidLink = nil
-                guard uuidStore?.canRunUUID() == true else { return resetSessionState() }
+                guard nativeStore?.canRunUUID() == true else { return resetSessionState() }
                 uuidWork = Task { [weak self] in
                     guard let self, !Task.isCancelled else { return }
                     await handleUUID(reply, command: command.name)
@@ -1251,9 +1420,9 @@ extension RaycastExtensionManager {
                 try Task.checkCancellation()
                 try await storage.saveUUIDHistory(previous + reply.values.map {
                     UUIDHistoryEntry(uuid: $0, timestamp: timestamp, type: type)
-                }) { uuidStore?.canRunUUID() == true }
+                }) { nativeStore?.canRunUUID() == true }
             }
-            guard !Task.isCancelled, uuidStore?.canRunUUID() == true else { return }
+            guard !Task.isCancelled, nativeStore?.canRunUUID() == true else { return }
             running = nil
             state = .finished
             deliverUUIDs(reply.values, paste: pasteUUIDs)
@@ -1269,13 +1438,13 @@ extension RaycastExtensionManager {
 
     private func renderUUIDHistory(_ records: [UUIDHistoryEntry]) async {
         let list = await UUIDHistoryEntry.list(records, paste: pasteUUIDs)
-        guard !Task.isCancelled, uuidStore?.canRunUUID() == true else { return }
+        guard !Task.isCancelled, nativeStore?.canRunUUID() == true else { return }
         uuidRecords = records
         state = .rendered(RaycastRenderTree(root: list))
     }
 
     private func uuidAction(_ handler: String) {
-        guard uuidWork == nil, uuidStore?.canRunUUID() == true, running?.commandName == "viewHistory" else { return }
+        guard uuidWork == nil, nativeStore?.canRunUUID() == true, running?.commandName == "viewHistory" else { return }
         if handler == "clear" {
             guard clearUUIDTask == nil else { return }
             clearUUIDTask = Task { [weak self] in
@@ -1301,12 +1470,12 @@ extension RaycastExtensionManager {
     }
 
     private func replaceUUIDHistory(_ next: [UUIDHistoryEntry]) {
-        guard uuidStore?.canRunUUID() == true else { return }
+        guard nativeStore?.canRunUUID() == true else { return }
         uuidWork = Task { [weak self] in
             guard let self, !Task.isCancelled else { return }
             defer { if !Task.isCancelled { uuidWork = nil } }
             do {
-                try await storage.saveUUIDHistory(next) { uuidStore?.canRunUUID() == true }
+                try await storage.saveUUIDHistory(next) { nativeStore?.canRunUUID() == true }
                 await renderUUIDHistory(next)
             } catch {
                 if !Task.isCancelled { coordinator?.showHUD(String(localized: "Couldn’t read or save UUID history.")) }
@@ -1316,6 +1485,18 @@ extension RaycastExtensionManager {
 }
 
 extension RaycastExtensionCommand {
+    var speedtestTitle: String {
+        name == "history" ? String(localized: "Speed Test History") : String(localized: "Test Internet Speed")
+    }
+
+    func displayTitle(owner: String) -> String {
+        switch owner {
+        case "speedtest": speedtestTitle
+        case "uuid-generator": uuidTitle
+        default: title
+        }
+    }
+
     var uuidTitle: String {
         switch name {
         case "generate": String(localized: "Generate UUIDs")

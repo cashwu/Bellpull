@@ -51,13 +51,16 @@ final class RaycastExtensionLibrary {
 
     func rescan() async {
         installed = await Task.detached(priority: .utility) {
-            RaycastExtensionCatalog.scan(in: RaycastExtensionLocations.standard.extensions).filter { RaycastExtensionCatalog.nameKey($0.id) != "uuid-generator" }
+            RaycastExtensionCatalog.scan(in: RaycastExtensionLocations.standard.extensions).filter { !RaycastBundledExtensions.nativeNames.contains(RaycastExtensionCatalog.nameKey($0.id)) }
         }.value
     }
 
     /// Read from the disk, as any pane can name a command before this one has scanned.
     func commandTitle(forEntryID entryID: String) -> String? {
         guard let reference = RaycastExtensionCommandRef(entryID: entryID) else { return nil }
+        if reference.extensionName == "speedtest" {
+            return bundled.speedtest?.command(named: reference.commandName)?.speedtestTitle
+        }
         if reference.extensionName == "uuid-generator" {
             return bundled.uuidGenerator?.command(named: reference.commandName)?.uuidTitle
         }
@@ -138,7 +141,7 @@ final class RaycastExtensionLibrary {
 
     /// Leftovers are files only, so this process clears them against the disk's own catalog.
     func cleanUp() async -> RaycastExtensionCleanup.Report {
-        let installed = Set(installed.map(\.manifest.name)).union(["uuid-generator"])
+        let installed = Set(installed.map(\.manifest.name)).union(RaycastBundledExtensions.nativeNames)
         let roots = RaycastExtensionCleanup.defaultRoots()
         return await Task.detached(priority: .userInitiated) {
             RaycastExtensionCleanup.clean(installed: installed, in: roots)

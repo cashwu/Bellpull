@@ -184,6 +184,39 @@ struct RaycastExtensionDeployTests {
         }
     }
 
+    @Test func speedtestMigrationKeepsReferencesR14() async throws {
+        let name = "speedtest"
+        let id = "raycast-extension:speedtest/index"
+        let shipped = try #require(RaycastBundledExtensions.app.speedtest)
+        try fm.createDirectory(at: app, withIntermediateDirectories: true)
+        try fm.copyItem(at: shipped.directory, to: app.appending(path: name))
+        let old = try write(name, commands: ["index", "history"], code: Self.users, into: locations.extensions)
+        try Data("old".utf8).write(to: old.appending(path: ".tinycast-bundled"))
+        customize(id)
+        let icon = RaycastExtensionAppearance(symbol: "star")
+        RaycastExtensionAppearanceStore(defaults: preferences.defaults).set(icon, for: name)
+        let storage = RaycastExtensionStorage(directory: locations.storage)
+        storage.setPreference(extension: name, key: "historySize", value: .string("10"))
+        storage.setLocalStorage(extension: name, key: "speedtest-history:legacy", value: .string("unknown"))
+        storage.flush()
+        let manager = await launch()
+        defer { manager.prepareForTermination() }
+        #expect(!fm.fileExists(atPath: old.appending(path: "index.js").path))
+        #expect(deploy().deployed.isEmpty)
+        expectCustomized(id, true)
+        #expect(manager.appearances.appearance(for: name) == icon)
+        #expect(manager.storage.preference(extension: name, key: "historySize") == .string("10"))
+        #expect(manager.storage.localStorageValue(extension: name, key: "speedtest-history:legacy") == .string("unknown"))
+        let approvals = NativeExtensionStore(root: scratch.url) { _ in "unused" }
+        try approvals.approveSpeedtest(true)
+        manager.syncNativeApprovals(approvals)
+        manager.syncNativeApprovals(approvals)
+        #expect(index.apps.filter { $0.id == id }.count == 1)
+        await manager.setEnabled(false)
+        #expect(index.apps.filter { $0.id == id }.count == 1)
+        #expect(manager.storage.localStorageValue(extension: name, key: "ran") == nil)
+    }
+
     @Test func uuidMigrationKeepsReferencesAndNeverRunsOldJSR8() async throws {
         let name = "uuid-generator"
         let id = "raycast-extension:uuid-generator/generate"
@@ -212,7 +245,7 @@ struct RaycastExtensionDeployTests {
         #expect(manager.resolve(link) == nil)
         let approvals = NativeExtensionStore(root: scratch.url) { _ in "unused" }
         try approvals.approveUUID(true)
-        manager.syncUUIDApproval(approvals)
+        manager.syncNativeApprovals(approvals)
         let (owner, command) = try #require(manager.resolve(link))
         #expect(command.name == "generate")
         #expect(DeepLinkConsentPolicy.requiresConsent(.raycastCommand(entryID: id), input: link.consentInput))
@@ -250,7 +283,7 @@ struct RaycastExtensionDeployTests {
         defer { manager.prepareForTermination() }
         let approvals = NativeExtensionStore(root: scratch.url) { _ in "unused" }
         try approvals.approveUUID(true)
-        manager.syncUUIDApproval(approvals)
+        manager.syncNativeApprovals(approvals)
         let url = try #require(URL(string: "raycast://extensions/jmaeso/uuid-generator/generate"))
         let link = try #require(RaycastExtensionDeepLink.parse(url: url))
         let (owner, command) = try #require(manager.resolve(link))
@@ -260,7 +293,7 @@ struct RaycastExtensionDeployTests {
         try #require(manager.state == .launching)
         if revoke {
             try approvals.approveUUID(false)
-            manager.syncUUIDApproval(approvals)
+            manager.syncNativeApprovals(approvals)
             #expect(manager.resolve(link) == nil)
             await manager.run(owner, command: command)
         } else {
@@ -276,7 +309,7 @@ struct RaycastExtensionDeployTests {
         defer { control.prepareForTermination() }
         let grant = NativeExtensionStore(root: other.url) { _ in "unused" }
         try grant.approveUUID(true)
-        control.syncUUIDApproval(grant)
+        control.syncNativeApprovals(grant)
         control.deliverIdentifiers = { _, _, _ in }
         let (otherOwner, otherCommand) = try #require(control.resolve(link))
         await control.run(otherOwner, command: otherCommand, arguments: arguments)

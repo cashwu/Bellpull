@@ -47,11 +47,11 @@ extension AppCore {
                 reload: { [calcHistory] in calcHistory.reload() })
         case .nativeExtensions:
             .init(
-                observe: { [nativeExtensions] in _ = nativeExtensions.items; _ = nativeExtensions.uuidApproved },
+                observe: { [nativeExtensions] in _ = nativeExtensions.items; _ = nativeExtensions.uuidApproved; _ = nativeExtensions.speedtestApproved },
                 reload: { [weak self, nativeExtensions, palette] in
                     palette.hello.prepareForTermination()
                     nativeExtensions.reload()
-                    if ProcessRole.current == .main { self?.raycastExtensions.syncUUIDApproval(nativeExtensions) }
+                    if ProcessRole.current == .main { self?.raycastExtensions.syncNativeApprovals(nativeExtensions) }
                 })
         case .menuItemRanking:
             .init(

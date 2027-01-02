@@ -34,10 +34,15 @@ struct RaycastBundledExtensions: Sendable {
         }
     }
 
-    var uuidGenerator: InstalledRaycastExtension? {
-        guard let directory = sources?["uuid-generator"],
+    static let nativeNames: Set<String> = ["uuid-generator", "speedtest"]
+
+    var uuidGenerator: InstalledRaycastExtension? { native("uuid-generator") }
+    var speedtest: InstalledRaycastExtension? { native("speedtest") }
+
+    private func native(_ name: String) -> InstalledRaycastExtension? {
+        guard let directory = sources?[name],
             let manifest = try? RaycastExtensionManifest.load(directory: directory),
-            manifest.name == "uuid-generator" else { return nil }
+            manifest.name == name else { return nil }
         return InstalledRaycastExtension(manifest: manifest, directory: directory)
     }
 
@@ -114,7 +119,7 @@ struct RaycastBundledExtensions: Sendable {
     /// Its own rewrites do not count as damage; only what the launcher needs to run it does.
     private static func isIntact(_ folder: URL, version: String, manifest: RaycastExtensionManifest) -> Bool {
         guard deployedVersion(in: folder) == version else { return false }
-        let files = ["package.json"] + (manifest.name == "uuid-generator" ? [] : manifest.commands.map { "\($0.name).js" })
+        let files = ["package.json"] + (nativeNames.contains(manifest.name) ? [] : manifest.commands.map { "\($0.name).js" })
         return files.allSatisfy {
             FileManager.default.fileExists(atPath: folder.appendingPathComponent($0).path)
         }

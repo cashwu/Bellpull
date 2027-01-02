@@ -3640,6 +3640,26 @@
         }
       }
     },
+    "Accept Ookla’s terms and data processing?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意 Ookla 條款及資料處理方式？"
+          }
+        }
+      }
+    },
+    "Accept and Test" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意並測速"
+          }
+        }
+      }
+    },
     "Add a folder of screenshots." : {
       "localizations" : {
         "zh-Hant" : {
@@ -3811,6 +3831,16 @@
         }
       }
     },
+    "Allow Speedtest to run?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許執行 Speedtest？"
+          }
+        }
+      }
+    },
     "Allow this extension to run without a sandbox?" : {
       "localizations" : {
         "zh-Hant" : {
@@ -3827,6 +3857,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允許 UUID 產生器執行嗎？"
+          }
+        }
+      }
+    },
+    "Allows access to local speed test history. Running a test requires separate consent." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許存取本機測速歷史記錄。執行測速須另行同意。"
           }
         }
       }
@@ -5207,6 +5247,26 @@
         }
       }
     },
+    "Approve Speedtest…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核准 Speedtest⋯"
+          }
+        }
+      }
+    },
+    "Approve Speedtest" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核准 Speedtest"
+          }
+        }
+      }
+    },
     "Approve in Bellpull Native Extensions settings first." : {
       "localizations" : {
         "zh-Hant" : {
@@ -6324,6 +6384,26 @@
         }
       }
     },
+    "Check Speedtest settings. Use 1–1000 tests and 0–3650 days." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請檢查 Speedtest 設定。保留筆數須為 1～1000，天數須為 0～3650。"
+          }
+        }
+      }
+    },
+    "Clear Speedtest History" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空測速歷史記錄"
+          }
+        }
+      }
+    },
     "Clear UUID History" : {
       "localizations" : {
         "zh-Hant" : {
@@ -6384,6 +6464,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拷貝回答"
+          }
+        }
+      }
+    },
+    "Copy Summary" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝摘要"
           }
         }
       }
@@ -9544,6 +9634,26 @@
         }
       }
     },
+    "Couldn’t read or save Speedtest history." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取或儲存測速歷史記錄。"
+          }
+        }
+      }
+    },
+    "Couldn’t save Speedtest approval" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存 Speedtest 核准狀態"
+          }
+        }
+      }
+    },
     "Crawls every scope again from scratch." : {
       "localizations" : {
         "zh-Hant" : {
@@ -9916,6 +10026,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示天數"
+          }
+        }
+      }
+    },
+    "Days to keep (0–3650, 0 for unlimited)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留天數（0～3650，0 代表不限）"
           }
         }
       }
@@ -11677,6 +11797,166 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "行程標題"
+          }
+        }
+      }
+    },
+    "Speed Test History" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "測速歷史記錄"
+          }
+        }
+      }
+    },
+    "Test Internet Speed" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "測試網路速度"
+          }
+        }
+      }
+    },
+    "Live speed tests are unavailable pending licensing review." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授權條款確認前暫不開放實際測速。"
+          }
+        }
+      }
+    },
+    "Open Speedtest Result" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟測速結果"
+          }
+        }
+      }
+    },
+    "For personal, non-commercial use only. Testing shares your IP address, network information and measurements with Ookla and test servers. Review the EULA, terms and privacy policy in Native Extensions before accepting." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅供個人非商業使用。測速時會將 IP 位址、網路資訊及測量結果提供給 Ookla 與測速伺服器。同意前請先閱讀「原生延伸功能」中的授權合約、使用條款及隱私權政策。"
+          }
+        }
+      }
+    },
+    "Speed test cancelled" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已取消測速"
+          }
+        }
+      }
+    },
+    "Starting speed test…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在開始測速⋯"
+          }
+        }
+      }
+    },
+    "Speed test failed. Check the CLI and history settings." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "測速失敗。請檢查命令列工具和歷史記錄設定。"
+          }
+        }
+      }
+    },
+    "Restart Speed Test" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新測速"
+          }
+        }
+      }
+    },
+    "Revoke Speedtest" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤銷 Speedtest 核准"
+          }
+        }
+      }
+    },
+    "Saved tests" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留筆數"
+          }
+        }
+      }
+    },
+    "Tests to keep (1–1000)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留筆數（1～1000）"
+          }
+        }
+      }
+    },
+    "Ookla policies" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ookla 條款與政策"
+          }
+        }
+      }
+    },
+    "License agreement" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授權合約"
+          }
+        }
+      }
+    },
+    "Terms of use" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用條款"
+          }
+        }
+      }
+    },
+    "Privacy policy" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私權政策"
           }
         }
       }

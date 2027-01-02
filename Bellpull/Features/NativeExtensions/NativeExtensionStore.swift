@@ -31,6 +31,45 @@ import os
         uuidApproved && (try? Data(contentsOf: uuidApproval)) == Data("approved".utf8)
     }
 
+    private(set) var speedGrant: UUID?
+    var speedtestApproved: Bool { speedGrant != nil }
+    private func readSpeedGrant() -> UUID? {
+        guard let value = try? String(contentsOf: speedtestApproval, encoding: .utf8) else { return nil }
+        return UUID(uuidString: value)
+    }
+    private var speedtestApproval: URL { root.appending(path: "speedtest.approved") }
+
+    private var speedConsent: URL { root.appending(path: "speedtest-consent") }
+
+    func acceptedSpeedtest(_ version: String) -> Bool {
+        guard let speedGrant, canRunSpeedtest() else { return false }
+        return (try? Data(contentsOf: speedConsent)) == Data("\(speedGrant):\(version)".utf8)
+    }
+
+    func acceptSpeedtest(_ version: String) throws {
+        guard let speedGrant, canRunSpeedtest() else { throw CancellationError() }
+        try Data("\(speedGrant):\(version)".utf8).write(to: speedConsent, options: .atomic)
+    }
+
+    func approveSpeedtest(_ approved: Bool) throws {
+        if !approved, FileManager.default.fileExists(atPath: speedConsent.path) {
+            try FileManager.default.removeItem(at: speedConsent)
+        }
+        if approved {
+            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            let grant = UUID()
+            try Data(grant.uuidString.utf8).write(to: speedtestApproval, options: .atomic)
+            speedGrant = grant
+        } else {
+            try FileManager.default.removeItem(at: speedtestApproval)
+            speedGrant = nil
+        }
+    }
+
+    func canRunSpeedtest() -> Bool {
+        speedtestApproved && readSpeedGrant() == speedGrant
+    }
+
     private let root: URL
     private let verify: @Sendable (URL) throws -> String
     private var index: URL { root.appending(path: "installed.json") }
@@ -42,6 +81,7 @@ import os
     }
 
     func reload() {
+        speedGrant = readSpeedGrant()
         uuidApproved = (try? Data(contentsOf: uuidApproval)) == Data("approved".utf8)
         items = (try? read()) ?? []
     }
